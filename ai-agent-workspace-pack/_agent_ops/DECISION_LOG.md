@@ -75,3 +75,35 @@
 - **Decision:** allow only the exact path `infra/compose/.env.example` in the tracked-file and filesystem-artifact checks. Keep all other `.env.*` paths forbidden; do not change the placeholder path or loosen the pattern globally.
 - **Evidence:** added an exact one-path exception and unit controls for the allowed Compose example, `infra/compose/.env.local`, and `other/.env.example`. The 14-test Step 1.5 suite and local hygiene check pass. The fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd` passes all runbook commands with no tracked forbidden files or filesystem artifact findings.
 - **Consequences:** this owner-authorized exception is narrow and tied to the W2-required placeholder; all other `.env.*` files remain blocked. Checkpoint 1 passes.
+
+## DEC-0013 — OPEN-Q-1 confirmed: unlinked billed provider records (owner, 2026-11-21)
+
+- **Decision:** a provider record that is billed but cannot be correlated with any app attempt counts only as unattributed known spend. It is never attached to a logical request, and the affected provider-spend scope stays `UNDETERMINED`. This is the existing `DOMAIN_SPEC_v1.md` default (line 71, OPEN-Q-1 at line 109), now confirmed.
+- **Consequence:** P1.2 does not stop when such a record appears. It records the record in the unknown register.
+
+## DEC-0014 — G1 spike provider policy: OpenRouter free variants only, USD 0 spend (owner, 2026-11-21)
+
+- **Context:** P1 needs real provider calls. The owner has an OpenRouter key and chose free model variants. Their limit is a daily request quota, not money. The owner wants a fallback list of models in one request, to keep the request count low.
+- **Decision:**
+  - **Provider and models.** OpenRouter only. Each chat call sends a `models` fallback list of at most 3 IDs. Every ID must end in `:free` and have `pricing.prompt`, `pricing.completion` and `pricing.request` equal to "0" in the live `/api/v1/models` listing at run time. The client refuses to dispatch any other model.
+  - **Owner's preference order** (live IDs checked on 2026-11-21): `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `particle-ai/particle-1:free`. Re-check them at run time and drop any that has disappeared.
+  - **Spend cap: USD 0.00.** `GET /api/v1/key` runs before and after every live session. If key usage changes, stop and report.
+  - **Request cap: 150 HTTP calls to OpenRouter for the whole wave.** Chat calls, generation lookups and key checks all count. The cap drops further if the live key reports a lower daily limit: then it is that limit minus 20%. A ledger is kept outside the repository.
+  - **Key handling:**
+    - the key lives only in `D:\DATA_ENGINEER\METERPROOF\.meterproof\openrouter.env` (`OPENROUTER_API_KEY=...`), outside the repository; the advisor created the file with an empty value;
+    - only the spike client loads it, and agents never print, cat or echo it;
+    - error messages redact it.
+  - **Runs.** Codex may run the live calls under these guards. No spend means no exception to "the executor does not spend" is needed.
+  - **Origin.** Live provider-backed records are `SANDBOX`; hand-made fixtures stay `SYNTHETIC`. Prompts are synthetic and contain no personal data, because free endpoints may retain prompts.
+- **Consequence:**
+  - no non-zero provider charge will be observed in G1;
+  - cost provenance is proven only for a provider-stated cost of 0;
+  - G1 must state this limitation, and a later paid or owner-export run would be needed to prove non-zero cost.
+
+## DEC-0015 — WAVE-03 / WAVE-04 shape, subagents and verify loop (owner, 2026-11-21)
+
+- **Decision:**
+  - WAVE-03 = G0 close-out (Step 0) + P1.1–P1.4 + the G1 packet, drafted and unsigned. P1.5 is the owner's decision.
+  - WAVE-04 = P2.1–P2.4 + the G2 packet. It is written now, but its Step 0 stops unless the G1 receipt shows the owner's `HUMAN_GO`, or a `CONDITIONAL_GO` whose conditions the advisor has reconciled.
+  - Both waves use skill-loaded, read-only verifier subagents in a bounded verify loop: at most 3 fix rounds per subphase, then STOP.
+  - In P1.4, the SQL reducer and the pure-Python oracle are written by two isolated subagents, in sequence, each limited to its own path. Neither reads the other's code.

@@ -965,3 +965,28 @@ All Python checks used the external locked environment and uv cache in offline m
 ## 2026-11-21 — WAVE-02 FIX1 C6 presence refinement (Codex)
 
 A post-Commit-2 probe removed `policy_version` from the otherwise valid VERIFIED N34 instance and found it was still accepted: JSON Schema `properties` does not require presence. Refined the same new `if/then` rule with `then.required: ["policy_version"]`; the top-level required list, all existing rules and the single N34 fixture are unchanged. The direct omitted-property probe now rejects with validator `required`; the 14 contract/unit tests and the complete offline check set pass again. This preserves the one-rule/one-fixture scope and makes the “must carry” requirement true for both null and absent values. No G0 status or owner authorization changed.
+
+## 2026-11-21 — FIX1 re-check, owner P1 decisions, WAVE-03/04 orders (advisor, Claude Code)
+
+**FIX1 re-check** (`7441ad6`):
+- 14 tests pass;
+- the probe rejects `VERIFIED` with a null or missing `policy_version`;
+- G0 blocker B1 is closed. B2, the green CI after the owner push, remains.
+
+**Owner decisions recorded:**
+- DEC-0013: OPEN-Q-1 default confirmed;
+- DEC-0014: OpenRouter free variants only, USD 0, 150-call cap, key file outside the repository;
+- DEC-0015: WAVE-03/04 shape, verifier subagents with a 3-round verify loop, isolated P1.4 writers.
+
+**Checks before writing:**
+- the live `/api/v1/models` listing (2026-11-21) shows 12 `:free` models, including the owner's preferred IDs, with zero prompt and completion pricing;
+- openrouter.ai answers from this host.
+
+**Files written:**
+- `docs/ops/prompts/WAVE-03_P1.1-G1_CODEX.md`;
+- `docs/ops/prompts/WAVE-04_P2.1-G2_CODEX.md` (gated on G1);
+- Reviewer notes in P1.md and P2.md;
+- the G0 gate review update;
+- `D:\DATA_ENGINEER\METERPROOF\.meterproof\openrouter.env` with an empty key line, outside the repository.
+
+No gate status changed.

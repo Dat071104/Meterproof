@@ -1,4 +1,4 @@
-# ADVISOR GATE REVIEW — G0 (Core P0) — NOT_READY
+# ADVISOR GATE REVIEW — G0 (Core P0) — NOT_READY → READY_FOR_OWNER_SIGNOFF once B2 (CI) is green
 
 Reviewed: `p0/wave-02-p0.4-g0` @ `f1d28e5`; packet `docs/gates/G0/G0_GATE_RECEIPT.md` (commit `c566c5e`, unsigned).
 Date: 2026-11-20 · Reviewer: advisor (Claude Code). The advisor never signs and never edits the receipt status.
@@ -12,12 +12,32 @@ Date: 2026-11-20 · Reviewer: advisor (Claude Code). The advisor never signs and
 | B1 | C6: contract v1 accepts `VERIFIED` with `policy_version = null`, contrary to `DOMAIN_SPEC_v1.md:23`. The contract freezes at merge, so this must be fixed first. | Codex: `docs/ops/prompts/WAVE-02_FIX1_CODEX.md` |
 | B2 | GitHub CI has never run. The card's P0.4 artifact list names CI, and the release gate needs evidence linked to the merged commit. | Owner: fast-forward `main` to the branch, push, and confirm `meterproof-ci` (python-checks, secret-scan, compose-and-migrations) and `meterproof-overlay-contracts` are green on that SHA |
 
+## Update 2026-11-21 — B1 closed
+
+WAVE-02 FIX1 (`e7b1096`, `7441ad6`) adds an `if VERIFIED then policy_version is required and non-empty` rule, and N34.
+
+Advisor re-run:
+- `pytest tests/contracts tests/unit`: 14 passed;
+- the adversarial probe no longer accepts `VERIFIED` with a null or missing `policy_version`;
+- no repo-local `.venv`.
+
+The executor's deviation, adding `then.required`, is correct: the order's rule alone left an omitted field accepted.
+P0.2 FIX1 is now **APPROVE**.
+
+**Only B2 remains, and it is an owner action:**
+1. `git switch main`
+2. `git merge --ff-only p0/wave-02-p0.4-g0`
+3. `git push origin main`
+4. Confirm that CI is green.
+
+Then sign. The G0 close-out bookkeeping is Step 0 of `docs/ops/prompts/WAVE-03_P1.1-G1_CODEX.md`.
+
 ## Subphase status
 
 | Subphase | Receipt | Advisor review | State |
 |---|---|---|---|
 | P0.1 | `docs/gates/G0/P0.1_receipt.md` | `WAVE-01_REVIEW.md`: APPROVE | ok |
-| P0.2 | `docs/gates/G0/P0.2_receipt.md` (FIX1 section) | `WAVE-02_REVIEW.md`: CHANGES_REQUESTED (C6 only) | **B1** |
+| P0.2 | `docs/gates/G0/P0.2_receipt.md` (FIX1 + FIX2/C6 sections) | `WAVE-02_REVIEW.md` + update above: APPROVE | ok |
 | P0.3 | `docs/gates/G0/P0.3_receipt.md` (FIX1 section) | `WAVE-02_REVIEW.md`: APPROVE | ok |
 | P0.4 | `docs/gates/G0/P0.4_receipt.md` | `WAVE-02_REVIEW.md`: APPROVE | ok; CI is **B2** |
 
