@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from services.spike_app.client_support import utc_timestamp
-from services.spike_app.live_run import _write_sanitized_snapshot
+from services.spike_app.live_run import _usage_delta_status, _write_sanitized_snapshot
+from services.spike_app.openrouter_client import ClientSettings, OpenRouterClient
 
 
 def app_receipt(outcome: str, *, attempt_id: str | None = None) -> dict[str, Any]:
@@ -103,3 +104,17 @@ def test_sanitized_snapshot_keeps_only_allowed_fields_and_writes_manifest() -> N
     assert snapshot["observations"][0]["source_receipt"]["provider_generation_id"] == "gen-1"
     expected_hash = hashlib.sha256(snapshot_bytes).hexdigest()
     assert manifest == f"{expected_hash}  p1.1_app_observations.json\n"
+
+
+def test_missing_key_reading_does_not_claim_zero_usage_delta() -> None:
+    client = OpenRouterClient(
+        ClientSettings(
+            api_key="fake",
+            preferred_models=("test/one:free",),
+            request_cap=150,
+            min_chat_interval_seconds=4.0,
+        ),
+        request_ledger=Path("unused-request-ledger.jsonl"),
+    )
+    assert _usage_delta_status(client, None, None) == (None, {})
+    assert _usage_delta_status(client, {"usage": "0"}, {"usage": "0"}) == (False, {})

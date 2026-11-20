@@ -190,6 +190,17 @@ def _result_summary(case_id: str, result: Any) -> dict[str, Any]:
     }
 
 
+def _usage_delta_status(
+    client: OpenRouterClient,
+    before: dict[str, Any] | None,
+    after: dict[str, Any] | None,
+) -> tuple[bool | None, dict[str, tuple[Any, Any]]]:
+    if before is None or after is None:
+        return None, {}
+    delta = client.usage_delta(before, after)
+    return bool(delta), delta
+
+
 def run_live_session() -> int:
     run_id = uuid.uuid4().hex
     app_ledger_path = DEFAULT_APP_LEDGER.parent / f"app_p1_1_{run_id}.jsonl"
@@ -208,7 +219,7 @@ def run_live_session() -> int:
     cases: list[dict[str, Any]] = []
     status = "LIVE_IN_PROGRESS"
     stop_reason: str | None = None
-    usage_delta = False
+    usage_delta: bool | None = None
     usage_delta_fields: dict[str, Any] = {}
     started_at = utc_timestamp()
 
@@ -279,8 +290,7 @@ def run_live_session() -> int:
                 stop_reason = f"post_session_key_read_{type(error).__name__}"
                 status = "STOP_POST_SESSION_KEY_READ"
         if key_before is not None and key_after is not None:
-            usage_delta_fields = client.usage_delta(key_before, key_after)
-            usage_delta = bool(usage_delta_fields)
+            usage_delta, usage_delta_fields = _usage_delta_status(client, key_before, key_after)
             if usage_delta:
                 status = "STOP_KEY_USAGE_DELTA"
                 stop_reason = "Monetary key usage changed during the session."

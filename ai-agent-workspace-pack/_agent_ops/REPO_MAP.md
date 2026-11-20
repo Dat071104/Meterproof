@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`d3e22e0`
+`e2dd3cd`
 
 ## Indexed Source Fingerprint
 
-`sha256:26:25671eaf451c48441fa44e62aaaf9894af88e10da211b22fa241e8d765882317`
+`sha256:26:b0db524468ac5005aca652823c81945440e0ca98b8d7b6e4e6aa276a5f0e6263`
 
 ## Snapshot
 
@@ -28,7 +28,7 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 11 | 8 | `services/spike_app/app.py`, `services/spike_app/server.py` |
+| `services` | 11 | 9 | `services/spike_app/app.py`, `services/spike_app/server.py` |
 | `tools` | 3 | 1 | - |
 | `tests` | 10 | 0 | - |
 | `infra` | 2 | 0 | - |
@@ -40,7 +40,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | File | Imported by | Imports |
 | --- | --- | --- |
 | `services/spike_app/client_support.py` | 8 | 0 |
-| `services/spike_app/openrouter_client.py` | 6 | 5 |
+| `services/spike_app/openrouter_client.py` | 7 | 5 |
 | `services/spike_app/app.py` | 4 | 2 |
 | `services/spike_app/evidence_ledger.py` | 2 | 1 |
 | `services/spike_app/http_transport.py` | 2 | 1 |
@@ -54,7 +54,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-190 symbols, 356 edges (exact 112, heuristic 219, ambiguous 25, weak 0).
+192 symbols, 361 edges (exact 113, heuristic 223, ambiguous 25, weak 0).
 
 ### Most-called symbols
 
@@ -62,7 +62,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `utc_timestamp` | 15 | `services/spike_app/client_support.py:33` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
-| `OpenRouterClient` | 11 | `services/spike_app/openrouter_client.py:60` |
+| `OpenRouterClient` | 12 | `services/spike_app/openrouter_client.py:60` |
 | `StubReply` | 9 | `tests/integration/stub_openrouter.py:17` |
 | `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
 | `KeyUsageReader.read` | 8 | `services/spike_app/key_usage.py:21` |
