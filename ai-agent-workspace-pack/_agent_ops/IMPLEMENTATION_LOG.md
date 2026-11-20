@@ -835,69 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-11-20 — WAVE-02 P0.4 partial execution and Amendment 01 STOP (Codex)
-
-### Date
-
-`2026-11-20`
-
-### Task ID
-
-`TASK-0004`
-
-### Phase / Task
-
-`WAVE-02 Step 1 — P0.4 local reproducibility and CI bootstrap; stopped at Step 1.4 under W2-D8`
-
-### What Changed / Evidence Produced
-
-- Applied owner-delegated Amendment 01 A1-1..A1-4: `artifacts` is NOT_PINNED and deferred to P3; dbt-core is constrained to 1.11.17 line; Gitleaks uses the maintainer Docker Hub image; GitHub reads use per-command address overrides with TLS verification.
-- PyPI confirms dbt-core 1.11.17 and dbt-postgres 1.11.0 declare Python 3.13. `uv lock --upgrade` resolves 69 packages; locked sync exits 0; `uv run dbt --version` reports core 1.11.17 and postgres 1.11.0. Lock TOML scan: experimental parser absent; 0 sdist-only packages.
-- Found unresolved D8 conflict: latest stable mypy 2.4.1 requires `pathspec>=1.0.0`; dbt-core 1.11.17 requires `pathspec<0.13`. Current lock selects mypy 1.19.1; the work order says not to pick a version that breaks a pin rule. Stopped before Step 1.5/1.6 pending owner direction.
-- Gitleaks README confirms both official images; Docker Hub index digest `sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f` pulled and inspected (76,584,831 bytes). `git ls-remote` through the A1-4 override resolved checkout v7.0.1 and setup-uv v10.3.3 to the recorded SHAs.
-- Added project scaffolding, Compose profiles, Alembic baseline and integration smoke, CI/runbook/ADR/pin manifest/P0.4 receipt. PostgreSQL 18 volume destination was corrected to `/var/lib/postgresql`; local test port override 55432 worked after Windows denied 54329.
-- db/cdc/stream smoke passed; db migration smoke 2 passed; replica-WAL negative control exited 1. Every run was torn down; project container and volume counts were zero. Ruff check/format, partial non-dbt-group mypy, 12 contracts/unit tests, validator, ADR checker passed. Hygiene exit 0 in warning mode; the only artifact warning is the required `infra/compose/.env.example`.
-- No Gitleaks negative control/scan, full-lab measurement, in-container Java check, clean offline clone, Step 2 G0 packet or Checkpoint 1 claim.
-
-### Results / Next Step
-
-P0.4 remains `IN_PROGRESS`, not passed. Wait for owner/advisor resolution of the latest-mypy/dbt pathspec conflict, then resume at Step 1.5 and continue sequentially. P0/G0 remains unsigned; no push or merge.
-
-## 2026-11-20 — WAVE-02 Amendment A1-5 and Gitleaks STOP (Codex)
-
-### Date
-
-`2026-11-20`
-
-### Task ID
-
-`TASK-0004`
-
-### Phase / Task
-
-`WAVE-02 Step 1.5–1.6 — locked Python checks and secret scan`
-
-### What Changed / Evidence Produced
-
-- Owner authorized A1-5: pin mypy 1.19.1, the newest release resolving in the single lock with dbt-core 1.11.17; latest mypy 2.4.1 is rejected due `pathspec>=1.0.0` versus dbt-core's `pathspec<0.13`.
-- `uv lock --upgrade` and `uv sync --locked --all-groups` exit 0 with 69 packages. Step 1.5 passes under Python 3.13.2: Ruff check/format, mypy, 12 contract/unit tests, validator, ADR scores, hygiene exit 0 in warning mode, and `git diff --check` all exit 0. The required `.env.example` is the only hygiene artifact warning.
-- Gitleaks v8.30.1 version/help exits 0. Synthetic temporary Git repository negative control exits 1 as expected and its temporary directory was removed.
-- Full repository history scan exits 1 with one finding. Redacted JSON/template metadata recovery did not return file/commit/rule fields; no matched value was retained or printed. This triggers the order's STOP. The working-tree scan and all later P0.4 steps were not run.
-
-### Results / Next Step
-
-P0.4 remains `IN_PROGRESS`; Checkpoint 1 is not passed. Await advisor/owner direction on the Gitleaks finding before continuing. No G0 packet, push, or merge.
-
-## 2026-11-20 — Gitleaks finding metadata recovered (Codex)
-
-The initial redacted JSON capture did not expose the report fields. A final metadata-only capture used the documented `--report-path -` with `--redact=100`. It confirmed: file `ai-agent-workspace-pack/PACK_MANIFEST.json`, commit `2b5f2031c27103fc7f098da6cf073ee3bd547a1a`, rule `generic-api-key`. No matched value was retained or printed. The WAVE-02 STOP remains; the working-tree scan and later P0.4 steps were not run.
-
-## 2026-11-20 — WAVE-02 Amendment A1-6 clears the manifest digest false positive (Codex)
-
-The advisor reviewed the Gitleaks history hit as a false positive: the 64-lowercase-hex value for `harness/TOKEN_RISK_MATRIX.md` is that file's SHA-256. Added the exact A1-6 `.gitleaks.toml` (default rules plus one AND allowlist for the exact PACK_MANIFEST path and 64-lowercase-hex secret shape); no manifest edit, history rewrite, fingerprint ignore or rule disable.
-
-Reproduced with the pinned image: configured full-history scan exit 0/no leaks; configured working-tree scan exit 0/no leaks; temporary Git negative control exit 1 with exactly two expected findings—non-hex token under the manifest path (`github-pat`) and the same digest under `api_token` in `other.json` (`generic-api-key`). The digest matched the source file SHA-256. The temporary repo was deleted. Step 1.6 passes; resume at Step 1.7.
-
 ## 2026-11-20 — WAVE-02 P0.4 full profile footprint and Java 17 check (Codex)
 
 The single `full` Compose profile (postgres, Kafka, Connect, Flink JM/TM; no object store) became healthy and passed the combined db/cdc/stream smoke. `docker stats --no-stream` summed to 2,365,555,999 bytes (~2.20 GiB) across the five Meterproof containers from rounded displayed values; unrelated `dataforge-postgres` (31.25 MiB) was excluded. Docker Desktop allocation is 8,171,610,112 bytes (~7.61 GiB). `docker system df` was unchanged before/after teardown. `down -v --remove-orphans` exited 0; project container/volume counts are 0. The pinned Maven/Temurin image's `java -version` reports 17.0.21; the host JDK was not used.
@@ -990,3 +927,41 @@ A post-Commit-2 probe removed `policy_version` from the otherwise valid VERIFIED
 - `D:\DATA_ENGINEER\METERPROOF\.meterproof\openrouter.env` with an empty key line, outside the repository.
 
 No gate status changed.
+
+## 2026-11-21 — WAVE-03 Step 0 G0 closeout (Codex)
+
+**Base / branch:** `main` and `origin/main` agreed at `26bb7642da50c3a89c223267a80e392fbe530931`; created `p1/wave-03-p1.1-g1`. Commit A `d724a60` contains exactly the eight advisor-authored paths in the work order. The signed G0 owner block records Dat, 2026-11-21, PASS, and acceptance of ADR-001..006.
+
+**Changes:** ADR-001..006 status lines now say `Accepted (owner, G0; 2026-11-21)`; P0 is marked PASS with receipt and CI evidence; P1/G1 is IN_PROGRESS with USD 0, OpenRouter free-only and 150-call budget; RISK-0008 and RISK-0011 are closed as merged. `milestones.json` P0 remains IN_PROGRESS because the validator permits it and does not require status equality with the card. Updated PROJECT_STATUS, PROJECT_CONTEXT_CARD, SESSION_BRIEF and CURRENT_TASK. Rotated the implementation log per SESSION_PROTOCOL: four older entries moved to the November archive, ten retained in the active log.
+
+### Verification rounds
+
+| Round | Checks and results | Failure / fix | Result |
+|---|---|---|---|
+| 1 | `uv run --locked --offline python tools/meterproof/validate_overlay.py --target .` -> 0; hygiene -> 0; `uv run --locked --offline pytest -p no:cacheprovider tests/contracts tests/unit -q` -> 2 (`pytest` unavailable); `git diff --check` -> 0. | The new external environment had not been synced. A locked offline sync using the empty task cache returned 1 because the locked Ruff wheel was absent. | EVIDENCE_GAP; no project test failure observed. |
+| Fix | `uv sync --locked --offline --all-groups` with the existing external uv cache -> 0; installed 68 locked packages from cache, no network. | Set the external UV cache to the already populated host cache. No dependency or lockfile change. | Environment ready. |
+| 2 | Validator -> 0; hygiene -> 0; contract/unit suite -> 0 (14 passed); `git diff --check` -> 0. | None. | Root checks pass. |
+| Verifier | Independent `tester` reran all four checks -> 0; verified branch base, allowed paths, G0 owner block, ADR statuses, P0 card, and registry/card validator behavior. | None. | PASS. |
+| 3 | After durable record updates: validator -> 0; hygiene -> 0; contract/unit suite -> 0 (14 passed); `git diff --check` -> 0; claims scan -> 0 with 12 qualified/process hits; temporary negative control -> expected match; pinned gitleaks -> 0. | Corrected the self-review audit count from the initial document-only scan to the full changed-doc/ops scope. | Root checks pass. |
+| Verifier 3 | Independent `tester` reran all four checks -> 0 and confirmed the final 12-hit list, scope, records, and negative-control report. | None. | PASS. |
+
+### Claims audit
+
+WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops records found 12 hits, all qualified requirements, historical audit text, risk statements or explicit limitations; no unqualified product claim. Grouped hits: ADR-004:40 and ADR-005:38 (runtime/deployment limitations); ADR-006:40 (local-only limitation); ADR-002:22,33 (external-source scope limits); P0.md:35, P1.md:41 and P2.md:35 (acceptance restrictions); IMPLEMENTATION_LOG.md:710,716,791 (historical audit/design notes) and 958 (this audit/self-review's process wording). No edits were needed. The same pattern found its expected temporary negative-control line (exit 0); the temp file was removed.
+
+### Self-review
+
+| Check | Evidence / outcome |
+|---|---|
+| S1 Scope | `git status --short` before and after; only Step 0 paths, authorized advisor paths, and SESSION_PROTOCOL log-rotation outputs. No source, schema, pack skill, `.agents`, `.claude` or `.codex` edits. |
+| S2 Evidence realism | Every command/result above is from this run; initial environment failure is reported, then the offline cache fix and passing rerun. No negative control is represented as passing before its observed match. |
+| S3 Invariants | No business transformation or schema changed; owner-signed G0 evidence is the authority for the P0 status update. Registry/card divergence is explicitly allowed by the validator. |
+| S4 Independence | No reducer, oracle, comparator or business rule was changed. |
+| S5 Claims | Twelve changed-document hits are classified above; no unsupported exactly-once, completeness, global accuracy, real-invoice or savings claim was added. |
+| S6 Hygiene | Hygiene exit 0 (369 tracked files, zero filesystem artifact findings); pinned gitleaks working-tree scan exit 0, about 1.82 MB scanned, no leaks. No key-file read. |
+| S7 Records | Step 0 status, evidence, verification rounds, claims audit, limitations and resume point are recorded in this entry, PROJECT_STATUS and session memory. |
+| S8 Reproducibility | Root reran acceptance commands in fresh shell invocations with the same exit codes and 14-test result; bookkeeping has no output digest. |
+
+**Residual inconsistency:** `docs/gates/G0/G0_GATE_RECEIPT.md` lines 16–49 still contain old pending/Proposed draft statements that conflict with the later signed owner block at lines 65–75. The receipt is outside Step 0 scope; the issue is recorded in PROJECT_STATUS for advisor reconciliation. This does not negate the explicit owner block checkpoint, which the independent verifier confirmed.
+
+**Cost / provider use:** USD 0; OpenRouter request use 0 / 150; no provider call or key-file read. Docker was used only for the pinned local gitleaks scan. No source-code or schema changes.

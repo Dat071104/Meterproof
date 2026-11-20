@@ -4,12 +4,12 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P0 / G0 — `IN_PROGRESS` (P0.1–P0.4 evidence complete; unsigned G0 packet drafted; not a gate PASS)
+- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1 spike work is starting)
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
-- **Spike decision:** NOT EXECUTED, NOT APPROVED
-- **Approved provider/cloud budget:** none recorded (default: no paid calls/deployment)
+- **Spike decision:** NOT EXECUTED
+- **Approved provider/cloud budget:** USD 0; OpenRouter free variants only; 150-call cap (DEC-0014); no cloud spend
 - **Approved Git actions for agents:** Codex may commit locally on its work-order branch only; push/merge are owner actions
 - **Core tests T01–T12:** all `NOT_RUN`
 - **Known external evidence:** none
@@ -28,6 +28,8 @@
 7. Project-authored additions: `docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`, `docs/ops/prompts/P0.1_CODEX.md`, `docs/research/OSS_REFERENCE_REGISTER.md`, `.claude/skills/meterproof-advisor/SKILL.md`, a repository-notes section appended to root `AGENTS.md` outside both managed blocks, Claude-specific lines in `CLAUDE.md`, filled `_agent_ops` memory.
 
 ## Recent session log
+- 2026-11-21 — Codex started WAVE-03 on `p1/wave-03-p1.1-g1` from owner-signed `main` @ `26bb764`. Commit A `d724a60` contains the eight expected advisor-authored paths. Step 0 updated ADR-001..006 to Accepted (owner, G0), P0 to PASS, P1/G1 to IN_PROGRESS, the free-only USD 0 / 150-call budget, and closed merged risks 0008 and 0011. Offline validator, hygiene and `git diff --check` pass; `tests/contracts` + `tests/unit` pass 14 tests; configured gitleaks working-tree scan exits 0. The claims audit found only qualified limitations/requirements, and its temporary negative control matched. Independent verifier passed the scoped checkpoint. No provider call or key-file read. The G0 receipt's owner block is signed PASS, but stale draft text elsewhere in that file still says pending; it is outside this Step 0 scope and is flagged for advisor reconciliation.
+
 - 2026-11-19 — advisor bootstrap (above). No implementation code exists. No gate evidence exists.
 - 2026-11-19 — Codex completed WAVE-01 Step 0 on `p0/p0.1-preflight` (Commit A `95be8bfe4bf5b934e9727784b534f1bbbd181bbb`; baseline main SHA `2b5f2031c27103fc7f098da6cf073ee3bd547a1a`). P0.1 Verification is checked: installer process exit 2 on both final dry runs; stdout and stderr hashes match independently; two refused `ADD` plans and six conflicts; no installer writes; PACK_MANIFEST 145/145; validator, hygiene, and `git diff --check` pass. Earlier merged-capture hashes differed due stdout buffering/stderr interleaving; retained in the receipt. DEC-0007 retires the installer; `--apply` is never run here. Receipt: `docs/gates/G0/P0.1_receipt.md` (`IN_PROGRESS — evidence complete; advisor re-review pending`). No product tests or paid/cloud calls.
 
@@ -38,13 +40,14 @@
 - 2026-11-20 — Codex completed WAVE-02 Step 0 (P0.2/P0.3 fix-up) on `p0/wave-01-p0.2-p0.3`: A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`, C `2c935d6f1f215e125143e9a3f65c4e2426bace63`, D `a75fdba4bf956d6ea601df1e284829d6a74fc951`; Checkpoint 0 passes and advisor re-review is pending. WAVE-02 P0.4 on `p0/wave-02-p0.4-g0` is at implementation/evidence commits `31eb5cd42a32f97f09fcaf0f1ab3e8c1a89bab6d`, `76bf22dfb87dcccdd2f61a7435a13e277437cb53`, `8d656b365151835bd883734f10b57d5391c12e54`, `d5b2a1eed3de1865f0f832bc5abbe4038e4c6e64`, `8acfabf316bd8d4ba2cfc8b47df1a6b9afbf95a1`, `aff1b2f8809b8d52349d8452767c3e96428cb4cd`. The unsigned G0 packet is committed at `c566c5e20e3a74a79006482f89d9327f179f08bd`. Steps 1.5–1.13 pass on a no-hardlinks offline clone at `aff1b2f`; P0.4 receipt: `docs/gates/G0/P0.4_receipt.md`. The full lab (no object store) used ~2.20 GiB across five Meterproof containers; all project containers/volumes were removed. Local CI commands pass; GitHub CI remains NOT RUN until owner push. G0 remains unsigned; ADR-001…006 remain Proposed. No provider/cloud/paid service used, no push or merge.
 
 ## RESUME_POINT
-- **Current branches / evidence bases:** `p0/wave-01-p0.2-p0.3` at D `a75fdba4bf956d6ea601df1e284829d6a74fc951` (A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`, C `2c935d6f1f215e125143e9a3f65c4e2426bace63`); `p0/wave-02-p0.4-g0` has clean-checkout source cut `aff1b2f8809b8d52349d8452767c3e96428cb4cd` and G0 packet commit `c566c5e20e3a74a79006482f89d9327f179f08bd`. Earlier P0.1 A/B commits: `95be8bfe4bf5b934e9727784b534f1bbbd181bbb`, `f895e2d680d58257a9cd2f64c5f9cab356d19c1c`; original main base `2b5f2031c27103fc7f098da6cf073ee3bd547a1a`.
-- **Current state:** P0.1–P0.4 evidence receipts are present; Checkpoint 0 and Checkpoint 1 pass. G0 packet is drafted unsigned; ADR-001…006 remain Proposed; advisor review and owner signature pending. P0 / G0 remains `IN_PROGRESS`.
-- **Known risks/open items:** OPEN-Q-1 on unlinked billed provider records remains deferred to G1/P1.2; artifacts/object store is NOT_PINNED and moves to P3; GitHub CI is not run until owner push; no CDC connector, slot, topic contract or Flink job was exercised. See `RISK_REGISTER.md` and all four G0 receipts.
-- **Cost:** no paid API, cloud, or package installation.
-- **Last validation:** Fresh no-hardlinks offline clone at `aff1b2f8809b8d52349d8452767c3e96428cb4cd` passed the full runbook; 14 unit/contract tests, two migration tests, all Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remain. See `docs/gates/G0/P0.4_receipt.md`.
-- **Next exact steps:** owner: fast-forward main, push, CI; then `/meterproof-advisor gate G0`
-- No provider call, cloud action, push or merge is authorized for agents.
+- **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
+- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on `26bb764`; advisor order commit `d724a60` is present. WAVE-03 Step 0 acceptance checks pass; Commit B is pending. P1 / G1 is IN_PROGRESS; no spike calls have run.
+- **Owner G1 decision for this session:** `CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2`.
+- **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
+- **Known items:** OPEN-Q-1 will be recorded at P1.2; artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
+- **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
+- **Cost / request use:** USD 0; OpenRouter calls used: 0 / 150.
+- **Next exact step:** commit Step 0 close-out, then start P1.1 offline-first work from the WAVE-03 READ list.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.

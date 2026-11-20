@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed — review-ready; owner accepts at G0.
+Accepted (owner, G0; 2026-11-21).
 
 ## Context
 

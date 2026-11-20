@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed — implementation evidence incomplete; owner accepts at G0.
+Accepted (owner, G0; 2026-11-21).
 
 ## Context
 
