@@ -930,7 +930,7 @@ No gate status changed.
 
 ## 2026-11-21 — WAVE-03 Step 0 G0 closeout (Codex)
 
-**Base / branch:** `main` and `origin/main` agreed at `26bb7642da50c3a89c223267a80e392fbe530931`; created `p1/wave-03-p1.1-g1`. Commit A `d724a60` contains exactly the eight advisor-authored paths in the work order. The signed G0 owner block records Dat, 2026-11-21, PASS, and acceptance of ADR-001..006.
+**Base / branch:** `main` and `origin/main` agreed at `26bb7642da50c3a89c223267a80e392fbe530931`; created `p1/wave-03-p1.1-g1`. Commit A `d724a60` contains exactly the eight advisor-authored paths in the work order; Commit B `d3e22e0` records the G0 closeout. The signed G0 owner block records Dat, 2026-11-21, PASS, and acceptance of ADR-001..006.
 
 **Changes:** ADR-001..006 status lines now say `Accepted (owner, G0; 2026-11-21)`; P0 is marked PASS with receipt and CI evidence; P1/G1 is IN_PROGRESS with USD 0, OpenRouter free-only and 150-call budget; RISK-0008 and RISK-0011 are closed as merged. `milestones.json` P0 remains IN_PROGRESS because the validator permits it and does not require status equality with the card. Updated PROJECT_STATUS, PROJECT_CONTEXT_CARD, SESSION_BRIEF and CURRENT_TASK. Rotated the implementation log per SESSION_PROTOCOL: four older entries moved to the November archive, ten retained in the active log.
 

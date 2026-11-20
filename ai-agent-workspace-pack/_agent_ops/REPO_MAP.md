@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`d5b2a1e`
+`d3e22e0`
 
 ## Indexed Source Fingerprint
 
-`sha256:10:d275f489d6af07623670674b63571bed1eaf385a5bd4393a12b74333c6122129`
+`sha256:26:25671eaf451c48441fa44e62aaaf9894af88e10da211b22fa241e8d765882317`
 
 ## Snapshot
 
-- Branch: `p0/wave-02-p0.4-g0`
-- Generated: `2026-11-20`
-- Code files indexed: 10
+- Branch: `p1/wave-03-p1.1-g1`
+- Generated: `2026-11-21`
+- Code files indexed: 26
 - Stack: Python
 
 ## Modules
@@ -28,8 +28,9 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
+| `services` | 11 | 8 | `services/spike_app/app.py`, `services/spike_app/server.py` |
 | `tools` | 3 | 1 | - |
-| `tests` | 5 | 0 | - |
+| `tests` | 10 | 0 | - |
 | `infra` | 2 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -38,28 +39,39 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
+| `services/spike_app/client_support.py` | 8 | 0 |
+| `services/spike_app/openrouter_client.py` | 6 | 5 |
+| `services/spike_app/app.py` | 4 | 2 |
+| `services/spike_app/evidence_ledger.py` | 2 | 1 |
+| `services/spike_app/http_transport.py` | 2 | 1 |
+| `tests/integration/stub_openrouter.py` | 2 | 0 |
+| `services/spike_app/client_config.py` | 1 | 1 |
+| `services/spike_app/key_usage.py` | 1 | 2 |
+| `services/spike_app/live_run.py` | 1 | 4 |
+| `services/spike_app/server.py` | 1 | 2 |
+| `services/spike_app/streaming.py` | 1 | 1 |
 | `tools/meterproof/check_adr_scores.py` | 1 | 0 |
 
 ## Symbol Graph
 
-52 symbols, 63 edges (exact 54, heuristic 3, ambiguous 6, weak 0).
+190 symbols, 356 edges (exact 112, heuristic 219, ambiguous 25, weak 0).
 
 ### Most-called symbols
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
+| `utc_timestamp` | 15 | `services/spike_app/client_support.py:33` |
+| `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
+| `OpenRouterClient` | 11 | `services/spike_app/openrouter_client.py:60` |
+| `StubReply` | 9 | `tests/integration/stub_openrouter.py:17` |
+| `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
+| `KeyUsageReader.read` | 8 | `services/spike_app/key_usage.py:21` |
+| `StubState.queue` | 8 | `tests/integration/stub_openrouter.py:67` |
+| `settings` | 8 | `tests/unit/test_openrouter_client.py:29` |
+| `ProviderResponseError` | 7 | `services/spike_app/client_support.py:109` |
 | `load_json` | 7 | `tests/contracts/test_contract_schemas.py:13` |
-| `compute_case` | 4 | `tests/contracts/test_expected_facts.py:119` |
-| `schema_for` | 3 | `tests/contracts/test_contract_schemas.py:17` |
-| `test_every_usd_schema_field_uses_the_frozen_pattern_and_transport_is_not_a_receipt_field.walk` | 3 | `tests/contracts/test_contract_schemas.py:98` |
-| `test_unformatted_strings_and_string_array_items_are_nonempty.walk` | 3 | `tests/contracts/test_contract_schemas.py:120` |
-| `compute_verdicts` | 3 | `tests/contracts/test_expected_facts.py:132` |
-| `money_text` | 3 | `tests/contracts/test_expected_facts.py:23` |
-| `inspect_markdown` | 3 | `tools/meterproof/check_adr_scores.py:44` |
-| `compose_exec` | 3 | `tools/meterproof/lab_smoke.py:20` |
-| `all_cases` | 2 | `tests/contracts/test_expected_facts.py:187` |
-| `load_json` | 2 | `tests/contracts/test_expected_facts.py:15` |
-| `require_success` | 2 | `tests/integration/test_migration_smoke.py:52` |
+| `StubState.call_count` | 7 | `tests/integration/stub_openrouter.py:74` |
+| `load_events` | 7 | `tests/integration/test_spike_app.py:55` |
 
 Query it instead of grepping:
 
@@ -71,11 +83,12 @@ python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --path <a> <
 
 ## Entry Points
 
-- None detected by filename convention. Confirm manually.
+- `services/spike_app/app.py`
+- `services/spike_app/server.py`
 
 ## Isolated Files
 
-8 file(s) have no resolved local imports in either direction.
+9 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
