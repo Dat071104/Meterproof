@@ -986,3 +986,5 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 **A1-5 consideration:** The first two 401 auth sessions had no before/after usage readings, so their deltas remain UNDETERMINED; they cannot be presented as zero. At B2, evaluate criterion (e) against all live sessions and pause for the owner's exact decision forms unless every criterion is met with evidence paths.
 
 **Next:** Commit the populated sanitized snapshot, manifest, P1.1 receipt and status updates with explicit paths. Then proceed to P1.2 generation lookups and L5 with key usage checks and remaining cap. No P2 before the B2 A1-5 rule authorizes continuation.
+
+**Evidence packet commit:** The populated P1.1 snapshot/manifest, P1.1 receipt, P1 card, PROJECT_STATUS, and tracked _agent_ops updates were committed as `cdd8d9e` (`test(p1.1): sandbox snapshots and receipt`). No provider call was made after the P1.1 session. Resume with P1.2 generation lookups at request use 32/150; at B2 pause unless all A1-5 criteria have evidence.

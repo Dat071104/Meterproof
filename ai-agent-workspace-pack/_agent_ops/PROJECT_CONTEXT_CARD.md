@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1 offline code is at `e2dd3cd`/`aad1499`; Amendment 01 is `5cc589d`, stop packet `ac43061`, A1-1 guard `03fddaf`, and generation-source sanitizer fix `97fdecb`. The owner corrected the missing `sk-or-` prefix; the amended live session completed L1–L4 at 32/150 with unchanged account usage and 9 documented header-sourced generation IDs. Three L3 attempts remain UNKNOWN_PROVIDER_OUTCOME. A1-1 tester and full P1.1 tester passed. The sanitized snapshot is ready for commit. RISK-0014 is closed and RISK-0015 mitigated by A1-1/live evidence. The earlier owner G1 decision is WITHDRAWN; at B2 apply A1-5 or otherwise pause with the exact forms. Provider policy remains USD 0/free-only, 150-call cap (DEC-0014). Authoritative status: `docs/ops/PROJECT_STATUS.md`.
+P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1 offline code is at `e2dd3cd`/`aad1499`; Amendment 01 is `5cc589d`, stop packet `ac43061`, A1-1 guard `03fddaf`, sanitizer fix `97fdecb`, and P1.1 evidence packet is `cdd8d9e`. The amended L1–L4 session completed at 32/150 with unchanged account usage and 9 documented header-sourced generation IDs; three L3 attempts remain UNKNOWN_PROVIDER_OUTCOME. A1-1 and full P1.1 tester checkpoints passed. RISK-0014 is closed and RISK-0015 is mitigated by A1-1/live evidence. The earlier G1 decision is WITHDRAWN; A1-5(e) has an evidence gap because the two initial 401 attempts had no key usage readings, so do not pre-decide at B2 without owner evidence. Provider policy remains USD 0/free-only, 150-call cap (DEC-0014). Authoritative status: `docs/ops/PROJECT_STATUS.md`.
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-P1.1 is checkpoint-verified and ready for its snapshot/receipt commit. Next, P1.2 looks up each of the 9 documented generation IDs and runs L5 under the key checks and 150-call cap; do not infer per-attempt cost from aggregate usage. Continue through P1.4 and B1. At B2, apply A1-5 only if all criteria have evidence; otherwise pause for the exact runner forms. G2 remains unsigned.
+P1.1 evidence commit cdd8d9e is complete. Continue P1.2 generation lookups for nine IDs and L5 with key checks and cap accounting; do not infer per-attempt cost from account aggregates. Continue P1.3/P1.4 and B1. At B2 A1-5(e) remains unevidenced because the first two 401 attempts had no usage readings; pause with the runner exact forms unless owner evidence resolves every criterion.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ P1.1 is checkpoint-verified and ready for its snapshot/receipt commit. Next, P1.
 
 ## Last Verified Commit
 
-`97fdecb — A1-1 and generation-source sanitizer committed; 41 scoped tests, Ruff, format, mypy, validator, hygiene, Gitleaks, and full P1.1 tester pass. P1.1 live session completed at 32/150, key usage delta 0, 9 header-sourced generation IDs, 3 unknown timeouts. Snapshot/receipt commit is pending; G1 remains in progress and withdrawn until B2/A1-5.`
+`cdd8d9e — P1.1 snapshot/manifest and receipt committed after full tester PASS. 41 scoped tests, Ruff, format, mypy, validator, hygiene and Gitleaks pass. Live L1–L4 complete at 32/150, usage delta 0, 9 header-sourced generation IDs, 3 unknown timeouts. P1.2 is next; A1-5(e) needs owner evidence at B2.`
 
 ## Last Updated
 
