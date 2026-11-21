@@ -51,7 +51,8 @@ __all__ = [
 @dataclass(frozen=True)
 class PreparedChat:
     models: tuple[str, ...]
-    model_snapshot: tuple[tuple[str, str, str, str], ...]
+    model_snapshot: tuple[tuple[str, Any, Any, Any], ...]
+    pricing_guard_snapshot: tuple[tuple[str, tuple[tuple[str, Any], ...], str], ...]
     observed_at: str
     prepared_id: str
     client_token: str = field(repr=False)
@@ -107,16 +108,34 @@ class OpenRouterClient:
         return data
 
     @staticmethod
+    def request_pricing_basis(pricing: Mapping[str, Any]) -> str:
+        request_price = pricing.get("request")
+        if request_price == "0":
+            return "explicit_zero"
+        if request_price is None:
+            return "null_or_absent"
+        raise ValueError("request pricing has no allowed zero-cost basis")
+
+    @staticmethod
     def _is_zero_free_model(model: Mapping[str, Any]) -> bool:
         model_id = model.get("id")
         pricing = model.get("pricing")
-        return (
-            isinstance(model_id, str)
-            and model_id.endswith(":free")
-            and isinstance(pricing, dict)
-            and pricing.get("prompt") == "0"
-            and pricing.get("completion") == "0"
-            and pricing.get("request") == "0"
+        if (
+            not isinstance(model_id, str)
+            or not model_id.endswith(":free")
+            or not isinstance(pricing, dict)
+            or pricing.get("prompt") != "0"
+            or pricing.get("completion") != "0"
+        ):
+            return False
+        try:
+            OpenRouterClient.request_pricing_basis(pricing)
+        except ValueError:
+            return False
+        return all(
+            value == "0" or value is None
+            for field_name, value in pricing.items()
+            if field_name not in {"prompt", "completion", "request"}
         )
 
     def free_model_allowlist(self, catalog: list[dict[str, Any]] | None = None) -> set[str]:
@@ -132,24 +151,17 @@ class OpenRouterClient:
         for model in free_candidates:
             pricing = model.get("pricing")
             pricing = pricing if isinstance(pricing, dict) else {}
-            self._free_model_candidates.append(
-                {
-                    "id": str(model["id"]),
-                    "pricing": {
-                        "prompt": pricing.get("prompt"),
-                        "completion": pricing.get("completion"),
-                        "request": pricing.get("request"),
-                    },
-                }
-            )
+            candidate = {"id": str(model["id"]), "pricing": dict(pricing)}
+            try:
+                candidate["request_pricing_basis"] = self.request_pricing_basis(pricing)
+            except ValueError:
+                pass
+            self._free_model_candidates.append(candidate)
         self._free_model_snapshot = [
             {
                 "id": str(model["id"]),
-                "pricing": {
-                    "prompt": model["pricing"]["prompt"],
-                    "completion": model["pricing"]["completion"],
-                    "request": model["pricing"]["request"],
-                },
+                "pricing": dict(model["pricing"]),
+                "request_pricing_basis": self.request_pricing_basis(model["pricing"]),
             }
             for model in accepted
         ]
@@ -158,20 +170,25 @@ class OpenRouterClient:
     @property
     def free_model_snapshot(self) -> list[dict[str, Any]]:
         return [
-            {"id": model["id"], "pricing": dict(model["pricing"])}
+            {
+                "id": model["id"],
+                "pricing": dict(model["pricing"]),
+                "request_pricing_basis": model["request_pricing_basis"],
+            }
             for model in self._free_model_snapshot
         ]
 
     @property
     def free_model_candidates(self) -> list[dict[str, Any]]:
         return [
-            {"id": model["id"], "pricing": dict(model["pricing"])}
+            {
+                **model,
+                "pricing": dict(model["pricing"]),
+            }
             for model in self._free_model_candidates
         ]
 
     def select_fallback_models(self, allowed_models: set[str] | None = None) -> list[str]:
-        if not self._settings.preferred_models:
-            raise NoAllowedFreeModels("no preferred free model IDs were configured")
         allowed = (
             allowed_models
             if allowed_models is not None
@@ -186,32 +203,45 @@ class OpenRouterClient:
             if len(selected) == MAX_FALLBACK_MODELS:
                 break
         if not selected:
-            raise NoAllowedFreeModels("no configured model passed the live free-only allowlist")
+            selected = sorted(allowed)[:MAX_FALLBACK_MODELS]
+        if not selected:
+            raise NoAllowedFreeModels("no model passed the live free-only allowlist")
         return selected
 
     def prepare_chat(self) -> PreparedChat:
         """Refresh catalog pricing before the app records its next dispatch intent."""
-        if not self._settings.preferred_models:
-            raise NoAllowedFreeModels("no preferred free model IDs were configured")
         catalog = self.get_models()
         allowed = self.free_model_allowlist(catalog)
         models = tuple(self.select_fallback_models(allowed))
+        accepted = [model for model in catalog if self._is_zero_free_model(model)]
         model_snapshot = tuple(
             (
                 str(model["id"]),
-                str(model["pricing"]["prompt"]),
-                str(model["pricing"]["completion"]),
-                str(model["pricing"]["request"]),
+                model["pricing"]["prompt"],
+                model["pricing"]["completion"],
+                model["pricing"].get("request"),
             )
-            for model in catalog
-            if self._is_zero_free_model(model)
+            for model in accepted
+        )
+        pricing_guard_snapshot = tuple(
+            (
+                str(model["id"]),
+                tuple(model["pricing"].items()),
+                self.request_pricing_basis(model["pricing"]),
+            )
+            for model in accepted
         )
         self._transport.ensure_request_capacity(1)
         prepared_id = uuid.uuid4().hex
         with self._prepared_lock:
             self._prepared_ids.add(prepared_id)
         return PreparedChat(
-            models, model_snapshot, utc_timestamp(), prepared_id, self._client_token
+            models,
+            model_snapshot,
+            pricing_guard_snapshot,
+            utc_timestamp(),
+            prepared_id,
+            self._client_token,
         )
 
     def get_key_reading(self) -> dict[str, Any]:
@@ -252,14 +282,17 @@ class OpenRouterClient:
             ):
                 raise NoAllowedFreeModels("chat preparation was invalid, stale or already used")
             self._prepared_ids.remove(prepared.prepared_id)
-        allowed = {
-            model_id
-            for model_id, prompt_price, completion_price, request_price in prepared.model_snapshot
-            if model_id.endswith(":free")
-            and prompt_price == "0"
-            and completion_price == "0"
-            and request_price == "0"
-        }
+        allowed: set[str] = set()
+        for model_id, pricing_fields, recorded_basis in prepared.pricing_guard_snapshot:
+            pricing = dict(pricing_fields)
+            try:
+                current_basis = self.request_pricing_basis(pricing)
+            except ValueError:
+                continue
+            if recorded_basis == current_basis and self._is_zero_free_model(
+                {"id": model_id, "pricing": pricing}
+            ):
+                allowed.add(model_id)
         models = list(prepared.models)
         if (
             not models

@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`e2dd3cd`
+`ac43061`
 
 ## Indexed Source Fingerprint
 
-`sha256:26:b0db524468ac5005aca652823c81945440e0ca98b8d7b6e4e6aa276a5f0e6263`
+`sha256:26:92efe5226c89afb1d7d16d7c5b2f64bc8d7d3d216cc4cc9ec184f41ba2f5952e`
 
 ## Snapshot
 
@@ -54,24 +54,24 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-192 symbols, 361 edges (exact 113, heuristic 223, ambiguous 25, weak 0).
+200 symbols, 394 edges (exact 119, heuristic 250, ambiguous 25, weak 0).
 
 ### Most-called symbols
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `utc_timestamp` | 15 | `services/spike_app/client_support.py:33` |
+| `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
+| `utc_timestamp` | 16 | `services/spike_app/client_support.py:33` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
-| `OpenRouterClient` | 12 | `services/spike_app/openrouter_client.py:60` |
-| `StubReply` | 9 | `tests/integration/stub_openrouter.py:17` |
+| `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
+| `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
+| `StubReply` | 10 | `tests/integration/stub_openrouter.py:17` |
+| `StubState.queue` | 9 | `tests/integration/stub_openrouter.py:67` |
 | `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
 | `KeyUsageReader.read` | 8 | `services/spike_app/key_usage.py:21` |
-| `StubState.queue` | 8 | `tests/integration/stub_openrouter.py:67` |
-| `settings` | 8 | `tests/unit/test_openrouter_client.py:29` |
+| `OpenRouterClient.select_fallback_models` | 8 | `services/spike_app/openrouter_client.py:191` |
 | `ProviderResponseError` | 7 | `services/spike_app/client_support.py:109` |
 | `load_json` | 7 | `tests/contracts/test_contract_schemas.py:13` |
-| `StubState.call_count` | 7 | `tests/integration/stub_openrouter.py:74` |
-| `load_events` | 7 | `tests/integration/test_spike_app.py:55` |
 
 Query it instead of grepping:
 
@@ -85,6 +85,16 @@ python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --path <a> <
 
 - `services/spike_app/app.py`
 - `services/spike_app/server.py`
+
+## Oversized Files
+
+Files past 400 lines. Long files are where agents lose the thread and
+where unrelated responsibilities collect. Split along a responsibility
+boundary before adding to one of these.
+
+| File | Lines |
+| --- | --- |
+| `tests/unit/test_openrouter_client.py` | 435 |
 
 ## Isolated Files
 

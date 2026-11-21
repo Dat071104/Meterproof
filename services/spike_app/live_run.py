@@ -45,16 +45,12 @@ def _free_candidates(catalog: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         pricing = model.get("pricing")
         pricing = pricing if isinstance(pricing, dict) else {}
-        candidates.append(
-            {
-                "id": model_id,
-                "pricing": {
-                    "prompt": pricing.get("prompt"),
-                    "completion": pricing.get("completion"),
-                    "request": pricing.get("request"),
-                },
-            }
-        )
+        candidate = {"id": model_id, "pricing": dict(pricing)}
+        try:
+            candidate["request_pricing_basis"] = OpenRouterClient.request_pricing_basis(pricing)
+        except ValueError:
+            pass
+        candidates.append(candidate)
     return candidates
 
 
@@ -70,18 +66,19 @@ def sanitize_app_ledger(app_ledger: Path) -> dict[str, Any]:
                     continue
                 pricing = model.get("pricing")
                 pricing = pricing if isinstance(pricing, dict) else {}
-                models.append(
-                    {
-                        "origin": "SANDBOX",
-                        "redaction_status": "SANITIZED",
-                        "id": model.get("id"),
-                        "pricing": {
-                            "prompt": pricing.get("prompt"),
-                            "completion": pricing.get("completion"),
-                            "request": pricing.get("request"),
-                        },
-                    }
-                )
+                sanitized_model = {
+                    "origin": "SANDBOX",
+                    "redaction_status": "SANITIZED",
+                    "id": model.get("id"),
+                    "pricing": dict(pricing),
+                }
+                try:
+                    sanitized_model["request_pricing_basis"] = (
+                        OpenRouterClient.request_pricing_basis(pricing)
+                    )
+                except ValueError:
+                    pass
+                models.append(sanitized_model)
             model_snapshots.append(
                 {
                     "origin": "SANDBOX",

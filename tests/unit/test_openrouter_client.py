@@ -75,53 +75,191 @@ def test_empty_env_key_fails_without_echoing_any_value() -> None:
     assert "sk-or-v1-" not in str(error.value)
 
 
-def test_only_free_ids_with_three_exact_zero_prices_pass() -> None:
+def test_only_free_ids_with_allowed_zero_price_fields_pass() -> None:
     candidates = [
         {"id": "test/free:free", "pricing": {"prompt": "0", "completion": "0", "request": "0"}},
+        {
+            "id": "test/null-request:free",
+            "pricing": {"prompt": "0", "completion": "0", "request": None},
+        },
         {"id": "test/missing-request:free", "pricing": {"prompt": "0", "completion": "0"}},
         {
             "id": "test/noncanonical-zero:free",
             "pricing": {"prompt": "0.0", "completion": "0", "request": "0"},
         },
+        {
+            "id": "test/extra-price:free",
+            "pricing": {"prompt": "0", "completion": "0", "request": "0", "image": "0.002"},
+        },
+        {
+            "id": "test/nonzero-request:free",
+            "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"},
+        },
         {"id": "test/paid", "pricing": {"prompt": "0", "completion": "0", "request": "0"}},
     ]
 
     allowed = {item["id"] for item in candidates if OpenRouterClient._is_zero_free_model(item)}
-    assert allowed == {"test/free:free"}
+    assert allowed == {"test/free:free", "test/null-request:free", "test/missing-request:free"}
 
 
-def test_n_p1_a_empty_model_list_refuses_without_any_http_call() -> None:
+def test_n_p1_c_null_request_is_allowed_and_snapshot_basis_is_recorded() -> None:
+    model = {
+        "id": "test/null-request:free",
+        "pricing": {"prompt": "0", "completion": "0", "request": None},
+    }
+    with TemporaryDirectory(prefix="meterproof-n-p1-c-") as temporary:
+        client = OpenRouterClient(
+            settings(preferred_models=(model["id"],)),
+            request_ledger=Path(temporary) / "request_ledger.jsonl",
+        )
+        assert client.free_model_allowlist([model]) == {model["id"]}
+        assert client.free_model_snapshot == [
+            {
+                "id": model["id"],
+                "pricing": {"prompt": "0", "completion": "0", "request": None},
+                "request_pricing_basis": "null_or_absent",
+            }
+        ]
+        assert client.request_count == 0
+
+
+def test_n_p1_d_nonzero_request_is_rejected_without_http() -> None:
+    nonzero_model = {
+        "id": "test/nonzero-request:free",
+        "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"},
+    }
+    null_request_model = {
+        "id": "test/null-request:free",
+        "pricing": {"prompt": "0", "completion": "0", "request": None},
+    }
+    with TemporaryDirectory(prefix="meterproof-n-p1-d-") as temporary:
+        client = OpenRouterClient(
+            settings(preferred_models=(null_request_model["id"], nonzero_model["id"])),
+            request_ledger=Path(temporary) / "request_ledger.jsonl",
+        )
+        allowed = client.free_model_allowlist([nonzero_model, null_request_model])
+        assert allowed == {null_request_model["id"]}
+        assert nonzero_model["id"] not in allowed
+        assert client.select_fallback_models(allowed) == [null_request_model["id"]]
+        assert client.request_count == 0
+
+
+def test_n_p1_e_null_request_without_free_suffix_is_rejected() -> None:
+    non_free_model = {
+        "id": "test/not-free",
+        "pricing": {"prompt": "0", "completion": "0", "request": None},
+    }
+    free_model = {
+        "id": "test/valid-free:free",
+        "pricing": {"prompt": "0", "completion": "0", "request": None},
+    }
+    with TemporaryDirectory(prefix="meterproof-n-p1-e-") as temporary:
+        client = OpenRouterClient(
+            settings(preferred_models=(free_model["id"], non_free_model["id"])),
+            request_ledger=Path(temporary) / "request_ledger.jsonl",
+        )
+        allowed = client.free_model_allowlist([non_free_model, free_model])
+        assert allowed == {free_model["id"]}
+        assert non_free_model["id"] not in allowed
+        assert client.select_fallback_models(allowed) == [free_model["id"]]
+        assert client.request_count == 0
+
+
+def test_n_p1_f_nonzero_image_price_rejects_free_model() -> None:
+    model = {
+        "id": "test/image-price:free",
+        "pricing": {"prompt": "0", "completion": "0", "request": "0", "image": "0.002"},
+    }
+    with TemporaryDirectory(prefix="meterproof-n-p1-f-") as temporary:
+        client = OpenRouterClient(
+            settings(preferred_models=(model["id"],)),
+            request_ledger=Path(temporary) / "request_ledger.jsonl",
+        )
+        assert client.free_model_allowlist([model]) == set()
+        with pytest.raises(NoAllowedFreeModels):
+            client.select_fallback_models()
+        assert client.request_count == 0
+
+
+def test_n_p1_g_absent_request_is_allowed_and_snapshot_basis_is_recorded() -> None:
+    model = {
+        "id": "test/absent-request:free",
+        "pricing": {"prompt": "0", "completion": "0"},
+    }
+    with TemporaryDirectory(prefix="meterproof-n-p1-g-") as temporary:
+        client = OpenRouterClient(
+            settings(preferred_models=(model["id"],)),
+            request_ledger=Path(temporary) / "request_ledger.jsonl",
+        )
+        assert client.free_model_allowlist([model]) == {model["id"]}
+        snapshot_model = client.free_model_snapshot[0]
+        assert snapshot_model["pricing"] == {"prompt": "0", "completion": "0"}
+        assert snapshot_model["request_pricing_basis"] == "null_or_absent"
+        assert client.request_count == 0
+
+
+def test_fallback_uses_sorted_allowlisted_models_when_preferences_do_not_match() -> None:
+    catalog = [
+        {
+            "id": model_id,
+            "pricing": {"prompt": "0", "completion": "0", "request": "0"},
+        }
+        for model_id in (
+            "test/z-last:free",
+            "test/a-first:free",
+            "test/c-third:free",
+            "test/b-second:free",
+        )
+    ]
+    with TemporaryDirectory(prefix="meterproof-sorted-fallback-") as temporary:
+        client = OpenRouterClient(
+            settings(preferred_models=("test/not-listed:free",)),
+            request_ledger=Path(temporary) / "request_ledger.jsonl",
+        )
+        allowed = client.free_model_allowlist(catalog)
+        assert client.select_fallback_models(allowed) == [
+            "test/a-first:free",
+            "test/b-second:free",
+            "test/c-third:free",
+        ]
+
+
+def test_n_p1_a_empty_allowlist_refuses_without_any_http_call() -> None:
     with (
         TemporaryDirectory(prefix="meterproof-empty-models-") as temporary,
         StubOpenRouterServer() as stub,
     ):
         client = OpenRouterClient(
-            settings(preferred_models=()),
+            settings(),
             base_url=stub.base_url,
             request_ledger=Path(temporary) / "request_ledger.jsonl",
             allow_local_test_endpoint=True,
         )
         with pytest.raises(NoAllowedFreeModels):
-            client.chat("synthetic", max_tokens=8, timeout=1.0)
+            client.select_fallback_models(set())
 
         assert stub.state.calls == []
 
 
-def test_unlisted_or_paid_preference_never_dispatches_chat() -> None:
+def test_unlisted_paid_preference_falls_back_only_to_allowlisted_free_models() -> None:
     with (
         TemporaryDirectory(prefix="meterproof-paid-model-") as temporary,
         StubOpenRouterServer() as stub,
     ):
+        stub.state.queue(StubReply(generation_id="gen-free-fallback"))
         client = OpenRouterClient(
             settings(preferred_models=("test/paid",)),
             base_url=stub.base_url,
             request_ledger=Path(temporary) / "request_ledger.jsonl",
             allow_local_test_endpoint=True,
         )
-        with pytest.raises(NoAllowedFreeModels):
-            client.chat("synthetic", max_tokens=8, timeout=1.0)
+        result = client.chat("synthetic", max_tokens=8, timeout=1.0)
 
-        assert stub.state.call_count("/chat/completions") == 0
+        assert result.provider_generation_id == "gen-free-fallback"
+        chat_calls = [call for call in stub.state.calls if call["endpoint"] == "/chat/completions"]
+        assert len(chat_calls) == 1
+        assert chat_calls[0]["models"] == ["test/one:free", "test/two:free"]
+        assert "test/paid" not in chat_calls[0]["models"]
         assert stub.state.call_count("/models") == 1
 
 
@@ -285,6 +423,7 @@ def test_n_p1_b_redacts_key_shaped_values_from_http_and_transport_errors() -> No
         assert secret not in str(cap_error.value)
 
         with StubOpenRouterServer() as stub:
+            stub.state.model_catalog = []
             unlisted_client = OpenRouterClient(
                 settings(preferred_models=(secret,)),
                 base_url=stub.base_url,
