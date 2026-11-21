@@ -835,21 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-11-20 — WAVE-02 Step 2 G0 gate packet draft (Codex)
-
-- Read the repo-hygiene and evidence skills plus the G0 receipt template; WAVE-01 §2.7 claims-audit pattern was run across 54 wave-changed text files (excluding prompts/reviews): 20 qualified/requirement/audit-reference hits across eight files, no unqualified factual product claims. The temporary negative control matched; it was removed.
-- Whole-wave hygiene: tracked files checked, no forbidden paths, no generated artifact findings; `.gitignore` covers the project venv, Compose `.env` and Python caches. The only exact placeholder exception is `infra/compose/.env.example` under DEC-0012.
-- Gitleaks full history and working tree scans both exit 0 under the pinned image and exact A1-6 config. The two negative controls still detect their expected findings. No provider/invoice data, paid service or cloud action.
-- Drafted `docs/gates/G0/G0_GATE_RECEIPT.md` with P0.1–P0.4 evidence/review rows, release-gate items, proposed ADRs, open items, limitations, hygiene hit table, and blank owner signoff. Status remains in progress; no gate PASS claimed.
-
-### Next Step
-
-Commit the unsigned G0 packet and close-out records by explicit paths. Run closure_check and final local checks, then hand the branch to the advisor for WAVE-02 review.
-
-## 2026-11-20 — WAVE-02 G0 packet committed (Codex)
-
-Committed the unsigned G0 packet and close-out records in `c566c5e20e3a74a79006482f89d9327f179f08bd` (`docs(g0): draft G0 gate packet (unsigned)`). Updated the P0.4 receipt and project handoff with the commit SHA. The packet remains `IN_PROGRESS`; advisor review, owner signoff and GitHub CI remain pending.
-
 ## 2026-11-20 — WAVE-02 final close-out verification (Codex)
 
 At source SHA `78b129124c08d2fe4ece37cf922a2acd7c3c212f`, the external Python 3.13 environment passed the 14 contract/unit tests, Ruff check/format, mypy, overlay validator, repo hygiene and ADR score checks (all exit 0). Configured Gitleaks history and working-tree scans found no leaks; Docker project-labelled container/volume queries were empty; ignore probes and `git diff --check` passed, and Git status was clean. The initial pytest attempt used an empty auto-created repo `.venv` and exited 2 because pytest was absent; rerun with the recorded external venv passed, and the generated scaffold was removed. Details are in `docs/gates/G0/P0.4_receipt.md`. No gate status changed.
@@ -981,3 +966,23 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 **Live retry after corrected key and cleanup:** Owner verified the missing `sk-or-` prefix was fixed and removed `.venv/` and `.mypy_cache/`. Recheck: Git status contained expected uncommitted records; hygiene exit 0 with zero filesystem findings; request use 2/150. An initial `uv run` failed before Python/provider execution because its default uv interpreter cache under sandboxed C: was unwritable; no request was made. With external `UV_CACHE_DIR` and `UV_PROJECT_ENVIRONMENT`, the single package-mode run passed `/api/v1/key` (200), read `/api/v1/models` (200), and read key usage again (200). Request use is 5/150. The 11 live `:free` candidates had prompt/completion zero but `pricing.request` null, so the client returned `NO_FREE_MODEL_ALLOWLIST` and selected none. No chat, generation, or L1–L4 call ran. Account usage was 0.252502529 before/after (`usage_delta:false`, no changed fields); no per-model cost is inferred. The zero-observation snapshot and manifest were deleted. RISK-0014 is closed; RISK-0015 records the empty allowlist. P1.1 verifier/checkpoint, commit, and P1.2 are not reached. G1 decision remains withdrawn; at B2 ask the four exact forms.
 
 **Post-run checks:** `check_repo_hygiene.py` exit 0 with zero filesystem findings; overlay validator exit 0; `git diff --check` exit 0 (CRLF normalization warnings only); final pinned Gitleaks directory scan exit 0, no leaks, ~2.09 MB. Claims audit found 10 qualified/process/historical hits. `closure_check.py --compact` exit 0; CURRENT_TASK and SESSION_BRIEF confirmed updated; DECISION_LOG not needed (no new trade-off); REPO_MAP not needed (no code changes).
+
+## 2026-11-21 — WAVE-03 P1.1 amended checkpoint PASS
+
+**Amendment and code:** Amendment 01 is committed at `5cc589d`; P1.1 stop records at `ac43061`; A1-1 guard and tests at `03fddaf`; generation-source sanitizer fix at `97fdecb`. The A1-1 old-rule baseline had 6 expected failures (N-P1-c..g plus sorted fallback). Post-fix root suite: 41 passed; Ruff check/format, external-cache mypy, validator and hygiene pass. Independent A1-1 and full P1.1 tester checkpoints PASS.
+
+**Live evidence:** Amended P1.1 package session completed L1–L4 with total request use 32/150. Nine success generation IDs have documented `response_header:X-Generation-Id` provenance and remain linked to logical/attempt IDs; L2 produced two success attempts per logical request; all 3 L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME; L4 produced 2 stream cuts with generation IDs. Key usage was `0.252502529` before and after, delta 0. The sanitized snapshot is SANDBOX/SANITIZED, 11 candidates, 12 allowlist snapshots, 24 event records; its manifest matches. Gitleaks directory scan found no leaks. No prompt/completion text or key value was printed or committed.
+
+**A1-5 and resume:** The two earlier 401 preflights had missing before/after usage readings, so their deltas remain UNDETERMINED; criterion A1-5(e) cannot be counted as zero. At B2, pause unless owner evidence resolves this and all other A1-5 criteria have paths. After committing the P1.1 receipt/snapshot/status packet, continue P1.2 generation lookups for all nine IDs and L5 under key checks and the request cap. No P2 before the B2 A1-5 rule authorizes it.
+
+## 2026-11-21 — WAVE-03 P1.1 amended checkpoint PASS
+
+**A1-1 baseline and fix:** Committed amendment 01 at `5cc589d`, the prior empty-allowlist stop packet at `ac43061`, A1-1 guard and tests at `03fddaf`, and a follow-up preserving generation-ID source in sanitized snapshots at `97fdecb`. The old-rule targeted baseline produced 6 failures (N-P1-c..g plus sorted fallback). Post-fix full scoped suite passed 41 tests; Ruff check/format and mypy (external cache) passed; independent A1-1 tester PASS.
+
+**Live P1.1:** With UV_PROJECT_ENVIRONMENT and UV_CACHE_DIR outside the repo, the amended session completed L1–L4. Request use is 32/150; key usage remained `0.252502529` before/after (`usage_delta:false`). L1: three successes. L2: two logical requests, each with two distinct successful attempts/generation IDs, first response deliberately discarded. L3: three true timeouts recorded UNKNOWN_PROVIDER_OUTCOME, no generation ID. L4: two stream cuts with generation IDs. All nine success IDs were sourced from the documented `response_header:X-Generation-Id` and remain linked to logical/attempt IDs.
+
+**Snapshot and verifier:** Sanitized fixture has 11 live free candidates, 12 allowlist snapshots, 24 event records; raw request pricing and `request_pricing_basis` are retained in the final candidate snapshot, with generation source on observations. SHA-256 matches MANIFEST.sha256. Independent full P1.1 tester PASS: 41 scoped tests, fixture/schema/manifest check, L2/L3 checks, and adversarial price guard; it read tester-team and meterproof-evidence skills. Final hygiene, validator, diff check and pinned Gitleaks scan pass. No key value, prompt or completion text was printed or committed.
+
+**A1-5 consideration:** The first two 401 auth sessions had no before/after usage readings, so their deltas remain UNDETERMINED; they cannot be presented as zero. At B2, evaluate criterion (e) against all live sessions and pause for the owner's exact decision forms unless every criterion is met with evidence paths.
+
+**Next:** Commit the populated sanitized snapshot, manifest, P1.1 receipt and status updates with explicit paths. Then proceed to P1.2 generation lookups and L5 with key usage checks and remaining cap. No P2 before the B2 A1-5 rule authorizes continuation.

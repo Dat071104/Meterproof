@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1 offline code is committed at `e2dd3cd`; follow-up commit `aad1499` preserves missing usage readings as unknown, and the post-fix offline suite passes 34 tests. The owner corrected the missing `sk-or-` prefix; `/api/v1/key` now returns 200. The live `/models` response has 11 `:free` candidates, but all have null `pricing.request`; strict zero-price policy rejects them. Cumulative request use is 5/150; no inference request ran. The zero-observation snapshot was deleted. P1.1 L1–L4, verifier, and P1.2 have not started. RISK-0014 is closed; RISK-0015 is open for missing request pricing. The earlier owner G1 decision is WITHDRAWN; no decision is currently in force. At B2, pause and request a fresh decision using the runner's exact reply forms. Provider policy remains USD 0, OpenRouter free variants only, 150-call cap (DEC-0014). Authoritative status: `docs/ops/PROJECT_STATUS.md`; P1.1 receipt: `docs/gates/G1/P1.1_receipt.md`.
+P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1 offline code is at `e2dd3cd`/`aad1499`; Amendment 01 is `5cc589d`, stop packet `ac43061`, A1-1 guard `03fddaf`, and generation-source sanitizer fix `97fdecb`. The owner corrected the missing `sk-or-` prefix; the amended live session completed L1–L4 at 32/150 with unchanged account usage and 9 documented header-sourced generation IDs. Three L3 attempts remain UNKNOWN_PROVIDER_OUTCOME. A1-1 tester and full P1.1 tester passed. The sanitized snapshot is ready for commit. RISK-0014 is closed and RISK-0015 mitigated by A1-1/live evidence. The earlier owner G1 decision is WITHDRAWN; at B2 apply A1-5 or otherwise pause with the exact forms. Provider policy remains USD 0/free-only, 150-call cap (DEC-0014). Authoritative status: `docs/ops/PROJECT_STATUS.md`.
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-P1.1 is STOPPED because none of the live free models has explicit zero request pricing. Preserve the no-paid-call guard; owner/advisor must resolve the missing pricing field or choose an authorized pivot before any new provider request. Request use is 5/150. Do not start P1.2 until P1.1 evidence and verifier pass. At B2, pause for a fresh G1 decision using the runner's exact reply forms.
+P1.1 is checkpoint-verified and ready for its snapshot/receipt commit. Next, P1.2 looks up each of the 9 documented generation IDs and runs L5 under the key checks and 150-call cap; do not infer per-attempt cost from aggregate usage. Continue through P1.4 and B1. At B2, apply A1-5 only if all criteria have evidence; otherwise pause for the exact runner forms. G2 remains unsigned.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ P1.1 is STOPPED because none of the live free models has explicit zero request p
 
 ## Last Verified Commit
 
-`aad1499 — P1.1 offline client/app and missing-usage fix; post-fix 34 tests, Ruff, mypy, validator, Gitleaks and latest pre-live hygiene pass. Key auth now passes. Live model list returned 11 free candidates, all with null request pricing; guard stopped before chat at 5/150. Account usage was unchanged before/after. Zero-observation snapshot deleted; earlier G1 decision withdrawn.`
+`97fdecb — A1-1 and generation-source sanitizer committed; 41 scoped tests, Ruff, format, mypy, validator, hygiene, Gitleaks, and full P1.1 tester pass. P1.1 live session completed at 32/150, key usage delta 0, 9 header-sourced generation IDs, 3 unknown timeouts. Snapshot/receipt commit is pending; G1 remains in progress and withdrawn until B2/A1-5.`
 
 ## Last Updated
 

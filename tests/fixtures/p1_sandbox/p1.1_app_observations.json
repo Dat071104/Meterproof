@@ -1,0 +1,2343 @@
+{
+  "live_free_model_candidates": [
+    {
+      "id": "inclusionai/ling-3.2-flash:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "baidu/ernie-5.5-flash-preview:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "liquid/lfm-3-1.7b:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "particle-ai/particle-1:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "recursive/flint-v1.0:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "origin": "SANDBOX",
+      "pricing": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "redaction_status": "SANITIZED",
+      "request_pricing_basis": "null_or_absent"
+    }
+  ],
+  "model_allowlist_snapshots": [
+    {
+      "logical_request_id": "70fd9870-9943-4647-9567-4fbc2a5ba705",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:30:38.526Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "c2f58b18-2205-407e-83a6-514955a557ae",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:30:40.372Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "bc7e5817-dadb-441a-b8c7-3b87e61e6f55",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:30:44.147Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:30:48.106Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:30:51.881Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "19aeb2f8-99a2-441f-9a61-8caf8b2e2f07",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:30:55.871Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "19aeb2f8-99a2-441f-9a61-8caf8b2e2f07",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:31:00.076Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:31:03.896Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "8f7665c0-744e-4f32-9191-73fd86cdeedd",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:31:08.962Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "0bf7934e-d7e2-4813-bfe0-7c6f07d84e49",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:31:12.920Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "8290d860-d708-4e92-a222-76bb055e94c8",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:31:16.968Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    },
+    {
+      "logical_request_id": "dd89bd95-a69e-44de-9438-eef7a23ba337",
+      "models": [
+        {
+          "id": "inclusionai/ling-3.2-flash:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "particle-ai/particle-1:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "origin": "SANDBOX",
+          "pricing": {
+            "completion": "0",
+            "prompt": "0",
+            "request": null
+          },
+          "redaction_status": "SANITIZED",
+          "request_pricing_basis": "null_or_absent"
+        }
+      ],
+      "observed_at": "2026-11-21T06:31:19.940Z",
+      "origin": "SANDBOX",
+      "redaction_status": "SANITIZED",
+      "selected_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:38.528Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "70fd9870-9943-4647-9567-4fbc2a5ba705",
+        "occurred_at": "2026-11-21T06:30:38.528Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "3d9b0009-2779-4b59-8800-5c13445be62b",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "8cb5f220-b301-40ff-bda4-50d4d92dc926",
+        "source_kind": "APP",
+        "source_receipt_id": "c1938e1d-d1b6-4f55-b794-a4d00495a298",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "completion_tokens": 16,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:30:40.077Z",
+      "send_at": "2026-11-21T06:30:38.531Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:40.078Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "70fd9870-9943-4647-9567-4fbc2a5ba705",
+        "occurred_at": "2026-11-21T06:30:40.078Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "3d9b0009-2779-4b59-8800-5c13445be62b",
+        "provider_generation_id": "gen-1795242639-CZ7ECiIMlbrr0uiadUH6",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "8c9c4471-3c0f-420c-a985-83e629965944",
+        "source_kind": "APP",
+        "source_receipt_id": "bcd2da32-9def-4541-96cb-19b82176d11c",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:40.376Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "c2f58b18-2205-407e-83a6-514955a557ae",
+        "occurred_at": "2026-11-21T06:30:40.375Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "16e058d1-ed5e-4b03-80fc-021c2129fd95",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "df83c969-5b6f-4091-80ab-2c8bc8d5ee61",
+        "source_kind": "APP",
+        "source_receipt_id": "ad193025-b7a1-4406-8172-bb901c33a10d",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "completion_tokens": 32,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:30:43.842Z",
+      "send_at": "2026-11-21T06:30:42.532Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:43.842Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "c2f58b18-2205-407e-83a6-514955a557ae",
+        "occurred_at": "2026-11-21T06:30:43.842Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "16e058d1-ed5e-4b03-80fc-021c2129fd95",
+        "provider_generation_id": "gen-1795242643-dxQSsntplML9qr7omLNZ",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "87aff16d-528a-4e30-9aa7-cbb35a53122e",
+        "source_kind": "APP",
+        "source_receipt_id": "396d83fd-688d-4c70-9e63-d9abec530f7b",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:44.150Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "bc7e5817-dadb-441a-b8c7-3b87e61e6f55",
+        "occurred_at": "2026-11-21T06:30:44.150Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "7072905b-db47-4065-b9b6-967423875255",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "c127f1bd-5b75-4fc8-8068-b8f34975b9c8",
+        "source_kind": "APP",
+        "source_receipt_id": "28153b3c-477f-4fb1-8b4f-5e4986d5a330",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "completion_tokens": 16,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:30:47.766Z",
+      "send_at": "2026-11-21T06:30:46.533Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:47.766Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "bc7e5817-dadb-441a-b8c7-3b87e61e6f55",
+        "occurred_at": "2026-11-21T06:30:47.766Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "7072905b-db47-4065-b9b6-967423875255",
+        "provider_generation_id": "gen-1795242647-ZGFOi0XCT5A7e852U9Zp",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "39033807-7343-405e-982f-6013545423c7",
+        "source_kind": "APP",
+        "source_receipt_id": "4cf5186b-38af-41b4-892a-6b5f9301ff31",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:48.110Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+        "occurred_at": "2026-11-21T06:30:48.109Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "b8a04f44-c60c-4caf-8c03-e0374899010f",
+        "source_kind": "APP",
+        "source_receipt_id": "4f293fe9-29ef-4892-aa0c-2c8da636e0eb",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "completion_tokens": 20,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:30:51.595Z",
+      "send_at": "2026-11-21T06:30:50.533Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:51.596Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+        "occurred_at": "2026-11-21T06:30:51.596Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+        "provider_generation_id": "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "6b0a087b-648d-4d33-925e-cb3acdc71de4",
+        "source_kind": "APP",
+        "source_receipt_id": "bd82711f-2205-43ac-94a9-b778af8e057d",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:51.884Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+        "occurred_at": "2026-11-21T06:30:51.884Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "e0f195e8-61cd-4f9b-b2ef-d0ee5a698548",
+        "source_kind": "APP",
+        "source_receipt_id": "2d227fa8-242d-41e1-8a62-8d2792dc0bdf",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "completion_tokens": 14,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:30:55.576Z",
+      "send_at": "2026-11-21T06:30:54.533Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:55.576Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+        "occurred_at": "2026-11-21T06:30:55.576Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+        "provider_generation_id": "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "25393072-188b-419e-848b-a0c256f8adbf",
+        "source_kind": "APP",
+        "source_receipt_id": "c340a437-25ab-4e6f-b1a0-60128911aa70",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:55.874Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "19aeb2f8-99a2-441f-9a61-8caf8b2e2f07",
+        "occurred_at": "2026-11-21T06:30:55.874Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "b7c590ef-cbeb-444b-bb4b-b42bb85ea4ed",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "ec781edb-0e76-420f-8d60-a5471d6b78e7",
+        "source_kind": "APP",
+        "source_receipt_id": "dbb6891e-b227-4c73-98c9-43613eb160d2",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "completion_tokens": 16,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:30:59.773Z",
+      "send_at": "2026-11-21T06:30:58.534Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:30:59.773Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "19aeb2f8-99a2-441f-9a61-8caf8b2e2f07",
+        "occurred_at": "2026-11-21T06:30:59.773Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "b7c590ef-cbeb-444b-bb4b-b42bb85ea4ed",
+        "provider_generation_id": "gen-1795242659-gremjREslQ9iTTgPRUe7",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "e71f241e-4a72-44a8-b55c-60fcbd925d5c",
+        "source_kind": "APP",
+        "source_receipt_id": "6c3d0314-38e9-4d47-bb03-c7aedafa803c",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:00.079Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "19aeb2f8-99a2-441f-9a61-8caf8b2e2f07",
+        "occurred_at": "2026-11-21T06:31:00.079Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "addc5ad0-e1da-4e19-9de1-88c927ef3396",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "ded3c318-4813-492f-861d-87cdcf41be36",
+        "source_kind": "APP",
+        "source_receipt_id": "35960c0f-5f3b-471c-a89f-72f7a545ad8f",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "completion_tokens": 14,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "prompt_tokens": 23,
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:31:03.554Z",
+      "send_at": "2026-11-21T06:31:02.536Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:03.554Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "19aeb2f8-99a2-441f-9a61-8caf8b2e2f07",
+        "occurred_at": "2026-11-21T06:31:03.554Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "addc5ad0-e1da-4e19-9de1-88c927ef3396",
+        "provider_generation_id": "gen-1795242663-4C4k3ImpGuTz4KAWCRqr",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "3dfcba8d-c315-43c8-b96f-9417a625210b",
+        "source_kind": "APP",
+        "source_receipt_id": "4240696a-714f-4716-ae68-b5d1d9dd667d",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "5c9831fef8a8c83eb0295bbe3b93094cfdc53fed45cc6a06b0443b2f4b20dd6f",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:03.899Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+        "occurred_at": "2026-11-21T06:31:03.899Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "dab592cf-8ac7-4d8f-8a9b-e44066493815",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "79b9fa1a-7a52-4d37-a9d9-2e592ffafd3f",
+        "source_kind": "APP",
+        "source_receipt_id": "e75fef82-786f-40de-85b3-aba1e5d80b62",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+      "prompt_sha256": "5c9831fef8a8c83eb0295bbe3b93094cfdc53fed45cc6a06b0443b2f4b20dd6f",
+      "redaction_status": "SANITIZED",
+      "send_at": "2026-11-21T06:31:06.536Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:08.643Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+        "occurred_at": "2026-11-21T06:31:08.643Z",
+        "origin": "SANDBOX",
+        "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "dab592cf-8ac7-4d8f-8a9b-e44066493815",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "51496ef1-b7f3-46ae-ab99-a48bbcd8548d",
+        "source_kind": "APP",
+        "source_receipt_id": "36580457-b99a-45ab-a2fe-147743486b01",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "5c9831fef8a8c83eb0295bbe3b93094cfdc53fed45cc6a06b0443b2f4b20dd6f",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:08.965Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "8f7665c0-744e-4f32-9191-73fd86cdeedd",
+        "occurred_at": "2026-11-21T06:31:08.965Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "d342c8b9-c5d2-419a-93eb-a278ba0479a3",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "a7ab9378-42f1-43d3-8a11-867d40fdce07",
+        "source_kind": "APP",
+        "source_receipt_id": "5dbb7c58-a51c-4875-9fc2-d8187723ae8e",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+      "prompt_sha256": "5c9831fef8a8c83eb0295bbe3b93094cfdc53fed45cc6a06b0443b2f4b20dd6f",
+      "redaction_status": "SANITIZED",
+      "send_at": "2026-11-21T06:31:10.536Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:12.629Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "8f7665c0-744e-4f32-9191-73fd86cdeedd",
+        "occurred_at": "2026-11-21T06:31:12.629Z",
+        "origin": "SANDBOX",
+        "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "d342c8b9-c5d2-419a-93eb-a278ba0479a3",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "42ab9f49-9615-498c-8d66-6f10f45a45ee",
+        "source_kind": "APP",
+        "source_receipt_id": "02b582ca-57ff-442a-864c-83296fc8bc3b",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "5c9831fef8a8c83eb0295bbe3b93094cfdc53fed45cc6a06b0443b2f4b20dd6f",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:12.923Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "0bf7934e-d7e2-4813-bfe0-7c6f07d84e49",
+        "occurred_at": "2026-11-21T06:31:12.923Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "5466de71-9bde-4a3b-9d7f-1e2faf31ed95",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "40f28df9-a5da-467a-9f6c-4784bc6aa38b",
+        "source_kind": "APP",
+        "source_receipt_id": "e587906d-2484-4ba7-a36e-60dd316efef4",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+      "prompt_sha256": "5c9831fef8a8c83eb0295bbe3b93094cfdc53fed45cc6a06b0443b2f4b20dd6f",
+      "redaction_status": "SANITIZED",
+      "send_at": "2026-11-21T06:31:14.537Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:16.634Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "0bf7934e-d7e2-4813-bfe0-7c6f07d84e49",
+        "occurred_at": "2026-11-21T06:31:16.634Z",
+        "origin": "SANDBOX",
+        "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "5466de71-9bde-4a3b-9d7f-1e2faf31ed95",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "6e7df926-7cea-47fe-b387-ff741ed70af0",
+        "source_kind": "APP",
+        "source_receipt_id": "aa9f91fd-cd35-402f-affe-674df79e3ee5",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:16.972Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "8290d860-d708-4e92-a222-76bb055e94c8",
+        "occurred_at": "2026-11-21T06:31:16.972Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "10dc5abb-f67d-4461-ad51-4946f07f060d",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "95b99aef-78bf-4322-9525-ff9991deca3a",
+        "source_kind": "APP",
+        "source_receipt_id": "bf095b24-4fcd-42d7-aa64-9fffbf7ffd8c",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:31:19.625Z",
+      "send_at": "2026-11-21T06:31:18.537Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:19.625Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "8290d860-d708-4e92-a222-76bb055e94c8",
+        "occurred_at": "2026-11-21T06:31:19.625Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "10dc5abb-f67d-4461-ad51-4946f07f060d",
+        "provider_generation_id": "gen-1795242679-2UZZzu99XjFWVbKuHqL4",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "d9fe3e4c-7450-4a99-a936-c8f0a8251514",
+        "source_kind": "APP",
+        "source_receipt_id": "333dec08-8124-4750-bfdc-0d7537f4dc35",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "redaction_status": "SANITIZED",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:19.942Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "dd89bd95-a69e-44de-9438-eef7a23ba337",
+        "occurred_at": "2026-11-21T06:31:19.942Z",
+        "origin": "SANDBOX",
+        "outcome": "REQUEST_INTENT",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "ba652b06-bd4d-490c-9404-763ec7466f03",
+        "provider_generation_id": null,
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "d36639ef-f769-4c9e-bd85-b7f37711add7",
+        "source_kind": "APP",
+        "source_receipt_id": "94280c9b-f90e-40c7-a8c7-96038d1cc459",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    },
+    {
+      "completion_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "provider_generation_id_source": "response_header:X-Generation-Id",
+      "redaction_status": "SANITIZED",
+      "response_observed_at": "2026-11-21T06:31:24.409Z",
+      "send_at": "2026-11-21T06:31:22.537Z",
+      "source_receipt": {
+        "first_observed_at": "2026-11-21T06:31:24.410Z",
+        "known_provider_cost_usd": null,
+        "logical_request_id": "dd89bd95-a69e-44de-9438-eef7a23ba337",
+        "occurred_at": "2026-11-21T06:31:24.409Z",
+        "origin": "SANDBOX",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "provider_amount_evidence_id": null,
+        "provider_attempt_id": "ba652b06-bd4d-490c-9404-763ec7466f03",
+        "provider_generation_id": "gen-1795242684-zg24SP0jEGRjfkxOkbEv",
+        "redaction_status": "SANITIZED",
+        "schema_version": "1",
+        "source_event_id": "d7fecd5b-1d7e-4793-b2da-f7b3f1a70bf6",
+        "source_kind": "APP",
+        "source_receipt_id": "90cd30a5-3040-429e-9c8f-e23990cec226",
+        "tenant_id": "meterproof-spike-sandbox"
+      }
+    }
+  ],
+  "origin": "SANDBOX",
+  "redaction_status": "SANITIZED",
+  "schema": "meterproof.p1_sandbox_app_observations.v1"
+}
