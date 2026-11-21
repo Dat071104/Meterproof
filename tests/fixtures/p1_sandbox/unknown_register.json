@@ -1,0 +1,55 @@
+{
+  "origin": "SANDBOX",
+  "redaction_status": "SANITIZED",
+  "schema": "meterproof.p1.unknown-register.v1",
+  "unresolved_items": [
+    {
+      "case_id": "L3",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+      "origin": "SANDBOX",
+      "provider_attempt_id": "dab592cf-8ac7-4d8f-8a9b-e44066493815",
+      "provider_generation_id": null,
+      "reason_code": "timeout_without_documented_generation_id",
+      "redaction_status": "SANITIZED",
+      "resolution": "UNDETERMINED",
+      "source_outcome": "UNKNOWN_PROVIDER_OUTCOME"
+    },
+    {
+      "case_id": "L3",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "8f7665c0-744e-4f32-9191-73fd86cdeedd",
+      "origin": "SANDBOX",
+      "provider_attempt_id": "d342c8b9-c5d2-419a-93eb-a278ba0479a3",
+      "provider_generation_id": null,
+      "reason_code": "timeout_without_documented_generation_id",
+      "redaction_status": "SANITIZED",
+      "resolution": "UNDETERMINED",
+      "source_outcome": "UNKNOWN_PROVIDER_OUTCOME"
+    },
+    {
+      "case_id": "L3",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "0bf7934e-d7e2-4813-bfe0-7c6f07d84e49",
+      "origin": "SANDBOX",
+      "provider_attempt_id": "5466de71-9bde-4a3b-9d7f-1e2faf31ed95",
+      "provider_generation_id": null,
+      "reason_code": "timeout_without_documented_generation_id",
+      "redaction_status": "SANITIZED",
+      "resolution": "UNDETERMINED",
+      "source_outcome": "UNKNOWN_PROVIDER_OUTCOME"
+    },
+    {
+      "case_id": "L5",
+      "known_provider_cost_usd": null,
+      "logical_request_id": null,
+      "origin": "SANDBOX",
+      "provider_attempt_id": null,
+      "provider_generation_id": "gen-0000000000-meterproof-l5-20261121",
+      "reason_code": "metadata_not_found_after_four_tries",
+      "redaction_status": "SANITIZED",
+      "resolution": "UNDETERMINED",
+      "source_outcome": "PROVIDER_METADATA_NOT_FOUND"
+    }
+  ]
+}

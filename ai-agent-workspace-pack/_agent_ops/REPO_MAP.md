@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`03fddaf`
+`7998826`
 
 ## Indexed Source Fingerprint
 
-`sha256:26:616cf56f29377c38232ce70f6fd7f52ccae3d4c1d93d481348a470cfd3d8fd2d`
+`sha256:31:0af265a50f9b27e2fdc72bb2c01ef8a07391317220f558c937ba715cb02c9190`
 
 ## Snapshot
 
 - Branch: `p1/wave-03-p1.1-g1`
 - Generated: `2026-11-21`
-- Code files indexed: 26
+- Code files indexed: 31
 - Stack: Python
 
 ## Modules
@@ -28,9 +28,9 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 11 | 9 | `services/spike_app/app.py`, `services/spike_app/server.py` |
+| `services` | 13 | 12 | `services/spike_app/app.py`, `services/spike_app/server.py` |
 | `tools` | 3 | 1 | - |
-| `tests` | 10 | 0 | - |
+| `tests` | 13 | 0 | - |
 | `infra` | 2 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -39,14 +39,16 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `services/spike_app/client_support.py` | 8 | 0 |
-| `services/spike_app/openrouter_client.py` | 7 | 5 |
+| `services/spike_app/client_support.py` | 10 | 0 |
+| `services/spike_app/openrouter_client.py` | 8 | 5 |
 | `services/spike_app/app.py` | 4 | 2 |
 | `services/spike_app/evidence_ledger.py` | 2 | 1 |
 | `services/spike_app/http_transport.py` | 2 | 1 |
+| `services/spike_app/provider_evidence.py` | 2 | 0 |
 | `tests/integration/stub_openrouter.py` | 2 | 0 |
 | `services/spike_app/client_config.py` | 1 | 1 |
 | `services/spike_app/key_usage.py` | 1 | 2 |
+| `services/spike_app/live_lookup.py` | 1 | 3 |
 | `services/spike_app/live_run.py` | 1 | 4 |
 | `services/spike_app/server.py` | 1 | 2 |
 | `services/spike_app/streaming.py` | 1 | 1 |
@@ -54,14 +56,14 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-200 symbols, 394 edges (exact 119, heuristic 250, ambiguous 25, weak 0).
+238 symbols, 452 edges (exact 139, heuristic 281, ambiguous 32, weak 0).
 
 ### Most-called symbols
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
-| `utc_timestamp` | 16 | `services/spike_app/client_support.py:33` |
+| `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
@@ -70,8 +72,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
 | `KeyUsageReader.read` | 8 | `services/spike_app/key_usage.py:21` |
 | `OpenRouterClient.select_fallback_models` | 8 | `services/spike_app/openrouter_client.py:191` |
+| `ClientSettings.from_env_file` | 7 | `services/spike_app/client_config.py:31` |
 | `ProviderResponseError` | 7 | `services/spike_app/client_support.py:109` |
-| `load_json` | 7 | `tests/contracts/test_contract_schemas.py:13` |
 
 Query it instead of grepping:
 
@@ -94,11 +96,12 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
+| `services/spike_app/live_lookup.py` | 529 |
 | `tests/unit/test_openrouter_client.py` | 435 |
 
 ## Isolated Files
 
-9 file(s) have no resolved local imports in either direction.
+10 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
