@@ -1014,3 +1014,7 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 **Verification:** Root suite and tester suite both passed 72 tests. The reviewer independently checked all fixture hashes, receipt schemas, links, expected facts, F1/F2 uncertainty, F3 synthetic invoice outcomes, and DEC-0008. One-byte manifest and required-field controls were rejected. Ruff, format, mypy, validator, hygiene, diff check, claims audit (8 qualified/restricted/historical lines), and pinned Gitleaks (2.37 MB, no leaks) passed. No provider calls, paid services, Docker lab, SQL reducer, or oracle implementation was used.
 
 **Resume:** P1.3 source/fixture commit precedes all P1.4 implementation. P1.3 receipt/status docs checkpoint f572475 is committed. Next load W3-D9–D12, run the oracle writer first, then the isolated SQL writer. At B2, A1-5(e) remains unevidenced because the first two 401 sessions had no key readings; pause unless owner evidence resolves all criteria.
+
+## 2026-11-21 — P1 milestone-card correction
+
+A post-checkpoint review found that a broad receipt-line edit had accidentally checked the P1.4 and P1.5 evidence-receipt placeholders. Commit a6f28ce restored both to unchecked before P1.4 started. No P1.4/P1.5 implementation or evidence is claimed.

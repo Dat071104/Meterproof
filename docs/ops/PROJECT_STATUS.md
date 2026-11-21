@@ -1,4 +1,4 @@
-# METERPROOF project status (project-specific; pack still owns generic handoff)
+ METERPROOF project status (project-specific; pack still owns generic handoff)
 
 - **Contract revision:** v3.4 Architecture & Milestone Overlay
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
@@ -47,6 +47,8 @@
 - 2026-11-21 — P1.2 live session completed with `P1_2_LOOKUPS_COMPLETE`, exit 0. All 9 documented P1.1 generation IDs returned metadata on the first GET; each had numeric `total_cost` 0 and a schema-valid PROVIDER receipt. L5 returned HTTP 404 on all 4 bounded tries; three L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME with no cost assigned. Key usage was 0.252502529 before/after; no usage fields changed. Request use reconciled from 32 to 47/150 (15 P1.2 dispatches: 13 generation lookups and 2 key checks). Root offline suite: 65 passed; Ruff check/format and mypy passed. P1.2 source and sanitized artifacts are committed as 288e134 after tester PASS; the P1.2 receipt/status records document source commit 288e134. No non-zero provider cost evidence was observed. At B2, the earlier two 401 sessions still have null readings, so A1-5(e) remains unevidenced.
 
 - 2026-11-21 — P1.3 fixtures, expected JSON, manifest, contract test, and REPO_MAP are committed at abf988f after tester PASS. F1-S uses two linked provider-stated zero-cost L2 attempts for one logical request; F2-S retains one L3 timeout without generation ID; F3 references the unchanged SYNTHETIC P0.2 invoice fixture. Root verification passed 72 scoped tests, Ruff, mypy, validator, hygiene, claims audit, and pinned Gitleaks; no SQL/oracle implementation was added. Receipt/status docs committed in checkpoint f572475.
+
+- 2026-11-21 — Post-P1.3 card review found that P1.4/P1.5 evidence-receipt placeholders had been ticked accidentally. Commit a6f28ce restored both to unchecked before P1.4 started; no P1.4/P1.5 implementation or evidence is claimed.
 
 
 - 2026-11-19 — advisor bootstrap (above). No implementation code exists. No gate evidence exists.
