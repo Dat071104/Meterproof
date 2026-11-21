@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p1/wave-03-p1.1-g1; based on main at 26bb764; advisor order commit d724a60; Step 0 closeout commit d3e22e0; P1.1 code/evidence commits e2dd3cd, aad1499, 03fddaf, 97fdecb, cdd8d9e; P1.2 source/artifacts commit 288e134. Receipt and status records document source commit 288e134.
+- Branch: p1/wave-03-p1.1-g1; based on main at 26bb764; advisor order commit d724a60; Step 0 closeout commit d3e22e0; P1.1 code/evidence commits e2dd3cd, aad1499, 03fddaf, 97fdecb, cdd8d9e; P1.2 source/artifacts commit 288e134; docs receipt/status checkpoint commit 479e053.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Commit the P1.2 receipt and status records with explicit paths. Then proceed to P1.3 fixtures and P1.4 independent reducers. At B2, do not apply the A1-5 pre-decision unless every criterion has evidence; the two earlier 401 sessions had no key readings, so A1-5(e) remains unevidenced. Pause with the runner's exact four forms if that remains unresolved.
+Load the P1.3 authority and build the three-source fixture set. Then proceed to P1.4 and B1. At B2, pause unless owner evidence resolves every A1-5 criterion; A1-5(e) remains unevidenced because the first two 401 sessions had no readings. At B2, do not apply the A1-5 pre-decision unless every criterion has evidence; the two earlier 401 sessions had no key readings, so A1-5(e) remains unevidenced. Pause with the runner's exact four forms if that remains unresolved.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Commit the P1.2 receipt and status records with explicit paths. Then proceed to 
 
 ## Last Verified Commit
 
-288e134 — P1.2 source, tests, sanitized artifacts, manifest, and REPO_MAP committed after tester PASS. The receipt/status docs record source commit 288e134. P1.2 root worktree passed 65 scoped tests, Ruff, format, and mypy; live request use is 47/150, account usage is unchanged, and nine provider generation costs are exactly zero. Independent tester verification PASS; receipt/status records refer to source commit 288e134.
+479e053 — P1.2 receipt and status checkpoint committed after tester PASS; source, tests, sanitized artifacts, manifest, and REPO_MAP are in 288e134. P1.2 root worktree passed 65 scoped tests, Ruff, format, and mypy; live request use is 47/150, account usage is unchanged, and nine provider generation costs are exactly zero. Independent tester verification PASS; receipt/status records refer to source commit 288e134.
 
 ## Last Updated
 
