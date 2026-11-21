@@ -102,6 +102,7 @@ def sanitize_app_ledger(app_ledger: Path) -> dict[str, Any]:
         }
         for field in (
             "completion_sha256",
+            "provider_generation_id_source",
             "model",
             "prompt_tokens",
             "completion_tokens",

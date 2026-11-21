@@ -108,6 +108,10 @@ def test_sanitized_snapshot_keeps_only_allowed_fields_and_writes_manifest() -> N
     assert snapshot["observations"][0]["completion_sha256"] == "b" * 64
     assert snapshot["observations"][0]["source_receipt"]["provider_generation_id"] == "gen-1"
     assert (
+        snapshot["observations"][0]["provider_generation_id_source"]
+        == "response_header:X-Generation-Id"
+    )
+    assert (
         snapshot["model_allowlist_snapshots"][0]["models"][0]["request_pricing_basis"]
         == "explicit_zero"
     )
