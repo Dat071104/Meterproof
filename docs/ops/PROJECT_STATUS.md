@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1.1 is checkpoint-verified after Amendment 01; P1.2 checkpoint verified by the independent tester; P1.3 fixture checkpoint verified by root and tester; P1.3 receipt/status commit pending; P1.4–P1.5 remain)
+- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1.1 is checkpoint-verified after Amendment 01; P1.2 checkpoint verified by the independent tester; P1.3 fixture checkpoint and receipt/status are committed; P1.4–P1.5 remain)
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -46,7 +46,7 @@
 
 - 2026-11-21 — P1.2 live session completed with `P1_2_LOOKUPS_COMPLETE`, exit 0. All 9 documented P1.1 generation IDs returned metadata on the first GET; each had numeric `total_cost` 0 and a schema-valid PROVIDER receipt. L5 returned HTTP 404 on all 4 bounded tries; three L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME with no cost assigned. Key usage was 0.252502529 before/after; no usage fields changed. Request use reconciled from 32 to 47/150 (15 P1.2 dispatches: 13 generation lookups and 2 key checks). Root offline suite: 65 passed; Ruff check/format and mypy passed. P1.2 source and sanitized artifacts are committed as 288e134 after tester PASS; the P1.2 receipt/status records document source commit 288e134. No non-zero provider cost evidence was observed. At B2, the earlier two 401 sessions still have null readings, so A1-5(e) remains unevidenced.
 
-- 2026-11-21 — P1.3 fixtures, expected JSON, manifest, contract test, and REPO_MAP are committed at abf988f after tester PASS. F1-S uses two linked provider-stated zero-cost L2 attempts for one logical request; F2-S retains one L3 timeout without generation ID; F3 references the unchanged SYNTHETIC P0.2 invoice fixture. Root verification passed 72 scoped tests, Ruff, mypy, validator, hygiene, claims audit, and pinned Gitleaks; no SQL/oracle implementation was added. Receipt/status docs are the remaining P1.3 docs commit.
+- 2026-11-21 — P1.3 fixtures, expected JSON, manifest, contract test, and REPO_MAP are committed at abf988f after tester PASS. F1-S uses two linked provider-stated zero-cost L2 attempts for one logical request; F2-S retains one L3 timeout without generation ID; F3 references the unchanged SYNTHETIC P0.2 invoice fixture. Root verification passed 72 scoped tests, Ruff, mypy, validator, hygiene, claims audit, and pinned Gitleaks; no SQL/oracle implementation was added. Receipt/status docs committed in checkpoint f572475.
 
 
 - 2026-11-19 — advisor bootstrap (above). No implementation code exists. No gate evidence exists.
@@ -60,13 +60,13 @@
 
 ## RESUME_POINT
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** p1/wave-03-p1.1-g1, based on main at 26bb764; P1.2 source/artifact 288e134, receipt/status 479e053, resume 52ba1b8; P1.3 fixture/test/manifest/REPO_MAP commit abf988f. P1.3 tester PASS, claims audit and Gitleaks pass; receipt/status docs follow-up is pending. No SQL/oracle implementation exists.
+- **Current branch / state:** p1/wave-03-p1.1-g1, based on main at 26bb764; P1.2 source/artifact 288e134, receipt/status 479e053, resume 52ba1b8; P1.3 fixture/test/manifest/REPO_MAP commit abf988f. P1.3 tester PASS, claims audit and Gitleaks pass; receipt/status checkpoint is f572475. No SQL/oracle implementation exists.
 - **Owner G1 decision:** the owner's earlier `CONDITIONAL_GO` is WITHDRAWN. No decision is currently in force; at B2 pause and request one of the exact forms in `docs/ops/prompts/WAVE-03-04_RUN_TO_G2_CODEX.md`.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** commit the P1.3 receipt, P1 card, PROJECT_STATUS, and tracked _agent_ops records with explicit paths and source commit abf988f. Then load W3-D9–D12 and begin P1.4. At B2, A1-5(e) remains unevidenced because the two earlier 401 sessions had no readings; unless owner evidence resolves every criterion, pause and request one of the exact four forms.
+- **Next exact step:** load W3-D9–D12, prepare the Oracle writer capsule, and begin P1.4. Keep Writer B before Writer A, with no P1.4 code before P1.3 source commit abf988f. At B2, A1-5(e) remains unevidenced because the two earlier 401 sessions had no readings; unless owner evidence resolves every criterion, pause and request one of the exact four forms.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.

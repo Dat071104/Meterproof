@@ -72,7 +72,7 @@ Load P1.4 W3-D9–D12 and its Tier-1 skills. Run Writer B (oracle) first without
 
 ## Last Verified Commit
 
-abf988f — P1.3 fixtures, expected tables, manifest, contract tests, and REPO_MAP committed after tester PASS; P0.2 F3 unchanged and no P1.4 reducer existed at the checkpoint. P1.2 root worktree passed 65 scoped tests, Ruff, format, and mypy; live request use is 47/150, account usage is unchanged, and nine provider generation costs are exactly zero. Independent tester verification PASS; receipt/status records refer to source commit 288e134.
+f572475 — P1.3 receipt/status checkpoint after source fixture commit abf988f. Root and tester suites passed 72 tests; P1.3 manifest, expected facts, and synthetic F3 scope were checked. No SQL/oracle implementation was present at this checkpoint.
 
 ## Last Updated
 
