@@ -998,3 +998,19 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 **Verification:** Root ran 65 scoped tests, Ruff check/format, mypy with external cache, and pre-live hygiene (exit 0). The aggregate-inference mutation made N-P1-c fail with 9.99 instead of total_cost 0; after restoration it passed. WAVE-01 §2.7 claims scan exited 0 with 12 qualified requirement, limitation, and historical/process lines; the temporary out-of-repo negative control matched and was removed. Independent tester PASS; final Gitleaks/hygiene pass; source/evidence commit 288e134 is complete; the receipt/status docs document source commit 288e134.
 
 **Limitations / next:** No non-zero provider cost evidence was observed; three L3 timeouts remain unresolved; L5 has no provider receipt. The first two 401 sessions lack key readings, so A1-5(e) remains unevidenced. P1.2 source/evidence commit 288e134 and docs checkpoint 479e053 are complete. Next, load the P1.3 authority and proceed.
+
+## 2026-11-21 — WAVE-03 P1.3 fixtures (tester pending)
+
+**Fixture set:** P1.3 F1-S and F2-S are SANDBOX cuts derived from the P1.1 app snapshot and P1.2 provider/unknown snapshots. F1-S contains two linked provider-stated zero-cost L2 attempts for one logical request. F2-S contains one L3 timeout with no generation ID and stays UNDETERMINED. F3 reuses the unchanged P0.2 SYNTHETIC invoice fixture for duplicate, late, and wrong amount cases. Hand-derived expected JSON, p1.3_manifest.json, and P1.3_MANIFEST.sha256 pin every input and expected output; manifest JSON SHA-256 is 2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20.
+
+**Verification:** Seven P1.3 contract tests passed, including v1 source-receipt validation, one-byte manifest mutation rejection, required-field schema rejection, F1-S/F2-S truth rules, and F3 invoice edge cases. The full scoped suite passed 72; Ruff check/format, mypy, overlay validator, hygiene, and git diff check passed. The configured claims scan exited 0 with eight qualified/risk/historical hits; its external negative control matched and was removed. Pinned Gitleaks exited 0 with no leaks, ~2.37 MB scanned. The independent tester is pending.
+
+**Boundary and next:** No SQL reducer or oracle implementation exists; the pre-existing independent_oracle/ARCHITECTURE_BOUNDARY.md is documentation and unchanged. The P1.3 fixture commit must remain before any P1.4 SQL/oracle implementation. After the independent tester PASS, commit the fixtures/expected/manifest/test and receipt/status, then begin P1.4.
+
+## 2026-11-21 — WAVE-03 P1.3 fixture checkpoint (tester PASS)
+
+**Fixtures:** P1.3 source/test commit abf988f contains F1-S, F2-S, the P0.2 F3 input reference, hand-derived expected JSON, P1.3 manifest/checksum, contract tests, and refreshed REPO_MAP. F1-S is one L2 logical request with two distinct provider generations, each provider-stated total_cost 0. F2-S keeps one true L3 timeout unresolved. F3 remains SYNTHETIC and covers duplicate, late, and wrong invoice lines. The P0.2 F3 input file was unchanged.
+
+**Verification:** Root suite and tester suite both passed 72 tests. The reviewer independently checked all fixture hashes, receipt schemas, links, expected facts, F1/F2 uncertainty, F3 synthetic invoice outcomes, and DEC-0008. One-byte manifest and required-field controls were rejected. Ruff, format, mypy, validator, hygiene, diff check, claims audit (8 qualified/restricted/historical lines), and pinned Gitleaks (2.37 MB, no leaks) passed. No provider calls, paid services, Docker lab, SQL reducer, or oracle implementation was used.
+
+**Resume:** P1.3 source/fixture commit precedes all P1.4 implementation. P1.3 receipt/status docs are the final docs-only checkpoint. Then load W3-D9–D12, run the oracle writer first, then the isolated SQL writer. At B2, A1-5(e) remains unevidenced because the first two 401 sessions had no key readings; pause unless owner evidence resolves all criteria.
