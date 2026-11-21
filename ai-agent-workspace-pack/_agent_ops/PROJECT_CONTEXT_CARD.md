@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1's standalone client/app, stub, artifacts and 19 offline tests pass; its code commit and live L1–L4 session remain. The owner's G1 decision is `CONDITIONAL_GO` with non-zero provider-cost evidence (paid run or owner export) required before P3; the condition does not block P2. Provider policy is USD 0, OpenRouter free variants only, 150-call cap (DEC-0014); no live calls have run in this wave. Amendment 01 leaves artifacts `NOT_PINNED` and defers the object-store choice to P3; dbt-core 1.11.17, dbt-postgres 1.11.0 and mypy 1.19.1 resolve in one lock, and gitleaks uses the pinned maintainer Docker Hub image. A1-6 clears the advisor-reviewed PACK_MANIFEST SHA-256 false positive with an exact path-and-shape allowlist; configured history/working-tree scans pass and both negative controls detect their expected findings. Step 1.7 full profile passed with ~2.20 GiB across five Meterproof containers; in-container Java 17.0.21 verified. The first Step 1.13 clone failed hygiene on tracked `.env.example`; owner DEC-0012 authorized an exact-path exception and its tests pass. The fresh offline clone at `aff1b2f` passes the complete runbook and Checkpoint 1. No production implementation exists; P1.1 is a local technical spike. Authoritative status: `docs/ops/PROJECT_STATUS.md`.
+P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1 offline code is committed at `e2dd3cd`; follow-up commit `aad1499` preserves missing usage readings as unknown, and the post-fix offline suite passes 34 tests. The owner corrected the missing `sk-or-` prefix; `/api/v1/key` now returns 200. The live `/models` response has 11 `:free` candidates, but all have null `pricing.request`; strict zero-price policy rejects them. Cumulative request use is 5/150; no inference request ran. The zero-observation snapshot was deleted. P1.1 L1–L4, verifier, and P1.2 have not started. RISK-0014 is closed; RISK-0015 is open for missing request pricing. The earlier owner G1 decision is WITHDRAWN; no decision is currently in force. At B2, pause and request a fresh decision using the runner's exact reply forms. Provider policy remains USD 0, OpenRouter free variants only, 150-call cap (DEC-0014). Authoritative status: `docs/ops/PROJECT_STATUS.md`; P1.1 receipt: `docs/gates/G1/P1.1_receipt.md`.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; advisor order commit `d724a60`; Step 0 closeout commit `d3e22e0`.
+- Branch: `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; advisor order commit `d724a60`; Step 0 closeout commit `d3e22e0`; P1.1 code commit `e2dd3cd`; usage-reporting fix `aad1499`.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Commit the tested P1.1 client/app and policy artifacts with the repo-map refresh, then run L1–L4 under the owner-approved USD 0/free-only guards.
+P1.1 is STOPPED because none of the live free models has explicit zero request pricing. Preserve the no-paid-call guard; owner/advisor must resolve the missing pricing field or choose an authorized pivot before any new provider request. Request use is 5/150. Do not start P1.2 until P1.1 evidence and verifier pass. At B2, pause for a fresh G1 decision using the runner's exact reply forms.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Commit the tested P1.1 client/app and policy artifacts with the repo-map refresh
 
 ## Last Verified Commit
 
-`d3e22e0 — WAVE-03 Step 0 closeout committed after validator, hygiene, 14 contract/unit tests, diff check, claims audit, pinned working-tree gitleaks and independent verifier all passed.`
+`aad1499 — P1.1 offline client/app and missing-usage fix; post-fix 34 tests, Ruff, mypy, validator, Gitleaks and latest pre-live hygiene pass. Key auth now passes. Live model list returned 11 free candidates, all with null request pricing; guard stopped before chat at 5/150. Account usage was unchanged before/after. Zero-observation snapshot deleted; earlier G1 decision withdrawn.`
 
 ## Last Updated
 

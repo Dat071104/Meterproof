@@ -174,3 +174,19 @@ The initial redacted JSON capture did not expose the report fields. A final meta
 The advisor reviewed the Gitleaks history hit as a false positive: the 64-lowercase-hex value for `harness/TOKEN_RISK_MATRIX.md` is that file's SHA-256. Added the exact A1-6 `.gitleaks.toml` (default rules plus one AND allowlist for the exact PACK_MANIFEST path and 64-lowercase-hex secret shape); no manifest edit, history rewrite, fingerprint ignore or rule disable.
 
 Reproduced with the pinned image: configured full-history scan exit 0/no leaks; configured working-tree scan exit 0/no leaks; temporary Git negative control exit 1 with exactly two expected findings—non-hex token under the manifest path (`github-pat`) and the same digest under `api_token` in `other.json` (`generic-api-key`). The digest matched the source file SHA-256. The temporary repo was deleted. Step 1.6 passes; resume at Step 1.7.
+
+## 2026-11-20 — WAVE-02 P0.4 full profile footprint and Java 17 check (Codex)
+
+The single `full` Compose profile (postgres, Kafka, Connect, Flink JM/TM; no object store) became healthy and passed the combined db/cdc/stream smoke. `docker stats --no-stream` summed to 2,365,555,999 bytes (~2.20 GiB) across the five Meterproof containers from rounded displayed values; unrelated `dataforge-postgres` (31.25 MiB) was excluded. Docker Desktop allocation is 8,171,610,112 bytes (~7.61 GiB). `docker system df` was unchanged before/after teardown. `down -v --remove-orphans` exited 0; project container/volume counts are 0. The pinned Maven/Temurin image's `java -version` reports 17.0.21; the host JDK was not used.
+
+Next: finalize the runbook/receipt and local CI command ledger, read the tester-team skill, then commit the P0.4 artifacts and perform the no-hardlinks offline clean checkout.
+
+## 2026-11-20 — WAVE-02 Step 1.13 clean-checkout hygiene STOP (Codex)
+
+Created a fresh `--no-hardlinks` clone of branch `p0/wave-02-p0.4-g0` at `d5b2a1eed3de1865f0f832bc5abbe4038e4c6e64`, confirmed its Git status clean, and ran the DEV_BOOTSTRAP offline sequence with a fresh external venv and the existing external uv cache. Offline `uv sync` exited 0; Python 3.13.2, Ruff check/format, mypy, 12 contract/unit tests and the validator passed. The documented hygiene command exited 1 because the committed required `infra/compose/.env.example` matches the pack checker’s forbidden tracked `.env.*` pattern. The checker path is out of scope under the current order. The runbook sequence stopped there; ADR scoring, Compose config and db/migration smoke were not run in this clone. The clone and its unique venv were removed; no Meterproof containers/volumes were created.
+
+P0.4 Checkpoint 1 is not passed. Await an amendment to allow a narrow exact-path checker exception or revise the required placeholder rule; then repeat Step 1.13 before Step 2.
+
+## 2026-11-20 — WAVE-02 Step 1.13 clean offline checkout passes (Codex)
+
+After the owner-authorized DEC-0012 exact-path exception for `infra/compose/.env.example`, created a fresh no-hardlinks clone of `p0/wave-02-p0.4-g0` at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`. Followed `DEV_BOOTSTRAP.md` offline: locked sync exit 0, Python 3.13.2, Ruff check/format, mypy, 14 contract/unit tests, validator, hygiene, ADR score checks, Compose config for all four profiles, and db migration smoke (2 passed) all exit 0. Teardown exited 0; no project containers or volumes remained; clone Git status was clean. Removed the clone and its unique external venv. Checkpoint 1 passes; continue to Step 2.

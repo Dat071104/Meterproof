@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1 spike work is starting)
+- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1.1 is BLOCKED at the empty free-only model allowlist; see `docs/gates/G1/P1.1_receipt.md`)
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -12,7 +12,7 @@
 - **Approved provider/cloud budget:** USD 0; OpenRouter free variants only; 150-call cap (DEC-0014); no cloud spend
 - **Approved Git actions for agents:** Codex may commit locally on its work-order branch only; push/merge are owner actions
 - **Core tests T01–T12:** all `NOT_RUN`
-- **Known external evidence:** none
+- **Known external evidence:** three sanitized P1.1 run summaries and request ledger outside the repository; key/model endpoints passed in the third run, but no inference evidence exists.
 
 ## Setup log (advisor bootstrap, 2026-11-19 — verified by P0.1, `docs/gates/G0/P0.1_receipt.md`)
 1. Cloned the empty GitHub repository; root commit with `README.md`, `.gitignore`, `.gitattributes` (LF normalization for Docker/shell).
@@ -30,6 +30,14 @@
 ## Recent session log
 - 2026-11-21 — Codex started WAVE-03 on `p1/wave-03-p1.1-g1` from owner-signed `main` @ `26bb764`. Commit A `d724a60` contains the eight expected advisor-authored paths; Step 0 closeout is Commit B `d3e22e0`. Step 0 updated ADR-001..006 to Accepted (owner, G0), P0 to PASS, P1/G1 to IN_PROGRESS, the free-only USD 0 / 150-call budget, and closed merged risks 0008 and 0011. Offline validator, hygiene and `git diff --check` pass; `tests/contracts` + `tests/unit` pass 14 tests; configured gitleaks working-tree scan exits 0. The claims audit found only qualified limitations/requirements, and its temporary negative control matched. Independent verifier passed the scoped checkpoint. No provider call or key-file read. The G0 receipt's owner block is signed PASS, but stale draft text elsewhere in that file still says pending; it is outside this Step 0 scope and is flagged for advisor reconciliation.
 
+- 2026-11-21 — P1.1 live preflight stopped on `GET /api/v1/key` HTTP 401: one request used of 150; no model-list, chat, or generation call; account usage readings unavailable and delta UNDETERMINED. Offline recheck on `aad1499`: 34 tests, Ruff check/format, mypy, validator and pinned Gitleaks directory scan passed. Hygiene failed because verification left `.venv/` and `.mypy_cache/`; automatic approval review blocked recursive deletion of `.venv/`. P1.1 verifier checkpoint and P1.2 have not started. Receipt: `docs/gates/G1/P1.1_receipt.md`. Owner must validate local auth and reply `KEY READY`, then remove those generated artifacts before resuming.
+
+- 2026-11-21 — After the owner replaced the local key and replied `KEY READY`, the package-mode retry still returned HTTP 401 from `GET /api/v1/key`; cumulative request use is 2/150, with no model-list/chat/generation request. Usage readings and delta are null/UNDETERMINED. Both zero-observation snapshots and manifests were discarded as instructed. The owner withdrew the earlier G1 decision; B2 must pause and request a fresh decision using the runner's exact forms. Hygiene still finds `.mypy_cache/`, and `.venv/` remains at the repo path. No P1.1 verifier checkpoint or P1.2 work has started.
+
+- 2026-11-21 — On the owner's next `KEY READY`, precheck confirmed ledger use still 2/150 and Git status showed only expected uncommitted stop records. `check_repo_hygiene.py --root . --ops-folder ai-agent-workspace-pack/_agent_ops` exited 1 because `.mypy_cache/` remains; `Test-Path` also found `.venv/`. Per the owner's condition, no live provider command was run. Resume with the one package-mode retry only after hygiene exits 0.
+
+- 2026-11-21 — Owner corrected the missing `sk-or-` prefix and removed repo-local caches; status and hygiene recheck passed and request use was 2/150. The first uv launch then failed before Python/provider execution because its default interpreter cache was unwritable; retrying with external `UV_CACHE_DIR` ran the package-mode client once. `/api/v1/key` and `/api/v1/models` returned 200; ledger count reached 5/150. The 11 free candidates all had prompt/completion pricing zero and `pricing.request` null, so `NO_FREE_MODEL_ALLOWLIST` stopped before chat. Account usage was unchanged at 0.252502529; no inference was sent. The generated zero-observation fixture and manifest were deleted. P1.1 L1–L4, verifier and commit were not completed. G1 decision remains withdrawn; no P1.2/P2 work started.
+
 - 2026-11-19 — advisor bootstrap (above). No implementation code exists. No gate evidence exists.
 - 2026-11-19 — Codex completed WAVE-01 Step 0 on `p0/p0.1-preflight` (Commit A `95be8bfe4bf5b934e9727784b534f1bbbd181bbb`; baseline main SHA `2b5f2031c27103fc7f098da6cf073ee3bd547a1a`). P0.1 Verification is checked: installer process exit 2 on both final dry runs; stdout and stderr hashes match independently; two refused `ADD` plans and six conflicts; no installer writes; PACK_MANIFEST 145/145; validator, hygiene, and `git diff --check` pass. Earlier merged-capture hashes differed due stdout buffering/stderr interleaving; retained in the receipt. DEC-0007 retires the installer; `--apply` is never run here. Receipt: `docs/gates/G0/P0.1_receipt.md` (`IN_PROGRESS — evidence complete; advisor re-review pending`). No product tests or paid/cloud calls.
 
@@ -41,13 +49,13 @@
 
 ## RESUME_POINT
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on `26bb764`; advisor order Commit A is `d724a60`, and WAVE-03 Step 0 is complete in Commit B `d3e22e0`. P1 / G1 is IN_PROGRESS; P1.1 offline code, artifacts and 19 targeted tests are ready for the code commit; no spike calls have run.
-- **Owner G1 decision for this session:** `CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2`.
+- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on `26bb764`; advisor order Commit A is `d724a60`, Step 0 closeout is Commit B `d3e22e0`, P1.1 code commit is `e2dd3cd`, and missing-usage fix is `aad1499`. P1 / G1 is IN_PROGRESS; 34 scoped offline tests pass; live auth passes but the free-only allowlist is empty because `pricing.request` is null for all 11 candidates. Request use is 5/150; no model/chat call. P1.1 verifier and P1.2 have not started.
+- **Owner G1 decision:** the owner's earlier `CONDITIONAL_GO` is WITHDRAWN. No decision is currently in force; at B2 pause and request one of the exact forms in `docs/ops/prompts/WAVE-03-04_RUN_TO_G2_CODEX.md`.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
 - **Known items:** OPEN-Q-1 will be recorded at P1.2; artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
-- **Cost / request use:** USD 0; OpenRouter calls used: 0 / 150.
-- **Next exact step:** commit the tested P1.1 client/app and policy artifacts with the repo-map refresh, then run L1–L4 under the USD 0/free-only key and request guards.
+- **Cost / request use:** No model-inference request was sent; account usage remained 0.252502529 before/after the third run (`usage_delta:false`). OpenRouter calls used: 5 / 150 (two prior key failures plus key/models/key success).
+- **Next exact step:** STOP at the empty free-only allowlist. Do not weaken the `pricing.request == "0"` guard or select a paid model. Owner/advisor resolves an eligible listing or authorized pivot before any further provider request. At B2, pause for a new G1 decision using the runner's exact forms.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.
