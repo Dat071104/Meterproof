@@ -988,3 +988,13 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 **Next:** Commit the populated sanitized snapshot, manifest, P1.1 receipt and status updates with explicit paths. Then proceed to P1.2 generation lookups and L5 with key usage checks and remaining cap. No P2 before the B2 A1-5 rule authorizes continuation.
 
 **Evidence packet commit:** The populated P1.1 snapshot/manifest, P1.1 receipt, P1 card, PROJECT_STATUS, and tracked _agent_ops updates were committed as `cdd8d9e` (`test(p1.1): sandbox snapshots and receipt`). No provider call was made after the P1.1 session. Resume with P1.2 generation lookups at request use 32/150; at B2 pause unless all A1-5 criteria have evidence.
+
+## 2026-11-21 — WAVE-03 P1.2 live evidence (tester PASS)
+
+**Implementation:** Added a metadata-only provider receipt mapper and an owner-local lookup runner. The mapper takes only generation metadata and linked IDs; per-attempt cost comes only from numeric total_cost parsed as Decimal. The runner uses GET /api/v1/generation and GET /api/v1/key only, applies four bounded tries per ID, and reconciles dispatch counts against the durable request ledger.
+
+**Live evidence:** The session started at 32/150 and ended at 47/150. Nine of nine captured P1.1 generation IDs returned metadata on the first lookup; every numeric total_cost was exactly 0. The fabricated L5 ID returned 404 on four tries. Three L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME with no generation ID or assigned cost. Key usage remained 0.252502529 before/after; no monetary usage fields changed. The safe summary is under the external evidence root; the tracked provider snapshot, coverage manifest, unknown register and hashes are in tests/fixtures/p1_sandbox/.
+
+**Verification:** Root ran 65 scoped tests, Ruff check/format, mypy with external cache, and pre-live hygiene (exit 0). The aggregate-inference mutation made N-P1-c fail with 9.99 instead of total_cost 0; after restoration it passed. WAVE-01 §2.7 claims scan exited 0 with 12 qualified requirement, limitation, and historical/process lines; the temporary out-of-repo negative control matched and was removed. Independent tester PASS; final Gitleaks/hygiene pass; source/evidence commit 288e134 is complete; the receipt/status docs document source commit 288e134.
+
+**Limitations / next:** No non-zero provider cost evidence was observed; three L3 timeouts remain unresolved; L5 has no provider receipt. The first two 401 sessions lack key readings, so A1-5(e) remains unevidenced. P1.2 source/evidence commit 288e134 is complete; the receipt/status records are in this docs checkpoint. Next, load the P1.3 authority and proceed.

@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1.1 is checkpoint-verified after Amendment 01; P1.2–P1.5 remain)
+- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1.1 is checkpoint-verified after Amendment 01; P1.2 checkpoint verified by the independent tester; receipt/status docs record source commit 288e134, and P1.3–P1.5 remain)
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -44,6 +44,8 @@
 
 - 2026-11-21 — P1.1 receipt and sanitized snapshot/manifest committed as `cdd8d9e` after full tester PASS. Hygiene, validator, diff check, manifest verification, and final pinned Gitleaks scan pass. No inference cost is assigned from unchanged account usage. P1.2 is now the next subphase; at B2 A1-5(e) remains unevidenced because the two earlier auth failures had no before/after readings.
 
+- 2026-11-21 — P1.2 live session completed with `P1_2_LOOKUPS_COMPLETE`, exit 0. All 9 documented P1.1 generation IDs returned metadata on the first GET; each had numeric `total_cost` 0 and a schema-valid PROVIDER receipt. L5 returned HTTP 404 on all 4 bounded tries; three L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME with no cost assigned. Key usage was 0.252502529 before/after; no usage fields changed. Request use reconciled from 32 to 47/150 (15 P1.2 dispatches: 13 generation lookups and 2 key checks). Root offline suite: 65 passed; Ruff check/format and mypy passed. P1.2 source and sanitized artifacts are committed as 288e134 after tester PASS; the P1.2 receipt/status records document source commit 288e134. No non-zero provider cost evidence was observed. At B2, the earlier two 401 sessions still have null readings, so A1-5(e) remains unevidenced.
+
 - 2026-11-19 — advisor bootstrap (above). No implementation code exists. No gate evidence exists.
 - 2026-11-19 — Codex completed WAVE-01 Step 0 on `p0/p0.1-preflight` (Commit A `95be8bfe4bf5b934e9727784b534f1bbbd181bbb`; baseline main SHA `2b5f2031c27103fc7f098da6cf073ee3bd547a1a`). P0.1 Verification is checked: installer process exit 2 on both final dry runs; stdout and stderr hashes match independently; two refused `ADD` plans and six conflicts; no installer writes; PACK_MANIFEST 145/145; validator, hygiene, and `git diff --check` pass. Earlier merged-capture hashes differed due stdout buffering/stderr interleaving; retained in the receipt. DEC-0007 retires the installer; `--apply` is never run here. Receipt: `docs/gates/G0/P0.1_receipt.md` (`IN_PROGRESS — evidence complete; advisor re-review pending`). No product tests or paid/cloud calls.
 
@@ -55,13 +57,13 @@
 
 ## RESUME_POINT
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on `26bb764`; advisor order Commit A `d724a60`; Step 0 closeout `d3e22e0`; P1.1 code commits `e2dd3cd`, `aad1499`, A1-1 `03fddaf`, sanitizer fix `97fdecb`, and P1.1 evidence commit `cdd8d9e`. P1 / G1 is IN_PROGRESS; P1.1 checkpoint passed with 41 tests, Ruff, mypy, root validator/hygiene, snapshot manifest, and full tester verifier. Request use is 32/150; account usage delta 0. P1.2 is next.
+- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on `26bb764`; advisor order Commit A `d724a60`; Step 0 closeout `d3e22e0`; P1.1 code commits `e2dd3cd`, `aad1499`, A1-1 `03fddaf`, sanitizer fix `97fdecb`, and P1.1 evidence commit `cdd8d9e`. P1.2 source and sanitized artifacts are committed at 288e134: 9 generation records at exact provider cost 0, L5 404 after four tries, and 3 L3 unknown timeouts; request use 47/150 and usage unchanged. Offline acceptance passed 65 tests, Ruff, and mypy; tester checkpoint PASS; the receipt/status records document source commit 288e134. P1 / G1 remains IN_PROGRESS.
 - **Owner G1 decision:** the owner's earlier `CONDITIONAL_GO` is WITHDRAWN. No decision is currently in force; at B2 pause and request one of the exact forms in `docs/ops/prompts/WAVE-03-04_RUN_TO_G2_CODEX.md`.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
-- **Known items:** OPEN-Q-1 will be recorded at P1.2; artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
+- **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
-- **Cost / request use:** Free-only L1–L4 completed; key usage was unchanged at 0.252502529 before/after the session. Request use: 32 / 150. Account aggregate is not used as per-attempt cost.
-- **Next exact step:** start P1.2 generation lookups for all nine captured generation IDs plus L5, with key checks before/after and request-cap accounting. Continue P1.3/P1.4 and B1. At B2, A1-5 criterion (e) has an evidence gap because the two earlier 401 sessions had no usage readings; unless owner-provided evidence resolves it, pause and request one of the exact four forms.
+- **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
+- **Next exact step:** begin P1.3, continue P1.4, and write B1. At B2, A1-5 criterion (e) remains unevidenced because the two earlier 401 attempts had no usage readings; unless owner evidence resolves every A1-5 criterion, pause and request one of the exact four forms.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.

@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is `PASS`, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is `IN_PROGRESS` on `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; Step 0 closeout Commit B `d3e22e0` is complete. P1.1 offline code is at `e2dd3cd`/`aad1499`; Amendment 01 is `5cc589d`, stop packet `ac43061`, A1-1 guard `03fddaf`, sanitizer fix `97fdecb`, and P1.1 evidence packet is `cdd8d9e`. The amended L1–L4 session completed at 32/150 with unchanged account usage and 9 documented header-sourced generation IDs; three L3 attempts remain UNKNOWN_PROVIDER_OUTCOME. A1-1 and full P1.1 tester checkpoints passed. RISK-0014 is closed and RISK-0015 is mitigated by A1-1/live evidence. The earlier G1 decision is WITHDRAWN; A1-5(e) has an evidence gap because the two initial 401 attempts had no key usage readings, so do not pre-decide at B2 without owner evidence. Provider policy remains USD 0/free-only, 150-call cap (DEC-0014). Authoritative status: `docs/ops/PROJECT_STATUS.md`.
+P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is IN_PROGRESS on branch p1/wave-03-p1.1-g1, based on main at 26bb764. P1.1 checkpoint is complete and committed. P1.2 source and sanitized artifacts are committed at 288e134: 9 generation metadata records with numeric total_cost 0; L5 not found after four tries; 3 L3 timeouts remain unknown; key usage did not change; request use is 47/150. Root offline acceptance passed 65 tests, Ruff, format, and mypy. Independent tester verification PASS; the receipt/status docs document source commit 288e134. A1-5(e) remains unevidenced because the first two 401 sessions lacked usage readings.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: `p1/wave-03-p1.1-g1`, based on `main` @ `26bb764`; advisor order commit `d724a60`; Step 0 closeout commit `d3e22e0`; P1.1 code commit `e2dd3cd`; usage-reporting fix `aad1499`.
+- Branch: p1/wave-03-p1.1-g1; based on main at 26bb764; advisor order commit d724a60; Step 0 closeout commit d3e22e0; P1.1 code/evidence commits e2dd3cd, aad1499, 03fddaf, 97fdecb, cdd8d9e; P1.2 source/artifacts commit 288e134. Receipt and status records document source commit 288e134.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-P1.1 evidence commit cdd8d9e is complete. Continue P1.2 generation lookups for nine IDs and L5 with key checks and cap accounting; do not infer per-attempt cost from account aggregates. Continue P1.3/P1.4 and B1. At B2 A1-5(e) remains unevidenced because the first two 401 attempts had no usage readings; pause with the runner exact forms unless owner evidence resolves every criterion.
+Commit the P1.2 receipt and status records with explicit paths. Then proceed to P1.3 fixtures and P1.4 independent reducers. At B2, do not apply the A1-5 pre-decision unless every criterion has evidence; the two earlier 401 sessions had no key readings, so A1-5(e) remains unevidenced. Pause with the runner's exact four forms if that remains unresolved.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ P1.1 evidence commit cdd8d9e is complete. Continue P1.2 generation lookups for n
 
 ## Last Verified Commit
 
-`cdd8d9e — P1.1 snapshot/manifest and receipt committed after full tester PASS. 41 scoped tests, Ruff, format, mypy, validator, hygiene and Gitleaks pass. Live L1–L4 complete at 32/150, usage delta 0, 9 header-sourced generation IDs, 3 unknown timeouts. P1.2 is next; A1-5(e) needs owner evidence at B2.`
+288e134 — P1.2 source, tests, sanitized artifacts, manifest, and REPO_MAP committed after tester PASS. The receipt/status docs record source commit 288e134. P1.2 root worktree passed 65 scoped tests, Ruff, format, and mypy; live request use is 47/150, account usage is unchanged, and nine provider generation costs are exactly zero. Independent tester verification PASS; receipt/status records refer to source commit 288e134.
 
 ## Last Updated
 
