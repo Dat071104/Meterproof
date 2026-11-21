@@ -1,0 +1,152 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from independent_oracle import replay_fixture, replay_manifest
+
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = ROOT / "tests/fixtures/p1_sandbox/p1.3_manifest.json"
+MONEY_FIELDS = {
+    "customer_charge_usd",
+    "known_provider_spend_usd",
+    "invoice_amount_usd",
+    "invoice_delta",
+    "unattributed_known_spend_usd",
+}
+
+
+def test_manifest_candidates_match_frozen_expected_facts() -> None:
+    candidates = {item["case_id"]: item for item in replay_manifest(MANIFEST, ROOT)}
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+    assert set(candidates) == {
+        "F1-S",
+        "F2-S",
+        "F3_DUPLICATE_DELIVERY",
+        "F3_LATE_LINE_EXCLUDED",
+        "F3_WRONG_INVOICE_AMOUNT",
+    }
+    for manifest_case in manifest["cases"]:
+        expected = json.loads((ROOT / manifest_case["expected_path"]).read_text(encoding="utf-8"))
+        case_id = manifest_case["case_id"]
+        if case_id in {"F1-S", "F2-S"}:
+            fixture = json.loads((ROOT / manifest_case["input_path"]).read_text(encoding="utf-8"))
+            assert candidates[case_id]["facts"]["source_exclusions"] == [
+                fixture["scope"]["invoice_exclusion"]
+            ]
+            invoice_explanation = expected["business_verdicts_by_scope"][
+                "customer_charge_vs_invoice"
+            ]
+            assert invoice_explanation["in_scope"] is False
+            assert "No invoice" in invoice_explanation["reason"]
+
+        if "cases" in expected:
+            expected_cases = expected["cases"]
+        else:
+            expected_cases = [
+                {
+                    "case_id": case_id,
+                    "expected_facts": expected["expected_facts"],
+                }
+            ]
+        for expected_case in expected_cases:
+            actual_facts = candidates[expected_case["case_id"]]["facts"]
+            for key, expected_value in expected_case["expected_facts"].items():
+                if key == "known_provider_spend_basis":
+                    continue
+                assert key in actual_facts, f"{expected_case['case_id']}: missing {key}"
+                actual_value = actual_facts[key]
+                if key == "source_exclusions" and expected_case["case_id"] in {"F1-S", "F2-S"}:
+                    continue
+                if key in MONEY_FIELDS and expected_value is not None:
+                    assert Decimal(actual_value) == Decimal(expected_value)
+                else:
+                    assert actual_value == expected_value
+
+
+def test_duplicate_source_event_is_counted_once_and_receipt_order_is_irrelevant() -> None:
+    fixture_path = ROOT / "tests/fixtures/contracts/F3_invoice_late_duplicate_wrong.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    original = replay_fixture(fixture)
+
+    shuffled = copy.deepcopy(fixture)
+    for case in shuffled["cases"]:
+        case["receipts"].reverse()
+    shuffled["cases"].reverse()
+    assert replay_fixture(shuffled) == original
+
+    duplicate_case = next(
+        candidate for candidate in original if candidate["case_id"] == "F3_DUPLICATE_DELIVERY"
+    )
+    assert duplicate_case["facts"]["counted_invoice_source_event_ids"] == ["invoice-event-line-dup"]
+    assert duplicate_case["facts"]["invoice_amount_usd"] == "0.050000000000"
+
+    without_redelivery = copy.deepcopy(fixture)
+    without_redelivery["cases"][0]["receipts"].pop()
+    assert replay_fixture(without_redelivery) == original
+
+
+def test_late_receipt_is_excluded_at_the_frozen_knowledge_cut() -> None:
+    fixture_path = ROOT / "tests/fixtures/contracts/F3_invoice_late_duplicate_wrong.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    candidates = replay_fixture(fixture)
+    late_case = next(
+        candidate for candidate in candidates if candidate["case_id"] == "F3_LATE_LINE_EXCLUDED"
+    )
+
+    assert late_case["facts"]["source_exclusions"] == [
+        (
+            "invoice-event-line-late: first_observed_at 2026-12-03T00:00:00Z "
+            "is after source cut 2026-12-01T00:00:00Z"
+        )
+    ]
+    assert late_case["facts"]["invoice_amount_usd"] == "0.050000000000"
+
+
+def test_manifest_rejects_a_changed_pinned_input(tmp_path: Path) -> None:
+    (tmp_path / "source.json").write_text('{"value":1}', encoding="utf-8")
+    (tmp_path / "expected.json").write_text("{}", encoding="utf-8")
+    manifest = {
+        "source_inputs": [],
+        "cases": [
+            {
+                "case_id": "case-1",
+                "input_path": "source.json",
+                "input_sha256": "0" * 64,
+                "expected_path": "expected.json",
+                "expected_sha256": hashlib.sha256(
+                    (tmp_path / "expected.json").read_bytes()
+                ).hexdigest(),
+            }
+        ],
+    }
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        replay_manifest(manifest_path, tmp_path)
+
+
+def test_money_inputs_reject_binary_float() -> None:
+    fixture_path = ROOT / "tests/fixtures/p1_sandbox/P1.3_F1-S.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    fixture["price_policy"]["unit_price_usd"] = 0.05
+
+    with pytest.raises(TypeError, match="decimal string"):
+        replay_fixture(fixture)
+
+
+@pytest.mark.parametrize("amount", ["01.00", "1e-2", "-0.01", "1." + "0" * 13])
+def test_money_inputs_follow_frozen_decimal_representation(amount: str) -> None:
+    fixture_path = ROOT / "tests/fixtures/p1_sandbox/P1.3_F1-S.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    fixture["price_policy"]["unit_price_usd"] = amount
+
+    with pytest.raises(ValueError, match="v1 decimal representation"):
+        replay_fixture(fixture)

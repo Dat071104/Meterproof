@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`52ba1b8`
+`ecf2412`
 
 ## Indexed Source Fingerprint
 
-`sha256:32:6e491945ff6a61841adcb0251f8aff52ece9d3aaf9117b7952286d62eca73629`
+`sha256:36:595673d0f95742b6b7d779fe82d43625e07ab5cca30ab388f3f5a730d9981a66`
 
 ## Snapshot
 
 - Branch: `p1/wave-03-p1.1-g1`
 - Generated: `2026-11-21`
-- Code files indexed: 32
+- Code files indexed: 36
 - Stack: Python
 
 ## Modules
@@ -30,7 +30,8 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `services` | 13 | 12 | `services/spike_app/app.py`, `services/spike_app/server.py` |
 | `tools` | 3 | 1 | - |
-| `tests` | 14 | 0 | - |
+| `independent_oracle` | 2 | 1 | - |
+| `tests` | 16 | 0 | - |
 | `infra` | 2 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -46,17 +47,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/spike_app/http_transport.py` | 2 | 1 |
 | `services/spike_app/provider_evidence.py` | 2 | 0 |
 | `tests/integration/stub_openrouter.py` | 2 | 0 |
+| `independent_oracle/__init__.py` | 1 | 1 |
+| `independent_oracle/oracle.py` | 1 | 0 |
 | `services/spike_app/client_config.py` | 1 | 1 |
 | `services/spike_app/key_usage.py` | 1 | 2 |
 | `services/spike_app/live_lookup.py` | 1 | 3 |
 | `services/spike_app/live_run.py` | 1 | 4 |
 | `services/spike_app/server.py` | 1 | 2 |
 | `services/spike_app/streaming.py` | 1 | 1 |
-| `tools/meterproof/check_adr_scores.py` | 1 | 0 |
 
 ## Symbol Graph
 
-249 symbols, 463 edges (exact 150, heuristic 281, ambiguous 32, weak 0).
+272 symbols, 499 edges (exact 176, heuristic 289, ambiguous 34, weak 0).
 
 ### Most-called symbols
 
@@ -98,10 +100,11 @@ boundary before adding to one of these.
 | --- | --- |
 | `services/spike_app/live_lookup.py` | 529 |
 | `tests/unit/test_openrouter_client.py` | 435 |
+| `independent_oracle/oracle.py` | 418 |
 
 ## Isolated Files
 
-11 file(s) have no resolved local imports in either direction.
+12 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
