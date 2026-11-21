@@ -1,0 +1,43 @@
+{
+  "schema": "meterproof.p1.expected.v1",
+  "fixture_id": "F1-S_l2_retry_pair",
+  "origin": "SANDBOX",
+  "billing_period_id": "2026-11-01_UTC",
+  "price_policy_version": "demo-v1",
+  "scope": "The one L2 logical request, its two successful app-observed attempts, and their linked provider generations. Invoice reconciliation is excluded.",
+  "expected_facts": {
+    "billable_units": 1,
+    "customer_charge_usd": "0.05",
+    "known_provider_spend_usd": "0",
+    "known_provider_spend_basis": "Provider generation metadata states total_cost 0 for each of the two linked generations.",
+    "provider_generation_ids_counted": [
+      "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "gen-1795242655-V1llaEzF5ib83nvXUEgi"
+    ],
+    "invoice_amount_usd": null,
+    "invoice_delta": null,
+    "unresolved_items": [],
+    "source_exclusions": [
+      "No invoice is included in the F1-S app/provider fixture scope."
+    ],
+    "unattributed_known_spend_usd": "0"
+  },
+  "comparison_status": "EQUAL",
+  "business_verdict": "VERIFIED",
+  "business_verdicts_by_scope": {
+    "provider_spend": {
+      "business_verdict": "VERIFIED",
+      "reason": "Both attempts for the declared logical request have linked provider records with provider-stated total_cost 0."
+    },
+    "customer_charge_policy": {
+      "business_verdict": "VERIFIED",
+      "reason": "Two successful attempts share one logical_request_id; demo-v1 bills at most one unit at USD 0.05."
+    },
+    "customer_charge_vs_invoice": {
+      "in_scope": false,
+      "reason": "No invoice source is included in F1-S."
+    }
+  },
+  "published_eligible": false,
+  "derivation_note": "The two L2 app successes belong to one logical request, so billable_units is 1 and the demo-v1 charge is 1 x 0.05 = 0.05. The two provider receipts are distinct generations, each with exact metadata total_cost 0; their known provider subtotal is 0. The invoice axis is outside this fixture scope."
+}

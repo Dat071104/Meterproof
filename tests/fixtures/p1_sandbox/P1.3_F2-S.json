@@ -1,0 +1,94 @@
+{
+  "schema": "meterproof.p1.fixture.v1",
+  "fixture_id": "F2-S_l3_timeout",
+  "origin": "SANDBOX",
+  "billing_period": {
+    "start": "2026-11-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z",
+    "time_zone": "UTC",
+    "billing_period_id": "2026-11-01_UTC"
+  },
+  "price_policy": {
+    "price_policy_version": "demo-v1",
+    "billable_unit_rule": "distinct logical_request_id with at least one APP_OBSERVED_SUCCESS; at most one per request",
+    "unit_price_usd": "0.05",
+    "rounding_mode": "ROUND_HALF_EVEN",
+    "name": "demo-v1",
+    "currency": "USD"
+  },
+  "source_cut": {
+    "rule": "include source receipts with first_observed_at <= as_known_at",
+    "as_known_at": "2026-12-01T00:00:00Z"
+  },
+  "scope": {
+    "invoice_exclusion": "No invoice evidence is supplied or claimed for this SANDBOX F2-S case.",
+    "invoice_included": false,
+    "description": "one true L3 timeout with no documented provider generation ID"
+  },
+  "source_snapshot_references": [
+    {
+      "path": "tests/fixtures/p1_sandbox/p1.1_app_observations.json",
+      "sha256": "cae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e"
+    },
+    {
+      "path": "tests/fixtures/p1_sandbox/unknown_register.json",
+      "sha256": "e6b638017abe08082a24d7361cd4ce06af7e60427cba28b978928f03e6ce3830"
+    }
+  ],
+  "provider_scope": {
+    "complete_within_fixture": false,
+    "generation_ids": [],
+    "coverage_note": "The timeout has no generation ID; the provider-spend scope is UNDETERMINED, not zero-cost."
+  },
+  "receipts": [
+    {
+      "first_observed_at": "2026-11-21T06:31:03.899Z",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+      "occurred_at": "2026-11-21T06:31:03.899Z",
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "provider_amount_evidence_id": null,
+      "provider_attempt_id": "dab592cf-8ac7-4d8f-8a9b-e44066493815",
+      "provider_generation_id": null,
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "79b9fa1a-7a52-4d37-a9d9-2e592ffafd3f",
+      "source_kind": "APP",
+      "source_receipt_id": "e75fef82-786f-40de-85b3-aba1e5d80b62",
+      "tenant_id": "meterproof-spike-sandbox"
+    },
+    {
+      "first_observed_at": "2026-11-21T06:31:08.643Z",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+      "occurred_at": "2026-11-21T06:31:08.643Z",
+      "origin": "SANDBOX",
+      "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+      "provider_amount_evidence_id": null,
+      "provider_attempt_id": "dab592cf-8ac7-4d8f-8a9b-e44066493815",
+      "provider_generation_id": null,
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "51496ef1-b7f3-46ae-ab99-a48bbcd8548d",
+      "source_kind": "APP",
+      "source_receipt_id": "36580457-b99a-45ab-a2fe-147743486b01",
+      "tenant_id": "meterproof-spike-sandbox"
+    }
+  ],
+  "unresolved_items": [
+    {
+      "case_id": "L3",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "9a1a7c33-8f39-4697-bbe3-186a4c90febb",
+      "origin": "SANDBOX",
+      "provider_attempt_id": "dab592cf-8ac7-4d8f-8a9b-e44066493815",
+      "provider_generation_id": null,
+      "reason_code": "timeout_without_documented_generation_id",
+      "redaction_status": "SANITIZED",
+      "resolution": "UNDETERMINED",
+      "source_outcome": "UNKNOWN_PROVIDER_OUTCOME"
+    }
+  ],
+  "redaction_status": "SANITIZED"
+}

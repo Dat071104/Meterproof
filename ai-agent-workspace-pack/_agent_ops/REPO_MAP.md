@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`7998826`
+`52ba1b8`
 
 ## Indexed Source Fingerprint
 
-`sha256:31:0af265a50f9b27e2fdc72bb2c01ef8a07391317220f558c937ba715cb02c9190`
+`sha256:32:6e491945ff6a61841adcb0251f8aff52ece9d3aaf9117b7952286d62eca73629`
 
 ## Snapshot
 
 - Branch: `p1/wave-03-p1.1-g1`
 - Generated: `2026-11-21`
-- Code files indexed: 31
+- Code files indexed: 32
 - Stack: Python
 
 ## Modules
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `services` | 13 | 12 | `services/spike_app/app.py`, `services/spike_app/server.py` |
 | `tools` | 3 | 1 | - |
-| `tests` | 13 | 0 | - |
+| `tests` | 14 | 0 | - |
 | `infra` | 2 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -56,7 +56,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-238 symbols, 452 edges (exact 139, heuristic 281, ambiguous 32, weak 0).
+249 symbols, 463 edges (exact 150, heuristic 281, ambiguous 32, weak 0).
 
 ### Most-called symbols
 
@@ -101,7 +101,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-10 file(s) have no resolved local imports in either direction.
+11 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

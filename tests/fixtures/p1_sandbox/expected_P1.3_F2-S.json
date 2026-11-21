@@ -1,0 +1,42 @@
+{
+  "schema": "meterproof.p1.expected.v1",
+  "fixture_id": "F2-S_l3_timeout",
+  "origin": "SANDBOX",
+  "billing_period_id": "2026-11-01_UTC",
+  "price_policy_version": "demo-v1",
+  "scope": "One L3 timeout with no documented generation ID. Invoice reconciliation is excluded.",
+  "expected_facts": {
+    "billable_units": 0,
+    "customer_charge_usd": "0.00",
+    "known_provider_spend_usd": "0",
+    "known_provider_spend_basis": "Empty subtotal of provider-confirmed billed receipts in this fixture; this is not evidence that the timeout cost is zero.",
+    "provider_generation_ids_counted": [],
+    "invoice_amount_usd": null,
+    "invoice_delta": null,
+    "unresolved_items": [
+      "attempt dab592cf-8ac7-4d8f-8a9b-e44066493815: UNKNOWN_PROVIDER_OUTCOME with no provider_generation_id; cost is not inferred"
+    ],
+    "source_exclusions": [
+      "No invoice is included in the F2-S timeout fixture scope."
+    ],
+    "unattributed_known_spend_usd": "0"
+  },
+  "comparison_status": "EQUAL",
+  "business_verdict": "UNDETERMINED",
+  "business_verdicts_by_scope": {
+    "provider_spend": {
+      "business_verdict": "UNDETERMINED",
+      "reason": "The timeout has no linked provider receipt; its possible cost is unresolved and is not zero."
+    },
+    "customer_charge_policy": {
+      "business_verdict": "VERIFIED",
+      "reason": "No APP_OBSERVED_SUCCESS exists in this single-attempt fixture, so demo-v1 yields zero billable units and USD 0.00 charge."
+    },
+    "customer_charge_vs_invoice": {
+      "in_scope": false,
+      "reason": "No invoice source is included in F2-S."
+    }
+  },
+  "published_eligible": false,
+  "derivation_note": "The timeout has no provider generation ID and no provider receipt. D7 keeps the provider-spend scope UNDETERMINED even though the known billed subtotal is the empty-set sum 0. No successful app outcome means zero demo-v1 billable units and USD 0.00 customer charge; this does not resolve whether the provider charged."
+}

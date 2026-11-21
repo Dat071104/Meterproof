@@ -1,0 +1,73 @@
+{
+  "schema": "meterproof.p1.fixture-manifest.v1",
+  "manifest_id": "P1.3_G1_2026-11-21",
+  "contract_version": "1",
+  "billing_period": {
+    "interval": "[start,end)",
+    "billing_period_id": "2026-11-01_UTC",
+    "end": "2026-12-01T00:00:00Z",
+    "start": "2026-11-01T00:00:00Z",
+    "time_zone": "UTC"
+  },
+  "price_policy": {
+    "customer_charge_scale": 2,
+    "currency": "USD",
+    "rounding_mode": "ROUND_HALF_EVEN",
+    "provider_invoice_money_scale": 12,
+    "unit_price_usd": "0.05",
+    "price_policy_version": "demo-v1"
+  },
+  "source_cut": {
+    "rule": "include source receipts with first_observed_at <= as_known_at",
+    "as_known_at": "2026-12-01T00:00:00Z"
+  },
+  "source_inputs": [
+    {
+      "role": "P1.1 sanitized app observations",
+      "path": "tests/fixtures/p1_sandbox/p1.1_app_observations.json",
+      "sha256": "cae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e",
+      "origin": "SANDBOX"
+    },
+    {
+      "role": "P1.2 provider generation metadata",
+      "path": "tests/fixtures/p1_sandbox/provider_evidence_snapshot.json",
+      "sha256": "166a9708347e31f64c627243073d0a2b9fe888dba35883ce72cf872e4575d3f3",
+      "origin": "SANDBOX"
+    },
+    {
+      "role": "P1.2 unknown register",
+      "path": "tests/fixtures/p1_sandbox/unknown_register.json",
+      "sha256": "e6b638017abe08082a24d7361cd4ce06af7e60427cba28b978928f03e6ce3830",
+      "origin": "SANDBOX"
+    }
+  ],
+  "cases": [
+    {
+      "input_path": "tests/fixtures/p1_sandbox/P1.3_F1-S.json",
+      "expected_path": "tests/fixtures/p1_sandbox/expected_P1.3_F1-S.json",
+      "origin": "SANDBOX",
+      "input_sha256": "96d99d5473fbeab60319f17ccdc6f019fc6249eef84e55369b28e974ec66c58a",
+      "source_scope": "one L2 logical request and its two linked provider generations",
+      "expected_sha256": "04d78a7ee256fe06703a244b86296043a2a211c9fe27c161529f0e73623a1798",
+      "case_id": "F1-S"
+    },
+    {
+      "input_path": "tests/fixtures/p1_sandbox/P1.3_F2-S.json",
+      "expected_path": "tests/fixtures/p1_sandbox/expected_P1.3_F2-S.json",
+      "origin": "SANDBOX",
+      "input_sha256": "a8b2f48b48796c95181295a7f518d710a6f49efc908f75ca7f28cad177048462",
+      "source_scope": "one L3 timeout without a generation ID",
+      "expected_sha256": "e524c8ec06d7c58e83e5dbfc51f000c09ffce3ebca6249a7cfc00e9860016118",
+      "case_id": "F2-S"
+    },
+    {
+      "input_path": "tests/fixtures/contracts/F3_invoice_late_duplicate_wrong.json",
+      "expected_path": "tests/fixtures/p1_sandbox/expected_P1.3_F3.json",
+      "origin": "SYNTHETIC",
+      "input_sha256": "c6d2886aac91857081f303312251b14973335700561e7850f1aaf7e761d5a8bb",
+      "source_scope": "synthetic invoice duplicate, late line, and wrong amount",
+      "expected_sha256": "97308ff453f3575d0285d6ed22f119650075a92eaa5752a1100b3ed28e46f408",
+      "case_id": "F3"
+    }
+  ]
+}

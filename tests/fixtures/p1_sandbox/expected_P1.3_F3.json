@@ -1,0 +1,104 @@
+{
+  "schema": "meterproof.p1.expected.v1",
+  "fixture_id": "F3_invoice_late_duplicate_wrong",
+  "origin": "SYNTHETIC",
+  "billing_period_id": "2026-11-01_UTC",
+  "price_policy_version": "demo-v1",
+  "scope": "The three synthetic invoice-reconciliation subcases in the unchanged P0.2 F3 fixture. Provider spend is not evaluated.",
+  "provider_spend_scope": {
+    "in_scope": false,
+    "known_provider_spend_usd": null,
+    "reason": "This invoice-only synthetic fixture contains no provider receipts; no provider amount or zero-cost claim is made."
+  },
+  "cases": [
+    {
+      "case_id": "F3_DUPLICATE_DELIVERY",
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": null,
+        "invoice_amount_usd": "0.05",
+        "invoice_delta": "0.00",
+        "unresolved_items": [],
+        "source_exclusions": [],
+        "counted_invoice_source_event_ids": [
+          "invoice-event-line-dup"
+        ]
+      },
+      "comparison_status": "EQUAL",
+      "business_verdict": "VERIFIED",
+      "business_verdicts_by_scope": {
+        "provider_spend": {
+          "in_scope": false,
+          "business_verdict": null
+        },
+        "invoice_reconciliation": {
+          "in_scope": true,
+          "business_verdict": "VERIFIED"
+        }
+      },
+      "published_eligible": false,
+      "derivation_note": "The duplicate deliveries share source_event_id invoice-event-line-dup and count once. One successful logical request gives a USD 0.05 charge, equal to the deduplicated invoice amount."
+    },
+    {
+      "case_id": "F3_LATE_LINE_EXCLUDED",
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": null,
+        "invoice_amount_usd": "0.05",
+        "invoice_delta": "0.00",
+        "unresolved_items": [],
+        "source_exclusions": [
+          "invoice-event-line-late: first_observed_at 2026-12-03T00:00:00Z is after source cut 2026-12-01T00:00:00Z"
+        ],
+        "counted_invoice_source_event_ids": [
+          "invoice-event-line-regular"
+        ]
+      },
+      "comparison_status": "EQUAL",
+      "business_verdict": "VERIFIED",
+      "business_verdicts_by_scope": {
+        "provider_spend": {
+          "in_scope": false,
+          "business_verdict": null
+        },
+        "invoice_reconciliation": {
+          "in_scope": true,
+          "business_verdict": "VERIFIED"
+        }
+      },
+      "published_eligible": false,
+      "derivation_note": "The late line is excluded because first_observed_at is after the 2026-12-01T00:00:00Z cut. The on-time invoice amount is USD 0.05 and equals the one-unit demo-v1 charge."
+    },
+    {
+      "case_id": "F3_WRONG_INVOICE_AMOUNT",
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": null,
+        "invoice_amount_usd": "0.04",
+        "invoice_delta": "-0.01",
+        "unresolved_items": [],
+        "source_exclusions": [],
+        "counted_invoice_source_event_ids": [
+          "invoice-event-line-wrong"
+        ]
+      },
+      "comparison_status": "EQUAL",
+      "business_verdict": "MISMATCH",
+      "business_verdicts_by_scope": {
+        "provider_spend": {
+          "in_scope": false,
+          "business_verdict": null
+        },
+        "invoice_reconciliation": {
+          "in_scope": true,
+          "business_verdict": "MISMATCH"
+        }
+      },
+      "published_eligible": false,
+      "derivation_note": "One successful logical request gives a demo-v1 charge of USD 0.05. The synthetic invoice amount is USD 0.04, so invoice_delta is 0.04 - 0.05 = -0.01. Candidate agreement is EQUAL; the business evidence is MISMATCH."
+    }
+  ]
+}
