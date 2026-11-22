@@ -1,0 +1,21 @@
+{
+  "business_verdict": "VERIFIED",
+  "comparison_status": "EQUAL",
+  "coverage_summary": "one L2 logical request and its two linked provider generations",
+  "manifest_sha256": "2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20",
+  "origin": "SANDBOX",
+  "policy_version": "demo-v1",
+  "published_eligible": false,
+  "run_id": "p1.4-F1-S-2d92de93c10c",
+  "schema_version": "1",
+  "scope": "one L2 logical request and its two linked provider generations",
+  "source_exclusions": [
+    "No invoice evidence is supplied or claimed for this SANDBOX F1-S case."
+  ],
+  "test_receipts": [
+    "sql_output_sha256:fc2002c4ad0d0db9316b71769c6b5c58eab74667fb949cd0fa4c4e6eb397ca35",
+    "oracle_output_sha256:fc2002c4ad0d0db9316b71769c6b5c58eab74667fb949cd0fa4c4e6eb397ca35",
+    "candidate_sha256:db9018e01b7aec78bbdd0196c61cbf1c1858a2b67cec3d215715d06bf2fbc301"
+  ],
+  "unresolved_items": []
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "F1-S",
+  "comparison_status": "EQUAL",
+  "manifest_sha256": "2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20",
+  "oracle_sha256": "db9018e01b7aec78bbdd0196c61cbf1c1858a2b67cec3d215715d06bf2fbc301",
+  "schema": "meterproof.p1.spike-digests.v1",
+  "sql_sha256": "db9018e01b7aec78bbdd0196c61cbf1c1858a2b67cec3d215715d06bf2fbc301"
+}

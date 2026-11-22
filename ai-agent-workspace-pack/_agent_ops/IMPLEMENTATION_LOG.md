@@ -1018,3 +1018,13 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 ## 2026-11-21 — P1 milestone-card correction
 
 A post-checkpoint review found that a broad receipt-line edit had accidentally checked the P1.4 and P1.5 evidence-receipt placeholders. Commit a6f28ce restored both to unchecked before P1.4 started. No P1.4/P1.5 implementation or evidence is claimed.
+
+## 2026-11-22 — WAVE-03 P1.4 checkpoint (tester PASS)
+
+**Implementation:** Oracle Writer B committed at f13b6b1 before SQL Writer A at 11ff1b7; each writer remained inside its path boundary. Root added the comparator/CLI, canonical D5 formatting, manifest sidecar validation, schema-valid decision reports, and M1–M4 controls. Five per-case report/digest pairs are under tests/fixtures/p1_sandbox/spike_reports; raw reducer outputs and mutation receipts are external.
+
+**Observed:** Five baseline candidate rows from F1-S, F2-S, and the three unchanged synthetic F3 cases compare EQUAL. The combined canonical digest repeated as 44f78a4b5dd17e7553bd7c663118314e7e888b15949973529170582d6eac0512. M1 is DIFFERENT on billable_units and customer_charge_usd, with business verdict UNDETERMINED. M2 dedupes the duplicate source_event_id with unchanged digest. M3 excludes and lists the late correction. M4 is deterministic; changed manifest identity is NOT_COMPARABLE. M5 AST negative control is detected. PostgreSQL half-even tie cases pass.
+
+**Verification:** Root contracts/unit/integration suite passed 91 tests with database smoke enabled. Targeted Ruff, format, mypy, and overlay validator passed. Hygiene, pinned Gitleaks, claims audit, staged diff check, check_adr_scores, and independent tester PASS. Docker profile db used only the pinned PostgreSQL image on loopback and was removed with down -v after each run. No provider requests or spend occurred.
+
+**Limitations / next:** Fixtures are limited to the frozen P1.3 SANDBOX/SYNTHETIC cases; no non-zero provider cost or real invoice evidence is established. The SQL reducer has not been validated for multi-tenant identity collisions. A1-5(e) remains unevidenced because the first two 401 sessions have no key readings. P1.4 tester PASS; next write B1 and pause at B2 unless evidence resolves every A1-5 criterion.

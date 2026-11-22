@@ -1,0 +1,23 @@
+{
+  "business_verdict": "UNDETERMINED",
+  "comparison_status": "EQUAL",
+  "coverage_summary": "one L3 timeout without a generation ID",
+  "manifest_sha256": "2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20",
+  "origin": "SANDBOX",
+  "policy_version": "demo-v1",
+  "published_eligible": false,
+  "run_id": "p1.4-F2-S-2d92de93c10c",
+  "schema_version": "1",
+  "scope": "one L3 timeout without a generation ID",
+  "source_exclusions": [
+    "No invoice evidence is supplied or claimed for this SANDBOX F2-S case."
+  ],
+  "test_receipts": [
+    "sql_output_sha256:fc2002c4ad0d0db9316b71769c6b5c58eab74667fb949cd0fa4c4e6eb397ca35",
+    "oracle_output_sha256:fc2002c4ad0d0db9316b71769c6b5c58eab74667fb949cd0fa4c4e6eb397ca35",
+    "candidate_sha256:bb91c16a5ad8711bd53015215b0d19a523f02e13a3471a61fd37ec6f366c108b"
+  ],
+  "unresolved_items": [
+    "attempt dab592cf-8ac7-4d8f-8a9b-e44066493815: UNKNOWN_PROVIDER_OUTCOME with no provider_generation_id; cost is not inferred"
+  ]
+}

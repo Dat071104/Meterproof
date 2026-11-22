@@ -12,7 +12,8 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is IN_PROGRESS on branch p1/wave-03-p1.1-g1, based on main at 26bb764. P1.1 and P1.2 checkpoints are complete; P1.2 source/artifacts are at 288e134, its receipt/status at 479e053, and its resume update at 52ba1b8. P1.3 fixtures and expected JSON are in the working tree. Root suite passed 72 tests; Ruff, format, mypy, overlay validation, hygiene, and diff check passed. The WAVE-01 §2.7 claims scan passed with 8 qualified/restricted/history hits and its negative control matched; pinned Gitleaks passed with no leaks. Independent P1.3 tester PASS. No SQL/oracle implementation exists. A1-5(e) remains unevidenced because the first two 401 sessions lacked usage readings.
+P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is IN_PROGRESS on branch p1/wave-03-p1.1-g1, based on main at 26bb764. P1.1–P1.3 checkpoints are complete. P1.4 Oracle commit f13b6b1 and SQL commit 11ff1b7 are complete; root comparator replay matched five candidates and the full contracts/unit/integration suite passed 91 tests. The P1.4 read-only tester PASSed. A1-5(e) remains unevidenced because the first two 401 sessions lacked usage readings.
+
 ## Tech Stack
 
 - Language: Python 3.13 (`uv`, dbt-core 1.11.17 / dbt-postgres 1.11.0, mypy 1.19.1); Java for Flink (JDK 17 toolchain; host JDK 23 is not supported by Flink), SQL
@@ -41,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.2 source/artifacts commit 288e134; P1.2 docs checkpoint 479e053; resume update 52ba1b8. P1.3 fixture/expected files and tests are in the working tree; independent tester PASS, source commit pending.
+- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.3 source commit abf988f; P1.4 Oracle commit f13b6b1; P1.4 SQL commit 11ff1b7. Root comparator, reports, and receipt are in the working tree; P1.4 tester PASS; G1 remains unsigned.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -65,14 +66,15 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Load P1.4 W3-D9–D12 and its Tier-1 skills. Run Writer B (oracle) first without reading SQL, commit and review it, then run Writer A (SQL) without reading the oracle. Keep both commits after P1.3 fixture commit abf988f; proceed to B1, then pause at B2 if A1-5(e) is still unresolved. At B2, A1-5(e) remains unevidenced because the first two 401 sessions have no readings; pause with the exact four forms unless owner evidence resolves every criterion.
+Finalize the P1.4 close commit and records, then write the B1 G1 readiness self-check and unsigned packet. At B2, pause with the runner’s four exact forms unless owner evidence resolves A1-5(e).
+
 ## Do Not Do
 
 - Mark any gate/test PASS without executed evidence; edit pack-managed files; push/merge as an agent; paid API or cloud calls without an approved cap; share one transformation reducer between SQL, Flink and the oracle.
 
 ## Last Verified Commit
 
-f572475 — P1.3 receipt/status checkpoint after source fixture commit abf988f. Root and tester suites passed 72 tests; P1.3 manifest, expected facts, and synthetic F3 scope were checked. No SQL/oracle implementation was present at this checkpoint.
+P1.4 Oracle commit f13b6b1 and SQL commit 11ff1b7 are committed. Root P1.4 replay produced five EQUAL candidate rows, and the full contracts/unit/integration suite passed 91 tests. P1.4 tester PASS; A1-5(e) remains unevidenced.
 
 ## Last Updated
 

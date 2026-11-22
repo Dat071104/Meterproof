@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (G0 is owner-signed PASS; P1.1 is checkpoint-verified after Amendment 01; P1.2 checkpoint verified by the independent tester; P1.3 fixture checkpoint and receipt/status are committed; P1.4–P1.5 remain)
+- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (P1.1–P1.4 are checkpoint-verified; P1.5 and G1 signoff remain).
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -60,15 +60,17 @@
 
 - 2026-11-20 — Codex completed WAVE-02 Step 0 (P0.2/P0.3 fix-up) on `p0/wave-01-p0.2-p0.3`: A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`, C `2c935d6f1f215e125143e9a3f65c4e2426bace63`, D `a75fdba4bf956d6ea601df1e284829d6a74fc951`; Checkpoint 0 passes and advisor re-review is pending. WAVE-02 P0.4 on `p0/wave-02-p0.4-g0` is at implementation/evidence commits `31eb5cd42a32f97f09fcaf0f1ab3e8c1a89bab6d`, `76bf22dfb87dcccdd2f61a7435a13e277437cb53`, `8d656b365151835bd883734f10b57d5391c12e54`, `d5b2a1eed3de1865f0f832bc5abbe4038e4c6e64`, `8acfabf316bd8d4ba2cfc8b47df1a6b9afbf95a1`, `aff1b2f8809b8d52349d8452767c3e96428cb4cd`. The unsigned G0 packet is committed at `c566c5e20e3a74a79006482f89d9327f179f08bd`. Steps 1.5–1.13 pass on a no-hardlinks offline clone at `aff1b2f`; P0.4 receipt: `docs/gates/G0/P0.4_receipt.md`. The full lab (no object store) used ~2.20 GiB across five Meterproof containers; all project containers/volumes were removed. Local CI commands pass; GitHub CI remains NOT RUN until owner push. G0 remains unsigned; ADR-001…006 remain Proposed. No provider/cloud/paid service used, no push or merge.
 
+
+- 2026-11-22 — P1.4 checkpoint verified after tester PASS. Oracle `f13b6b1`, SQL `11ff1b7`, and root comparator/report evidence cover five fixed fixture rows. Full contracts/unit/integration suite: 91 passed; independent offline tester suite: 88 passed, plus manifest/schema/digest/mutation checks. The SQL reducer evidence is bounded to the single-tenant P1.3 fixtures. No provider request or spend occurred; request use remains 47/150. A1-5(e) is still unevidenced.
 ## RESUME_POINT
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** p1/wave-03-p1.1-g1, based on main at 26bb764; P1.2 source/artifact 288e134, receipt/status 479e053, resume 52ba1b8; P1.3 fixture/test/manifest/REPO_MAP commit abf988f. P1.3 tester PASS, claims audit and Gitleaks pass; receipt/status checkpoint is f572475. No SQL/oracle implementation exists.
+- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on main at `26bb764`; P1.3 fixture source `abf988f`; P1.4 Oracle `f13b6b1`; P1.4 SQL `11ff1b7`; root comparator, reports, receipt, and status updates are in the P1.4 close commit. Root contracts/unit/integration suite passed 91 tests; independent P1.4 tester PASS. No G1 decision is recorded.
 - **Owner G1 decision:** the owner's earlier `CONDITIONAL_GO` is WITHDRAWN. No decision is currently in force; at B2 pause and request one of the exact forms in `docs/ops/prompts/WAVE-03-04_RUN_TO_G2_CODEX.md`.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** load W3-D9–D12, prepare the Oracle writer capsule, and begin P1.4. Keep Writer B before Writer A, with no P1.4 code before P1.3 source commit abf988f. At B2, A1-5(e) remains unevidenced because the two earlier 401 sessions had no readings; unless owner evidence resolves every criterion, pause and request one of the exact four forms.
+- **Next exact step:** write B1 G1 readiness and the unsigned packet. At B2, A1-5(e) remains unevidenced because the first two 401 sessions have no usage readings; unless owner evidence resolves every criterion, pause with the four exact forms.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.
