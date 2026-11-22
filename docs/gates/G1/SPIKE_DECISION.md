@@ -3,7 +3,7 @@
 | Field | Observed value |
 |---|---|
 | Gate | G1 / P1.5 owner decision pending |
-| Status | DRAFT — evidence summary only; no recommendation or decision recorded |
+| Status | CONDITIONAL_GO recorded from owner chat; advisor review pending; this is not a G1 PASS. |
 | Source state | P1.1–P1.4 checkpointed on branch `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; G0 signed PASS on `main` at `26bb764`. |
 | Request use | 47 / 150 calls used; no provider request in P1.4. |
 | Observed provider cost | Nine linked P1.1 generations each returned metadata with `total_cost` 0. No non-zero provider cost was observed. The two early 401 sessions have unknown usage deltas, so this is not a claim that total account spend across every attempt was zero. |
@@ -44,4 +44,4 @@ The table is an evidence summary only. It does not recommend or select an option
 
 ## Decision field
 
-**G1 DECISION: BLANK — to be entered by owner Dat only.**
+G1 DECISION: CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2

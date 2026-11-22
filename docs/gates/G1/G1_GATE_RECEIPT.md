@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Gate | G1 — P1 real-provider technical spike |
-| Status | **IN_PROGRESS — G1 packet drafted; advisor gate review and owner decision pending** |
+| Status | **CONDITIONAL_GO** |
 | Evidence base | P1.1–P1.4 receipts: `docs/gates/G1/P1.1_receipt.md` through `docs/gates/G1/P1.4_receipt.md`; executor readiness check: `docs/gates/G1/G1_READINESS_SELF_CHECK.md`; decision evidence: `docs/gates/G1/SPIKE_DECISION.md`. |
 | Branch / head | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; unsigned B1 packet commit `d5522fd`; B1 self-check commit `29ed43d`. |
 | Cost / request use | USD 0 provider-stated generation metadata observed for nine linked generations; account-level usage delta zero only for sessions with readings. Request use 47/150. The two early 401 sessions have unknown usage deltas. |
@@ -77,15 +77,15 @@ No owner decision, recommendation, or gate PASS is present. The owner block belo
 | P1.2 receipt lines 118,122,126,128,130,132 | P1.2 observed-ID scope and prior audit/negative-control notes. | Qualified/historical. |
 | P1.3 receipt line 110; P1.3 F1-S fixture line 44 | Captured-ID and fixture-scope notes. | Scope-bound evidence. |
 | IMPLEMENTATION_LOG.md lines 710,716,791,929 | Historical P0.3 design and audit-process notes. | Pre-existing history; not P1 product outcomes. |
-## Owner block — blank pending owner reply
+## Owner block — CONDITIONAL_GO recorded from owner reply
 
 | Field | Owner entry |
 |---|---|
 | Name | Dat |
-| Date |  |
-| Decision |  |
-| Conditions (verbatim) |  |
-| Recorded by |  |
+| Date | 2026-11-22 |
+| Decision | CONDITIONAL_GO |
+| Conditions (verbatim) | non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2 |
+| Recorded by | recorded by the executor from the owner's chat reply |
 | Signature |  |
 
-No PASS, HUMAN_GO, CONDITIONAL_GO, or NO_GO is entered by the executor. P1.5 remains unticked. G2 remains unsigned.
+The CONDITIONAL_GO above is the owner decision recorded by the executor; no PASS is inferred. P1.5 remains unticked per the close-out note. G2 remains unsigned.

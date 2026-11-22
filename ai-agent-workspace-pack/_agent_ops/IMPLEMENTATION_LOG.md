@@ -1036,3 +1036,6 @@ A post-checkpoint review found that a broad receipt-line edit had accidentally c
 **Gate condition:** A1-5(a)–(d) have evidence. Criterion (e) is NOT MET because the two early 401 sessions lack before/after usage readings. No executor pre-decision or recommendation is recorded. The P1.4 tenant/source collision limitation is disclosed and scoped to the frozen single-tenant fixtures.
 
 **Next:** Commit the executor readiness self-check, run closure/final checks, then stop at B2 for a fresh owner reply using the four exact forms. Do not start Phase C before the owner responds.
+## 2026-11-22 — G1 owner decision B3 (CONDITIONAL_GO)
+
+Owner Dat replied exactly: G1 DECISION: CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2. The executor recorded that text in SPIKE_DECISION and G1_GATE_RECEIPT and committed it at the G1 decision checkpoint. A1-5(e) was not pre-decided because the first two 401 sessions have unknown usage deltas. The cost condition remains open before P3; Phase C Route B is authorized. G1 is not PASS and G2 remains unsigned.
