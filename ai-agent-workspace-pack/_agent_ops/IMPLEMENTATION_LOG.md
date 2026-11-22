@@ -1028,3 +1028,11 @@ A post-checkpoint review found that a broad receipt-line edit had accidentally c
 **Verification:** Root contracts/unit/integration suite passed 91 tests with database smoke enabled. Targeted Ruff, format, mypy, and overlay validator passed. Hygiene, pinned Gitleaks, claims audit, staged diff check, check_adr_scores, and independent tester PASS. Docker profile db used only the pinned PostgreSQL image on loopback and was removed with down -v after each run. No provider requests or spend occurred.
 
 **Limitations / next:** Fixtures are limited to the frozen P1.3 SANDBOX/SYNTHETIC cases; no non-zero provider cost or real invoice evidence is established. The SQL reducer has not been validated for multi-tenant identity collisions. A1-5(e) remains unevidenced because the first two 401 sessions have no key readings. P1.4 tester PASS; next write B1 and pause at B2 unless evidence resolves every A1-5 criterion.
+
+## 2026-11-22 — B1 G1 packet drafted (owner decision pending)
+
+**Packet:** SPIKE_DECISION.md and G1_GATE_RECEIPT.md are committed at d5522fd. The decision field and owner block remain blank; the receipt stays IN_PROGRESS. The B1 readiness self-check records P1.1–P1.4 evidence, budget/usage readings, release items, and A1-5(a)–(e) results.
+
+**Gate condition:** A1-5(a)–(d) have evidence. Criterion (e) is NOT MET because the two early 401 sessions lack before/after usage readings. No executor pre-decision or recommendation is recorded. The P1.4 tenant/source collision limitation is disclosed and scoped to the frozen single-tenant fixtures.
+
+**Next:** Commit the executor readiness self-check, run closure/final checks, then stop at B2 for a fresh owner reply using the four exact forms. Do not start Phase C before the owner responds.

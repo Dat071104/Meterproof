@@ -5,7 +5,7 @@
 | Gate | G1 — P1 real-provider technical spike |
 | Status | **IN_PROGRESS — G1 packet drafted; advisor gate review and owner decision pending** |
 | Evidence base | P1.1–P1.4 receipts: `docs/gates/G1/P1.1_receipt.md` through `docs/gates/G1/P1.4_receipt.md`; executor readiness check: `docs/gates/G1/G1_READINESS_SELF_CHECK.md`; decision evidence: `docs/gates/G1/SPIKE_DECISION.md`. |
-| Branch / head | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`. |
+| Branch / head | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; unsigned B1 packet commit `d5522fd`. |
 | Cost / request use | USD 0 provider-stated generation metadata observed for nine linked generations; account-level usage delta zero only for sessions with readings. Request use 47/150. The two early 401 sessions have unknown usage deltas. |
 | Origin / scope | Bounded SANDBOX provider observations and fixtures; F3 is SYNTHETIC. No account-wide provider coverage or real-invoice agreement claim. |
 | G2 | UNSIGNED. |
@@ -48,9 +48,10 @@
 No owner decision, recommendation, or gate PASS is present. The owner block below remains blank.
 ## Wave hygiene and claims audit
 
-- Installed repository hygiene checker: exit 0; 428 tracked files checked, no forbidden files, no session-scoped ops files, and zero filesystem artifacts.
-- Runner-authorized repo-hygiene reviewer: PASS; its pre-staging installed-checker run found 428 tracked files and zero filesystem artifacts. The reviewer read `ai-agent-workspace-pack/repo-hygiene-team/SKILL.md` first and found no credential, auth-header, email, prompt/completion text, or unsanitized provider payload in tracked files. `infra/compose/.env.example` is the only `.env.*` path; it is the exact RISK-0012 placeholder exception and contains placeholders. The pack-source checker lacks that exception; the installed checker with the exact-path exception passed.
-- Gitleaks full-history scan: exit 0; 47 commits scanned, no leaks. Gitleaks working-tree scan: exit 0; approximately 2.51 MB scanned, no leaks. The configured image digest is pinned in `docs/architecture/TOOLCHAIN_PINS.md`.
+- Installed repository hygiene checker after B1 docs were staged: exit 0; 431 tracked files, no forbidden files, no session-scoped ops files, and zero filesystem artifacts.
+- Runner-authorized repo-hygiene reviewer: PASS; its pre-staging checker found 428 tracked files and zero filesystem artifacts. It found no credentials, auth headers, emails, prompt/completion text, or unsanitized provider payload. `infra/compose/.env.example` is the only `.env.*` path; it is the exact RISK-0012 placeholder exception and contains placeholders. The pack-source checker lacks that exception; the installed checker passed.
+- Reviewer read list: root `AGENTS.md`, pack `ai-agent-workspace-pack/AGENTS.md`, `ai-agent-workspace-pack/repo-hygiene-team/SKILL.md`, `GIT_SAFETY_RULES.md`, `PUBLIC_REPO_HYGIENE_CHECKLIST.md`, WAVE-03 order/amendment, `.gitignore`, both hygiene-checker copies, the four G1 packet/receipt files, sanitized fixture/report files, and `infra/compose/.env.example`.
+- Gitleaks full-history scan: exit 0; 48 commits and approximately 2.46 MB scanned, no leaks. Working-tree scan: exit 0; approximately 2.52 MB scanned, no leaks. The image digest is pinned in `docs/architecture/TOOLCHAIN_PINS.md`.
 - WAVE-01 §2.7 claims audit over all changed wave paths since 26bb764 plus the B1 packet: exit 0 with 28 matches classified below. A temporary external negative control matched and was removed; no control file remains. The three new G1 packet files did not match the audit pattern.
 
 | Paths / lines | Classification | Action |

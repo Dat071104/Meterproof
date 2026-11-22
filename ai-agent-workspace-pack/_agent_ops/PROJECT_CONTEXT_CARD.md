@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.3 source commit abf988f; P1.4 Oracle commit f13b6b1; P1.4 SQL commit 11ff1b7. Root comparator, reports, and receipt are in the working tree; P1.4 tester PASS; G1 remains unsigned.
+- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.3 source commit abf988f; P1.4 Oracle f13b6b1; P1.4 SQL 11ff1b7; P1.4 close commit 78c5fcd; B1 packet d5522fd. P1.4 tester PASS; B1 self-check is committed in the executor-readiness checkpoint; G1 remains unsigned.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Finalize the P1.4 close commit and records, then write the B1 G1 readiness self-check and unsigned packet. At B2, pause with the runner’s four exact forms unless owner evidence resolves A1-5(e).
+B1 self-check is committed; pause at B2. At B2, pause with the runner’s four exact forms unless owner evidence resolves A1-5(e).
 
 ## Do Not Do
 
@@ -74,8 +74,8 @@ Finalize the P1.4 close commit and records, then write the B1 G1 readiness self-
 
 ## Last Verified Commit
 
-P1.4 Oracle commit f13b6b1 and SQL commit 11ff1b7 are committed. Root P1.4 replay produced five EQUAL candidate rows, and the full contracts/unit/integration suite passed 91 tests. P1.4 tester PASS; A1-5(e) remains unevidenced.
+P1.4 close commit 78c5fcd and B1 packet commit d5522fd are complete. Root P1.4 replay produced five EQUAL candidate rows, and the full contracts/unit/integration suite passed 91 tests. P1.4 tester PASS; A1-5(e) remains unevidenced.
 
 ## Last Updated
 
-`2026-11-21`
+`2026-11-22`
