@@ -5,7 +5,7 @@
 | Gate | G1 — P1 real-provider technical spike |
 | Status | **IN_PROGRESS — G1 packet drafted; advisor gate review and owner decision pending** |
 | Evidence base | P1.1–P1.4 receipts: `docs/gates/G1/P1.1_receipt.md` through `docs/gates/G1/P1.4_receipt.md`; executor readiness check: `docs/gates/G1/G1_READINESS_SELF_CHECK.md`; decision evidence: `docs/gates/G1/SPIKE_DECISION.md`. |
-| Branch / head | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; unsigned B1 packet commit `d5522fd`. |
+| Branch / head | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; unsigned B1 packet commit `d5522fd`; B1 self-check commit `29ed43d`. |
 | Cost / request use | USD 0 provider-stated generation metadata observed for nine linked generations; account-level usage delta zero only for sessions with readings. Request use 47/150. The two early 401 sessions have unknown usage deltas. |
 | Origin / scope | Bounded SANDBOX provider observations and fixtures; F3 is SYNTHETIC. No account-wide provider coverage or real-invoice agreement claim. |
 | G2 | UNSIGNED. |

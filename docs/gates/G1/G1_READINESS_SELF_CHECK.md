@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-11-22 |
-| Branch / source | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; B1 packet commit `d5522fd`; G0 base `main` at `26bb764`. |
+| Branch / source | `p1/wave-03-p1.1-g1`; P1.4 close commit `78c5fcd`; B1 packet commit `d5522fd`; B1 self-check commit `29ed43d`; G0 base `main` at `26bb764`. |
 | Status | Executor evidence summary only. No recommendation and no G1 decision are made here. G1 remains unsigned. |
 | Request use | 47 / 150; 103 remaining. No provider request in P1.3 or P1.4. |
 
@@ -101,6 +101,16 @@ This section summarizes evidence without recommending or selecting an option.
 ## Additional broad diagnostics
 
 The prescribed P1 source/test-scoped Ruff check, format check, and mypy check passed; the full 91-test suite passed. Additional root-wide diagnostics were broader than the P1 scope: `ruff check .` exited 1 with 147 findings, `ruff format --check .` exited 1 with 36 files marked for reformatting, and a mypy invocation that included the existing `tests/contracts/test_p1_3_fixture_set.py` exited 1 with 20 errors in that file (untyped jsonschema import and object-typed fixture data). The P1-scoped Ruff/format and mypy commands pass; no unrelated pack, infrastructure, or P1.3 contract-test changes were made. These wider baseline findings are disclosed for advisor review and do not alter the P1.4 fixture evidence.
+## Closure check
+
+Command: `python ai-agent-workspace-pack/_agent_ops/tools/closure_check.py --root . --compact --since 78c5fcd` — exit 0; three of seven ops rows were detected as updated: IMPLEMENTATION_LOG.md, PROJECT_CONTEXT_CARD.md, and RISK_REGISTER.md. Four open rows were manually resolved:
+
+| Row | Resolution |
+|---|---|
+| CURRENT_TASK.md | Session-scoped and gitignored; read and confirmed it records B2 as the next step and the A1-5(e) gate gap. |
+| SESSION_BRIEF.md | Session-scoped and gitignored; read and confirmed current branch, B1 commits, request use, and B2 pause. |
+| DECISION_LOG.md | No new decision was made; the owner G1 decision remains blank, so no decision entry is appropriate. |
+| REPO_MAP.md | No project code changed after P1.4 close commit 78c5fcd; the map was refreshed after the root comparator was staged and is current for that code. |
 ## Next step
 
-B1 gate packet is committed at d5522fd; this self-check is the separate B1 readiness commit. Stop at B2 and request the owner’s fresh G1 decision using the runner’s four exact forms. Do not start Phase C/WAVE-04 until the owner replies or A1-5 all pass with evidence.
+B1 packet d5522fd and self-check 29ed43d are committed. Stop at B2 and request the owner’s fresh G1 decision using the runner’s four exact forms. Do not start Phase C/WAVE-04 until the owner replies or A1-5 all pass with evidence.

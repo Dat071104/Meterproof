@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.3 source commit abf988f; P1.4 Oracle f13b6b1; P1.4 SQL 11ff1b7; P1.4 close commit 78c5fcd; B1 packet d5522fd. P1.4 tester PASS; B1 self-check is committed in the executor-readiness checkpoint; G1 remains unsigned.
+- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.3 source commit abf988f; P1.4 Oracle f13b6b1; P1.4 SQL 11ff1b7; P1.4 close commit 78c5fcd; B1 packet d5522fd. P1.4 tester PASS; B1 self-check committed at 29ed43d; G1 remains unsigned.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
