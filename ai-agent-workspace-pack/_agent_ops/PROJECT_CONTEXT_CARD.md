@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is IN_PROGRESS on branch p1/wave-03-p1.1-g1, based on main at 26bb764. P1.1–P1.4 checkpoints are complete. Owner Dat recorded CONDITIONAL_GO with a non-zero cost condition before P3 that does not block P2. A1-5(e) remains unevidenced because the first two 401 sessions lacked usage readings. G2 remains unsigned.
+P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 owner decision is CONDITIONAL_GO with non-zero provider cost evidence (paid run or owner export) required before P3; the condition does not block P2. G1 is not PASS and G2 remains unsigned. P1.1–P1.4 are checkpoint-verified; P1.4 close is 78c5fcd. Phase C Route B is active on p2/wave-04-p2.1-g2; WAVE-04 Step 0 is being committed; P2.1 is next.
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-B1 self-check is committed; pause at B2. At B2, pause with the runner’s four exact forms unless owner evidence resolves A1-5(e).
+WAVE-04 Step 0 is the current subphase on Route B. Complete its close commit, then read the P2.1 Tier-1 skills and READ list. Preserve the P3 cost condition; G2 remains unsigned.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ B1 self-check is committed; pause at B2. At B2, pause with the runner’s four e
 
 ## Last Verified Commit
 
-P1.4 close commit 78c5fcd and B1 packet commit d5522fd are complete. Root P1.4 replay produced five EQUAL candidate rows, and the full contracts/unit/integration suite passed 91 tests. P1.4 tester PASS; A1-5(e) remains unevidenced.
+WAVE-04 Step 0 validator/hygiene/ADR checks and the full 91-test contracts/unit/integration suite passed. Route B p2/wave-04-p2.1-g2 is active; G1 is CONDITIONAL_GO and G2 remains unsigned.
 
 ## Last Updated
 

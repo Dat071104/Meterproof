@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P1 / G1 — owner CONDITIONAL_GO recorded; Phase C / P2 Route B authorized under the non-zero-cost condition before P3. G1 is not PASS; G2 remains unsigned.
+- **Current Core milestone:** P2 / G2 — `IN_PROGRESS` after WAVE-04 Step 0; G1 owner CONDITIONAL_GO recorded, not PASS; G2 remains unsigned.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -65,13 +65,13 @@
 - 2026-11-22 — B1 G1 packet committed at d5522fd. SPIKE_DECISION is a draft with blank decision; G1_GATE_RECEIPT is IN_PROGRESS and its owner block is blank. Readiness evidence shows A1-5(a)–(d) met and (e) not met because the first two 401 sessions have no usage readings. B1 self-check committed at 29ed43d; next is the B2 owner pause. No P2 work has started.
 - 2026-11-22 — closure_check.py --root . --compact --since 78c5fcd exited 0; 3/7 ops rows were auto-detected as updated and the four remaining advisory rows were manually resolved in G1_READINESS_SELF_CHECK.md (ignored session records confirmed, no new decision, REPO_MAP current).
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** P1 branch `p1/wave-03-p1.1-g1`, P1.4 close `78c5fcd`, B1 packet `d5522fd`, B1 self-check `29ed43d`, B2 closure record `837654c`; WAVE-04 Route B branch is next. P1.4 tester PASS; root suite 91 passed; request use 47/150.
+- **Current branch / state:** `p2/wave-04-p2.1-g2`, stacked on P1 tip; G1 decision commit `41e8f4f`; P1.4 close `78c5fcd`; B1 packet/self-check `d5522fd`/`29ed43d`. Phase C Route B is active; G2 is unsigned.
 - **Owner G1 decision:** Dat replied `G1 DECISION: CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2` on 2026-11-22. The executor recorded it verbatim in the G1 receipt; the condition is open before P3. No G1 PASS or G2 signoff is recorded.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** read the full `docs/ops/prompts/WAVE-04_P2.1-G2_CODEX.md`, then perform Phase C Step 0 Route B on `p2/wave-04-p2.1-g2`. Preserve the non-zero-cost condition before P3 and keep G2 unsigned.
+- **Next exact step:** complete WAVE-04 Step 0 acceptance and commit `docs(g1): record owner decision and close P1`, then begin P2.1. Keep the non-zero-cost condition open before P3.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.

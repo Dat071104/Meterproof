@@ -88,4 +88,4 @@ No owner decision, recommendation, or gate PASS is present. The owner block belo
 | Recorded by | recorded by the executor from the owner's chat reply |
 | Signature |  |
 
-The CONDITIONAL_GO above is the owner decision recorded by the executor; no PASS is inferred. P1.5 remains unticked per the close-out note. G2 remains unsigned.
+The CONDITIONAL_GO above is the owner decision recorded by the executor; no PASS is inferred. P1.5 decision evidence is recorded; the final G1 PASS release checkbox remains unchecked pending advisor review and owner signoff. G2 remains unsigned.
