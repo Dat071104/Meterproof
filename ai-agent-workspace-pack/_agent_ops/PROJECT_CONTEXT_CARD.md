@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 owner decision is CONDITIONAL_GO with non-zero provider cost evidence (paid run or owner export) required before P3; the condition does not block P2. G1 is not PASS and G2 remains unsigned. P1.1–P1.4 are checkpoint-verified; P1.4 close is 78c5fcd. Phase C Route B is active on p2/wave-04-p2.1-g2; WAVE-04 Step 0 is being committed; P2.1 is next.
+P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 owner decision is CONDITIONAL_GO with non-zero provider cost evidence (paid run or owner export) required before P3; the condition does not block P2. G1 is not PASS and G2 remains unsigned. P1.1–P1.4 are checkpoint-verified; P1.4 close is 78c5fcd. Phase C Route B is active on p2/wave-04-p2.1-g2; WAVE-04 Step 0 close commit 905db2d is complete; P2.1 is next.
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-WAVE-04 Step 0 is the current subphase on Route B. Complete its close commit, then read the P2.1 Tier-1 skills and READ list. Preserve the P3 cost condition; G2 remains unsigned.
+WAVE-04 Step 0 closed at 905db2d. Next read P2.1 Tier-1 skills and READ list, then begin P2.1. Preserve the P3 cost condition; G2 remains unsigned.
 
 ## Do Not Do
 

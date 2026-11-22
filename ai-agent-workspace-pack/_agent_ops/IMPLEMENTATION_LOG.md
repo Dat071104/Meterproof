@@ -1043,6 +1043,6 @@ Owner Dat replied exactly: G1 DECISION: CONDITIONAL_GO; conditions: non-zero pro
 
 **Decision:** Owner Dat replied CONDITIONAL_GO with the condition non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2. The reply is recorded in G1_GATE_RECEIPT and SPIKE_DECISION. G1 is not PASS; G2 remains unsigned. The condition remains open before P3.
 
-**Route / checks:** Route B is active on p2/wave-04-p2.1-g2 stacked on the p1 tip. No G1_GATE_REVIEW.md existed to copy. Step 0 updated P1/P2 status and the P2 RESUME_POINT; P1.5 decision evidence is checked, while the G1 PASS release box stays unchecked. Validator, hygiene, ADR scores and the full contracts/unit/integration suite passed; Docker resources were removed.
+**Route / checks:** Route B is active on p2/wave-04-p2.1-g2 stacked on the p1 tip. Step 0 close commit 905db2d. No G1_GATE_REVIEW.md existed to copy. Step 0 updated P1/P2 status and the P2 RESUME_POINT; P1.5 decision evidence is checked, while the G1 PASS release box stays unchecked. Validator, hygiene, ADR scores and the full contracts/unit/integration suite passed; Docker resources were removed.
 
 **Next:** Read W4-D1 and P2.1 READ list; begin P2.1. Do not sign G2 or use the provider before the separately authorized cap permits it.
