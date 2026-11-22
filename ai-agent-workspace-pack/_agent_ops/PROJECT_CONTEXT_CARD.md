@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is IN_PROGRESS on branch p1/wave-03-p1.1-g1, based on main at 26bb764. P1.1–P1.3 checkpoints are complete. P1.4 Oracle commit f13b6b1 and SQL commit 11ff1b7 are complete; root comparator replay matched five candidates and the full contracts/unit/integration suite passed 91 tests. The P1.4 read-only tester PASSed. A1-5(e) remains unevidenced because the first two 401 sessions lacked usage readings.
+P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 is IN_PROGRESS on branch p1/wave-03-p1.1-g1, based on main at 26bb764. P1.1–P1.4 checkpoints are complete. Owner Dat recorded CONDITIONAL_GO with a non-zero cost condition before P3 that does not block P2. A1-5(e) remains unevidenced because the first two 401 sessions lacked usage readings. G2 remains unsigned.
 
 ## Tech Stack
 
