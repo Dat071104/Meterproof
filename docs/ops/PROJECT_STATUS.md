@@ -4,11 +4,11 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (P1.1–P1.4 are checkpoint-verified; P1.5 and G1 signoff remain).
+- **Current Core milestone:** P1 / G1 — `IN_PROGRESS` (P1.1–P1.4 checkpoint-verified; B1 G1 packet drafted; P1.5 and owner G1 decision pending).
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
-- **Spike decision:** NOT EXECUTED
+- **Spike decision:** DRAFTED — decision field blank; owner decision pending
 - **Approved provider/cloud budget:** USD 0; OpenRouter free variants only; 150-call cap (DEC-0014); no cloud spend
 - **Approved Git actions for agents:** Codex may commit locally on its work-order branch only; push/merge are owner actions
 - **Core tests T01–T12:** all `NOT_RUN`
@@ -62,15 +62,15 @@
 
 
 - 2026-11-22 — P1.4 checkpoint verified after tester PASS. Oracle `f13b6b1`, SQL `11ff1b7`, and root comparator/report evidence cover five fixed fixture rows. Full contracts/unit/integration suite: 91 passed; independent offline tester suite: 88 passed, plus manifest/schema/digest/mutation checks. The SQL reducer evidence is bounded to the single-tenant P1.3 fixtures. No provider request or spend occurred; request use remains 47/150. A1-5(e) is still unevidenced.
-## RESUME_POINT
+- 2026-11-22 — B1 G1 packet drafted on top of P1.4 close commit 78c5fcd. SPIKE_DECISION keeps the decision field blank; G1_GATE_RECEIPT remains IN_PROGRESS with owner block blank. A1-5(a)–(d) have evidence; (e) is not met because the two early 401 sessions have no usage readings. The self-check and B1 packet are committed in separate local documentation commits; next is the B2 owner pause. No P2 work has started.## RESUME_POINT
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on main at `26bb764`; P1.3 fixture source `abf988f`; P1.4 Oracle `f13b6b1`; P1.4 SQL `11ff1b7`; root comparator, reports, receipt, and status updates are in the P1.4 close commit. Root contracts/unit/integration suite passed 91 tests; independent P1.4 tester PASS. No G1 decision is recorded.
+- **Current branch / state:** `p1/wave-03-p1.1-g1`, based on main at `26bb764`; P1.3 source `abf988f`; P1.4 close commit `78c5fcd`; B1 packet commit pending. G1 receipt remains IN_PROGRESS with blank owner block. Root suite 91 passed; P1.4 tester PASS; request use 47/150.
 - **Owner G1 decision:** the owner's earlier `CONDITIONAL_GO` is WITHDRAWN. No decision is currently in force; at B2 pause and request one of the exact forms in `docs/ops/prompts/WAVE-03-04_RUN_TO_G2_CODEX.md`.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** write B1 G1 readiness and the unsigned packet. At B2, A1-5(e) remains unevidenced because the first two 401 sessions have no usage readings; unless owner evidence resolves every criterion, pause with the four exact forms.
+- **Next exact step:** finish the B1 readiness self-check and commit it. Then stop at B2: A1-5(e) is unevidenced because the two 401 sessions have unknown usage deltas; request the owner decision using the four exact forms.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.
