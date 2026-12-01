@@ -1,6 +1,6 @@
 # Planned Core ERD and v1 schema-field map
 
-**State: planned, not implemented.** This diagram makes the storage names from `ARCHITECTURE_DECISIONS.md` §4 reviewable and adds planned `raw_delivery_audit` storage for D2 transport coordinates. It is not DDL, a migration, or evidence that a table exists. Tenant-scoped keys are composite; `tenant_id` is derived by the server from verified auth.
+**State: partially implemented.** Alembic revision `0002` implements `REQUEST_INTENTS`, `PROVIDER_ATTEMPTS`, `SOURCE_RECEIPTS`, `PROVIDER_OBSERVATIONS`, `INVOICE_IMPORTS`, `PRICE_POLICIES`, `OUTBOX_EVENTS`, `JOB_LEASES`, `SOURCE_MANIFESTS`, `REPLAY_RUNS`, `BATCH_CANDIDATES`, `VERIFICATION_DECISIONS`, and `REPORT_VERSIONS`. `RAW_DELIVERY_AUDIT`, `SHADOW_CANDIDATES`, `PUBLICATION_POINTER`, and `AUDIT_LOG` remain planned. This diagram still records the planned storage names and v1 field map; the planned keys below are unchanged. Tenant-scoped keys are composite; `tenant_id` is derived by the server from verified auth.
 
 ```mermaid
 erDiagram
@@ -278,4 +278,4 @@ erDiagram
 | `replay_manifest.v1` | `previous_publication_id` | `source_manifests.previous_publication_id` |
 | `replay_manifest.v1` | `created_at` | `source_manifests.created_at` |
 
-The `invoice_imports` to `outbox_events` relationship is logical write lineage; exact FK/JSONB storage, DDL, migrations, indexes and retention behavior remain implementation work. No DDL, migrations, indexes or application code were added by this P0.3 design artifact.
+The `invoice_imports` to `outbox_events` relationship is logical write lineage, implemented in Alembic revision `0002` with `outbox_events.invoice_import_id` and a tenant-leading foreign key. No DDL, migrations, indexes or application code were added by this P0.3 design artifact.

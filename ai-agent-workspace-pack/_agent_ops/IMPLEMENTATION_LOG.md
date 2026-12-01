@@ -835,38 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-11-21 — WAVE-03 P1.1 auth preflight STOP
-
-**Branch / source:** `p1/wave-03-p1.1-g1`; live preflight ran from `e2dd3cd`. Current code includes `aad1499`, which preserves missing usage readings as unknown. Owner G1 decision remains exactly `CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2`.
-
-**Observed:** `uv run --locked --offline python -m services.spike_app.live_run` exited 4 (`STOP_PROVIDER_GUARD`). The external request ledger shows one dispatch to `/api/v1/key` and HTTP 401; no `/models`, `/chat/completions`, or `/generation` request. Request use is 1/150. Summary readings before/after are null, so usage delta is UNDETERMINED; its pre-fix `usage_delta:false` default is not evidence of zero. No model-inference request was sent. P1.1 live checkpoint verifier and P1.2 have not started. Receipt: `docs/gates/G1/P1.1_receipt.md`.
-
-**Post-fix offline checks:** scoped contracts/unit/spike-app suite 34 passed; Ruff check and format, mypy (11 source files), overlay validator and pinned Gitleaks directory scan passed. Hygiene exited 1 on generated `.mypy_cache/`. An initial `uv run` without external `UV_PROJECT_ENVIRONMENT` created repo-local `.venv/` and exited 1 because pytest was absent. The external locked environment synced offline successfully and the rerun passed. Automatic approval review rejected `Remove-Item` for `.venv/` with “blocked by policy”; `.venv/` remains. `git diff --check` and closure check are pending after record writes.
-
-**Claims audit:** WAVE-01 §2.7 pattern over the updated P1.1 receipt, P1 card, PROJECT_STATUS and session memory found 3 hits; all are acceptance restrictions or explicit limitations. No unqualified product claim was added. Gitleaks `dir` scan exited 0 with no leaks. No P2 work, provider inference, key value, auth header, prompt or completion data was written.
-
-**Resume:** owner verifies local credential validity/authorization and replies `KEY READY` without sharing the key; owner removes generated `.venv/` and `.mypy_cache/`; then rerun P1.1 preflight and complete its verifier checkpoint before P1.2. No local commit is made for this partial STOP packet.
-
-## 2026-11-21 — P1.1 package-mode retry STOP; G1 decision withdrawn
-
-**Owner update:** Dat said the local key was replaced and replied `KEY READY`, requested the package-mode P1.1 live preflight with external `UV_PROJECT_ENVIRONMENT`, ordered deletion of the prior zero-observation snapshot, and withdrew the earlier G1 `CONDITIONAL_GO`. At B2, the owner requires a pause and a fresh choice from the runner's exact four reply forms.
-
-**Observed:** Ran `$env:UV_PROJECT_ENVIRONMENT='D:\DATA_ENGINEER\METERPROOF\.meterproof\venvs\meterproof-p1'; uv run --locked --offline python -m services.spike_app.live_run` from the repository root on `aad1499`. Stdout status was `STOP_PROVIDER_GUARD`; tool invocation exited 1. The external summary `summary_p1_1_0ad535ad20c0421caf54a98fa0df3a31.json` shows request count 2/150, zero cases/models, null key readings and delta. Ledger attempt 2 dispatched `/api/v1/key` and received 401. No model-list/chat/generation request or inference occurred; usage delta remains UNDETERMINED.
-
-**Artifact handling:** Deleted the prior zero-observation fixture and manifest before retry, then deleted the new zero-observation fixture and manifest after this retry also stopped. `tests/fixtures/p1_sandbox/` retains no snapshot evidence. No provider payload or key value was opened or printed by the executor; the authorized spike client alone loaded the local credential.
-
-**Hygiene:** Despite the owner's report, `.venv/` and `.mypy_cache/` still exist under the repository path; hygiene reports `.mypy_cache/`. The earlier recursive `.venv/` deletion was blocked by automatic approval review, so no further deletion attempt was made. P1.1 verifier checkpoint and P1.2 remain unstarted.
-
-**Resume:** Stop further provider attempts until the owner resolves the repeated 401 and confirms readiness again; remove the still-present `.venv/` and `.mypy_cache/`. The previous G1 decision is withdrawn. At B2, pause and ask for a fresh decision using the runner's exact forms. No local commit is made for this STOP update.
-
-**Final stop-packet checks:** overlay validator exit 0; pinned Gitleaks directory scan exit 0 with no leaks (~13.40 MB); hygiene exit 1 on `.mypy_cache/`; `git diff --check` exit 0 with line-ending normalization warnings only. `closure_check.py --compact` exited 0; CURRENT_TASK and SESSION_BRIEF were confirmed updated, DECISION_LOG is not needed because no new trade-off was made, and REPO_MAP is not needed because no code changed.
-
-**Owner-resume precheck:** On the owner's new `KEY READY`, Git status showed only the expected uncommitted stop records and the ledger remained 2/150. `Test-Path` still returned true for repo `.venv/` and `.mypy_cache/`; the required hygiene command exited 1 on `.mypy_cache/`. Per the owner's explicit gate, the pending single live retry was not run, and no provider request was added. Resume after hygiene exits 0.
-
-**Live retry after corrected key and cleanup:** Owner verified the missing `sk-or-` prefix was fixed and removed `.venv/` and `.mypy_cache/`. Recheck: Git status contained expected uncommitted records; hygiene exit 0 with zero filesystem findings; request use 2/150. An initial `uv run` failed before Python/provider execution because its default uv interpreter cache under sandboxed C: was unwritable; no request was made. With external `UV_CACHE_DIR` and `UV_PROJECT_ENVIRONMENT`, the single package-mode run passed `/api/v1/key` (200), read `/api/v1/models` (200), and read key usage again (200). Request use is 5/150. The 11 live `:free` candidates had prompt/completion zero but `pricing.request` null, so the client returned `NO_FREE_MODEL_ALLOWLIST` and selected none. No chat, generation, or L1–L4 call ran. Account usage was 0.252502529 before/after (`usage_delta:false`, no changed fields); no per-model cost is inferred. The zero-observation snapshot and manifest were deleted. RISK-0014 is closed; RISK-0015 records the empty allowlist. P1.1 verifier/checkpoint, commit, and P1.2 are not reached. G1 decision remains withdrawn; at B2 ask the four exact forms.
-
-**Post-run checks:** `check_repo_hygiene.py` exit 0 with zero filesystem findings; overlay validator exit 0; `git diff --check` exit 0 (CRLF normalization warnings only); final pinned Gitleaks directory scan exit 0, no leaks, ~2.09 MB. Claims audit found 10 qualified/process/historical hits. `closure_check.py --compact` exit 0; CURRENT_TASK and SESSION_BRIEF confirmed updated; DECISION_LOG not needed (no new trade-off); REPO_MAP not needed (no code changes).
-
 ## 2026-11-21 — WAVE-03 P1.1 amended checkpoint PASS
 
 **Amendment and code:** Amendment 01 is committed at `5cc589d`; P1.1 stop records at `ac43061`; A1-1 guard and tests at `03fddaf`; generation-source sanitizer fix at `97fdecb`. The A1-1 old-rule baseline had 6 expected failures (N-P1-c..g plus sorted fallback). Post-fix root suite: 41 passed; Ruff check/format, external-cache mypy, validator and hygiene pass. Independent A1-1 and full P1.1 tester checkpoints PASS.
@@ -949,4 +917,18 @@ Owner Dat replied exactly: G1 DECISION: CONDITIONAL_GO; conditions: non-zero pro
 
 **Next:** Read W4-D1 and P2.1 READ list; begin P2.1. Do not sign G2 or use the provider before the separately authorized cap permits it.
 
-- 2026-12-01 — WAVE-04 FIX1→G2 Phase 0 completed. session_start.py --root . exited 0 and reported OWNED. The advisor files and DEC-0016 were committed at 2507eee; the read-only verifier exited 0 for branch/HEAD, exact commit paths, unchanged initial P2.1 paths and clean p2.3 worktree. Lane B p2.3 started from that HEAD. No P2.1 implementation or test result is claimed. Phase 0 ran 14:24:10–14:35:45 Asia/Bangkok; P2.1 is next.
+## 2026-12-01 — WAVE-04 FIX1→G2 Phase 0
+
+Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were committed at 2507eee; Phase 0 records at 698e339; rotated history at ed211fa. The read-only verifier PASS confirmed the expected root branch, commit paths, unchanged initial P2.1 paths, and clean p2.3 worktree. The p2.3 worktree was created at 14:29:38, before the Phase 0 record commits; no shared paths were written by Lane B.
+
+## 2026-12-01 — WAVE-04 FIX1→G2 P2.1 FIX1-R1
+
+**Root change:** Added cross-tenant generation-key tests with linked/unlinked receipts in both write orders, positive controls, and SQLSTATE/message assertions. The current-trigger negative control exited 1 with four expected DID NOT RAISE cases and five passing tests. The smallest trigger change compares tenant IDs and the tenant-scoped attempt pair under the existing advisory lock; ERD keys, indexes, FKs, and tables were unchanged.
+
+**Verification:** The fixed generation slice passed 9 tests; the full DB contract and migration suite passed 21; contracts/unit passed 81 in the root and fresh shell. P2.1-scope Ruff/Mypy, validator, hygiene, configured Gitleaks, claims audit, git diff check, and independent tester V2 passed. The DB profile was torn down with zero containers/volumes.
+
+**Independent tester:** PASS. It confirmed both trigger branches enforce INV-GEN and the exact messages. Nonblocking observations: direct test coverage for same-tenant pair mismatch exercises the observation-insert branch; the attempt-insert branch was checked by code inspection. The initial migration was untracked at task start, so the verifier could not diff a committed pre-fix migration.
+
+**Baseline checks:** Full Mypy reported 31 errors in four unchanged P1 test files; broad Ruff including infra/db reported I001 in two unchanged files. P2.1-scoped checks passed; no unrelated files were changed. RISK-0018 records the F1-D3 one-attempt/multiple-generation question. No provider calls or cost.
+
+**Next:** Refresh/review the repo map and commit P2.1. Then start P2.2 and the isolated p2.4 lane; integrate P2.3 in Phase 3.

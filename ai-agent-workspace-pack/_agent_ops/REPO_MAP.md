@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`11ff1b7`
+`ed211fa`
 
 ## Indexed Source Fingerprint
 
-`sha256:39:a9e80bbab3f7b9f86b3aafcc75ab4f063eec16940b79cad6f2cb70b5009ca874`
+`sha256:41:ee818698b7a7a3d73bf742cf551d9e6f11554ffc96891593fe2cc4beae1101b1`
 
 ## Snapshot
 
-- Branch: `p1/wave-03-p1.1-g1`
-- Generated: `2026-11-21`
-- Code files indexed: 39
+- Branch: `p2/wave-04-p2.1-g2`
+- Generated: `2026-12-01`
+- Code files indexed: 41
 - Stack: Python
 
 ## Modules
@@ -31,8 +31,8 @@ code depends on it, so changes there travel further.
 | `services` | 13 | 12 | `services/spike_app/app.py`, `services/spike_app/server.py` |
 | `tools` | 4 | 2 | - |
 | `independent_oracle` | 2 | 2 | - |
-| `tests` | 18 | 0 | - |
-| `infra` | 2 | 0 | - |
+| `tests` | 19 | 0 | - |
+| `infra` | 3 | 0 | - |
 
 ## Hot Files (widest blast radius)
 
@@ -58,7 +58,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-302 symbols, 547 edges (exact 211, heuristic 301, ambiguous 35, weak 0).
+332 symbols, 618 edges (exact 282, heuristic 301, ambiguous 35, weak 0).
 
 ### Most-called symbols
 
@@ -66,16 +66,16 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
+| `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
+| `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
 | `StubReply` | 10 | `tests/integration/stub_openrouter.py:17` |
 | `StubState.queue` | 9 | `tests/integration/stub_openrouter.py:67` |
 | `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
 | `KeyUsageReader.read` | 8 | `services/spike_app/key_usage.py:21` |
 | `OpenRouterClient.select_fallback_models` | 8 | `services/spike_app/openrouter_client.py:191` |
-| `ClientSettings.from_env_file` | 7 | `services/spike_app/client_config.py:31` |
-| `ProviderResponseError` | 7 | `services/spike_app/client_support.py:109` |
 
 Query it instead of grepping:
 
@@ -98,14 +98,16 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
+| `tests/integration/test_db_contract.py` | 675 |
 | `tools/meterproof/p1_spike.py` | 654 |
 | `services/spike_app/live_lookup.py` | 529 |
+| `infra/db/versions/0002_core_schema.py` | 468 |
 | `tests/unit/test_openrouter_client.py` | 435 |
 | `independent_oracle/oracle.py` | 418 |
 
 ## Isolated Files
 
-13 file(s) have no resolved local imports in either direction.
+15 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
