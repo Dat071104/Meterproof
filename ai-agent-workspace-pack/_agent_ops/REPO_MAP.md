@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`b1b941c`
+`0bae308`
 
 ## Indexed Source Fingerprint
 
-`sha256:74:d1ca658c0544c96439b655b83095995e5b8e0d901678ff1c9d14e9c5d7735dd3`
+`sha256:74:3153e464aeaed90d2cf2a79901b9e2a4ec2af2fa19315b092199e7a87492c9d1`
 
 ## Snapshot
 
@@ -75,7 +75,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
-| `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
+| `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
 | `AdapterError` | 13 | `core/evidence/adapters/common.py:32` |
 | `APIHarness.post` | 13 | `tests/integration/conftest.py:112` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
@@ -113,7 +113,7 @@ boundary before adding to one of these.
 | `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
-| `tests/unit/test_openrouter_client.py` | 435 |
+| `tests/unit/test_openrouter_client.py` | 436 |
 | `independent_oracle/oracle.py` | 418 |
 
 ## Isolated Files

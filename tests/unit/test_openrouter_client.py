@@ -4,6 +4,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 from urllib.error import URLError
 
 import pytest
@@ -103,7 +104,7 @@ def test_only_free_ids_with_allowed_zero_price_fields_pass() -> None:
 
 
 def test_n_p1_c_null_request_is_allowed_and_snapshot_basis_is_recorded() -> None:
-    model = {
+    model: dict[str, Any] = {
         "id": "test/null-request:free",
         "pricing": {"prompt": "0", "completion": "0", "request": None},
     }
@@ -124,11 +125,11 @@ def test_n_p1_c_null_request_is_allowed_and_snapshot_basis_is_recorded() -> None
 
 
 def test_n_p1_d_nonzero_request_is_rejected_without_http() -> None:
-    nonzero_model = {
+    nonzero_model: dict[str, Any] = {
         "id": "test/nonzero-request:free",
         "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"},
     }
-    null_request_model = {
+    null_request_model: dict[str, Any] = {
         "id": "test/null-request:free",
         "pricing": {"prompt": "0", "completion": "0", "request": None},
     }
@@ -145,11 +146,11 @@ def test_n_p1_d_nonzero_request_is_rejected_without_http() -> None:
 
 
 def test_n_p1_e_null_request_without_free_suffix_is_rejected() -> None:
-    non_free_model = {
+    non_free_model: dict[str, Any] = {
         "id": "test/not-free",
         "pricing": {"prompt": "0", "completion": "0", "request": None},
     }
-    free_model = {
+    free_model: dict[str, Any] = {
         "id": "test/valid-free:free",
         "pricing": {"prompt": "0", "completion": "0", "request": None},
     }
@@ -166,7 +167,7 @@ def test_n_p1_e_null_request_without_free_suffix_is_rejected() -> None:
 
 
 def test_n_p1_f_nonzero_image_price_rejects_free_model() -> None:
-    model = {
+    model: dict[str, Any] = {
         "id": "test/image-price:free",
         "pricing": {"prompt": "0", "completion": "0", "request": "0", "image": "0.002"},
     }
@@ -182,7 +183,7 @@ def test_n_p1_f_nonzero_image_price_rejects_free_model() -> None:
 
 
 def test_n_p1_g_absent_request_is_allowed_and_snapshot_basis_is_recorded() -> None:
-    model = {
+    model: dict[str, Any] = {
         "id": "test/absent-request:free",
         "pricing": {"prompt": "0", "completion": "0"},
     }

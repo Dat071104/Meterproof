@@ -4,8 +4,9 @@ import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
-import jsonschema
+import jsonschema  # type: ignore[import-untyped]
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +25,7 @@ RECEIPT_VALIDATOR = VALIDATOR_TYPE(
 MANIFEST_SHA = SANDBOX / "P1.3_MANIFEST.sha256"
 
 
-def read_json(path: Path) -> dict[str, object]:
+def read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
     assert isinstance(value, dict)
     return value
@@ -42,7 +43,7 @@ def manifest_entries() -> dict[str, str]:
     return entries
 
 
-def iter_fixture_receipts(case: dict[str, object]) -> list[dict[str, object]]:
+def iter_fixture_receipts(case: dict[str, Any]) -> list[dict[str, Any]]:
     receipts = case.get("receipts")
     assert isinstance(receipts, list)
     assert all(isinstance(receipt, dict) for receipt in receipts)

@@ -3,8 +3,9 @@ from __future__ import annotations
 import json
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
-import jsonschema
+import jsonschema  # type: ignore[import-untyped]
 import pytest
 
 from services.spike_app.provider_evidence import (
@@ -26,7 +27,7 @@ VALIDATOR = jsonschema.validators.validator_for(SOURCE_RECEIPT_SCHEMA)(
 )
 
 
-def build_record(metadata: dict[str, object]) -> dict[str, object]:
+def build_record(metadata: dict[str, object]) -> dict[str, Any]:
     return build_provider_evidence(
         metadata,
         generation_id="gen-1795242639-testGeneration01",
