@@ -1032,3 +1032,42 @@ Committed the P2.2 API, worker, revision `0003`, ERD, OpenAPI artifact, tests an
 **Self-review:** S1–S8 complete in the R-D4 record; scope remained within the authorized six files, with no behavior changes and no oracle/SQL-spike edits. The final integration suite passed 49 tests/1 skip and the post-lint E2E passed 1 test. Hygiene/Gitleaks/claims checks passed; no provider call or cost. The profile remains local only until final G2 teardown.
 
 **Independent tester:** `/root/r_d4_lint_verifier` V2 PASS. It read tester-team/SKILL.md, TEST_HARNESS_MATRIX.md and meterproof-evidence/SKILL.md; independently reran 96 offline tests, Ruff/format and a 70-file Mypy sweep using the external locked environment. It made no DB/Docker/provider/process/file side effects.
+
+## 2026-12-02 — WAVE-04 G2 packet and Phase D closeout
+
+**EXECUTION REPORT:** G2 receipt is an unsigned `IN_PROGRESS` evidence packet; the owner block is blank. Packet commit `02145c5`, D1 self-check commit `42fa0db`, and log-footer correction commit `a2caa90` are local on `p2/wave-04-p2.1-g2`; source/code tip at D2 was `adf651a`. D1 is `docs/gates/G2/G2_READINESS_SELF_CHECK.md`; D2 output is external under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2*`.
+
+**Verification rounds:** One D2 final round at docs tip `a2caa90`: offline contracts/unit 96 passed; ordered integration retry 49 passed/1 skipped; vertical E2E 1 passed; the integration and E2E dbt builds each reported 16 successful models and 115 tests passed; project Ruff passed; format check passed 83 files; Mypy passed 70 files; validator, six ADR score tables, hygiene, and pinned Gitleaks passed. The initial integration restore failed because the previous E2E left the generated `dbt_candidate` schema; I verified its 16 model tables, dropped only that schema, and reran the migration-first suite successfully. No code change was needed.
+
+**Self-review:** S1–S8 are in the D1 self-check and G2 receipt. All 25 whole-wave pattern hits are classified. P2.1–P2.4 and R-D4 V2 checkpoints are linked; the G2 packet verifier returned V2 PASS as a scoped evidence review and did not rerun tests. The hygiene reviewer rechecked the final R-D4 logs and preserved `IN_PROGRESS`/unsigned state. G2 is not PASS and no owner decision is inferred.
+
+**Lanes / time:** Lane A owned packet, D1/D2 and closeout; Lane B was idle during this phase. First retained G2 artifact time: 05:39:43 Asia/Bangkok; D2 commands ran 06:03:46–06:14:01; the initial resource/status check was 06:24:46. Final closeout end time is recorded in the master report. No provider call, no key-file read, and USD 0.
+
+**Independent G2 reviewers:** `/root/g2_repo_hygiene_reviewer` read `ai-agent-workspace-pack/repo-hygiene-team/SKILL.md`, `GIT_SAFETY_RULES.md`, `PUBLIC_REPO_HYGIENE_CHECKLIST.md`, `RELEASE_CHECKLIST.md`, and `.agents/skills/meterproof-evidence/SKILL.md`. Initial hygiene was PASS but release evidence was incomplete because final R-D4 logs were not yet cited; the recheck passed after the receipt was updated. `/root/g2_packet_verifier` read `ai-agent-workspace-pack/tester-team/SKILL.md` and `TEST_HARNESS_MATRIX.md`; V2 PASS, evidence review only, no tests rerun.
+
+### WAVE-04 subagent roles, skills, and results
+
+| Agent | Role | Skill files read | Result |
+|---|---|---|---|
+| `/root/phase0_verifier` | Read-only Phase 0 verifier | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-architecture/SKILL.md`; `.agents/skills/meterproof-evidence/SKILL.md` | PASS; start state, commits, DEC-0017, and frozen files matched; no product tests. |
+| `/root/p2_2_verifier` | P2.2 independent tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-failure-drills/SKILL.md`; `.agents/skills/meterproof-architecture/SKILL.md`; `.agents/skills/meterproof-evidence/SKILL.md` | V2 PASS twice; 82 offline tests and OpenAPI test passed; body `provider_id` rejected; reviewed process logs had no sensitive markers. |
+| W4-D6 Lane B writer; identity not retained | P2.3 adapter writer | Exact skill-file list was not retained in the handoff; not inferred. | Handoff branch `p2/laneb-p2.3 @ 36231ad`, 12 allowlisted paths; independent re-review and root acceptance passed. |
+| `/root/p2_3_verifier` | P2.3 independent tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-evidence/SKILL.md` | V2 PASS; 11 focused and 93 offline tests; mismatched app/provider link rejected; hashes and frozen files checked. |
+| `/root/p2_4_w4_d9` | Lane B W4-D9 dbt writer | `ai-agent-workspace-pack/build-team/SKILL.md`; `PONYTAIL_RULES.md`; `SELF_REVIEW_CHECKLIST.md`; `.agents/skills/meterproof-differential-replay/SKILL.md` | Commit `d7eef79`; 16 models/114 tests; parse, model listing, Ruff and format passed; no network; Lane B DB removed. |
+| `/root/p2_4_dbt_verifier` | P2.4 dbt subcheckpoint tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-differential-replay/SKILL.md` | V2 PASS; 93 offline tests; 16/115 dbt evidence and frozen interfaces checked; W4-D7 canonical-manifest-hash observation retained. |
+| `/root/p2_4_final_verifier` | P2.4 final independent tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-differential-replay/SKILL.md` | V2 PASS; reran 96 offline tests and reviewed external digests, schemas, and scope. |
+| `/root/r_d4_lint_verifier` | R-D4 lint/type verifier | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-evidence/SKILL.md` | V2 PASS; offline 96, Ruff/format, and Mypy 70 passed; no DB/Docker/provider side effects. |
+| `/root/g2_repo_hygiene_reviewer` | Public-repo hygiene reviewer | See exact G2 reviewer list above. | Initial release-readiness finding was resolved by citing final R-D4 logs; final review PASS. |
+| `/root/g2_packet_verifier` | Read-only G2 evidence verifier | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md` | V2 PASS; packet status, evidence, 25 claims hits, limitations, and D2 logs matched; no tests rerun. |
+
+### Closure check manual resolutions
+
+`closure_check.py --root . --compact --since adf651a` exited 0; it auto-detected updates to `IMPLEMENTATION_LOG.md` and `PROJECT_CONTEXT_CARD.md`. The five remaining rows were checked and resolved:
+
+| Row | Resolution |
+|---|---|
+| CURRENT_TASK.md | Gitignored session record read; it records WAVE-04, D2 results, resource cleanup, and closure as the current action. |
+| SESSION_BRIEF.md | Gitignored session brief read; it records branch/source commits, the unsigned G2 state, D2 results, and owner/advisor next steps. |
+| DECISION_LOG.md | No new decision was made in G2 closeout; DEC-0017 remains the approved binding decision. |
+| RISK_REGISTER.md | No new risk was introduced; RISK-0020 and RISK-0021 remain recorded open limitations. |
+| REPO_MAP.md | No source-code path changed after the refreshed `adf651a` map; `refresh_repo_map.py --stage` exited 0 with `SKIP: no staged project-code changes`. |

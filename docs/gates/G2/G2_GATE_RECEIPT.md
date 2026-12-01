@@ -21,6 +21,7 @@ This receipt is an unsigned gate packet. It does not set G2 to PASS, authorize r
 | P2.3 provider/invoice adapters | `docs/gates/G2/P2.3_receipt.md`; source `335f6a7`; records `fde03d2`, `e0e87e3` | 93 offline tests and 11 focused adapter tests; provider timeout `UNDETERMINED`, known missing segment `INCOMPLETE`, synthetic invoice coverage and sanitized logs are documented. | `/root/p2_3_verifier` V2 PASS; mismatched app/provider attempt link rejected. | Checkpoint passed. |
 | P2.4 SQL/dbt reference | `docs/gates/G2/P2.4_receipt.md`; dbt source `a9fe257`; root source `ea88b61`; records `0bae308` | 96 offline tests; 49 integration tests + 1 skip; vertical E2E passed; five final dbt builds reported 16 models and 115 tests each; two baselines repeated candidate digests; MP-004 returned exact differing keys. | `/root/p2_4_dbt_verifier` scoped V2 PASS; `/root/p2_4_final_verifier` final V2 PASS. | Checkpoint passed; bounded fixture scope and open limitations remain. |
 | R-D4 lint/type debt | `ai-agent-workspace-pack/_agent_ops/IMPLEMENTATION_LOG.md`; source commit `adf651a` | Reproduced 31 Mypy findings in the four authorized tests and two Ruff I001 findings; removed them with type annotations/typing suppressions and import-order changes. Project Mypy checked 70 source files; project Ruff and 96 offline tests passed. Logs: `r_d4_final_mypy.log`, `r_d4_final_ruff.log`, `r_d4_final_offline.log`. | `/root/r_d4_lint_verifier` V2 PASS; no behavior change found. | Separate `chore(lint)` commit; no changes under the oracle or SQL spike. |
+| G2 packet / D1 / D2 | This receipt; `docs/gates/G2/G2_READINESS_SELF_CHECK.md`; records `02145c5`, `42fa0db`, `a2caa90` | D1 self-check and D2 final checks are recorded; packet remains `IN_PROGRESS`, owner block blank. | `/root/g2_packet_verifier` V2 PASS, scoped evidence review only; it did not rerun tests. | Unsigned; advisor review and owner signoff remain pending. |
 
 Lane B W4-D9 was limited to the isolated `pipelines/dbt/**` and `tests/integration/test_dbt*.py` allowlist and is recorded in P2.4. The p2.3 Lane B handoff and its independent review are recorded in the P2.3 receipt. No Lane B code was integrated outside its allowlist.
 
@@ -47,10 +48,10 @@ Lane B W4-D9 was limited to the isolated `pipelines/dbt/**` and `tests/integrati
 
 | Check | Evidence | Result |
 |---|---|---|
-| Repository hygiene | `python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root . --ops-folder ai-agent-workspace-pack/_agent_ops`; log `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_hygiene.log` | Exit 0; zero filesystem artifacts. |
-| Gitleaks history and working tree | Pinned `zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`; `--pull=never --rm`; `.gitleaks.toml` | History scanned 76 commits and working-tree scan passed; no leaks. Logs: `g2_gitleaks_history.log`, `g2_gitleaks_worktree.log`; no image pull. |
+| Repository hygiene | `uv run --locked --offline --group test python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root . --ops-folder ai-agent-workspace-pack/_agent_ops`; log `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2_hygiene.log` | Exit 0; 515 tracked files checked, no forbidden tracked files/session records, and zero filesystem artifacts. Before the scan, `.venv`, `.mypy_cache`, dbt `target`/`logs`, and root `logs` were absent. |
+| Gitleaks history and working tree | Pinned `zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`; `--pull=never --rm --network none`; `.gitleaks.toml` | At D2 branch tip `a2caa90`, history scanned 79 commits and working-tree scan passed; no leaks. Logs: `g2_final_d2_gitleaks_history.log`, `g2_final_d2_gitleaks_worktree.log`; no image pull. |
 | Claims audit | Whole-wave scan since `a955afe`, including both G2 packet files; external hits file `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_claims_hits_final.txt` | Exit 0; 25 hits classified below. All are historical/procedural text, explicit limitations, a checklist requirement, or audit metadata; no unqualified product claim was found. The external negative control matched and was removed. |
-| Repo-hygiene reviewer | Final read-only public-repo audit and recheck of the final R-D4 logs | PASS; 513 tracked files checked, no forbidden tracked files or session scratch, zero filesystem artifacts, and no public-sensitive marker finding. Working-tree dirtiness is expected before packet commits. |
+| Repo-hygiene reviewer | Final read-only public-repo audit and recheck of the final R-D4 logs | PASS; 513 tracked files checked, no forbidden tracked files or session scratch, zero filesystem artifacts, and no public-sensitive marker finding. |
 
 ## Whole-wave claims audit hit table
 
@@ -63,11 +64,30 @@ Audit pattern: `exactly[- ]once|guarantee|completeness|real[- ]time|production[-
 | `docs/gates/G2/P2.2_receipt.md:12,77,93,95,105` | P2.2 scope limitations and audit records; no global evidence claim. |
 | `docs/gates/G2/P2.3_receipt.md:24,64` | P1.2 fixed-snapshot scope limitation and audit metadata. |
 | `docs/gates/G2/P2.4_receipt.md:51,87,102,109,110` | P2.4 source/streaming/attempt-row limits and audit metadata. |
-| `docs/gates/G2/G2_GATE_RECEIPT.md:40,43,57` | Explicit scope and RISK-0021 limitations; the claims-audit pattern row. |
+| `docs/gates/G2/G2_GATE_RECEIPT.md:41,44,58` | Explicit scope and RISK-0021 limitations; the claims-audit pattern row. |
 | `docs/gates/G2/G2_READINESS_SELF_CHECK.md:43,46,55` | Explicit scope limitations and the self-review record. |
 | `docs/milestones/core/P2.md:35` | Acceptance checklist requiring claims to be withheld. |
 
 The scan output and the matched external negative-control output are outside the repository under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\`. No temporary control file remains.
+
+## Final branch-tip verification (D2)
+
+Checks ran against `p2/wave-04-p2.1-g2` at packet/self-check tip `a2caa90`; the code/source tip remained `adf651a`.
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| Offline contracts and unit | `uv run --locked --offline --group test --group db --group api --group lint --group dbt python -m pytest -p no:cacheprovider tests/contracts tests/unit -q` | Exit 0; 96 passed. External log: `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2_offline.log`. |
+| Ordered integration | The first attempt found the prior E2E's generated `dbt_candidate` schema in the pg_dump/restore path. After verifying it held exactly the 16 expected dbt model tables, only that schema was dropped; evidence: `g2_final_d2_reset_dbt_schema.log`. The migration-first suite was rerun with the P2.4 receipt command. | First attempt: 48 passed, 1 failed, 1 skipped; migration restore failed on the existing dbt schema. Retry exit 0; 49 passed, 1 skipped. External log: `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2_integration_retry.log`. |
+| dbt build and tests | The integration `test_dbt_reference_cut` and vertical-slice E2E execute `dbt build`, which runs the model and test graph. Final `run_results.json` files: `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2\integration-dbt-target\run_results.json` and the three E2E run directories. | Integration and each of the three E2E builds reported 16 models successful and 115 tests passed. No standalone `dbt test` command was run; dbt tests ran as part of each `dbt build`. |
+| Vertical-slice E2E | `uv run --locked --offline --group test --group db --group api --group dbt python -m pytest -p no:cacheprovider -s tests/e2e/test_p2_vertical_slice.py -q` | Exit 0; 1 passed. Two SANDBOX/SYNTHETIC baseline candidate digests repeated while manifest hashes differed; MP-004 returned `DIFFERENT` on `F1-S.billable_units` and `F1-S.customer_charge_usd`, without `VERIFIED` or publication. Summary: `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2\e2e-process-logs\p2.4-vertical-slice\summary.json`; pytest log `g2_final_d2_e2e.log`. |
+| Ruff and format | `ruff check infra core services tools tests`; `ruff format --check infra core services tools tests` | Both exit 0; all project checks passed and 83 files were already formatted. Logs: `g2_final_d2_ruff.log`, `g2_final_d2_format.log`. |
+| Mypy | Project scope `infra core services tools tests`; `MYPYPATH=tests/integration`; direct helper modules `test_dbt_seed_fixture.py` and `stub_openrouter.py` excluded from recursive discovery. | Exit 0; no issues in 70 source files. External log: `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2_mypy.log`. |
+| Structural/ADR checks | `validate_overlay.py`; `check_adr_scores.py --root .` | Both exit 0; structural overlay validation passed and all six ADR score tables passed. Logs: `g2_final_d2_validator.log`, `g2_final_d2_adr.log`. |
+| Whitespace | `git diff --check` | Exit 0 after final records edits. Log: `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2_diff_check.log`. |
+| Resources | `docker compose -f infra/compose/compose.yaml --profile db down -v --remove-orphans`; `git worktree remove` on the exact `p2.3` and `p2.4` paths | Exit 0; Meterproof container, volume, temporary dbt profile, and both worktrees were removed. Lane branches `p2/laneb-p2.3` and `p2/laneb-p2.4` remain. Final resource/status check is in `g2_final_d2_close.log`. |
+| Closure records / repo map | `closure_check.py --root . --compact --since adf651a`; `refresh_repo_map.py --root . --stage` | Closure checker exit 0; 2/7 ops rows auto-detected and remaining rows manually resolved in the execution log. Repo-map refresh exited 0 with `SKIP: no staged project-code changes`; the map remains current at `adf651a`. Logs: `g2_final_d2_closure_check.log`, `g2_final_repo_map_refresh.log`. |
+
+No agent read a provider key file. No OpenRouter/provider call was made and spend was USD 0.
 
 ## Owner signoff — intentionally blank
 
