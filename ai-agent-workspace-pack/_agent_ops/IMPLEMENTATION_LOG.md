@@ -837,14 +837,6 @@ Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor 
 
 ## 2026-11-21 — WAVE-03 P1.1 amended checkpoint PASS
 
-**Amendment and code:** Amendment 01 is committed at `5cc589d`; P1.1 stop records at `ac43061`; A1-1 guard and tests at `03fddaf`; generation-source sanitizer fix at `97fdecb`. The A1-1 old-rule baseline had 6 expected failures (N-P1-c..g plus sorted fallback). Post-fix root suite: 41 passed; Ruff check/format, external-cache mypy, validator and hygiene pass. Independent A1-1 and full P1.1 tester checkpoints PASS.
-
-**Live evidence:** Amended P1.1 package session completed L1–L4 with total request use 32/150. Nine success generation IDs have documented `response_header:X-Generation-Id` provenance and remain linked to logical/attempt IDs; L2 produced two success attempts per logical request; all 3 L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME; L4 produced 2 stream cuts with generation IDs. Key usage was `0.252502529` before and after, delta 0. The sanitized snapshot is SANDBOX/SANITIZED, 11 candidates, 12 allowlist snapshots, 24 event records; its manifest matches. Gitleaks directory scan found no leaks. No prompt/completion text or key value was printed or committed.
-
-**A1-5 and resume:** The two earlier 401 preflights had missing before/after usage readings, so their deltas remain UNDETERMINED; criterion A1-5(e) cannot be counted as zero. At B2, pause unless owner evidence resolves this and all other A1-5 criteria have paths. After committing the P1.1 receipt/snapshot/status packet, continue P1.2 generation lookups for all nine IDs and L5 under key checks and the request cap. No P2 before the B2 A1-5 rule authorizes it.
-
-## 2026-11-21 — WAVE-03 P1.1 amended checkpoint PASS
-
 **A1-1 baseline and fix:** Committed amendment 01 at `5cc589d`, the prior empty-allowlist stop packet at `ac43061`, A1-1 guard and tests at `03fddaf`, and a follow-up preserving generation-ID source in sanitized snapshots at `97fdecb`. The old-rule targeted baseline produced 6 failures (N-P1-c..g plus sorted fallback). Post-fix full scoped suite passed 41 tests; Ruff check/format and mypy (external cache) passed; independent A1-1 tester PASS.
 
 **Live P1.1:** With UV_PROJECT_ENVIRONMENT and UV_CACHE_DIR outside the repo, the amended session completed L1–L4. Request use is 32/150; key usage remained `0.252502529` before/after (`usage_delta:false`). L1: three successes. L2: two logical requests, each with two distinct successful attempts/generation IDs, first response deliberately discarded. L3: three true timeouts recorded UNKNOWN_PROVIDER_OUTCOME, no generation ID. L4: two stream cuts with generation IDs. All nine success IDs were sourced from the documented `response_header:X-Generation-Id` and remain linked to logical/attempt IDs.
@@ -932,3 +924,15 @@ Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were c
 **Baseline checks:** Full Mypy reported 31 errors in four unchanged P1 test files; broad Ruff including infra/db reported I001 in two unchanged files. P2.1-scoped checks passed; no unrelated files were changed. RISK-0018 records the F1-D3 one-attempt/multiple-generation question. No provider calls or cost.
 
 **Checkpoint:** P2.1 feature commit daf124a was created after repo-map refresh. Phase time was 14:46:12–15:56:58 Asia/Bangkok (01:10:46). **Next:** start P2.2 and the isolated p2.4 lane; integrate P2.3 in Phase 3.
+
+## 2026-12-01 — WAVE-04 Phase2 STOP: provider identity source missing
+
+**Verified conflict:** The frozen source_receipt.v1 schema contains provider_generation_id but no provider_id/provider_account_ref. The P2.1 provider_observations table requires both fields NOT NULL. The sanitized P1.2 generation snapshot has nine records and zero provider/account fields in records, nested receipts or metadata. W4-D4 requires provider observation normalization; no authorized mapping source is defined. Do not infer an account reference or widen v1.
+
+**Work completed before STOP:** API group added to pyproject.toml and uv.lock from the authorized PyPI source; uv add exit 0; FastAPI 0.165.0, HTTPX 0.29.0 and Uvicorn 0.55.0 version check exit 0. No API/worker source files changed. Evidence: D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\p2.2_stop_interface_evidence.log and p2.2_uv_add_api.log.
+
+**Lane B:** p2.4 worktree p2/laneb-p2.4 remains at a955afe with 10 untracked allowlisted dbt files and an ignored profiles.yml; no code commit, Docker, DB, dbt build/test, API or worker process. The only command was dbt --version exit 0. The profile scan found 7 env_var references and no literal credential/email/key patterns. The writer read REPO_MAP and a root directory listing that displayed restricted module names but opened no restricted source files.
+
+**Resources / cost:** Root and Lane B Meterproof container/volume counts are zero. No provider call or cost. P2.1 checkpoint passed and G2 remains unsigned.
+
+**Resume:** Wait for the owner/advisor to define an authoritative provider_id/provider_account_ref source that preserves source_receipt.v1, or issue an amended work order that reconciles W4-D4 without guessing. Preserve the locked API group and the p2.4 worktree; do not implement P2.2 or resume the dbt writer before that decision.

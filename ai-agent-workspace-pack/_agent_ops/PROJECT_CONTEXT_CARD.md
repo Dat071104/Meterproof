@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; the non-zero provider-cost condition remains open before P3 and does not block P2. P2.1 FIX1-R1 root V1 and tester V2 passed; feature commit daf124a. P2.2 starts next. Lane B p2.3 is ready at 36231ad for Phase3 integration. G2 remains unsigned.
+P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed at daf124a/a955afe. Phase2 STOPped before API code because source_receipt.v1 and the provider_observations key have no authorized mapping for provider_id/provider_account_ref. G2 remains unsigned.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ daf124a after P2.1 feature commit and repo-map refresh. FIX1-R1 root/tester checkpoint passed; advisor review pending. Lane B p2.3 is complete and independently verified in its own worktree.
+- Branch: p2/wave-04-p2.1-g2 @ a955afe. P2.1 source commit daf124a is checkpoint-passed; Phase2 is STOPped pending owner/advisor resolution of provider identity mapping. Lane B p2.3 is ready at 36231ad; p2.4 partial work is retained in its isolated worktree.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Begin Phase 2 P2.2 with the approved api group. Start p2.4 Lane B from the current P2.1 branch using the frozen manifest/dbt interface. Integrate P2.3 in Phase 3; keep G2 unsigned.
+Wait for the owner/advisor to define a trusted provider_id/provider_account_ref source compatible with frozen source_receipt.v1, or provide an amended order reconciling W4-D4. Then resume at Phase2 P2.2 with the existing api group and retained p2.4 worktree.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Begin Phase 2 P2.2 with the approved api group. Start p2.4 Lane B from the curre
 
 ## Last Verified Commit
 
-P2.1 feature commit daf124a followed root V1 and tester V2 PASS on the exact staged contents. The pinned DB suite passed 21 tests; offline contracts/unit passed 81 in both the root and a fresh shell. The Phase1 verifier approved the trigger invariants and scoped Ruff/Mypy results.
+P2.1 source commit daf124a and records closeout a955afe; tester V2 PASS. Phase2 STOP evidence is recorded in CURRENT_TASK and PROJECT_STATUS; G2 remains unsigned.
 
 ## Last Updated
 
