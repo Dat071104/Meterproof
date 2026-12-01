@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ 047ac49. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, and P2.2 checkpoint records commit 047ac49 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. Lane B p2.3 is ready at 36231ad; P2.4 W4-D9 handoff is committed at d7eef79 in its isolated worktree.
+- Branch: p2/wave-04-p2.1-g2 @ b155aa8. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, and P2.2 checkpoint records commit 047ac49 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.3 allowlisted files from Lane B commit 36231ad are integrated in the working tree; W4-D9 P2.4 handoff is committed at d7eef79 in its isolated worktree.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Integrate and accept P2.3, then root P2.4/E2E, R-D4 lint/type fixes, and an unsigned G2 packet. No owner signoff, push or merge is authorized.
+Complete the P2.3 repo-map/source commit, then root P2.4/E2E, R-D4 lint/type fixes, and an unsigned G2 packet. No owner signoff, push or merge is authorized.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Integrate and accept P2.3, then root P2.4/E2E, R-D4 lint/type fixes, and an unsi
 
 ## Last Verified Commit
 
-047ac49123f75a37089cc82f0c41b4b7b462a5ab — P2.2 checkpoint records commit, after feature/repo-map commit 3ca5cb9. Independent tester V2 PASS; G2 remains unsigned.
+b155aa8 — P2.2 closeout record correction and P2.3 integration base; P2.2 checkpoint records commit is 047ac49 and feature/repo-map commit is 3ca5cb9. G2 remains unsigned.
 
 ## Last Updated
 

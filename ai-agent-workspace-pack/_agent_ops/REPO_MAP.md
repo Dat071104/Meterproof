@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`8398af6`
+`b155aa8`
 
 ## Indexed Source Fingerprint
 
-`sha256:58:cbbc5a2a2f52740b0bb6841c088caa98f4c116289ce0a81f39bccaaaca843439`
+`sha256:65:8501b86029e488a25ad60855f1b3c82cc3c3479b784106023be76c5e224f0dfd`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 58
+- Code files indexed: 65
 - Stack: Python
 
 ## Modules
@@ -29,9 +29,10 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `services` | 23 | 16 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 5 | 4 | - |
 | `tools` | 4 | 2 | - |
 | `independent_oracle` | 2 | 2 | - |
-| `tests` | 25 | 0 | - |
+| `tests` | 27 | 0 | - |
 | `infra` | 4 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -42,6 +43,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `services/spike_app/client_support.py` | 10 | 0 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
+| `core/evidence/adapters/common.py` | 4 | 0 |
 | `services/spike_app/app.py` | 4 | 2 |
 | `services/ingestion_api/app.py` | 3 | 3 |
 | `services/ingestion_api/contracts.py` | 3 | 0 |
@@ -52,13 +54,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/spike_app/http_transport.py` | 2 | 1 |
 | `services/spike_app/provider_evidence.py` | 2 | 0 |
 | `tests/integration/stub_openrouter.py` | 2 | 0 |
-| `independent_oracle/oracle.py` | 1 | 0 |
-| `services/durable_worker/normalizer.py` | 1 | 1 |
-| `services/ingestion_api/storage.py` | 1 | 2 |
+| `core/evidence/adapters/invoice_csv.py` | 1 | 1 |
+| `core/evidence/adapters/openrouter_generation.py` | 1 | 1 |
 
 ## Symbol Graph
 
-429 symbols, 759 edges (exact 352, heuristic 370, ambiguous 37, weak 0).
+464 symbols, 813 edges (exact 376, heuristic 400, ambiguous 37, weak 0).
 
 ### Routes
 
@@ -75,13 +76,13 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
+| `AdapterError` | 13 | `core/evidence/adapters/common.py:32` |
 | `APIHarness.post` | 12 | `tests/integration/conftest.py:112` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
 | `APIHarness.receipt` | 11 | `tests/integration/conftest.py:35` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
 | `StubReply` | 10 | `tests/integration/stub_openrouter.py:17` |
 | `StubState.queue` | 9 | `tests/integration/stub_openrouter.py:67` |
-| `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
 
 Query it instead of grepping:
 
@@ -115,7 +116,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-21 file(s) have no resolved local imports in either direction.
+23 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

@@ -1,0 +1,2 @@
+invoice_line_id,segment_id,billing_period_id,source_reference,invoice_amount_usd,occurred_at,first_observed_at
+line-wrong,invoice-2026-11,2026-11-01_UTC,synthetic/F3/invoice-line-wrong,0.04,2026-11-30T14:00:00Z,2026-11-30T14:00:01Z
