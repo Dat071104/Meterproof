@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ a2caa90 (code/source tip adf651a). P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 source/repo-map commit ea88b61 and checkpoint records commit 0bae308 have root acceptance and final tester V2 PASS; R-D4 lint commit adf651a clears the baseline findings. G2 receipt `02145c5`, D1 self-check `42fa0db`, and records footer correction `a2caa90` are local; no signoff.
+- Branch: `p2/wave-04-p2.1-g2`; code/source tip `adf651a`; D2 test tip `a2caa90`; G2 closeout records commit `c69fb4a`. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 source/repo-map commit ea88b61 and checkpoint records commit 0bae308 have root acceptance and final tester V2 PASS; R-D4 lint commit adf651a clears the baseline findings. G2 receipt `02145c5` and D1 self-check `42fa0db` are local; no signoff.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Finish the closeout commit, `closure_check.py`, post-closeout hygiene/Gitleaks scans, clean-state check, and master-report update. Then stop for advisor review and the owner G2 decision; no owner signoff, push or merge has been performed.
+Stop for advisor review and the owner G2 decision; no owner signoff, push or merge has been performed.
 
 ## Do Not Do
 
