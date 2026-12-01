@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P2 / G2 — `IN_PROGRESS` after WAVE-04 Step 0; G1 owner CONDITIONAL_GO recorded, not PASS; G2 remains unsigned.
+- **Current Core milestone:** P2 / G2 — IN_PROGRESS; Phase 0 of WAVE-04 FIX1→G2 is verified, P2.1 FIX1 is next, and isolated Lane B p2.3 is active; G1 CONDITIONAL_GO is not PASS and G2 remains unsigned.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -28,6 +28,8 @@
 7. Project-authored additions: `docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`, `docs/ops/prompts/P0.1_CODEX.md`, `docs/research/OSS_REFERENCE_REGISTER.md`, `.claude/skills/meterproof-advisor/SKILL.md`, a repository-notes section appended to root `AGENTS.md` outside both managed blocks, Claude-specific lines in `CLAUDE.md`, filled `_agent_ops` memory.
 
 ## Recent session log
+- 2026-12-01 — Codex completed Phase 0 for WAVE-04 FIX1→G2. The three advisor files and DEC-0016 were committed at 2507eee; independent verifier PASS confirmed the initial P2.1 paths remained unchanged and the p2.3 worktree was clean at the same HEAD. P2.1 is still unaccepted; no new P2.1 tests have run. Lane B p2.3 started on its isolated branch. No provider call or spend.
+
 - 2026-11-21 — Codex started WAVE-03 on `p1/wave-03-p1.1-g1` from owner-signed `main` @ `26bb764`. Commit A `d724a60` contains the eight expected advisor-authored paths; Step 0 closeout is Commit B `d3e22e0`. Step 0 updated ADR-001..006 to Accepted (owner, G0), P0 to PASS, P1/G1 to IN_PROGRESS, the free-only USD 0 / 150-call budget, and closed merged risks 0008 and 0011. Offline validator, hygiene and `git diff --check` pass; `tests/contracts` + `tests/unit` pass 14 tests; configured gitleaks working-tree scan exits 0. The claims audit found only qualified limitations/requirements, and its temporary negative control matched. Independent verifier passed the scoped checkpoint. No provider call or key-file read. The G0 receipt's owner block is signed PASS, but stale draft text elsewhere in that file still says pending; it is outside this Step 0 scope and is flagged for advisor reconciliation.
 
 - 2026-11-21 — P1.1 live preflight stopped on `GET /api/v1/key` HTTP 401: one request used of 150; no model-list, chat, or generation call; account usage readings unavailable and delta UNDETERMINED. Offline recheck on `aad1499`: 34 tests, Ruff check/format, mypy, validator and pinned Gitleaks directory scan passed. Hygiene failed because verification left `.venv/` and `.mypy_cache/`; automatic approval review blocked recursive deletion of `.venv/`. P1.1 verifier checkpoint and P1.2 have not started. Receipt: `docs/gates/G1/P1.1_receipt.md`. Owner must validate local auth and reply `KEY READY`, then remove those generated artifacts before resuming.
@@ -65,13 +67,17 @@
 - 2026-11-22 — B1 G1 packet committed at d5522fd. SPIKE_DECISION is a draft with blank decision; G1_GATE_RECEIPT is IN_PROGRESS and its owner block is blank. Readiness evidence shows A1-5(a)–(d) met and (e) not met because the first two 401 sessions have no usage readings. B1 self-check committed at 29ed43d; next is the B2 owner pause. No P2 work has started.
 - 2026-11-22 — closure_check.py --root . --compact --since 78c5fcd exited 0; 3/7 ops rows were auto-detected as updated and the four remaining advisory rows were manually resolved in G1_READINESS_SELF_CHECK.md (ignored session records confirmed, no new decision, REPO_MAP current).
 - **G0 base:** owner-signed `main` @ `26bb764`; `docs/gates/G0/G0_GATE_RECEIPT.md` records Dat's PASS and ADR-001..006 acceptance on 2026-11-21. CI references are recorded in the G0 receipt.
-- **Current branch / state:** `p2/wave-04-p2.1-g2`, stacked on P1 tip; G1 decision commit `41e8f4f`; Step 0 close commit `905db2d`; P1.4 close `78c5fcd`; B1 packet/self-check `d5522fd`/`29ed43d`. G1 is CONDITIONAL_GO, not PASS; G2 is unsigned.
+- **Current branch / state:** p2/wave-04-p2.1-g2 @ 2507eee, stacked on P1 tip. Phase 0 verifier PASS; prior P2.1 three-cycle STOP is history and the new two-round FIX1 run is authorized. Lane B p2.3 is active on p2/laneb-p2.3. G1 is CONDITIONAL_GO, not PASS; G2 is unsigned.
 - **Owner G1 decision:** Dat replied `G1 DECISION: CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2` on 2026-11-22. The executor recorded it verbatim in the G1 receipt; the condition is open before P3. No G1 PASS or G2 signoff is recorded.
 - **Provider policy:** USD 0 spend; OpenRouter free variants only; 150-call cap (lower if live key daily limit minus 20% applies); stop on any key-usage delta. No paid calls or cloud actions.
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** begin P2.1 under W4-D1/D2 on the stacked Route B branch. Keep the non-zero-cost condition open before P3 and keep G2 unsigned.
+- **Next exact step:** start P2.1 FIX1-R1 by adding the cross-tenant regression cases and running the current-trigger negative control; then apply the smallest fix and complete the new two-round checkpoint. P2.2 waits for P2.1 acceptance. Lane B p2.3 continues independently. G1 cost condition remains open before P3; G2 remains unsigned.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.
+
+### P2.1 history and FIX1 continuation (2026-12-01)
+
+History: root cycle 3 passed 14 DB tests and offline checks, but tester cycle 3 failed the cross-tenant provider-generation mapping invariant. The new order authorizes two FIX1 rounds; cycles 1–3 remain history. Phase 0 passed at 2507eee; P2.1 remains unaccepted and FIX1-R1 is next. Lane B p2.3 works on its isolated branch. G1 stays CONDITIONAL_GO; its non-zero-cost condition remains open before P3 and does not block P2. G2 remains unsigned.

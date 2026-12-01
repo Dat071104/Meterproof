@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS, signed by owner Dat on 2026-11-21; ADR-001..006 are accepted. P1 / G1 owner decision is CONDITIONAL_GO with non-zero provider cost evidence (paid run or owner export) required before P3; the condition does not block P2. G1 is not PASS and G2 remains unsigned. P1.1–P1.4 are checkpoint-verified; P1.4 close is 78c5fcd. Phase C Route B is active on p2/wave-04-p2.1-g2; WAVE-04 Step 0 close commit 905db2d is complete; P2.1 is next.
+P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains required before P3 and does not block P2. P1.1–P1.4 are checkpoint-verified. Phase 0 of the new WAVE-04 FIX1→G2 order passed at 2507eee. P2.1 remains unaccepted after prior cycles 1–3 and now has two authorized FIX1 rounds; Lane B p2.3 is active in an isolated worktree. G2 remains unsigned.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p1/wave-03-p1.1-g1, based on main at 26bb764; P1.3 source commit abf988f; P1.4 Oracle f13b6b1; P1.4 SQL 11ff1b7; P1.4 close commit 78c5fcd; B1 packet d5522fd. P1.4 tester PASS; B1 self-check committed at 29ed43d; G1 remains unsigned.
+- Branch: p2/wave-04-p2.1-g2 @ 2507eee, stacked on the completed P1 tip; Phase 0 verifier PASS. Prior P2.1 cycle 3 tester failure remains historical; the new FIX1 round is in progress. Lane B p2.3 uses p2/laneb-p2.3 in an external worktree.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-WAVE-04 Step 0 closed at 905db2d. Next read P2.1 Tier-1 skills and READ list, then begin P2.1. Preserve the P3 cost condition; G2 remains unsigned.
+Phase 0 of WAVE-04 FIX1→G2 closed at 2507eee. Next start P2.1 FIX1-R1 with cross-tenant tests and the current-trigger negative control; preserve the P3 cost condition and keep G2 unsigned.
 
 ## Do Not Do
 
@@ -74,8 +74,8 @@ WAVE-04 Step 0 closed at 905db2d. Next read P2.1 Tier-1 skills and READ list, th
 
 ## Last Verified Commit
 
-WAVE-04 Step 0 validator/hygiene/ADR checks and the full 91-test contracts/unit/integration suite passed. Route B p2/wave-04-p2.1-g2 is active; G1 is CONDITIONAL_GO and G2 remains unsigned.
+Phase 0 verifier independently confirmed branch, commit paths and the clean p2.3 worktree at 2507eee. P2.1 remains unaccepted; no new product tests have run. G1 is CONDITIONAL_GO and G2 remains unsigned.
 
 ## Last Updated
 
-`2026-11-22`
+2026-12-01

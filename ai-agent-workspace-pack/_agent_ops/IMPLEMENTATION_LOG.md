@@ -835,106 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-11-20 — WAVE-02 final close-out verification (Codex)
-
-At source SHA `78b129124c08d2fe4ece37cf922a2acd7c3c212f`, the external Python 3.13 environment passed the 14 contract/unit tests, Ruff check/format, mypy, overlay validator, repo hygiene and ADR score checks (all exit 0). Configured Gitleaks history and working-tree scans found no leaks; Docker project-labelled container/volume queries were empty; ignore probes and `git diff --check` passed, and Git status was clean. The initial pytest attempt used an empty auto-created repo `.venv` and exited 2 because pytest was absent; rerun with the recorded external venv passed, and the generated scaffold was removed. Details are in `docs/gates/G0/P0.4_receipt.md`. No gate status changed.
-
-## 2026-11-20 — WAVE-02 review and G0 gate review (advisor, Claude Code)
-
-Re-ran in an external uv venv (scratchpad):
-- locked sync: Python 3.13.2, dbt 1.11.17 with postgres 1.11.0;
-- ruff check and format, mypy;
-- 14 tests;
-- validator, hygiene, ADR checker, `git diff --check`: all exit 0;
-- pack manifest 145/145;
-- pinned gitleaks with the A1-6 config: history and working tree clean; both negative controls detected.
-
-The WAVE-01 adversarial probe now rejects every C1–C5 mutant. It found one new gap, C6: `VERIFIED` with `policy_version = null` is accepted, contrary to `DOMAIN_SPEC_v1.md:23`.
-
-Verdicts:
-- P0.2 FIX1: CHANGES_REQUESTED (C6);
-- P0.3 FIX1: APPROVE;
-- P0.4: APPROVE;
-- G0 packet: approved as a draft;
-- G0: NOT_READY (B1 = C6, B2 = GitHub CI after the owner push).
-
-Wrote `docs/ops/reviews/WAVE-02_REVIEW.md`, `docs/ops/reviews/G0_GATE_REVIEW.md` and `docs/ops/prompts/WAVE-02_FIX1_CODEX.md`, plus a P0.md Reviewer note and RISK-0013. One probe run created a repo-local `.venv`; I removed it and hygiene is back to 0. No gate status changed.
-
-## 2026-11-20 — WAVE-02 FIX1 C6 (Codex)
-
-At the `f1d28e5` schema baseline, added N34 with a VERIFIED decision, `comparison_status = EQUAL`, `published_eligible = false`, and `policy_version = null`. The direct Draft202012Validator probe accepted N34; the pre-fix contract/unit run exited 1 as expected (13 passed, the negative-fixture test failed only on N34). Commit 1 (`d491345`) was docs-only, so the schema used for the baseline probe was unchanged from `f1d28e5`.
-
-Added exactly one top-level `allOf` condition requiring a non-empty string `policy_version` when `business_verdict = VERIFIED`; no schema field, type, required list, or existing rule changed. The post-fix probe rejected N34 with validator `type` at `policy_version`; `pytest tests/contracts tests/unit` passed 14 tests. F1–F3 fixture paths are unchanged in the diff against `f1d28e5`, and the unit suite passed. RISK-0011 now says `Closes on merge`; P0.2 receipt, changelog, project resume point, and P0 resume point record C6 and the owner next step.
-
-All Python checks used the external locked environment and uv cache in offline mode. Ruff check and format, mypy, overlay validation, repo hygiene and ADR score checks exited 0; `git diff --check` exited 0; no repository-local `.venv` was created. No Docker, network, push, merge, or gate signature was used.
-
-## 2026-11-21 — WAVE-02 FIX1 C6 presence refinement (Codex)
-
-A post-Commit-2 probe removed `policy_version` from the otherwise valid VERIFIED N34 instance and found it was still accepted: JSON Schema `properties` does not require presence. Refined the same new `if/then` rule with `then.required: ["policy_version"]`; the top-level required list, all existing rules and the single N34 fixture are unchanged. The direct omitted-property probe now rejects with validator `required`; the 14 contract/unit tests and the complete offline check set pass again. This preserves the one-rule/one-fixture scope and makes the “must carry” requirement true for both null and absent values. No G0 status or owner authorization changed.
-
-## 2026-11-21 — FIX1 re-check, owner P1 decisions, WAVE-03/04 orders (advisor, Claude Code)
-
-**FIX1 re-check** (`7441ad6`):
-- 14 tests pass;
-- the probe rejects `VERIFIED` with a null or missing `policy_version`;
-- G0 blocker B1 is closed. B2, the green CI after the owner push, remains.
-
-**Owner decisions recorded:**
-- DEC-0013: OPEN-Q-1 default confirmed;
-- DEC-0014: OpenRouter free variants only, USD 0, 150-call cap, key file outside the repository;
-- DEC-0015: WAVE-03/04 shape, verifier subagents with a 3-round verify loop, isolated P1.4 writers.
-
-**Checks before writing:**
-- the live `/api/v1/models` listing (2026-11-21) shows 12 `:free` models, including the owner's preferred IDs, with zero prompt and completion pricing;
-- openrouter.ai answers from this host.
-
-**Files written:**
-- `docs/ops/prompts/WAVE-03_P1.1-G1_CODEX.md`;
-- `docs/ops/prompts/WAVE-04_P2.1-G2_CODEX.md` (gated on G1);
-- Reviewer notes in P1.md and P2.md;
-- the G0 gate review update;
-- `D:\DATA_ENGINEER\METERPROOF\.meterproof\openrouter.env` with an empty key line, outside the repository.
-
-No gate status changed.
-
-## 2026-11-21 — WAVE-03 Step 0 G0 closeout (Codex)
-
-**Base / branch:** `main` and `origin/main` agreed at `26bb7642da50c3a89c223267a80e392fbe530931`; created `p1/wave-03-p1.1-g1`. Commit A `d724a60` contains exactly the eight advisor-authored paths in the work order; Commit B `d3e22e0` records the G0 closeout. The signed G0 owner block records Dat, 2026-11-21, PASS, and acceptance of ADR-001..006.
-
-**Changes:** ADR-001..006 status lines now say `Accepted (owner, G0; 2026-11-21)`; P0 is marked PASS with receipt and CI evidence; P1/G1 is IN_PROGRESS with USD 0, OpenRouter free-only and 150-call budget; RISK-0008 and RISK-0011 are closed as merged. `milestones.json` P0 remains IN_PROGRESS because the validator permits it and does not require status equality with the card. Updated PROJECT_STATUS, PROJECT_CONTEXT_CARD, SESSION_BRIEF and CURRENT_TASK. Rotated the implementation log per SESSION_PROTOCOL: four older entries moved to the November archive, ten retained in the active log.
-
-### Verification rounds
-
-| Round | Checks and results | Failure / fix | Result |
-|---|---|---|---|
-| 1 | `uv run --locked --offline python tools/meterproof/validate_overlay.py --target .` -> 0; hygiene -> 0; `uv run --locked --offline pytest -p no:cacheprovider tests/contracts tests/unit -q` -> 2 (`pytest` unavailable); `git diff --check` -> 0. | The new external environment had not been synced. A locked offline sync using the empty task cache returned 1 because the locked Ruff wheel was absent. | EVIDENCE_GAP; no project test failure observed. |
-| Fix | `uv sync --locked --offline --all-groups` with the existing external uv cache -> 0; installed 68 locked packages from cache, no network. | Set the external UV cache to the already populated host cache. No dependency or lockfile change. | Environment ready. |
-| 2 | Validator -> 0; hygiene -> 0; contract/unit suite -> 0 (14 passed); `git diff --check` -> 0. | None. | Root checks pass. |
-| Verifier | Independent `tester` reran all four checks -> 0; verified branch base, allowed paths, G0 owner block, ADR statuses, P0 card, and registry/card validator behavior. | None. | PASS. |
-| 3 | After durable record updates: validator -> 0; hygiene -> 0; contract/unit suite -> 0 (14 passed); `git diff --check` -> 0; claims scan -> 0 with 12 qualified/process hits; temporary negative control -> expected match; pinned gitleaks -> 0. | Corrected the self-review audit count from the initial document-only scan to the full changed-doc/ops scope. | Root checks pass. |
-| Verifier 3 | Independent `tester` reran all four checks -> 0 and confirmed the final 12-hit list, scope, records, and negative-control report. | None. | PASS. |
-
-### Claims audit
-
-WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops records found 12 hits, all qualified requirements, historical audit text, risk statements or explicit limitations; no unqualified product claim. Grouped hits: ADR-004:40 and ADR-005:38 (runtime/deployment limitations); ADR-006:40 (local-only limitation); ADR-002:22,33 (external-source scope limits); P0.md:35, P1.md:41 and P2.md:35 (acceptance restrictions); IMPLEMENTATION_LOG.md:710,716,791 (historical audit/design notes) and 958 (this audit/self-review's process wording). No edits were needed. The same pattern found its expected temporary negative-control line (exit 0); the temp file was removed.
-
-### Self-review
-
-| Check | Evidence / outcome |
-|---|---|
-| S1 Scope | `git status --short` before and after; only Step 0 paths, authorized advisor paths, and SESSION_PROTOCOL log-rotation outputs. No source, schema, pack skill, `.agents`, `.claude` or `.codex` edits. |
-| S2 Evidence realism | Every command/result above is from this run; initial environment failure is reported, then the offline cache fix and passing rerun. No negative control is represented as passing before its observed match. |
-| S3 Invariants | No business transformation or schema changed; owner-signed G0 evidence is the authority for the P0 status update. Registry/card divergence is explicitly allowed by the validator. |
-| S4 Independence | No reducer, oracle, comparator or business rule was changed. |
-| S5 Claims | Twelve changed-document hits are classified above; no unsupported exactly-once, completeness, global accuracy, real-invoice or savings claim was added. |
-| S6 Hygiene | Hygiene exit 0 (369 tracked files, zero filesystem artifact findings); pinned gitleaks working-tree scan exit 0, about 1.82 MB scanned, no leaks. No key-file read. |
-| S7 Records | Step 0 status, evidence, verification rounds, claims audit, limitations and resume point are recorded in this entry, PROJECT_STATUS and session memory. |
-| S8 Reproducibility | Root reran acceptance commands in fresh shell invocations with the same exit codes and 14-test result; bookkeeping has no output digest. |
-
-**Residual inconsistency:** `docs/gates/G0/G0_GATE_RECEIPT.md` lines 16–49 still contain old pending/Proposed draft statements that conflict with the later signed owner block at lines 65–75. The receipt is outside Step 0 scope; the issue is recorded in PROJECT_STATUS for advisor reconciliation. This does not negate the explicit owner block checkpoint, which the independent verifier confirmed.
-
-**Cost / provider use:** USD 0; OpenRouter request use 0 / 150; no provider call or key-file read. Docker was used only for the pinned local gitleaks scan. No source-code or schema changes.
-
 ## 2026-11-21 — WAVE-03 P1.1 auth preflight STOP
 
 **Branch / source:** `p1/wave-03-p1.1-g1`; live preflight ran from `e2dd3cd`. Current code includes `aad1499`, which preserves missing usage readings as unknown. Owner G1 decision remains exactly `CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2`.
@@ -1036,9 +936,11 @@ A post-checkpoint review found that a broad receipt-line edit had accidentally c
 **Gate condition:** A1-5(a)–(d) have evidence. Criterion (e) is NOT MET because the two early 401 sessions lack before/after usage readings. No executor pre-decision or recommendation is recorded. The P1.4 tenant/source collision limitation is disclosed and scoped to the frozen single-tenant fixtures.
 
 **Next:** Commit the executor readiness self-check, run closure/final checks, then stop at B2 for a fresh owner reply using the four exact forms. Do not start Phase C before the owner responds.
+
 ## 2026-11-22 — G1 owner decision B3 (CONDITIONAL_GO)
 
 Owner Dat replied exactly: G1 DECISION: CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2. The executor recorded that text in SPIKE_DECISION and G1_GATE_RECEIPT and committed it at the G1 decision checkpoint. A1-5(e) was not pre-decided because the first two 401 sessions have unknown usage deltas. The cost condition remains open before P3; Phase C Route B is authorized. G1 is not PASS and G2 remains unsigned.
+
 ## 2026-11-22 — WAVE-04 Step 0 (G1 reconciliation)
 
 **Decision:** Owner Dat replied CONDITIONAL_GO with the condition non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2. The reply is recorded in G1_GATE_RECEIPT and SPIKE_DECISION. G1 is not PASS; G2 remains unsigned. The condition remains open before P3.
@@ -1046,3 +948,5 @@ Owner Dat replied exactly: G1 DECISION: CONDITIONAL_GO; conditions: non-zero pro
 **Route / checks:** Route B is active on p2/wave-04-p2.1-g2 stacked on the p1 tip. Step 0 close commit 905db2d. No G1_GATE_REVIEW.md existed to copy. Step 0 updated P1/P2 status and the P2 RESUME_POINT; P1.5 decision evidence is checked, while the G1 PASS release box stays unchecked. Validator, hygiene, ADR scores and the full contracts/unit/integration suite passed; Docker resources were removed.
 
 **Next:** Read W4-D1 and P2.1 READ list; begin P2.1. Do not sign G2 or use the provider before the separately authorized cap permits it.
+
+- 2026-12-01 — WAVE-04 FIX1→G2 Phase 0 completed. session_start.py --root . exited 0 and reported OWNED. The advisor files and DEC-0016 were committed at 2507eee; the read-only verifier exited 0 for branch/HEAD, exact commit paths, unchanged initial P2.1 paths and clean p2.3 worktree. Lane B p2.3 started from that HEAD. No P2.1 implementation or test result is claimed. Phase 0 ran 14:24:10–14:35:45 Asia/Bangkok; P2.1 is next.
