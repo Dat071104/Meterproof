@@ -968,3 +968,11 @@ Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were c
 ## 2026-12-02 — WAVE-04 P2.2 feature commit
 
 Committed the P2.2 API, worker, revision `0003`, ERD, OpenAPI artifact, tests and locked API runtime group at `3ca5cb9` (`feat(p2.2): ingestion API, atomic outbox and durable worker`). The commit includes the required repo-map refresh. No push/merge, provider call, or cost. P2.2 receipt/status records are in the separate docs closeout; G2 remains unsigned.
+
+## 2026-12-02 — WAVE-04 P2.2 checkpoint closeout
+
+**EXECUTION REPORT:** P2.2 feature/repo-map commit `3ca5cb9`; checkpoint records commit `047ac49`. Phase time was 2026-12-01 22:19:13–2026-12-02 00:50:51 Asia/Bangkok (02:31:38). **Verification rounds:** 2/3 used; both root acceptance rounds passed (40 DB/API/worker/OpenAPI tests and 82 offline contracts/unit tests), and independent tester V2 passed both rounds. **Self-review:** S1–S8 complete; no gate PASS or owner signoff is claimed.
+
+**Lanes:** Lane A owned P2.2 implementation, verification and commits. Lane B `/root/p2_4_w4_d9` completed W4-D9 concurrently in its isolated worktree at `d7eef79`; its separate start/end duration was not captured. It reported 16 dbt models successful, 114 data tests, the integration test, parse, `dbt ls`, Ruff and format checks passed. It read the build-team skill, PONYTAIL_RULES, SELF_REVIEW_CHECKLIST, meterproof-differential-replay, W4-D7..D9, DOMAIN_SPEC_v1, ERD and P1.3 expected JSON. Its offline DB group setup failed because `psycopg-binary==3.3.9` was not cached; no network was used, and its migration/pytest harness used the existing external environment. Independent P2.2 verifier `/root/p2_2_verifier` read tester-team harness plus failure-drills, architecture and evidence skills; it returned V2 PASS twice, reran 82 offline tests and the OpenAPI check, rejected body `provider_id`, and found no sensitive markers in reviewed process logs.
+
+**Checkpoint:** `docs/gates/G2/P2.2_receipt.md`, P2 evidence boxes, PROJECT_STATUS and session records now record the passed P2.2 checkpoint. G2 remains unsigned; next integrate P2.3 from the allowlisted `p2/laneb-p2.3` handoff.
