@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed and advisor APPROVE is recorded. DEC-0017 authorizes provider identity from the verified API client, persisted through revision 0003. P2.2 and P2.3 root acceptance and independent tester V2 passed; advisor review is pending. P2.4 root acceptance, S1–S8, and final independent tester V2 PASS are recorded at source commit ea88b61. G2 remains unsigned.
+P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed and advisor APPROVE is recorded. DEC-0017 authorizes provider identity from the verified API client, persisted through revision 0003. P2.2 and P2.3 root acceptance and independent tester V2 passed; advisor review is pending. P2.4 root acceptance, S1–S8, and final independent tester V2 PASS are recorded at source commit ea88b61. R-D4 lint/type cleanup is committed at adf651a with tester V2 PASS; G2 packet and Phase D remain. G2 remains unsigned.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ ea88b61. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 source/repo-map commit ea88b61 has root acceptance and final tester V2 PASS; checkpoint docs are being finalized.
+- Branch: p2/wave-04-p2.1-g2 @ adf651a. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 source/repo-map commit ea88b61 and checkpoint records commit 0bae308 have root acceptance and final tester V2 PASS; R-D4 lint commit adf651a clears the baseline findings.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Commit the P2.4 checkpoint records, then finish R-D4 lint/type fixes in their separate commit and draft the unsigned G2 packet. No owner signoff, push or merge is authorized.
+Draft the unsigned G2 packet, run the independent hygiene/evidence review and Phase D self-check, then perform final checks and teardown. No owner signoff, push or merge is authorized.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Commit the P2.4 checkpoint records, then finish R-D4 lint/type fixes in their se
 
 ## Last Verified Commit
 
-ea88b61 — P2.4 W4-D7..D10 source/repo-map checkpoint; root acceptance and final tester V2 PASS.
+adf651a — R-D4 lint/type cleanup; P2.4 source/records are ea88b61 / 0bae308; final tester V2 PASS.
 
 ## Last Updated
 
