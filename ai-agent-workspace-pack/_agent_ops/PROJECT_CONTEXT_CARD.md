@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed and advisor APPROVE is recorded at daf124a/a955afe. DEC-0017 authorizes provider identity from the verified API client, persisted through revision 0003; P2.2 is resumed. G2 remains unsigned.
+P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed and advisor APPROVE is recorded. DEC-0017 authorizes provider identity from the verified API client, persisted through revision 0003. P2.2 root acceptance and independent tester V2 passed; advisor review is pending. G2 remains unsigned.
 
 ## Tech Stack
 
@@ -38,11 +38,11 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Key Decisions
 
-- DEC-0001 repo layout (repo at `Meterproof/`, source pack kept outside); DEC-0002 advisor/executor split; DEC-0003 just-in-time OSS study; DEC-0004 validator status rule; DEC-0007 overlay installer retired after first import. See `DECISION_LOG.md`.
+- DEC-0001 repo layout (repo at `Meterproof/`, source pack kept outside); DEC-0002 advisor/executor split; DEC-0003 just-in-time OSS study; DEC-0004 validator status rule; DEC-0007 overlay installer retired after first import; DEC-0017 provider binding from verified API-client config. See `DECISION_LOG.md`.
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2. P2.1 source commit daf124a is checkpoint-passed; Phase 0 STOP-record commit 6e27513 and advisor/order commit 2f8177f are recorded. P2.2 resumes under DEC-0017. Lane B p2.3 is ready at 36231ad; p2.4 partial work is retained in its isolated worktree.
+- Branch: p2/wave-04-p2.1-g2 @ 3ca5cb9. P2.1 source commit daf124a and P2.2 feature commit 3ca5cb9 are recorded; P2.2 docs closeout is pending. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. Lane B p2.3 is ready at 36231ad; P2.4 W4-D9 handoff is committed at d7eef79 in its isolated worktree.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Implement P2.2 tests first under DEC-0017, then revision 0003 and the API/worker path; keep source_receipt.v1 and revision 0002 unchanged. The locked api group and retained p2.4 worktree are ready.
+Refresh the repo map and commit the P2.2 feature/evidence closeout; then integrate P2.3, root P2.4/E2E, R-D4 lint/type fixes, and an unsigned G2 packet. No owner signoff, push or merge is authorized.
 
 ## Do Not Do
 
@@ -74,8 +74,8 @@ Implement P2.2 tests first under DEC-0017, then revision 0003 and the API/worker
 
 ## Last Verified Commit
 
-P2.1 source commit daf124a and records closeout a955afe; tester V2 PASS. Phase2 STOP evidence is recorded in CURRENT_TASK and PROJECT_STATUS; G2 remains unsigned.
+3ca5cb900de5134d3b2a19fddc8d7c17 — P2.2 feature and repo-map commit. Independent tester V2 PASS; docs closeout remains pending; G2 remains unsigned.
 
 ## Last Updated
 
-2026-12-01
+2026-12-02

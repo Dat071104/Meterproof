@@ -944,3 +944,27 @@ Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were c
 **Records:** STOP records committed as `6e27513`; advisor review/order committed unchanged as `2f8177f`; P2.1 receipt status set to `checkpoint passed — advisor APPROVE` (never PASS). DEC-0017 records R-D1/R-D2 as approved by pasting the resume order. RISK-0019 is closed with a link to DEC-0017; RISK-0020 tracks the one-binding-per-client and operator-misattribution limitations.
 
 **Verification and cost:** `git diff --check` exited 0 before the documentation commits. No provider call, spend, Docker action or external service was used. G2 remains unsigned. Next: start the fresh W4-D9 Lane B writer in the existing p2.4 worktree, then begin P2.2 regression tests first.
+
+## 2026-12-02 — WAVE-04 P2.2 root acceptance (tester pending)
+
+**Implementation:** Revision `0003` adds nullable provider identity columns and the two R-D2 CHECKs; ERD documents the server-derived binding. The private API validates the frozen v1 body, derives tenant/binding from the SHA-256 client registry, and commits source receipt + outbox atomically. The worker leases via `SKIP LOCKED`, reads binding only from persisted receipts, applies idempotent normalization, exponential retry and DEAD state. OpenAPI export and match test are included. The API group adds the already-locked `jsonschema==4.23.0` and `rfc3339-validator==0.1.4` needed by runtime schema/date-time validation; no package download occurred.
+
+**Verification:** Root P2.2/DB/migration/OpenAPI checkpoint: 40 passed, repeated from a fresh shell with 40 passed; offline contracts/unit: 82 passed, repeated from a fresh shell. Targeted Mypy: no issues in 18 changed source/test files. Changed-file Ruff check/format, overlay validator, hygiene and configured Gitleaks exited 0. Claims audit had six qualified/procedural hits and no unqualified product claim. Receipt: `docs/gates/G2/P2.2_receipt.md`; external run output: `.meterproof/logs/p2.2_root_acceptance_repeat.log` and `.meterproof/logs/p2.2_root_acceptance_round1.log`.
+
+**Faults and limits:** Real Uvicorn crash-after-commit exited 86; retry returned the existing receipt with one outbox row and one request intent. Real worker crash-after-side-effect exited 87; post-expiry retry left one provider observation and marked the event DONE. Five failed jobs reached DEAD with `NormalizationError`; no error payload is logged or copied. T01/T12 remain preliminary without Kafka. R-D3 and the append-only unbound-attempt limitation are explicit; F1-D3 is unchanged. No provider calls or spend. Independent tester V2 is pending; G2 remains unsigned.
+
+## 2026-12-02 — WAVE-04 P2.2 independent tester V2
+
+**Verdict:** PASS; no blocking findings. Tester independently reran the offline contracts/unit suite (82 passed), the OpenAPI match test (1 passed), and directly probed schema rejection of a receipt body with `provider_id`. It confirmed revision 0003 and the unchanged-v1/0002 boundary, tenant/binding derivation, worker use of persisted binding, preliminary T01/T12 status, and the G2 unsigned state. The external process-log scan found no auth/key/prompt/completion/receipt-identity markers. No tester file, DB, Docker, server, or provider side effect.
+
+**Skills:** `ai-agent-workspace-pack/tester-team/SKILL.md`, `ai-agent-workspace-pack/tester-team/TEST_HARNESS_MATRIX.md`, `.agents/skills/meterproof-failure-drills/SKILL.md`, `.agents/skills/meterproof-architecture/SKILL.md`, `.agents/skills/meterproof-evidence/SKILL.md`. No provider call or cost; advisor review remains pending.
+
+## 2026-12-02 — P2.2 test-support split and follow-up V2
+
+**Change:** Split the oversized provider-binding integration test harness into `tests/integration/conftest.py` and the focused test module; no product implementation changed. Root reran the complete P2.2 suite: 40 passed. Targeted Ruff/format and Mypy passed.
+
+**Independent tester V2 follow-up:** PASS. The read-only tester confirmed the fixture is lazy/non-autouse and stores only token hashes; the binding, idempotency and tenant-auth cases remain covered. Offline tests: 82 passed; OpenAPI match: 1 passed; direct schema probe rejects body `provider_id`. No DB, Docker, process, file or provider side effect. The receipt records both verification rounds; advisor review remains pending.
+
+## 2026-12-02 — WAVE-04 P2.2 feature commit
+
+Committed the P2.2 API, worker, revision `0003`, ERD, OpenAPI artifact, tests and locked API runtime group at `3ca5cb9` (`feat(p2.2): ingestion API, atomic outbox and durable worker`). The commit includes the required repo-map refresh. No push/merge, provider call, or cost. P2.2 receipt/status records are in the separate docs closeout; G2 remains unsigned.
