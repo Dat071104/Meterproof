@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ed211fa`
+`8398af6`
 
 ## Indexed Source Fingerprint
 
-`sha256:41:ee818698b7a7a3d73bf742cf551d9e6f11554ffc96891593fe2cc4beae1101b1`
+`sha256:58:cbbc5a2a2f52740b0bb6841c088caa98f4c116289ce0a81f39bccaaaca843439`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
-- Generated: `2026-12-01`
-- Code files indexed: 41
+- Generated: `2026-12-02`
+- Code files indexed: 58
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 13 | 12 | `services/spike_app/app.py`, `services/spike_app/server.py` |
+| `services` | 23 | 16 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 4 | 2 | - |
 | `independent_oracle` | 2 | 2 | - |
-| `tests` | 19 | 0 | - |
-| `infra` | 3 | 0 | - |
+| `tests` | 25 | 0 | - |
+| `infra` | 4 | 0 | - |
 
 ## Hot Files (widest blast radius)
 
@@ -43,22 +43,28 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/spike_app/client_support.py` | 10 | 0 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
 | `services/spike_app/app.py` | 4 | 2 |
+| `services/ingestion_api/app.py` | 3 | 3 |
+| `services/ingestion_api/contracts.py` | 3 | 0 |
 | `independent_oracle/__init__.py` | 2 | 1 |
+| `services/durable_worker/worker.py` | 2 | 1 |
+| `services/ingestion_api/auth.py` | 2 | 0 |
 | `services/spike_app/evidence_ledger.py` | 2 | 1 |
 | `services/spike_app/http_transport.py` | 2 | 1 |
 | `services/spike_app/provider_evidence.py` | 2 | 0 |
 | `tests/integration/stub_openrouter.py` | 2 | 0 |
 | `independent_oracle/oracle.py` | 1 | 0 |
-| `services/spike_app/client_config.py` | 1 | 1 |
-| `services/spike_app/key_usage.py` | 1 | 2 |
-| `services/spike_app/live_lookup.py` | 1 | 3 |
-| `services/spike_app/live_run.py` | 1 | 4 |
-| `services/spike_app/server.py` | 1 | 2 |
-| `services/spike_app/streaming.py` | 1 | 1 |
+| `services/durable_worker/normalizer.py` | 1 | 1 |
+| `services/ingestion_api/storage.py` | 1 | 2 |
 
 ## Symbol Graph
 
-332 symbols, 618 edges (exact 282, heuristic 301, ambiguous 35, weak 0).
+429 symbols, 759 edges (exact 352, heuristic 370, ambiguous 37, weak 0).
+
+### Routes
+
+- `GET /healthz` -> `services/ingestion_api/app.py:75` create_app.healthz
+- `GET /v1/source-receipts/{source_receipt_id}` -> `services/ingestion_api/app.py:162` create_app.read_source_receipt
+- `POST /v1/source-receipts` -> `services/ingestion_api/app.py:91` create_app.create_source_receipt
 
 ### Most-called symbols
 
@@ -69,13 +75,13 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
+| `APIHarness.post` | 12 | `tests/integration/conftest.py:112` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
+| `APIHarness.receipt` | 11 | `tests/integration/conftest.py:35` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
 | `StubReply` | 10 | `tests/integration/stub_openrouter.py:17` |
 | `StubState.queue` | 9 | `tests/integration/stub_openrouter.py:67` |
 | `SpikeApp.handle_request` | 8 | `services/spike_app/app.py:89` |
-| `KeyUsageReader.read` | 8 | `services/spike_app/key_usage.py:21` |
-| `OpenRouterClient.select_fallback_models` | 8 | `services/spike_app/openrouter_client.py:191` |
 
 Query it instead of grepping:
 
@@ -87,6 +93,8 @@ python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --path <a> <
 
 ## Entry Points
 
+- `services/ingestion_api/__main__.py`
+- `services/ingestion_api/app.py`
 - `services/spike_app/app.py`
 - `services/spike_app/server.py`
 
@@ -98,7 +106,7 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tests/integration/test_db_contract.py` | 675 |
+| `tests/integration/test_db_contract.py` | 682 |
 | `tools/meterproof/p1_spike.py` | 654 |
 | `services/spike_app/live_lookup.py` | 529 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
@@ -107,7 +115,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-15 file(s) have no resolved local imports in either direction.
+21 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

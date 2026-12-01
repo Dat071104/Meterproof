@@ -1,0 +1,207 @@
+"""Shared P2.2 API test harness; credentials exist only in temporary hashed config."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import secrets
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+import pytest
+
+PROVIDER_BINDING = {
+    "provider_id": "openrouter",
+    "provider_account_ref": "openrouter-sandbox-01",
+}
+DATABASE_URL = os.getenv(
+    "METERPROOF_DATABASE_URL",
+    "postgresql://meterproof_local:meterproof_local_only@127.0.0.1:54329/meterproof",
+).replace("postgresql+psycopg://", "postgresql://", 1)
+
+
+@dataclass(frozen=True)
+class APIHarness:
+    app: Any
+    tenant_id: str
+    foreign_tenant_id: str
+    tokens: dict[str, str]
+    clients_file: Path
+
+    def receipt(
+        self,
+        *,
+        source_kind: str = "APP",
+        outcome: str | None = None,
+        logical_request_id: str | None = None,
+        provider_attempt_id: str | None = None,
+        provider_generation_id: str | None = None,
+        origin: str = "SANDBOX",
+    ) -> dict[str, object]:
+        body: dict[str, object] = {
+            "schema_version": "1",
+            "source_receipt_id": uuid4().hex,
+            "source_event_id": uuid4().hex,
+            "origin": origin,
+            "source_kind": source_kind,
+            "tenant_id": self.tenant_id,
+            "occurred_at": "2026-12-01T00:00:00Z",
+            "first_observed_at": "2026-12-01T00:00:01Z",
+            "redaction_status": "SANITIZED",
+        }
+        if source_kind == "APP":
+            body["logical_request_id"] = logical_request_id or f"logical-{uuid4().hex}"
+            body["outcome"] = outcome or "REQUEST_INTENT"
+            if provider_attempt_id is not None:
+                body["provider_attempt_id"] = provider_attempt_id
+            if provider_generation_id is not None:
+                body["provider_generation_id"] = provider_generation_id
+        elif source_kind == "PROVIDER":
+            body["logical_request_id"] = logical_request_id
+            body["provider_attempt_id"] = provider_attempt_id
+            body["provider_generation_id"] = provider_generation_id or f"generation-{uuid4().hex}"
+            body["outcome"] = outcome or "PROVIDER_CONFIRMED_BILLED"
+            if body["outcome"] == "PROVIDER_CONFIRMED_BILLED":
+                body["known_provider_cost_usd"] = "0.001"
+                body["provider_amount_evidence_id"] = f"evidence-{uuid4().hex}"
+            else:
+                body["known_provider_cost_usd"] = None
+                body["provider_amount_evidence_id"] = None
+        elif source_kind == "INVOICE":
+            body["logical_request_id"] = logical_request_id
+            body["provider_attempt_id"] = None
+            body["provider_generation_id"] = None
+            body["known_provider_cost_usd"] = None
+            body["provider_amount_evidence_id"] = None
+            body["outcome"] = outcome or "INVOICE_OBSERVED"
+            body["billing_period_id"] = "2026-11-01_UTC"
+            body["source_reference"] = f"invoice-line-{uuid4().hex}"
+            body["invoice_amount_usd"] = "0.05"
+        else:
+            raise ValueError("unsupported test receipt kind")
+        return body
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        token_name: str,
+        body: dict[str, object] | None = None,
+    ) -> Any:
+        import httpx
+
+        async def send() -> Any:
+            transport = httpx.ASGITransport(app=self.app)
+            async with httpx.AsyncClient(
+                transport=transport,
+                base_url="http://meterproof.test",
+            ) as client:
+                return await client.request(
+                    method,
+                    path,
+                    headers={"Authorization": f"Bearer {self.tokens[token_name]}"},
+                    json=body,
+                )
+
+        return asyncio.run(send())
+
+    def post(self, token_name: str, body: dict[str, object]) -> Any:
+        return self._request("POST", "/v1/source-receipts", token_name, body)
+
+    def get(self, token_name: str, path: str) -> Any:
+        return self._request("GET", path, token_name)
+
+    def count_event_rows(
+        self, source_event_id: str, tenant_id: str | None = None
+    ) -> tuple[int, int]:
+        import psycopg
+
+        selected_tenant = tenant_id or self.tenant_id
+        with psycopg.connect(DATABASE_URL) as connection:
+            receipt_row = connection.execute(
+                "SELECT count(*) FROM meterproof.source_receipts "
+                "WHERE tenant_id = %s AND source_event_id = %s",
+                (selected_tenant, source_event_id),
+            ).fetchone()
+            outbox_row = connection.execute(
+                "SELECT count(*) FROM meterproof.outbox_events "
+                "WHERE tenant_id = %s AND source_event_id = %s",
+                (selected_tenant, source_event_id),
+            ).fetchone()
+        assert receipt_row is not None and outbox_row is not None
+        return receipt_row[0], outbox_row[0]
+
+    def source_binding(self, source_receipt_id: str) -> tuple[str | None, str | None] | None:
+        import psycopg
+
+        with psycopg.connect(DATABASE_URL) as connection:
+            return connection.execute(
+                "SELECT provider_id, provider_account_ref FROM meterproof.source_receipts "
+                "WHERE tenant_id = %s AND source_receipt_id = %s",
+                (self.tenant_id, source_receipt_id),
+            ).fetchone()
+
+    def provider_attempt(self, provider_attempt_id: str) -> tuple[Any, ...] | None:
+        import psycopg
+
+        with psycopg.connect(DATABASE_URL) as connection:
+            return connection.execute(
+                "SELECT provider_id, provider_account_ref, provider_generation_id "
+                "FROM meterproof.provider_attempts "
+                "WHERE tenant_id = %s AND provider_attempt_id = %s",
+                (self.tenant_id, provider_attempt_id),
+            ).fetchone()
+
+    def provider_observation(self, source_receipt_id: str) -> tuple[Any, ...] | None:
+        import psycopg
+
+        with psycopg.connect(DATABASE_URL) as connection:
+            return connection.execute(
+                "SELECT provider_id, provider_account_ref, provider_generation_id "
+                "FROM meterproof.provider_observations "
+                "WHERE tenant_id = %s AND source_receipt_id = %s",
+                (self.tenant_id, source_receipt_id),
+            ).fetchone()
+
+
+@pytest.fixture
+def api_harness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> APIHarness:
+    tenant_id = f"p2-{uuid4().hex}"
+    foreign_tenant_id = f"p2-{uuid4().hex}"
+    tokens = {
+        name: secrets.token_urlsafe(32)
+        for name in ("app", "provider", "unbound", "other", "foreign")
+    }
+    clients: list[dict[str, object]] = []
+    for name, client_tenant_id, binding in (
+        ("app", tenant_id, PROVIDER_BINDING),
+        ("provider", tenant_id, PROVIDER_BINDING),
+        ("unbound", tenant_id, None),
+        (
+            "other",
+            tenant_id,
+            {"provider_id": "openrouter", "provider_account_ref": "operator-account-02"},
+        ),
+        ("foreign", foreign_tenant_id, None),
+    ):
+        entry: dict[str, object] = {
+            "token_sha256": hashlib.sha256(tokens[name].encode("utf-8")).hexdigest(),
+            "tenant_id": client_tenant_id,
+        }
+        if binding is not None:
+            entry["provider_binding"] = binding
+        clients.append(entry)
+
+    clients_file = tmp_path / "api-clients.json"
+    clients_file.write_text(json.dumps({"clients": clients}), encoding="utf-8")
+    stored_config = clients_file.read_text(encoding="utf-8")
+    assert all(token not in stored_config for token in tokens.values())
+    monkeypatch.setenv("METERPROOF_API_CLIENTS_FILE", str(clients_file))
+
+    from services.ingestion_api.app import create_app
+
+    return APIHarness(create_app(), tenant_id, foreign_tenant_id, tokens, clients_file)

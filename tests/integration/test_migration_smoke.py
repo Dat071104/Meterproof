@@ -40,6 +40,8 @@ EXPECTED_TABLES = {
     "verification_decisions",
     "report_versions",
 }
+CORE_REVISION = "0003"
+EVOLUTION_REVISION = "0004"
 
 pytestmark = [
     pytest.mark.integration,
@@ -128,7 +130,7 @@ def test_core_migration_upgrade_downgrade_upgrade() -> None:
             ).fetchall()
         }
     assert table_names == EXPECTED_TABLES
-    assert migration_head() == "0002"
+    assert migration_head() == CORE_REVISION
 
     require_success(run_alembic(DB_DIR, "downgrade", "0001"))
     assert scalar("SELECT EXISTS (SELECT FROM pg_namespace WHERE nspname='meterproof')") is True
@@ -136,7 +138,7 @@ def test_core_migration_upgrade_downgrade_upgrade() -> None:
     assert migration_head() == "0001"
 
     require_success(run_alembic(DB_DIR, "upgrade", "head"))
-    assert migration_head() == "0002"
+    assert migration_head() == CORE_REVISION
     assert set(database_snapshot()) == EXPECTED_TABLES
 
 
@@ -183,15 +185,15 @@ def test_pg_dump_restore_and_nullable_schema_evolution() -> None:
         )
         require_success(restore)
         assert database_snapshot() == before
-        assert migration_head() == "0002"
+        assert migration_head() == CORE_REVISION
 
         clone = Path(temporary) / "db-evolution"
         shutil.copytree(DB_DIR, clone)
-        revision = clone / "versions" / "0003_schema_evolution_probe.py"
+        revision = clone / "versions" / f"{EVOLUTION_REVISION}_schema_evolution_probe.py"
         revision.write_text(
-            """from alembic import op
-revision = '0003'
-down_revision = '0002'
+            f"""from alembic import op
+revision = '{EVOLUTION_REVISION}'
+down_revision = '{CORE_REVISION}'
 branch_labels = None
 depends_on = None
 def upgrade():
@@ -210,7 +212,7 @@ def downgrade():
             )
             == "YES"
         )
-        require_success(run_alembic(clone, "downgrade", "0002"))
+        require_success(run_alembic(clone, "downgrade", CORE_REVISION))
         assert (
             scalar(
                 "SELECT EXISTS (SELECT FROM information_schema.columns "
@@ -219,7 +221,7 @@ def downgrade():
             )
             is False
         )
-        assert migration_head() == "0002"
+        assert migration_head() == CORE_REVISION
 
 
 def test_invalid_revision_rolls_back_transactional_ddl() -> None:
@@ -230,11 +232,11 @@ def test_invalid_revision_rolls_back_transactional_ddl() -> None:
     ) as temporary:
         clone = Path(temporary) / "db"
         shutil.copytree(DB_DIR, clone)
-        revision = clone / "versions" / "0003_invalid_control.py"
+        revision = clone / "versions" / f"{EVOLUTION_REVISION}_invalid_control.py"
         revision.write_text(
-            """from alembic import op
-revision = '0003'
-down_revision = '0002'
+            f"""from alembic import op
+revision = '{EVOLUTION_REVISION}'
+down_revision = '{CORE_REVISION}'
 branch_labels = None
 depends_on = None
 def upgrade():
@@ -255,4 +257,4 @@ def downgrade():
         )
         is False
     )
-    assert migration_head() == "0002"
+    assert migration_head() == CORE_REVISION

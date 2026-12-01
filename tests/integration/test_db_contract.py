@@ -87,14 +87,19 @@ def insert_receipt(
     billing_period_id: str | None = None,
     source_reference: str | None = None,
     invoice_amount: Decimal | None = None,
+    provider_id: str | None = None,
+    provider_account_ref: str | None = None,
 ) -> None:
+    if generation_id is not None and provider_id is None and provider_account_ref is None:
+        provider_id, provider_account_ref = "provider-test", "account-test"
     connection.execute(
         "INSERT INTO meterproof.source_receipts "
         "(tenant_id, source_receipt_id, schema_version, source_event_id, payload_sha256, origin, "
         "source_kind, logical_request_id, provider_attempt_id, provider_generation_id, occurred_at, "
-        "first_observed_at, outcome, billing_period_id, source_reference, redaction_status, invoice_amount_usd) "
+        "first_observed_at, outcome, billing_period_id, source_reference, redaction_status, "
+        "invoice_amount_usd, provider_id, provider_account_ref) "
         "VALUES (%s, %s, '1', %s, %s, 'SYNTHETIC', %s, %s, %s, %s, %s, %s, %s, %s, %s, "
-        "'SANITIZED', %s)",
+        "'SANITIZED', %s, %s, %s)",
         (
             tenant_id,
             receipt_id,
@@ -110,6 +115,8 @@ def insert_receipt(
             billing_period_id,
             source_reference,
             invoice_amount,
+            provider_id,
+            provider_account_ref,
         ),
     )
 

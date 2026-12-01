@@ -27,6 +27,8 @@ erDiagram
         string source_kind
         string logical_request_id FK
         string provider_attempt_id FK
+        string provider_id "server-derived from the API client binding (R-D2)"
+        string provider_account_ref "server-derived from the API client binding (R-D2)"
         string provider_generation_id
         datetime occurred_at
         datetime source_committed_at
