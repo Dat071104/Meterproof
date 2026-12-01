@@ -1,0 +1,145 @@
+with provider_scope as (
+    select
+        candidate.tenant_id,
+        candidate.run_id,
+        candidate.case_id,
+        coalesce(
+            bool_or(
+                receipt.source_kind = 'PROVIDER'
+                or (receipt.source_kind = 'APP' and receipt.outcome = 'UNKNOWN_PROVIDER_OUTCOME')
+            ),
+            false
+        ) as is_in_scope
+    from {{ ref('int_candidate_scope') }} as candidate
+    left join {{ ref('int_candidate_receipts') }} as receipt
+        on candidate.tenant_id = receipt.tenant_id
+       and candidate.run_id = receipt.run_id
+       and candidate.case_id = receipt.case_id
+       and receipt.is_in_source_cut
+    group by candidate.tenant_id, candidate.run_id, candidate.case_id
+),
+billed_generations as (
+    select
+        receipt.tenant_id,
+        receipt.run_id,
+        receipt.case_id,
+        observation.provider_id,
+        observation.provider_account_ref,
+        observation.provider_generation_id,
+        max(receipt.known_provider_cost_usd) as known_provider_cost_usd,
+        bool_or(receipt.provider_attempt_id is null and receipt.logical_request_id is null) as is_unattributed
+    from {{ ref('int_candidate_receipts') }} as receipt
+    inner join {{ ref('stg_provider_observations') }} as observation
+        on receipt.tenant_id = observation.tenant_id
+       and receipt.run_id = observation.run_id
+       and receipt.source_receipt_id = observation.source_receipt_id
+       and receipt.provider_generation_id = observation.provider_generation_id
+    where receipt.is_in_source_cut
+      and receipt.source_kind = 'PROVIDER'
+      and receipt.outcome = 'PROVIDER_CONFIRMED_BILLED'
+    group by
+        receipt.tenant_id,
+        receipt.run_id,
+        receipt.case_id,
+        observation.provider_id,
+        observation.provider_account_ref,
+        observation.provider_generation_id
+),
+billed_totals as (
+    select
+        tenant_id,
+        run_id,
+        case_id,
+        sum(known_provider_cost_usd) as known_provider_spend_usd,
+        sum(known_provider_cost_usd) filter (where is_unattributed) as unattributed_known_spend_usd,
+        array_agg(provider_generation_id order by provider_id, provider_account_ref, provider_generation_id)
+            as provider_generation_ids_counted
+    from billed_generations
+    group by tenant_id, run_id, case_id
+),
+unresolved as (
+    select
+        attempt.tenant_id,
+        attempt.run_id,
+        attempt.case_id,
+        array_agg(
+            case
+                when attempt.provider_generation_id is null then
+                    format(
+                        'attempt %s: UNKNOWN_PROVIDER_OUTCOME with no provider_generation_id; cost is not inferred',
+                        attempt.provider_attempt_id
+                    )
+                else
+                    format(
+                        'attempt %s: UNKNOWN_PROVIDER_OUTCOME with provider_generation_id %s but no provider receipt; cost is not inferred',
+                        attempt.provider_attempt_id,
+                        attempt.provider_generation_id
+                    )
+            end
+            order by attempt.provider_attempt_id
+        ) as unresolved_items
+    from {{ ref('int_candidate_receipts') }} as attempt
+    where attempt.is_in_source_cut
+      and attempt.source_kind = 'APP'
+      and attempt.outcome = 'UNKNOWN_PROVIDER_OUTCOME'
+      and not exists (
+          select 1
+          from {{ ref('int_candidate_receipts') }} as provider
+          left join {{ ref('stg_provider_observations') }} as observation
+              on provider.tenant_id = observation.tenant_id
+             and provider.run_id = observation.run_id
+             and provider.source_receipt_id = observation.source_receipt_id
+             and provider.provider_generation_id = observation.provider_generation_id
+          left join {{ ref('stg_provider_attempts') }} as attempt_identity
+              on attempt.tenant_id = attempt_identity.tenant_id
+             and attempt.run_id = attempt_identity.run_id
+             and attempt.provider_attempt_id = attempt_identity.provider_attempt_id
+          where provider.tenant_id = attempt.tenant_id
+            and provider.run_id = attempt.run_id
+            and provider.case_id = attempt.case_id
+            and provider.is_in_source_cut
+            and provider.source_kind = 'PROVIDER'
+            and (
+                (attempt.provider_attempt_id is not null
+                    and provider.provider_attempt_id = attempt.provider_attempt_id)
+                or (
+                    attempt.provider_generation_id is not null
+                    and provider.provider_generation_id = attempt.provider_generation_id
+                    and observation.provider_id = attempt_identity.provider_id
+                    and observation.provider_account_ref = attempt_identity.provider_account_ref
+                )
+            )
+      )
+    group by attempt.tenant_id, attempt.run_id, attempt.case_id
+)
+select
+    scope.tenant_id,
+    scope.run_id,
+    scope.case_id,
+    provider_scope.is_in_scope as provider_spend_in_scope,
+    case
+        when provider_scope.is_in_scope then coalesce(totals.known_provider_spend_usd, 0::numeric)
+        else null::numeric
+    end as known_provider_spend_usd,
+    case
+        when provider_scope.is_in_scope then coalesce(totals.unattributed_known_spend_usd, 0::numeric)
+        else null::numeric
+    end as unattributed_known_spend_usd,
+    case
+        when provider_scope.is_in_scope then coalesce(totals.provider_generation_ids_counted, array[]::text[])
+        else null::text[]
+    end as provider_generation_ids_counted,
+    coalesce(unresolved.unresolved_items, array[]::text[]) as unresolved_items
+from {{ ref('int_candidate_scope') }} as scope
+inner join provider_scope
+    on scope.tenant_id = provider_scope.tenant_id
+   and scope.run_id = provider_scope.run_id
+   and scope.case_id = provider_scope.case_id
+left join billed_totals as totals
+    on scope.tenant_id = totals.tenant_id
+   and scope.run_id = totals.run_id
+   and scope.case_id = totals.case_id
+left join unresolved
+    on scope.tenant_id = unresolved.tenant_id
+   and scope.run_id = unresolved.run_id
+   and scope.case_id = unresolved.case_id

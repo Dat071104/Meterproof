@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`b155aa8`
+`e0e87e3`
 
 ## Indexed Source Fingerprint
 
-`sha256:65:8501b86029e488a25ad60855f1b3c82cc3c3479b784106023be76c5e224f0dfd`
+`sha256:69:ff28369323d2ced44a4cbff18ebb03413bded6b43c7e495762c4e8303758eed3`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 65
+- Code files indexed: 69
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 23 | 16 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 5 | 4 | - |
+| `services` | 24 | 18 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 5 | 6 | - |
 | `tools` | 4 | 2 | - |
 | `independent_oracle` | 2 | 2 | - |
-| `tests` | 27 | 0 | - |
+| `tests` | 30 | 0 | - |
 | `infra` | 4 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -44,22 +44,22 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/spike_app/client_support.py` | 10 | 0 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
 | `core/evidence/adapters/common.py` | 4 | 0 |
+| `services/ingestion_api/contracts.py` | 4 | 0 |
 | `services/spike_app/app.py` | 4 | 2 |
+| `core/evidence/adapters/invoice_csv.py` | 3 | 1 |
+| `services/durable_worker/worker.py` | 3 | 1 |
 | `services/ingestion_api/app.py` | 3 | 3 |
-| `services/ingestion_api/contracts.py` | 3 | 0 |
 | `independent_oracle/__init__.py` | 2 | 1 |
-| `services/durable_worker/worker.py` | 2 | 1 |
 | `services/ingestion_api/auth.py` | 2 | 0 |
 | `services/spike_app/evidence_ledger.py` | 2 | 1 |
 | `services/spike_app/http_transport.py` | 2 | 1 |
 | `services/spike_app/provider_evidence.py` | 2 | 0 |
 | `tests/integration/stub_openrouter.py` | 2 | 0 |
-| `core/evidence/adapters/invoice_csv.py` | 1 | 1 |
 | `core/evidence/adapters/openrouter_generation.py` | 1 | 1 |
 
 ## Symbol Graph
 
-464 symbols, 813 edges (exact 376, heuristic 400, ambiguous 37, weak 0).
+474 symbols, 831 edges (exact 381, heuristic 413, ambiguous 37, weak 0).
 
 ### Routes
 
