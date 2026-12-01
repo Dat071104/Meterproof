@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ e0e87e3. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 W4-D9 is integrated from `p2/laneb-p2.4 @ d7eef79`; root dbt cut subcheckpoint and tester V2 passed; manifest/E2E remain.
+- Branch: p2/wave-04-p2.1-g2 @ a9fe257. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 dbt subcheckpoint source commit a9fe257 has scoped tester V2 PASS; W4-D7 manifest/E2E remain.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Implement W4-D7 manifest freezing, candidate export, the comparator move and root vertical-slice E2E; then finish R-D4 lint/type fixes and an unsigned G2 packet. No owner signoff, push or merge is authorized.
+Implement W4-D7 manifest freezing with canonical hash validation, candidate export, the comparator move and root vertical-slice E2E; then finish R-D4 lint/type fixes and an unsigned G2 packet. No owner signoff, push or merge is authorized.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Implement W4-D7 manifest freezing, candidate export, the comparator move and roo
 
 ## Last Verified Commit
 
-fde03d2 — P2.3 checkpoint records commit; source/repo-map commit 335f6a7. Independent tester V2 PASS; G2 remains unsigned.
+a9fe257 — P2.4 dbt reference source commit; P2.3 source/repo-map commit 335f6a7 and checkpoint docs e0e87e3. Scoped P2.4 tester V2 PASS; full E2E pending.
 
 ## Last Updated
 
