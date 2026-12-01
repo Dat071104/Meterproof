@@ -1,5 +1,9 @@
 # WAVE-04 FIX1 → G2 — fix P2.1, finish P2.2–P2.4, draft the G2 packet, two lanes (Codex work order)
 
+> **Status 2026-12-01:** Codex ran this order through P2.1 (commit `daf124a`, advisor APPROVE) and stopped at P2.2 on
+> provider identity. Do not paste it again. Continue with `docs/ops/prompts/WAVE-04_RESUME-P2.2-G2_CODEX.md`, which
+> uses this order as a source.
+
 Paste everything inside the fence into Codex from the repository root. Running
 `D:\DATA_ENGINEER\METERPROOF\login.ps1 -NoPause` with `powershell -NoExit` first also sets the session environment.
 
