@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed at daf124a/a955afe. Phase2 STOPped before API code because source_receipt.v1 and the provider_observations key have no authorized mapping for provider_id/provider_account_ref. G2 remains unsigned.
+P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed and advisor APPROVE is recorded at daf124a/a955afe. DEC-0017 authorizes provider identity from the verified API client, persisted through revision 0003; P2.2 is resumed. G2 remains unsigned.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ a955afe. P2.1 source commit daf124a is checkpoint-passed; Phase2 is STOPped pending owner/advisor resolution of provider identity mapping. Lane B p2.3 is ready at 36231ad; p2.4 partial work is retained in its isolated worktree.
+- Branch: p2/wave-04-p2.1-g2. P2.1 source commit daf124a is checkpoint-passed; Phase 0 STOP-record commit 6e27513 and advisor/order commit 2f8177f are recorded. P2.2 resumes under DEC-0017. Lane B p2.3 is ready at 36231ad; p2.4 partial work is retained in its isolated worktree.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -62,11 +62,11 @@ uv run --locked python tools/meterproof/validate_overlay.py
 
 ## Known Risks
 
-See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider correlation, scope size, public repo hygiene, licensing).
+See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider correlation, provider-binding attribution, scope size, public repo hygiene, licensing).
 
 ## Next Step
 
-Wait for the owner/advisor to define a trusted provider_id/provider_account_ref source compatible with frozen source_receipt.v1, or provide an amended order reconciling W4-D4. Then resume at Phase2 P2.2 with the existing api group and retained p2.4 worktree.
+Implement P2.2 tests first under DEC-0017, then revision 0003 and the API/worker path; keep source_receipt.v1 and revision 0002 unchanged. The locked api group and retained p2.4 worktree are ready.
 
 ## Do Not Do
 

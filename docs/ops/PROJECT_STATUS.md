@@ -4,7 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current Core milestone:** P2 / G2 — IN_PROGRESS, STOP at P2.2 pending an approved provider_id/provider_account_ref source compatible with source_receipt.v1. P2.1 checkpoint passed, advisor review pending. G1 is CONDITIONAL_GO and G2 remains unsigned.
+- **Current Core milestone:** P2 / G2 — IN_PROGRESS, resumed at P2.2 under DEC-0017. P2.1 checkpoint passed; advisor APPROVE is recorded. Provider identity is server-derived from the verified API client and will be persisted in revision 0003; `source_receipt.v1` stays frozen. G1 is CONDITIONAL_GO and G2 remains unsigned.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -28,6 +28,7 @@
 7. Project-authored additions: `docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`, `docs/ops/prompts/P0.1_CODEX.md`, `docs/research/OSS_REFERENCE_REGISTER.md`, `.claude/skills/meterproof-advisor/SKILL.md`, a repository-notes section appended to root `AGENTS.md` outside both managed blocks, Claude-specific lines in `CLAUDE.md`, filled `_agent_ops` memory.
 
 ## Recent session log
+- 2026-12-01 — WAVE-04 resumed at P2.2. P2.1 receipt status now records checkpoint passed — advisor APPROVE. DEC-0017 approves R-D1/R-D2: provider identity is derived from the verified client binding and persisted in revision 0003; source_receipt.v1 and revision 0002 remain unchanged. RISK-0019 is closed; RISK-0020 tracks R-D3 limitations. Phase 0 documentation commits: 6e27513 and 2f8177f; G2 remains unsigned.
 - 2026-12-01 — Phase2 STOP before API code. source_receipt.v1 lacks provider_id/provider_account_ref while provider_observations requires both NOT NULL; the sanitized P1.2 snapshot has zero such fields across nine records. Evidence log: .meterproof/logs/p2.2_stop_interface_evidence.log. The API dependency group resolved successfully in the single lock; no API/worker source, Docker profile, provider call or cost. Lane B p2.4 retains partial uncommitted allowlisted files on its worktree; no DB/build/test ran.
 
 - 2026-12-01 — Phase2 started at 16:16:25. API group added to the single lock from PyPI; uv run verified FastAPI 0.165.0, HTTPX 0.29.0 and Uvicorn 0.55.0, all exit 0. Lane B p2.4 started from a955afe with the frozen manifest/dbt interface. No API code or provider call yet.
@@ -81,7 +82,7 @@
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** owner/advisor must define a trusted source for provider_id and provider_account_ref for provider_observations without changing frozen source_receipt.v1, or issue an amended work order reconciling W4-D4. Do not write API/worker code or continue Lane B until resolved.
+- **Next exact step:** P2.2 R-D1/R-D2 regression tests first; then migration 0003, API/worker binding propagation, full P2.2 acceptance and independent verifier. Lane B p2.4 runs in its existing worktree under the approved R-D5 interface. No provider call or spend is authorized; G2 remains unsigned.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.

@@ -936,3 +936,11 @@ Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were c
 **Resources / cost:** Root and Lane B Meterproof container/volume counts are zero. No provider call or cost. P2.1 checkpoint passed and G2 remains unsigned.
 
 **Resume:** Wait for the owner/advisor to define an authoritative provider_id/provider_account_ref source that preserves source_receipt.v1, or issue an amended work order that reconciles W4-D4 without guessing. Preserve the locked API group and the p2.4 worktree; do not implement P2.2 or resume the dbt writer before that decision.
+
+## 2026-12-01 — WAVE-04 resume Phase 0
+
+**Session and start state:** `session_start.py --root .` exited 0 and reported memory `OWNED`. Root branch/HEAD, pending source/advisor paths, p2.3/p2.4 worktree SHAs and uncommitted scope matched the pasted START STATE. No Meterproof-named Docker containers or volumes were listed; unrelated Docker resources were left untouched. The expected `_agent_ops/HANDOFF.md` was absent; PROJECT_STATUS and CURRENT_TASK were read as ordered. No product code or tests ran in Phase 0.
+
+**Records:** STOP records committed as `6e27513`; advisor review/order committed unchanged as `2f8177f`; P2.1 receipt status set to `checkpoint passed — advisor APPROVE` (never PASS). DEC-0017 records R-D1/R-D2 as approved by pasting the resume order. RISK-0019 is closed with a link to DEC-0017; RISK-0020 tracks the one-binding-per-client and operator-misattribution limitations.
+
+**Verification and cost:** `git diff --check` exited 0 before the documentation commits. No provider call, spend, Docker action or external service was used. G2 remains unsigned. Next: start the fresh W4-D9 Lane B writer in the existing p2.4 worktree, then begin P2.2 regression tests first.
