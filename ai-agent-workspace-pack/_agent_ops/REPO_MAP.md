@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`e0e87e3`
+`b1b941c`
 
 ## Indexed Source Fingerprint
 
-`sha256:69:ff28369323d2ced44a4cbff18ebb03413bded6b43c7e495762c4e8303758eed3`
+`sha256:74:d1ca658c0544c96439b655b83095995e5b8e0d901678ff1c9d14e9c5d7735dd3`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 69
+- Code files indexed: 74
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 24 | 18 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 5 | 6 | - |
-| `tools` | 4 | 2 | - |
-| `independent_oracle` | 2 | 2 | - |
-| `tests` | 30 | 0 | - |
+| `services` | 24 | 20 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 6 | 11 | - |
+| `tools` | 6 | 6 | - |
+| `independent_oracle` | 2 | 3 | - |
+| `tests` | 32 | 0 | - |
 | `infra` | 4 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -43,23 +43,23 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `services/spike_app/client_support.py` | 10 | 0 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
+| `services/ingestion_api/contracts.py` | 5 | 0 |
 | `core/evidence/adapters/common.py` | 4 | 0 |
-| `services/ingestion_api/contracts.py` | 4 | 0 |
+| `core/evidence/adapters/invoice_csv.py` | 4 | 1 |
 | `services/spike_app/app.py` | 4 | 2 |
-| `core/evidence/adapters/invoice_csv.py` | 3 | 1 |
+| `core/comparator/__init__.py` | 3 | 0 |
+| `independent_oracle/__init__.py` | 3 | 1 |
 | `services/durable_worker/worker.py` | 3 | 1 |
 | `services/ingestion_api/app.py` | 3 | 3 |
-| `independent_oracle/__init__.py` | 2 | 1 |
+| `tools/meterproof/freeze_manifest.py` | 3 | 1 |
+| `core/evidence/adapters/openrouter_generation.py` | 2 | 1 |
 | `services/ingestion_api/auth.py` | 2 | 0 |
+| `services/ingestion_api/invoice_imports.py` | 2 | 2 |
 | `services/spike_app/evidence_ledger.py` | 2 | 1 |
-| `services/spike_app/http_transport.py` | 2 | 1 |
-| `services/spike_app/provider_evidence.py` | 2 | 0 |
-| `tests/integration/stub_openrouter.py` | 2 | 0 |
-| `core/evidence/adapters/openrouter_generation.py` | 1 | 1 |
 
 ## Symbol Graph
 
-474 symbols, 831 edges (exact 381, heuristic 413, ambiguous 37, weak 0).
+530 symbols, 946 edges (exact 454, heuristic 455, ambiguous 37, weak 0).
 
 ### Routes
 
@@ -77,7 +77,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:29` |
 | `AdapterError` | 13 | `core/evidence/adapters/common.py:32` |
-| `APIHarness.post` | 12 | `tests/integration/conftest.py:112` |
+| `APIHarness.post` | 13 | `tests/integration/conftest.py:112` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
 | `APIHarness.receipt` | 11 | `tests/integration/conftest.py:35` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
@@ -107,8 +107,10 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
+| `tests/e2e/test_p2_vertical_slice.py` | 991 |
 | `tests/integration/test_db_contract.py` | 682 |
-| `tools/meterproof/p1_spike.py` | 654 |
+| `tools/meterproof/freeze_manifest.py` | 659 |
+| `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
 | `tests/unit/test_openrouter_client.py` | 435 |
