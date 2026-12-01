@@ -931,4 +931,4 @@ Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were c
 
 **Baseline checks:** Full Mypy reported 31 errors in four unchanged P1 test files; broad Ruff including infra/db reported I001 in two unchanged files. P2.1-scoped checks passed; no unrelated files were changed. RISK-0018 records the F1-D3 one-attempt/multiple-generation question. No provider calls or cost.
 
-**Next:** Refresh/review the repo map and commit P2.1. Then start P2.2 and the isolated p2.4 lane; integrate P2.3 in Phase 3.
+**Checkpoint:** P2.1 feature commit daf124a was created after repo-map refresh. Phase time was 14:46:12–15:56:58 Asia/Bangkok (01:10:46). **Next:** start P2.2 and the isolated p2.4 lane; integrate P2.3 in Phase 3.

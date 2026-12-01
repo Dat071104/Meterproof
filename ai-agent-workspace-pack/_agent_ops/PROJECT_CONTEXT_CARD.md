@@ -12,7 +12,7 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; the non-zero provider-cost condition remains open before P3 and does not block P2. Phase 0 passed; P2.1 FIX1-R1 root V1 and tester V2 passed, checkpoint awaits advisor review. Lane B p2.3 is ready at 36231ad in its isolated worktree. P2.2 is next after the P2.1 root commit; G2 remains unsigned.
+P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; the non-zero provider-cost condition remains open before P3 and does not block P2. P2.1 FIX1-R1 root V1 and tester V2 passed; feature commit daf124a. P2.2 starts next. Lane B p2.3 is ready at 36231ad for Phase3 integration. G2 remains unsigned.
 
 ## Tech Stack
 
@@ -42,7 +42,7 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
-- Branch: p2/wave-04-p2.1-g2 @ ed211fa before the P2.1 commit. Phase 0 records and P2.1 root/tester evidence are current; P2.1 source remains uncommitted pending repo-map refresh.
+- Branch: p2/wave-04-p2.1-g2 @ daf124a after P2.1 feature commit and repo-map refresh. FIX1-R1 root/tester checkpoint passed; advisor review pending. Lane B p2.3 is complete and independently verified in its own worktree.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
 ## How to Run
@@ -66,7 +66,7 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Commit P2.1 after repo-map refresh. Then start P2.2 API/outbox/worker while the isolated P2.4 dbt task uses the P2.1 commit. Integrate and accept P2.3 in Phase 3; preserve the P3 cost condition and keep G2 unsigned.
+Begin Phase 2 P2.2 with the approved api group. Start p2.4 Lane B from the current P2.1 branch using the frozen manifest/dbt interface. Integrate P2.3 in Phase 3; keep G2 unsigned.
 
 ## Do Not Do
 
@@ -74,7 +74,7 @@ Commit P2.1 after repo-map refresh. Then start P2.2 API/outbox/worker while the 
 
 ## Last Verified Commit
 
-P2.1 FIX1-R1 root V1 and independent tester V2 passed on the dirty tree at base ed211fa. DB/migration suite: 21 passed; offline suite: 81 passed in root and fresh shell. Scoped checks passed. Full Mypy/Ruff baseline findings are recorded in P2.1_receipt.md.
+P2.1 feature commit daf124a followed root V1 and tester V2 PASS on the exact staged contents. The pinned DB suite passed 21 tests; offline contracts/unit passed 81 in both the root and a fresh shell. The Phase1 verifier approved the trigger invariants and scoped Ruff/Mypy results.
 
 ## Last Updated
 
