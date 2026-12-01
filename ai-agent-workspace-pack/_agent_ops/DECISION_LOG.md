@@ -107,3 +107,12 @@
   - WAVE-04 = P2.1–P2.4 + the G2 packet. It is written now, but its Step 0 stops unless the G1 receipt shows the owner's `HUMAN_GO`, or a `CONDITIONAL_GO` whose conditions the advisor has reconciled.
   - Both waves use skill-loaded, read-only verifier subagents in a bounded verify loop: at most 3 fix rounds per subphase, then STOP.
   - In P1.4, the SQL reducer and the pure-Python oracle are written by two isolated subagents, in sequence, each limited to its own path. Neither reads the other's code.
+
+## DEC-0016 — WAVE-04 FIX1→G2 two-lane execution (owner, 2026-12-01)
+
+- **Context:** The pasted order supersedes the never-pasted FIX1 prompt and runner Phase C/D resume. It reauthorizes P2.1 after the earlier 3/3 verification STOP with two fresh FIX1 rounds; cycles 1–3 remain history.
+- **Decision:** For this wave only, L-D1..L-D4 and T-D1 replace the single-writer rule in DEC-0006 and DEC-0015. Lane A is the root and owns shared files, integrations and wave-branch commits. Lane B uses one isolated worktree and explicit allowlist at a time; it may run concurrently with Lane A only on disjoint paths. Read-only verifiers may run alongside.
+- **Sequence:** Lane B p2.3 overlaps P2.1; Lane B p2.4 starts after the P2.1 commit and overlaps P2.2. Acceptance and integrations remain P2.1 → P2.2 → P2.3 → P2.4 → G2. Each Lane B scratch branch is committed with explicit paths and integrated by Lane A.
+- **Verification budget:** P2.1 has two FIX1 rounds; P2.2, P2.3 and P2.4 have three rounds each. Use targeted checks in the inner loop and full suites at checkpoints. Tear down the database at every checkpoint, STOP and end.
+- **Trade-off:** Estimated token use is 1.3–1.5× a single-writer run. It overlaps independent adapter and dbt work while keeping acceptance order, branch integrations and shared-file writes serialized.
+- **Authorization:** Approved by the owner pasting `docs/ops/prompts/WAVE-04_FIX1-G2_CODEX.md` on 2026-12-01. Cost remains USD 0; no provider call, push or merge is authorized.
