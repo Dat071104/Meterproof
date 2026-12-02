@@ -40,7 +40,9 @@ def test_five_replays_concurrency_live_mutation_and_policy(api_harness):
     }
     for key, value in expected.items():
         assert candidates[0]["rows"][0]["facts"][key] == value
-    app = api_harness.receipt(origin="SYNTHETIC", outcome="APP_OBSERVED_SUCCESS")
+    app = api_harness.receipt(
+        origin="SYNTHETIC", outcome="APP_OBSERVED_SUCCESS", provider_attempt_id=uuid4().hex
+    )
     assert api_harness.post("app", app).status_code == 201
     after = replay_bundle(bundle, ROOT, DATABASE_URL, artifacts)
     assert after["candidate_digest"] == candidates[0]["candidate_digest"]

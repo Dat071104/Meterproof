@@ -41,11 +41,29 @@ def load_verified_snapshot(bundle: Path, root: Path) -> dict[str, Any]:
         manifest = payload["source_manifest"]
         verify_manifest_sha256(manifest)
         current = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-        dirty = subprocess.run(
-            ["git", "diff", "--quiet", "HEAD", "--", "pipelines/dbt", "uv.lock"],
+        dirty = subprocess.check_output(
+            [
+                "git",
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+                "--ignored=matching",
+                "--",
+                "pipelines/dbt/models",
+                "pipelines/dbt/macros",
+                "pipelines/dbt/tests",
+                "pipelines/dbt/seeds",
+                "pipelines/dbt/snapshots",
+                "pipelines/dbt/analyses",
+                "pipelines/dbt/dbt_project.yml",
+                "pipelines/dbt/packages.yml",
+                "pipelines/dbt/selectors.yml",
+                "pipelines/dbt/package-lock.yml",
+                "uv.lock",
+            ],
             cwd=root,
-            check=False,
-        ).returncode
+            text=True,
+        ).strip()
         if manifest["sql_git_sha"] != current or dirty:
             raise ReplayError("SQL code version mismatch")
         if (
