@@ -1099,3 +1099,11 @@ half-even ties and fixture alignment. Collection typo exit4 then round1 actual
 136pass1seed-count failure due order; round2 cleanDB/order139pass. Ruff/format0;
 Mypy stub issue annotated then0,4files. Tester /root/fix2_verifier V2 PASS scoped
 code/log review. RISK-0023 added. Receipt P2.4 FIX2; USD0/no provider/key read.
+
+## 2026-12-02 — FIX2 Phase4 F10/F11
+F11 regression9failed before; fix24df7f3 rejects missing usage and preserves first
+STOP/reason. Offline122passed twice. F10 before assertions12defects; corrected
+records PASS. Initial encoding failure and V2 detection repaired with UTF8 and
+status-only registry diff; final assertions0/validator0, Ruff/format0,Mypy2files0.
+Phase4 round2/2. Receipt docs/gates/G2/WAVE-04_FIX2_PHASE4_receipt.md.
+G1 owner block preserved; G2 unsigned. USD0,no key/provider IO. Next Phase5.

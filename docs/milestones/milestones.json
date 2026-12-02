@@ -9,7 +9,7 @@
       "title": "Architecture, governance & honest business specification",
       "gate": "G0",
       "requires": [],
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "subphases": [
         "P0.1",
         "P0.2",
@@ -25,7 +25,7 @@
       "requires": [
         "G0"
       ],
-      "status": "NOT_STARTED",
+      "status": "HUMAN_CONDITIONAL_GO",
       "subphases": [
         "P1.1",
         "P1.2",
@@ -42,7 +42,7 @@
       "requires": [
         "G1"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "subphases": [
         "P2.1",
         "P2.2",

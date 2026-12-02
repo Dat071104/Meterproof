@@ -122,3 +122,8 @@ Phase3 completed:139passed at round2/3; read-only tester V2 PASS.
 Receipt: docs/gates/G2/P2.4_receipt.md FIX2 section. D6/D7 STOPs resolved by
 Amendments02/01; remain history. F7–F9 complete. Next Phase4 F10/F11, then full
 Phase5 checks and packet. USD0, no key/provider access; G2 unsigned IN_PROGRESS.
+
+## FIX2 Phase4 checkpoint — 2026-12-02
+F10 records reconciled and F11 source24df7f3;122passed,round2/2; final record
+assertions/validator/Ruff/format/Mypy green. Receipt WAVE-04_FIX2_PHASE4_receipt.md.
+Next Phase5 full checks and G2 refresh; no provider/key/spend; G2 unsigned.

@@ -97,3 +97,8 @@ RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and autho
 F7–F9 complete:139passed round2/3, scoped testerV2 PASS. Typed frozen sidecar policy,
 both correction sources guarded, ambiguous admitted generation IDs rejected.
 RISK-0023 defers oracle binding keys to P3; G2 unsigned IN_PROGRESS. Next Phase4.
+
+## FIX2 Phase4 checkpoint — 2026-12-02
+F10/F11 complete; source24df7f3, final122passed; Phase4 round2/2. Registry now
+P0PASS/P1HUMAN_CONDITIONAL_GO/P2IN_PROGRESS; G1 recorded decision unchanged.
+Next Phase5 full cleanDB suites,E2E,security/claims,packet; USD0/G2unsigned.
