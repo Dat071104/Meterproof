@@ -35,3 +35,57 @@ None for the fix; it is local, USD 0, same branch.
 
 ## Next
 Execute `docs/ops/prompts/WAVE-05_FIX1_CODEX.md`; then a light re-review and `gate G3`.
+
+---
+
+# FIX1 RE-REVIEW — CHANGES_REQUESTED (FIX2 ordered)
+
+Reviewed: FIX1 `68f4777..d661e5d` (production code) plus records `be6c905`, `6f7c1ad`. Advisor, 2026-12-03.
+Primary review: read-only co-advisor GPT-6.1 Sol xhigh,
+`D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-05_FIX1_COADVISOR_REVIEW.md` (git objects only).
+Advisor overall check:
+- Re-traced the residual F1 gap in code at `d661e5d`: `tools/meterproof/freeze_manifest.py:165-191` fetches only
+  caller-selected receipt IDs, `:332-357` copies the whole-import coverage document from any selected row, and
+  `core/publication/coverage.py:37-71` validates the coverage document against itself (expected vs received
+  segments) but never against the candidate's sealed invoice events. Confirmed.
+- Re-ran at `6f7c1ad` from a clean `git archive` export in a scratch venv (`uv sync --locked --all-groups`):
+  `ruff check` (All checks passed), `ruff format --check` (136 files), `mypy` (117 files, no issues),
+  `pytest tests/contracts tests/unit` (164 passed, 1 warning), `validate_overlay.py` (PASS structural),
+  `check_adr_scores.py` (PASS). All exit 0. Integration/E2E not re-run by the advisor (executor: 102 integration on
+  a fresh DB, 1 P2 E2E, logs under `.meterproof/wave05/fix-*`).
+
+## Verdicts
+| Finding | Verdict | Note |
+|---|---|---|
+| F1 BLOCKER | PARTIAL | missing-segment case now denied end to end (real test, no mocks); **residual BLOCKER R1** below |
+| F2 MAJOR | RESOLVED | current obligations from admitted revisions; unresolved timeouts still deny |
+| F3 MAJOR | PARTIAL | APP/provider exclusion aligned; **residual R2** (invoice period + cross-period timeouts) |
+| F4 MAJOR | PARTIAL | attempt-only backfill + contradiction refusal correct; **new R3** downgrade race |
+| F5 MINOR | RESOLVED | each negative control reaches its own guard |
+
+## Residual / new findings
+- **R1 [BLOCKER]** coverage is not bound to the candidate population: one import declares COMPLETE [A,B], the
+  candidate selects only A's invoice receipt, SQL and oracle agree on A alone -> VERIFIED/publication on a population
+  the coverage evidence does not describe (like-for-like source cut violated). No tampering required.
+- **R2 [MAJOR]** SQL invoice aggregation has no effective-period predicate while the oracle filters by event time;
+  SQL counts out-of-period unresolved timeouts, oracle does not. Both fail closed (false DIFFERENT, not false
+  VERIFIED) but F3 asked for one policy.
+- **R3 [MAJOR, cheap]** `0008` downgrade checks for populated coverage before taking a lock that excludes invoice
+  writers -> a concurrent import can commit coverage that the DROP then discards.
+- **R4 [MINOR]** test quality: the F1 missing-evidence case starts from an already INCOMPLETE import (would still
+  pass if the persisted-evidence check were removed); F2 lacks a no-generation timeout control asserting the
+  explicit UNDETERMINED verdict.
+
+## Accepted as-is
+`be6c905` E2E reset now drops only the disposable schema, guarded to opt-in localhost ports; production `0008`
+downgrade refusal stays intact. Acceptable for an opt-in local harness.
+
+## Process note
+Two writers touched the D: checkout on 2026-12-02/03: the original FIX1 executor (reported `done` by Orca while
+still running) finished and committed `be6c905`/`6f7c1ad`; the separately launched finisher detected it, stopped
+and committed nothing. No data lost; the committed records are the accepted ones. Advisor rule kept: confirm idle by
+rollout/file activity before launching a second session in the same checkout.
+
+## Gate
+`gate G3`: NOT_READY until R1-R3 close (R1 is an INV coverage blocker). No owner decision needed: local, USD 0,
+same branch. Next: `docs/ops/prompts/WAVE-05_FIX2_CODEX.md`, then a short re-review and `gate G3`.
