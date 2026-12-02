@@ -165,3 +165,5 @@ fresh-DB acceptance (enabled diagnostic run used round1/3; do not restart stale
 Recovery start assertion), checkpoint P3.1, continue P3.2–P3.4 and Phase5.
 
 Recovery01/A: scope conflict resolved by5ffccc2. P3.1 acceptance evidence integration80,offline133,supplemental11; seven mutated/restored controls. Next checkpoint and P3.2; G3 unsigned, G1 condition OPEN.
+
+P3.2:227fresh combined tests,11final controls; typed sealed bundle/0006 complete. Next P3.3. Read-only review no concrete blocker. No gate signoff.

@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--request-json", required=True)
     parser.add_argument("--manifest-output", required=True)
     parser.add_argument("--oracle-export-output", required=True)
+    parser.add_argument("--sealed-bundle-output")
     args = parser.parse_args(argv)
     project_root = Path(__file__).resolve().parents[2]
 
@@ -39,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("METERPROOF_DATABASE_URL must point to the local database")
     database_url = database_url.replace("postgresql+psycopg://", "postgresql://", 1)
     request = _load_request(args.request_json, project_root)
+    if args.sealed_bundle_output:
+        request["include_snapshot"] = True
     try:
         with psycopg.connect(database_url) as connection:
             frozen = freeze_manifest(connection, **request)
@@ -48,6 +51,11 @@ def main(argv: list[str] | None = None) -> int:
             oracle_export_path=args.oracle_export_output,
             project_root=project_root,
         )
+        if args.sealed_bundle_output:
+            from core.replay.seal_snapshot import seal_frozen
+
+            target = _require_external_path(args.sealed_bundle_output, project_root)
+            seal_frozen(frozen, target, project_root)
     except (ManifestError, psycopg.Error) as exc:
         print(f"manifest freeze failed: {type(exc).__name__}", file=sys.stderr)
         return 1

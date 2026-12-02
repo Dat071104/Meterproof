@@ -36,6 +36,7 @@ from tools.meterproof.manifest_support import (
 class FrozenManifest:
     manifest: dict[str, Any]
     oracle_receipt_export: dict[str, Any]
+    snapshot_export: dict[str, Any] | None = None
 
 
 def canonical_manifest_sha256(manifest: Mapping[str, Any]) -> str:
@@ -115,6 +116,7 @@ def freeze_manifest(
     oracle_fixture_sha256: str,
     sql_model_vars: Mapping[str, Any] | None = None,
     correction_window_policy: str = CORRECTION_WINDOW_POLICY,
+    include_snapshot: bool = False,
 ) -> FrozenManifest:
     """Persist a repeatable-read source manifest and export its receipt payloads.
 
@@ -438,7 +440,19 @@ def freeze_manifest(
             },
         }
 
-    return FrozenManifest(manifest=manifest, oracle_receipt_export=oracle_receipt_export)
+        snapshot_export = None
+        if include_snapshot:
+            from core.replay.snapshot_export import export_snapshot
+
+            snapshot_export = export_snapshot(
+                connection, tenant_id, all_candidate_ids, run_id, price_policy_version
+            )
+
+    return FrozenManifest(
+        manifest=manifest,
+        oracle_receipt_export=oracle_receipt_export,
+        snapshot_export=snapshot_export,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

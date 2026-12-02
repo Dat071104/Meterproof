@@ -77,6 +77,7 @@ def test_populated_predecessor_downgrade_and_revision_only_refusal(monkeypatch):
             client,
         )
         with psycopg.connect(url) as db:
+            current_revision = db.execute("SELECT version_num FROM alembic_version").fetchone()
             before = db.execute(
                 "SELECT to_jsonb(r) FROM meterproof.source_receipts r ORDER BY source_receipt_id"
             ).fetchall()
@@ -89,7 +90,9 @@ def test_populated_predecessor_downgrade_and_revision_only_refusal(monkeypatch):
                 ).fetchall()
                 == before
             )
-            assert db.execute("SELECT version_num FROM alembic_version").fetchone() == ("0005",)
+            assert (
+                db.execute("SELECT version_num FROM alembic_version").fetchone() == current_revision
+            )
     finally:
         with psycopg.connect(base + "/postgres", autocommit=True) as admin:
             admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))

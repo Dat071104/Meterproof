@@ -738,8 +738,18 @@ def _persist_run(
     connection.execute(
         "INSERT INTO meterproof.replay_runs "
         "(tenant_id, run_id, manifest_sha256, state, started_at, completed_at) "
-        "VALUES (%s, %s, %s, 'COMPLETED', %s, %s)",
-        (tenant_id, run_id, manifest["manifest_sha256"], now, now),
+        "VALUES (%s, %s, %s, 'PENDING', NULL, NULL)",
+        (tenant_id, run_id, manifest["manifest_sha256"]),
+    )
+    connection.execute(
+        "UPDATE meterproof.replay_runs SET state='RUNNING', started_at=%s "
+        "WHERE tenant_id=%s AND run_id=%s",
+        (now, tenant_id, run_id),
+    )
+    connection.execute(
+        "UPDATE meterproof.replay_runs SET state='COMPLETED', completed_at=%s "
+        "WHERE tenant_id=%s AND run_id=%s",
+        (now, tenant_id, run_id),
     )
     connection.execute(
         "INSERT INTO meterproof.batch_candidates "

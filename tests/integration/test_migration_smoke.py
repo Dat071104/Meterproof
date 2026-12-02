@@ -43,8 +43,8 @@ EXPECTED_TABLES = {
     "provider_generation_owners",
     "provider_observation_revisions",
 }
-CORE_REVISION = "0005"
-EVOLUTION_REVISION = "0006"
+CORE_REVISION = max(path.name.split("_", 1)[0] for path in (DB_DIR / "versions").glob("[0-9]*.py"))
+EVOLUTION_REVISION = "9999"
 
 pytestmark = [
     pytest.mark.integration,

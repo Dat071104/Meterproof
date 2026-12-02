@@ -201,3 +201,6 @@ Recovery start assertion), checkpoint P3.1, continue P3.2–P3.4 and Phase5.
 
 ## Recovery01/A continuation (latest)
 Addendum5ffccc2 resolves scope conflict. P3.1 full enabled integration80 passed exit0, offline133 passed; seven mutation controls fail then pass after restore, supplemental concurrency/raw-write11 passed. P3.1 checkpoint close-out in progress; next P3.2. G1 condition OPEN, G3 unsigned, USD0.
+
+## P3.2 checkpoint (latest)
+Fresh contracts/unit/integration227passed exit0; final integrity/immutability11passed. See G3/P3.2_receipt.md for bundle/manifest hashes and negative controls. Next P3.3. USD0,G3unsigned,G1conditionOPEN.

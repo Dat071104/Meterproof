@@ -21,3 +21,6 @@ The four v1 schemas remain pre-release drafts until P0.2 is approved. These chan
 | `published_read_report.v1.schema.json` | Keep the frozen D5 pattern and add a nested two-fractional-digit constraint to `customer_charge_usd`. | Enforce the cent-rounded published customer charge representation. | D5, INV-05 | N33. |
 
 D9 also updates only the Gate state line in `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` to include the validator's `HUMAN_CONDITIONAL_GO` state; this contract-line change is not a JSON Schema change and has no JSON negative fixture.
+
+### WAVE-05 P3.2
+Add sealed_manifest_bundle.v1 for the typed P2 sidecar/snapshot payload. The enclosing bundle.json lists sorted unique paths, sizes and SHA256 values; its digest excludes only bundle_digest. Existing v1 contracts unchanged. Hashes prove sealed-byte integrity, never provider completeness.

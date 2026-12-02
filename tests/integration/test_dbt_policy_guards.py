@@ -34,6 +34,7 @@ def test_dbt_rejects_unpinned_policy(variant: str, options: dict[str, Any], mode
     engine = create_engine(os.environ["METERPROOF_DATABASE_URL"])
     fixture: dict[str, Any] | None = None
     relaxed_policy_fk = False
+    removed_policy = None
     try:
         with engine.begin() as connection:
             fixture = seed_dbt_cut_fixture(connection, **options)
@@ -41,6 +42,20 @@ def test_dbt_rejects_unpinned_policy(variant: str, options: dict[str, Any], mode
         if variant == "missing_policy_row":
             manifest = variables["source_manifest"]
             with engine.begin() as connection:
+                removed_policy = (
+                    connection.execute(
+                        text(
+                            "SELECT * FROM meterproof.price_policies WHERE tenant_id=:tenant_id "
+                            "AND price_policy_version=:version"
+                        ),
+                        {
+                            "tenant_id": manifest["tenant_id"],
+                            "version": manifest["price_policy_version"],
+                        },
+                    )
+                    .mappings()
+                    .one()
+                )
                 connection.exec_driver_sql(
                     "ALTER TABLE meterproof.source_manifests "
                     "DROP CONSTRAINT fk_source_manifest_policy"
@@ -107,10 +122,11 @@ def test_dbt_rejects_unpinned_policy(variant: str, options: dict[str, Any], mode
             with engine.begin() as connection:
                 connection.execute(
                     text(
-                        "DELETE FROM meterproof.source_manifests "
-                        "WHERE tenant_id = :tenant_id AND run_id = :run_id"
+                        "INSERT INTO meterproof.price_policies "
+                        "(tenant_id,price_policy_version,currency,unit_price_usd,rounding_mode,effective_from) "
+                        "VALUES (:tenant_id,:price_policy_version,:currency,:unit_price_usd,:rounding_mode,:effective_from)"
                     ),
-                    {"tenant_id": manifest["tenant_id"], "run_id": manifest["run_id"]},
+                    dict(removed_policy),
                 )
                 connection.exec_driver_sql(
                     "ALTER TABLE meterproof.source_manifests ADD CONSTRAINT fk_source_manifest_policy "
