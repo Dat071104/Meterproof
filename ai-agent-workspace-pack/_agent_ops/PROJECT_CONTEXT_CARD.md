@@ -109,3 +109,20 @@ Phases3–5 completed; G2 unsigned/advisorFIX2review pending. Final122offline,
 No CDC/Flink/CAS/global evidence claimed; RISK-0023 deferred oracle keys and
 historical E2E SQL_CODE_SHA limitation documented. Resources removed;USD0.
 RESUME_POINT advisor review WAVE-04-FIX2 then gate G2; owner alone signs.
+
+## FIX3 final state — 2026-12-02
+
+WAVE-04 FIX3 Phase 1 source/repo-map commit `f2d6832`; final G2 packet commit
+`e075561`. Phase 2 executed on code HEAD `f2d6832`: 131 offline tests, 68 ordered
+integration tests (including SQL rounding with DSN), committed-code vertical
+slice E2E 1 passed, five positive dbt builds with 16 models / 115 tests each.
+All five E2E manifests use the full committed SHA; baseline candidate digests
+repeat by origin and MP-004 remains the exact non-publishable DIFFERENT control.
+Ruff/format/independent Ruff/Mypy81, validator, ADR score6, hygiene, pinned
+Gitleaks, and qualified claims audit passed. Tester V2 was scoped read-only
+source/log review, not independent DB execution. No provider/key/cloud calls;
+USD0. Local Meterproof DB resources removed; source/docs clean. Three tracked
+managed `_agent_ops` records remain modified and unstaged as session memory. G2 remains
+IN_PROGRESS and unsigned; release boxes unchecked, owner block blank. G1's
+non-zero-cost condition remains open before P3. Next: advisor FIX3 review, then
+G2 gate review; Dat alone signs. No CDC/Flink/CAS/global coverage claim.

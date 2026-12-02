@@ -835,16 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 — R-D4 pre-existing Mypy/Ruff cleanup (root acceptance; tester pending)
-
-**EXECUTION REPORT:** R-D4 is restricted to typing annotations/import-untyped suppressions in the four authorized tests and import ordering in `infra/db/env.py` and `infra/db/versions/0001_baseline.py`. No runtime behavior changed. Full project-scope baseline `mypy tests/contracts tests/unit` reproduced 31 errors in the four named files; `ruff check infra core services tools tests` reproduced the two authorized I001 findings. A raw `mypy .`/`mypy tests` invocation was too broad for the embedded pack/test helper module layout and stopped on duplicate module names; the corrected full project Mypy command checked 70 source files and passed. `ruff check .` also traversed embedded workspace-pack scripts, so the project scope is `infra core services tools tests`.
-
-**Verification rounds:** 1/3 used. After fixes, offline contracts/unit passed 96; full project Mypy passed 70 files; project Ruff passed; the migration-first integration suite passed 49 with 1 expected skip; the final vertical-slice E2E passed; Ruff format-check passed on all six R-D4 paths. Logs are under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\r_d4_*`.
-
-**Self-review S1–S8:** S1 only the six R-D4 allowlisted files plus refreshed `REPO_MAP`; S2 baseline was 31 Mypy/2 I001 and post-fix checks pass; S3 changes are type/import-only and the 96 behavioral tests pass; S4 no oracle/SQL reducer edits; S5 claims scan over the changed R-D4 paths has zero matches; S6 pinned Gitleaks history/working-tree scans have no leaks, hygiene has zero artifacts after removing generated caches, and no sensitive-marker matches; S7 CURRENT_TASK/project context now identify R-D4 and final commit/tester are pending; S8 repeated offline suite and final DB integration/E2E results match the P2.4 checkpoint.
-
-**Scope and cost:** No files under `independent_oracle/**` or `pipelines/sql_spike/**` were changed. No provider call, cloud service, paid call, push, merge, rebase, amend or tag. G2 remains unsigned. Independent lint verifier and the separate `chore(lint): clear pre-existing ruff and mypy findings` commit are pending.
-
 ## 2026-12-02 — R-D4 lint/type cleanup (root acceptance; independent tester pending)
 
 **EXECUTION REPORT:** Baseline `mypy tests/contracts tests/unit` reproduced the authorized 31 type findings in `test_p1_3_fixture_set.py`, `test_openrouter_client.py`, `test_p1_2_sanitized_artifacts.py`, and `test_provider_evidence.py`. Project-scope `ruff check infra core services tools tests` reproduced only the two I001 findings in `infra/db/env.py` and `infra/db/versions/0001_baseline.py`. Root changes are limited to type annotations, `jsonschema` import-untyped suppressions, and import-order formatting; no runtime code or test behavior changed. No files under `independent_oracle/**` or `pipelines/sql_spike/**` changed.
@@ -960,3 +950,29 @@ Final read-only /root/fix2_verifier Phase5 V2 PASS; no blocker, actual revision 
 historical manifest SQL label separated. Final claims rerun includes new audit
 metadata:41hits/58paths, all qualified/process/history; negative control0/removed.
 Packet assertions0,validator-close0,diff0,frozen-scope0. G2 unsigned/ownerblank.
+
+## 2026-12-02 — WAVE-04 FIX3 Phase 1/2
+
+Session start OWNED; branch/start state matched bc31858; advisor files unchanged
+committed b21a370. E1 populated-0003 test failed unfixed (0004 accepted A1
+conflict), then passed with exact message and preserved links; clean migration
+upgrade/down/up passed. E2 list/dict IDs failed with raw TypeError on both sides;
+after validation the full offline suite passed 131. E3 trigger-drop and force-DEAD
+mutation controls both failed as intended; normal DB tests passed 2. E4 absent-row
+dbt guard changed from silent PASS=131 to stg_price_policies division-by-zero;
+six policy guard tests passed. E5 historical SHA contract failed before; final
+committed-code E2E passed with every manifest naming HEAD f2d6832. Scoped Tester
+V2 PASS by read-only code/log review; no independent DB execution.
+
+Phase 1 code/repo-map/receipt commit f2d6832. Phase 2 clean DB: 131 offline,
+68 ordered integration including SQL rounding DSN, E2E 1 with two fresh baselines
+per origin plus MP-004; five positive dbt builds, 16 models/115 tests each.
+Repeated baseline candidate digests matched; MP-004 DIFFERENT on exact F1-S
+billable_units/customer_charge_usd keys, not publishable. Ruff/format94,
+independent Ruff, Mypy81, validator, ADR6, hygiene537 tracked/0 artifacts passed.
+Pinned Gitleaks history93/tree exit0; claims audit20 changed paths/22 qualified
+hits, planted control detected and removed. G2 remains unsigned IN_PROGRESS;
+release boxes and owner block unchanged. Code commit f2d6832, packet commit
+e075561. Meterproof container/volume lists empty; no provider/key/cloud use;
+USD0. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/
+WAVE-04_FIX3_EXECUTION_REPORT.md. Resume: advisor FIX3 review, then G2 gate review.
