@@ -52,6 +52,19 @@ def evaluate_coverage(
         if not isinstance(evidence, dict) or evidence != persisted.get(import_id):
             unresolved.append("ABSENT_INVOICE_COVERAGE")
             continue
+        sealed = manifest["invoice_scope"].get("event_ids_by_import_id", {}).get(import_id)
+        candidate_events = {
+            r["source_event_id"]
+            for r in snapshot["tables"]["outbox_events"]
+            if r.get("invoice_import_id") == import_id
+            and r["payload"].get("source_receipt_id") in declared
+            and r["payload"].get("source_receipt_id") in admitted
+        }
+        received_events = {
+            item.get("source_event_id") for item in evidence.get("source_timestamps", [])
+        }
+        if sealed is None or set(sealed) != candidate_events or set(sealed) != received_events:
+            unresolved.append("INVOICE_POPULATION_MISMATCH")
         segments = evidence.get("segments", {})
         wanted = segments.get("expected")
         received = segments.get("received")

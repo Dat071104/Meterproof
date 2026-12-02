@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`d661e5d`
+`3d6444f`
 
 ## Indexed Source Fingerprint
 
-`sha256:121:efd62433808ad80b62d5ee42606149c5d53c05e69a756695a2ccc8df15d3da3f`
+`sha256:123:e1d8eb0129990aacfc4842c4093163b2c77a4cc14310fd27a774ad13de9e3e11`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-03`
-- Code files indexed: 121
+- Code files indexed: 123
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 16 | 47 | - |
+| `core` | 16 | 51 | - |
 | `services` | 26 | 46 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 10 | 14 | - |
+| `tools` | 11 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 57 | 0 | - |
+| `tests` | 58 | 0 | - |
 | `infra` | 9 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -41,25 +41,25 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `tests/integration/conftest.py` | 13 | 2 |
+| `tests/integration/conftest.py` | 14 | 2 |
 | `services/spike_app/client_support.py` | 12 | 0 |
-| `tools/meterproof/freeze_manifest.py` | 11 | 4 |
+| `tools/meterproof/freeze_manifest.py` | 11 | 5 |
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
 | `services/durable_worker/worker.py` | 9 | 1 |
+| `core/replay/isolated.py` | 8 | 4 |
 | `services/ingestion_api/contracts.py` | 8 | 0 |
 | `core/comparator/__init__.py` | 7 | 0 |
-| `core/replay/isolated.py` | 7 | 4 |
+| `core/evidence/adapters/invoice_csv.py` | 7 | 1 |
 | `core/replay/sealed_bundle.py` | 7 | 1 |
-| `core/evidence/adapters/invoice_csv.py` | 6 | 1 |
 | `independent_oracle/__init__.py` | 6 | 1 |
+| `tests/integration/p3_support.py` | 6 | 7 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
-| `services/ingestion_api/auth.py` | 5 | 0 |
-| `tests/integration/p3_support.py` | 5 | 7 |
-| `core/publication/publisher.py` | 4 | 0 |
+| `core/publication/publisher.py` | 5 | 0 |
+| `core/publication/verification.py` | 5 | 2 |
 
 ## Symbol Graph
 
-676 symbols, 1633 edges (exact 512, heuristic 844, ambiguous 277, weak 0).
+678 symbols, 1654 edges (exact 512, heuristic 861, ambiguous 281, weak 0).
 
 ### Routes
 
@@ -71,8 +71,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 118 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 118 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `downgrade.Capture.execute` | 120 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 120 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 39 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 31 | `tests/integration/conftest.py:67` |
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
@@ -111,7 +111,7 @@ boundary before adding to one of these.
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |
-| `tools/meterproof/freeze_manifest.py` | 513 |
+| `tools/meterproof/freeze_manifest.py` | 518 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
 | `independent_oracle/oracle.py` | 451 |
 | `tests/unit/test_openrouter_client.py` | 436 |

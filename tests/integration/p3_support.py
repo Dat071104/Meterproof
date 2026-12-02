@@ -25,7 +25,9 @@ PERIOD = {
 }
 
 
-def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",), scenario=None):
+def seed(
+    harness, artifacts, *, expected_segments=("invoice-2026-11",), scenario=None, invoice_path=None
+):
     logical = uuid4().hex
     receipts = []
     pending = None
@@ -72,7 +74,7 @@ def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",), scenario
             )
             receipts.append(body)
     imported = import_invoice_csv(
-        ROOT / "tests/fixtures/p2_invoice/f3_duplicate_delivery.csv",
+        invoice_path or ROOT / "tests/fixtures/p2_invoice/f3_duplicate_delivery.csv",
         tenant_id=harness.tenant_id,
         expected_segments=expected_segments,
         coverage_path=artifacts / "invoice-coverage.json",
