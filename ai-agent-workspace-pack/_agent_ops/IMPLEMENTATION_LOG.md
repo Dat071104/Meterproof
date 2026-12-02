@@ -1296,3 +1296,12 @@ Ruff/format136files,Mypy117files,structural overlay,6ADR scores,strict hygiene
 zero Meterproof containers/volumes remain; unrelated resources untouched.
 
 Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md. Failed startup attempts retained and not accepted; dedicated102test fresh run is authoritative. G3unsigned,G1conditionCLOSED,USD0,no provider/push/merge.
+
+## WAVE-05 FIX2 R1
+Real importer/DB/sealed dbt/oracle subset control failed before fix (missing INVOICE_POPULATION_MISMATCH); after server-derived population and exact gate equality,2passed. Logs external wave05/fix2-r1-{before,after}.log. Ruff scoped passed. USD0.
+
+## FIX2 R2-R4 checkpoint
+R2 before2failed/1passed, committed SQL replay3passed. R3 race failed before,3passed after locking0008 downgrade only (explicit R3 exception; upgrade unchanged). R4 real legacyNULL reason mutation caught; no-generation/unlink discovered canonical JSON array-order persistence CheckViolation; canonical JSON payload fix makes revised control pass. Original R4 run4passed/1failed; corrected1passed. Offline164passed. Mypy121passes after test module-spec narrowing. Unit publication fixtures updated for new R1 evidence.
+
+## WAVE-05 FIX2 final acceptance
+CodeSHA6b963dc91dcab11d314b4bed60a269cd1e680a8b.110freshintegration/1skip plus explicit SQLrounding1passed,164offline,1E2E. CI Ruff/format140/Mypy121,overlay/6ADRs,strict hygiene0artifacts,pinned Gitleaks passed. R1-R4 negative controls and choices in docs/gates/G3/WAVE-05_FIX2_receipt.md. Resources removed;USD0,no provider/push/merge;G3unsigned. Next advisor FIX2 review.

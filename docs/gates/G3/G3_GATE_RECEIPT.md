@@ -174,3 +174,6 @@ commands and recovery limits. E2E reset compatibility is test-only; production
 downgrade protections retained. G1 condition CLOSED;G3 remains IN_PROGRESS/UNSIGNED,
 owner block blank and release boxes unchanged. No P4 authorization,provider call,
 push or merge. Next:advisor FIX1 review;Dat alone signs.
+
+## FIX2 final executor evidence
+R1-R4 commits069d22d,6edc4d1,493aa32,6b963dc. Fresh integration110passed/1skip plus explicit skipped SQL rounding1passed; offline164passed; configured P2E2E1passed. CI Ruff/format140/Mypy121, structural overlay,6ADRs, strict hygiene0artifacts and pinned Gitleaks history/tree passed. Meterproof Docker resources removed. See WAVE-05_FIX2_receipt.md for manifest/code SHA, negative controls, setup failures and limitations. G3 remains IN_PROGRESS/UNSIGNED; owner block unchanged. USD0; no provider/push/merge. Next: advisor FIX2 review.

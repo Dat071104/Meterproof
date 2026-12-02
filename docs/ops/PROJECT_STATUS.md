@@ -279,3 +279,7 @@ USD0; no provider/key/cloud access,push,merge. G1 condition CLOSED;G3unsigned.
 Strict hygiene:zero artifacts. Meterproof Docker containers/volumes removed; unrelated resources untouched.
 Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md.
 RESUME_POINT:/meterproof-advisor review WAVE-05 FIX1;Dat alone decides G3.
+
+## WAVE-05 FIX2 (2026-12-03; current)
+R1-R4 implemented:069d22d,6edc4d1,493aa32,6b963dc. FreshDB110integrationpassed/1skip; explicitly enabled SQL rounding1passed;164offline;1P2E2E. CI static,overlay/ADR,strict hygiene and pinned Gitleaks passed. Receipt:docs/gates/G3/WAVE-05_FIX2_receipt.md. Meterproof Docker resources removed; unrelated resources retained. USD0,no provider/push/merge. G3unsigned.
+RESUME_POINT:/meterproof-advisor review WAVE-05 FIX2; Dat alone decides G3.

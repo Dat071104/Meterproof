@@ -215,3 +215,6 @@ closeout warnings about external normalization are superseded by this authorized
 merge and post-merge offline checks. Historical OPEN/no-merge notes describe the
 prior execution, not current condition state. WAVE-05 itself incurred USD 0.
 RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.
+
+## WAVE-05 FIX2 final acceptance
+CodeSHA6b963dc91dcab11d314b4bed60a269cd1e680a8b.110freshintegration/1skip plus explicit SQLrounding1passed,164offline,1E2E. CI Ruff/format140/Mypy121,overlay/6ADRs,strict hygiene0artifacts,pinned Gitleaks passed. R1-R4 negative controls and choices in docs/gates/G3/WAVE-05_FIX2_receipt.md. Resources removed;USD0,no provider/push/merge;G3unsigned. Next advisor FIX2 review.
