@@ -65,6 +65,7 @@ def verify_bundle(root: Path) -> dict[str, bytes]:
             ):
                 raise BundleError("file digest or size differs")
             result[item["path"]] = payload
+        result["bundle.json"] = raw
         return result
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise BundleError("invalid or incomplete bundle") from exc

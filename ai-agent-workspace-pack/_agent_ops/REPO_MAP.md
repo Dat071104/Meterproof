@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`8a9503a`
+`aad1a49`
 
 ## Indexed Source Fingerprint
 
-`sha256:101:b516f4e913b974e3eb25ebc25ebd1b6a17f4b754c7f4edf5beff160b09e44aea`
+`sha256:106:cacbbde64e3d954b00871700d37057624aaf4e2a6128c0890192bc2d54948b95`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-02`
-- Code files indexed: 101
+- Code files indexed: 106
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 25 | 37 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 10 | 22 | - |
-| `tools` | 9 | 10 | - |
-| `independent_oracle` | 3 | 4 | - |
-| `tests` | 47 | 0 | - |
+| `services` | 25 | 40 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 12 | 29 | - |
+| `tools` | 9 | 14 | - |
+| `independent_oracle` | 3 | 5 | - |
+| `tests` | 50 | 0 | - |
 | `infra` | 7 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -42,24 +42,24 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | File | Imported by | Imports |
 | --- | --- | --- |
 | `services/spike_app/client_support.py` | 11 | 0 |
+| `tools/meterproof/freeze_manifest.py` | 11 | 4 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
-| `tools/meterproof/freeze_manifest.py` | 8 | 4 |
-| `services/ingestion_api/contracts.py` | 6 | 0 |
-| `tests/integration/conftest.py` | 6 | 2 |
+| `tests/integration/conftest.py` | 8 | 2 |
+| `core/replay/sealed_bundle.py` | 7 | 0 |
+| `services/ingestion_api/contracts.py` | 7 | 0 |
+| `core/evidence/adapters/invoice_csv.py` | 6 | 1 |
+| `services/durable_worker/worker.py` | 6 | 1 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
-| `core/evidence/adapters/invoice_csv.py` | 5 | 1 |
-| `services/durable_worker/worker.py` | 5 | 1 |
+| `independent_oracle/__init__.py` | 5 | 1 |
 | `services/ingestion_api/auth.py` | 5 | 0 |
-| `core/replay/sealed_bundle.py` | 4 | 0 |
-| `independent_oracle/__init__.py` | 4 | 1 |
+| `core/comparator/__init__.py` | 4 | 0 |
 | `services/ingestion_api/generation_guard.py` | 4 | 0 |
 | `services/ingestion_api/storage.py` | 4 | 3 |
 | `services/spike_app/app.py` | 4 | 2 |
-| `core/comparator/__init__.py` | 3 | 0 |
 
 ## Symbol Graph
 
-619 symbols, 1366 edges (exact 491, heuristic 636, ambiguous 239, weak 0).
+629 symbols, 1421 edges (exact 494, heuristic 684, ambiguous 243, weak 0).
 
 ### Routes
 
@@ -71,10 +71,10 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 100 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 100 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `APIHarness.post` | 33 | `tests/integration/conftest.py:144` |
-| `APIHarness.receipt` | 27 | `tests/integration/conftest.py:67` |
+| `downgrade.Capture.execute` | 102 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 102 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `APIHarness.post` | 35 | `tests/integration/conftest.py:144` |
+| `APIHarness.receipt` | 29 | `tests/integration/conftest.py:67` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
@@ -82,7 +82,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
-| `process_event_once` | 10 | `services/durable_worker/worker.py:265` |
+| `process_event_once` | 11 | `services/durable_worker/worker.py:265` |
 
 Query it instead of grepping:
 

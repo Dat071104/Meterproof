@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: meterproof
-    schema: meterproof
+    schema: "{{ var('meterproof_source_schema', 'meterproof') }}"
     tables:
       - name: source_manifests
         columns:
