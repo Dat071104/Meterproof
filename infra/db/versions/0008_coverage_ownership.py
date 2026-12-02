@@ -79,6 +79,8 @@ ALTER TABLE meterproof.invoice_imports ADD COLUMN coverage_evidence jsonb;
 
 
 def downgrade() -> None:
+    # Hold writer exclusion from the evidence check through transactional DDL.
+    op.execute("LOCK TABLE meterproof.invoice_imports IN SHARE ROW EXCLUSIVE MODE")
     op.execute("""DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM meterproof.invoice_imports WHERE coverage_evidence IS NOT NULL) THEN
         RAISE EXCEPTION 'refuse loss of invoice coverage evidence';

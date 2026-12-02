@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`069d22d`
+`6edc4d1`
 
 ## Indexed Source Fingerprint
 
-`sha256:124:4f72985eab1da33965ce01e1aefdd17ceb9579fb26258e1a40b7ca7db1286470`
+`sha256:125:be6f11014fa3b01e5f250587c6ce363c458257511584bcbace742c728c7ae7f6`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-03`
-- Code files indexed: 124
+- Code files indexed: 125
 - Stack: Python
 
 ## Modules
@@ -32,7 +32,7 @@ code depends on it, so changes there travel further.
 | `services` | 26 | 47 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 11 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 59 | 0 | - |
+| `tests` | 60 | 0 | - |
 | `infra` | 9 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -41,7 +41,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `tests/integration/conftest.py` | 15 | 2 |
+| `tests/integration/conftest.py` | 16 | 2 |
 | `services/spike_app/client_support.py` | 12 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 11 | 5 |
 | `services/durable_worker/worker.py` | 10 | 1 |
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-679 symbols, 1671 edges (exact 512, heuristic 878, ambiguous 281, weak 0).
+683 symbols, 1686 edges (exact 513, heuristic 882, ambiguous 291, weak 0).
 
 ### Routes
 
@@ -71,8 +71,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 120 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 120 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `downgrade.Capture.execute` | 124 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 124 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 40 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 31 | `tests/integration/conftest.py:67` |
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
