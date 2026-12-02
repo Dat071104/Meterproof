@@ -1,9 +1,9 @@
 """Publication must fail closed before any candidate can move a pointer."""
 
 import pytest
+from conftest import DATABASE_URL
 
 from core.publication.publisher import PublicationDenied, publish
-from tests.integration.conftest import DATABASE_URL
 
 
 def test_missing_execution_cannot_publish():
@@ -18,8 +18,9 @@ def test_t05_t06_real_replay_publication_and_history(api_harness):
     from pathlib import Path
     from uuid import uuid4
 
-    import jsonschema
+    import jsonschema  # type: ignore[import-untyped]
     import psycopg
+    from p3_support import ROOT, freeze, oracle_for, seed
 
     from core.publication.publisher import (
         StalePublication,
@@ -29,7 +30,6 @@ def test_t05_t06_real_replay_publication_and_history(api_harness):
     )
     from core.publication.verification import finalize_execution
     from core.replay.isolated import load_verified_snapshot, replay_bundle
-    from tests.integration.p3_support import ROOT, freeze, oracle_for, seed
 
     artifacts = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/p34") / uuid4().hex
     artifacts.mkdir(parents=True)
@@ -182,11 +182,11 @@ def test_t09_two_connections_block_then_commit_or_abort(api_harness, abort_winne
     from uuid import uuid4
 
     import psycopg
+    from p3_support import ROOT, freeze, oracle_for, seed
 
     from core.publication.publisher import StalePublication, begin_execution
     from core.publication.verification import finalize_execution
     from core.replay.isolated import load_verified_snapshot, replay_bundle
-    from tests.integration.p3_support import ROOT, freeze, oracle_for, seed
 
     artifacts = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/p34-races") / uuid4().hex
     artifacts.mkdir(parents=True)
@@ -286,11 +286,11 @@ def test_independent_scopes_and_raw_sql_admission(api_harness):
     from uuid import uuid4
 
     import psycopg
+    from p3_support import ROOT, freeze, oracle_for, seed
 
     from core.publication.publisher import begin_execution
     from core.publication.verification import finalize_execution
     from core.replay.isolated import load_verified_snapshot, replay_bundle
-    from tests.integration.p3_support import ROOT, freeze, oracle_for, seed
 
     artifacts = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/p34-scopes") / uuid4().hex
     artifacts.mkdir(parents=True)

@@ -4,8 +4,7 @@ from uuid import uuid4
 
 import psycopg
 import pytest
-
-from tests.integration.conftest import DATABASE_URL
+from conftest import DATABASE_URL
 
 
 def test_new_observations_are_revisions_but_redelivery_is_not(api_harness):
@@ -63,6 +62,7 @@ def test_revision_allocation_is_atomic_with_outbox_and_retry(api_harness):
             "WHERE tenant_id=%s AND source_event_id=%s",
             (api_harness.tenant_id, a["source_event_id"]),
         ).fetchone()
+        assert row is not None
         for _ in range(2):
             normalize_outbox_event(
                 db,

@@ -6,10 +6,10 @@ from decimal import Decimal
 from uuid import uuid4
 
 import psycopg
+from conftest import DATABASE_URL
 
 from core.replay.temporal import capture_cut, select_provider_evidence
 from independent_oracle import replay_fixture
-from tests.integration.conftest import DATABASE_URL
 
 NOV = ("2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z")
 DEC = (NOV[1], "2027-01-01T00:00:00Z")

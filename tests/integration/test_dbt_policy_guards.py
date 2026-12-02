@@ -117,6 +117,7 @@ def test_dbt_rejects_unpinned_policy(variant: str, options: dict[str, Any], mode
         assert "division by zero" in output, output
     finally:
         if relaxed_policy_fk and fixture is not None:
+            assert removed_policy is not None
             variables = fixture["variables"]
             manifest = variables["source_manifest"]
             with engine.begin() as connection:

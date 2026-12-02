@@ -1175,3 +1175,77 @@ T10 NOT_RUN, remains P4. Source hashes prove sealed scope, never completeness.
 RISK-0021 unchanged; no attempt-row backfill. USD0,no provider/key/cloud/push/merge.
 
 RESUME_POINT: P3.4 publication fence, coverage evaluator and real T05/T06/T09.
+# P3.4 immutable publication and real fault receipt
+
+Status: IN_PROGRESS — evidence complete; advisor review pending. G3 unsigned.
+Tested source5389157; initial source1c94346. No owner signature inferred.
+
+Acceptance: fresh0001->0007; pytest tests/integration/test_p3_publication.py
+plus tests/unit/test_publication_scope.py:13passed,exit0,107.08s,round2/3;
+p34-r2.log/.exit external wave05/. Initial actual T05/T06/T09 round4passed
+(p34-r1.log). Final support22passed; full configured Mypy111files,Ruff/format128
+files pass. Typing/import-only alignment followed the actual fault run; Phase5
+will run the entire suite against committed source again.
+
+T05/T06 artifacts: external wave05/p34-final-receipt.json (copy of latest
+p34/*/receipt.json). Initial bundle ec81821290a901c432ff4f4ccbdf2a8cbc1d47d31971444be19cba2621a32344.
+v1 manifest1e931b843640320876b326c8f4443a31a4848b3124ae86ca1b7a7f9a503ff04b;
+v2 manifestbd3084d6fd39568339b58e772e2e1a6330d780b085a6c248193010c7fafacb48.
+All origins SYNTHETIC. Two confirmed0.01attempts,one logical unit,charge/invoice0.05.
+Later correction0.002replaces one0.01 => v2 spend0.012. v1 wire JSON remains
+byte-identical/addressable. Two real cuts/replays/verified publications, not
+fabricated reports. Fences captured PENDING before computation; an older run
+finishing after v1 loses with STALE_PUBLICATION and no new version.
+
+T06: explicitly sealed mp004_wrong_bill_per_attempt selector, same declared
+policy/source population. Actual dbt against isolated inputs produces DIFFERENT
+on exactly billable_units,customer_charge_usd,invoice_delta versus unchanged
+independent test oracle. Publisher refuses, pointer unchanged,report count2.
+Code/lock/var mismatch controls remain separate P3.3 integrity controls.
+
+T09: two READ COMMITTED connections capture the same initial fence0, two real
+replays finalized independently. Winner's CAS held uncommitted; pg_stat_activity
+records wait_event_type=Lock on the second connection. Winner commit -> stale
+loser; winner abort -> waiter wins. Both end with exactly1report,pointer_version1.
+Evidence p34-races/*/receipt.json. Independent-scope publication completes while
+another scope's pointer row is locked. Composite FK rejects wrong-scope targets;
+raw SQL rejects invented money and fresh-counter reuse of an old execution.
+Rollback to older v1 increments fence to3,appends audit,retains both reports;
+current/newer targets denied by Core and DB. Old fences stay stale afterwards.
+
+Coverage evaluator uses sealed source IDs/counts, provider unknown/missing/unlinked
+scope, invoice exports, unresolved attribution, exclusions and correction policy;
+never expected-fixture labels. Missing evidence denies. Money is loaded from the
+immutable canonical candidate,checked against its stored hash/policy and manifest.
+Production Core consumes trusted independently computed oracle rows; it does not
+import the test oracle. Atlas has no new writer surface.
+
+Mutation controls (each mutated test exit1, restored exit0):
+- Scope invoice selector,p34-scope-mutant/restored.log (two row orderings).
+- Coverage fail-closed evaluator,p34-coverage-mutant/restored.log (six defects).
+- DB report money,missing coverage,older-only rollback,captured publication fence,
+  pre-computation execution capture and candidate policy: p34-db-{report,coverage,
+  rollback,pointer-fence,execution,candidate}-{before,mutant,restored}.log.
+  Each probe is transactional; all functions restored and all counterfactual DDL/
+  writes rolled back. No evidence deletion committed.
+- Missing-execution control began before implementation (p34-before.log).
+
+Downgrade0007->0006 after publication refused before data change; six complete
+publication table snapshots identical, SHA33c05530bc2ee25072714bd4a80b1aa1d86b181f3219b5d5d4ef495ccc2b64ca;
+p34-downgrade-refusal.log. Revision0007 is now checkpoint-frozen. Earlier revisions
+remain byte-identical. Runbook docs/runbooks/REPORT_ROLLBACK.md.
+
+Read-only tester identified and rechecked fixes to scope invoice selection,
+older-target rollback and DB publication-fence audit integrity; no remaining
+issue in the bounded re-review. Root owns actual DB execution. Stream halfT10
+and CDC/Flink faults remain P4. No provider completeness/global accuracy claim.
+P1 snapshot adapter remains a legacy single-observation import; Core API revision
+workflow is what the temporal correction evidence covers. G1 cost condition OPEN.
+
+Full Mypy initially found duplicate conftest module names and one dynamic op
+assignment in checkpoint-frozen0005. Imports unified to documented integration
+MYPYPATH; tests annotated. Narrow module-only attr-defined override documents the
+runtime-tested dynamic Alembic op substitution without editing frozen0005.
+No dependency/lock or frozen-schema change. USD0,no provider/key/cloud/push/merge.
+
+RESUME_POINT: Phase5 fresh full regression/E2E,final checks,unsigned G3 packet.

@@ -7,11 +7,11 @@ from pathlib import Path
 from uuid import uuid4
 
 import psycopg
+from conftest import DATABASE_URL
 from psycopg import sql
 
 from services.ingestion_api.auth import APIClient, ProviderBinding
 from services.ingestion_api.storage import ingest_receipt
-from tests.integration.conftest import DATABASE_URL
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -54,6 +54,7 @@ def test_populated_predecessor_downgrade_and_revision_only_refusal(monkeypatch):
             "provider_amount_evidence_id": "synthetic-evidence-a",
             "redaction_status": "SANITIZED",
         }
+        assert isinstance(body["tenant_id"], str)
         client = APIClient(body["tenant_id"], ProviderBinding("synthetic", "migration-account"))
         ingest_receipt(body, client)
         for args in (("upgrade", "head"), ("downgrade", "0004"), ("upgrade", "head")):

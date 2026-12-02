@@ -1,21 +1,21 @@
 """P3.2 lifecycle transitions are enforced even for raw SQL callers."""
 
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 import psycopg
 import pytest
+from conftest import DATABASE_URL
 from sqlalchemy import create_engine
-
-from tests.integration.conftest import DATABASE_URL
-from tests.integration.test_dbt_seed_fixture import seed_dbt_cut_fixture
+from test_dbt_seed_fixture import seed_dbt_cut_fixture
 
 
 def test_replay_run_lifecycle_and_immutability():
     engine = create_engine(DATABASE_URL.replace("postgresql://", "postgresql+psycopg://"))
     try:
         with engine.begin() as connection:
-            fixture = seed_dbt_cut_fixture(connection)
+            fixture: dict[str, Any] = seed_dbt_cut_fixture(connection)
         manifest = fixture["variables"]["source_manifest"]
         tenant, digest = manifest["tenant_id"], manifest["manifest_sha256"]
         run = uuid4().hex
@@ -116,7 +116,7 @@ def test_every_immutable_fact_rejects_update_delete_and_truncate():
     engine = create_engine(DATABASE_URL.replace("postgresql://", "postgresql+psycopg://"))
     try:
         with engine.begin() as connection:
-            fixture = seed_dbt_cut_fixture(connection)
+            fixture: dict[str, Any] = seed_dbt_cut_fixture(connection)
         manifest = fixture["variables"]["source_manifest"]
         tenant, digest = manifest["tenant_id"], manifest["manifest_sha256"]
         run = uuid4().hex

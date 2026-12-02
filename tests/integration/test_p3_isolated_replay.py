@@ -6,12 +6,12 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from conftest import DATABASE_URL
+from p3_support import ROOT, freeze, seed
 
 from core.replay.isolated import ReplayError, load_verified_snapshot, replay_bundle
 from core.replay.row_diff import policy_comparability, row_diff
 from core.replay.sealed_bundle import seal_files, verify_bundle
-from tests.integration.conftest import DATABASE_URL
-from tests.integration.p3_support import ROOT, freeze, seed
 
 ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/p33")
 

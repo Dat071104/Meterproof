@@ -1,5 +1,7 @@
 """Invoice admission uses the requested case regardless of row order."""
 
+from typing import Any
+
 import pytest
 
 from core.publication.verification import invoice_matches
@@ -33,7 +35,7 @@ def test_invoice_gate_selects_scope(reverse):
 def test_coverage_denies_missing_or_unresolved_scope(missing):
     from core.publication.coverage import evaluate_coverage
 
-    snapshot = {
+    snapshot: dict[str, Any] = {
         "source_manifest": {
             "tenant_id": "synthetic",
             "manifest_sha256": "a" * 64,
@@ -54,7 +56,7 @@ def test_coverage_denies_missing_or_unresolved_scope(missing):
             "invoice_imports": [{"invoice_import_id": "i", "export_sha256": "hash"}],
         },
     }
-    rows = [
+    rows: list[dict[str, Any]] = [
         {
             "case_id": "case",
             "origin": "SYNTHETIC",

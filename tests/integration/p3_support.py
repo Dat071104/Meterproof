@@ -8,12 +8,12 @@ from pathlib import Path
 from uuid import uuid4
 
 import psycopg
+from conftest import DATABASE_URL
 
 from core.evidence.adapters.invoice_csv import import_invoice_csv
 from core.replay.seal_snapshot import seal_frozen
 from services.durable_worker.worker import process_event_once
 from services.ingestion_api.invoice_imports import persist_invoice_import
-from tests.integration.conftest import DATABASE_URL
 from tools.meterproof.freeze_manifest import freeze_manifest
 
 ROOT = Path(__file__).resolve().parents[2]

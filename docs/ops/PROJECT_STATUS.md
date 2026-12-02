@@ -207,3 +207,6 @@ Fresh contracts/unit/integration227passed exit0; final integrity/immutability11p
 
 ## P3.3 checkpoint (latest)
 Round3 accepted:five isolated equal digests plus post-live-append equality,policy-v2 exactcharge/delta diff,role denied live read. Sourceae794e8; receiptG3/P3.3_receipt.md. NextP3.4. USD0,G3unsigned,G1conditionOPEN.
+
+## P3.4 checkpoint (latest)
+T05/T06/T09 fresh13tests green at5389157; scoped rollback,coverage and fence guards mutation-controlled. P3.1-P3.4 implemented/evidenced; nextPhase5. SeeG3/P3.4_receipt.md. G3unsigned,G1conditionOPEN,USD0.
