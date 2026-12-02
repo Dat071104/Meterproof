@@ -72,3 +72,8 @@ non-zero provider cost evidence remains unavailable. G1 status is unchanged.
 See [G1C receipt](G1C_receipt.md), 2026-12-02 resume. Authentication succeeded;
 the conservative six-request estimate exceeded USD 0.02 and stopped dispatch.
 No non-zero provider cost evidence; condition remains open. Owner status unchanged.
+
+
+## G1 condition evidence (G1C) - clarified pass
+
+2026-12-02: [G1C receipt](G1C_receipt.md) records condition evidence recorded: three paid generations, provider total USD 0.00000099, final account delta equal. Free control metadata resolved at zero; two controls returned 429. Owner status/signoff unchanged.
