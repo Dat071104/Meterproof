@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from core.replay.atomic_directory import publish_directory
+
 
 class BundleError(ValueError):
     """Bundle cannot be safely replayed."""
@@ -106,10 +108,10 @@ def seal_files(
                 os.fsync(stream.fileno())
         (temporary / "bundle.json").write_bytes(canonical(descriptor))
         verify_bundle(temporary)
-        # Windows rename refuses an existing target, including an empty directory.
-        if os.name != "nt":
-            raise BundleError("no-overwrite directory publication currently requires Windows")
-        temporary.rename(destination)
+        try:
+            publish_directory(temporary, destination)
+        except OSError as exc:
+            raise BundleError("atomic no-overwrite bundle publication failed") from exc
         return digest
     finally:
         if temporary.exists():

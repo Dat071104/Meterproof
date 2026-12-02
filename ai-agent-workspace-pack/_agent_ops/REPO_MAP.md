@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ab16988`
+`7eb05a6`
 
 ## Indexed Source Fingerprint
 
-`sha256:113:c9a8ea83c7fbf447bca9e2c11048aa362061a5b994c05a13a389e3f505a2fc0e`
+`sha256:114:26099f3d5d920ac62aa047b13cf324b3bb3d6d4af31c1a3370764e7f45dc3716`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-02`
-- Code files indexed: 113
+- Code files indexed: 114
 - Stack: Python
 
 ## Modules
@@ -29,7 +29,7 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `services` | 25 | 41 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 15 | 37 | - |
+| `core` | 16 | 38 | - |
 | `tools` | 10 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
 | `tests` | 52 | 0 | - |
@@ -45,7 +45,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tools/meterproof/freeze_manifest.py` | 11 | 4 |
 | `tests/integration/conftest.py` | 9 | 2 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
-| `core/replay/sealed_bundle.py` | 7 | 0 |
+| `core/replay/sealed_bundle.py` | 7 | 1 |
 | `services/durable_worker/worker.py` | 7 | 1 |
 | `services/ingestion_api/contracts.py` | 7 | 0 |
 | `core/comparator/__init__.py` | 6 | 0 |
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-651 symbols, 1512 edges (exact 504, heuristic 743, ambiguous 265, weak 0).
+653 symbols, 1516 edges (exact 504, heuristic 747, ambiguous 265, weak 0).
 
 ### Routes
 

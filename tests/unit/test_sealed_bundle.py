@@ -1,6 +1,7 @@
 """Sealed bundles reject every single-file integrity mutation."""
 
 import json
+import os
 import subprocess
 
 import pytest
@@ -59,17 +60,32 @@ def test_sealing_refuses_overwrite_and_unsafe_paths(tmp_path):
         seal_files(tmp_path / "other", {"../escape": b"x"})
 
 
-def test_bundle_root_cannot_be_a_junction(tmp_path):
+def test_bundle_root_cannot_be_a_link(tmp_path):
     bundle = tmp_path / "sealed"
     seal_files(bundle, {"source.json": b"{}"})
     alias = tmp_path / "alias"
-    result = subprocess.run(
-        ["cmd", "/c", "mklink", "/J", str(alias), str(bundle)],
-        capture_output=True,
-        text=True,
-        check=False,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-    )
-    assert result.returncode == 0, result.stderr
+    if os.name == "nt":
+        result = subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(alias), str(bundle)],
+            capture_output=True,
+            text=True,
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        assert result.returncode == 0, result.stderr
+    else:
+        alias.symlink_to(bundle, target_is_directory=True)
     with pytest.raises(BundleError, match="directory required"):
         verify_bundle(alias)
+
+
+def test_atomic_publication_refuses_an_existing_empty_directory(tmp_path):
+    from core.replay.atomic_directory import publish_directory
+
+    source, destination = tmp_path / "source", tmp_path / "existing-empty"
+    source.mkdir()
+    destination.mkdir()
+    with pytest.raises(OSError):
+        publish_directory(source, destination)
+    assert source.is_dir() and destination.is_dir()
+    assert list(destination.iterdir()) == []
