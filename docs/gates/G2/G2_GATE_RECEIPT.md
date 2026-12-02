@@ -1,16 +1,16 @@
-# G2 Gate Receipt — Codex draft, unsigned
+# G2 Gate Receipt
 
 | Field | Observed value |
 |---|---|
 | Gate | `G2 / Core P2` |
-| Status | `IN_PROGRESS — FIX3 evidence refreshed; advisor FIX3 review and owner signoff pending` |
+| Status | `PASS` — signed by owner Dat, 2026-12-02 (block below) |
 | Branch / source | `p2/wave-04-p2.1-g2`; FIX3 code commit and actual execution `f2d6832`; advisor-order commit `b21a370`; prior FIX2 code `24df7f3`/`2803b77`; historical source `adf651a`; P2.4 source/repo-map commit `ea88b61`; P2.4 checkpoint records `0bae308` |
 | Contract baseline | P2.1 FIX1-R1 checkpoint passed; advisor APPROVE recorded. `source_receipt.v1` and revision `0002` remain unchanged; revision `0003` contains the approved provider-binding addition. |
 | Cost / provider calls | USD 0; no provider, cloud, or paid API call in WAVE-04 continuation. |
-| Owner / authorization | Dat is the gate signer. This packet is only an executor evidence summary; the owner block below is intentionally blank. |
-| Advisor | FIX3 review pending; this packet records no advisor approval or owner decision. |
+| Owner / authorization | Signed PASS by Dat on 2026-12-02 (see block below). |
+| Advisor | `READY_FOR_OWNER_SIGNOFF` — `docs/ops/reviews/G2_GATE_REVIEW.md`; reviews `WAVE-04_REVIEW.md`, `WAVE-04-FIX2_REVIEW.md`, `WAVE-04-FIX3_REVIEW.md` APPROVE. |
 
-This receipt is an unsigned gate packet. It does not set G2 to PASS, authorize release, or advance the P2 milestone out of `IN_PROGRESS`.
+Executor sections below are historical evidence written before signoff; their `IN_PROGRESS`/unsigned wording is superseded by the owner signoff at the end of this receipt.
 
 ## WAVE-04 FIX3 final evidence — 2026-12-02
 
@@ -293,12 +293,24 @@ Final packet assertions, validator and diff-check all exit0; logs
 fix2_final_packet_assertions.log,fix2_final_validator_close.log,
 fix2_final_diff_check.log and fix2_final_frozen_scope.log.
 
-## Owner signoff — intentionally blank
+## Owner signoff
 
-Name:
+Name: Dat
 
-Decision:
+Decision: PASS
 
-Date:
+Date: 2026-12-02
 
-Signature:
+Signature: Dat (recorded at the owner's explicit instruction)
+
+Notes:
+- Signed on evidence at `e075561` (code `f2d6832`): offline 131, integration 68 (fresh DB), committed-code E2E (two
+  fresh-DB baselines per origin + MP-004, `sql_git_sha=f2d6832` in all five manifests), dbt 16 models / 115 tests,
+  ruff/format/mypy/validator/hygiene, pinned Gitleaks history + tree; USD 0.
+- **Limitations accepted:** T01/T12 preliminary; RISK-0018, RISK-0020, RISK-0021, RISK-0022, RISK-0023 open; FIX3 E6
+  NITs; P2 covers local Postgres/API/worker/dbt only — no CDC, Flink, CAS publication or global coverage claim.
+- **Carried forward:** the G1 CONDITIONAL_GO condition (non-zero provider cost evidence via a paid run or owner export)
+  remains open and must be met before P3 work that depends on it.
+- **Merge authorized:** fast-forward `main` to the final P2 tip (contains `p1/wave-03-p1.1-g1`) and push.
+- Recorded by the advisor (Claude Code) at the owner's explicit instruction in session on 2026-12-02
+  ("ký G2 PASS, merge + push dưới tên tôi"). The decision is the owner's.

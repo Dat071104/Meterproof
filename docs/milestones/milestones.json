@@ -42,7 +42,7 @@
       "requires": [
         "G1"
       ],
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "subphases": [
         "P2.1",
         "P2.2",
