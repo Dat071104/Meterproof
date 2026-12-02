@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-02 |
-| Branch / source | `p2/wave-04-p2.1-g2`; current FIX2 code `24df7f3`; Phase3 `2803b77`; actual tests `ecd910b`; historical source `adf651a`; P2.4 source/map commit `ea88b61`; P2.4 checkpoint records `0bae308`; lint/type debt commit `adf651a`. |
-| Status | Executor evidence summary only. No recommendation, gate decision, or signoff is made here. G2 remains `IN_PROGRESS` and unsigned. |
+| Branch / source | `p2/wave-04-p2.1-g2`; FIX3 code and tests `f2d6832`; prior FIX2 `24df7f3`/`2803b77`; P2.4 `ea88b61`; checkpoint `0bae308`. |
+| Status | Executor evidence only. G2 remains `IN_PROGRESS` and unsigned; advisor FIX3 review and owner signoff pending. |
 | Cost / provider calls | USD 0; no provider, cloud, or paid API call in WAVE-04 continuation. |
 
 ## Historical pre-FIX2 P2 evidence, self-review, and verification rounds
@@ -65,7 +65,34 @@
 
 ## Next step
 
-Advisor reviews WAVE-04-FIX2, then performs the G2 gate review. The owner alone decides and signs G2. No merge or push is performed by this executor.
+Advisor reviews WAVE-04-FIX3, then performs the G2 gate review. Dat alone decides and signs G2. No merge or push is performed by this executor.
+
+## FIX3 final self-check — 2026-12-02
+
+G2 remains `IN_PROGRESS`, unsigned; the owner block is blank and all four P2
+release-gate boxes above remain unchecked. Code/test commit and E2E execution
+SHA: `f2d6832e0a7b0fe9a7bd0902879e8859157c821c`.
+
+- Evidence: 131 offline contracts/unit tests; 68 ordered integration tests,
+  including the SQL rounding case; one committed-code E2E with two baselines per
+  origin and MP-004; five positive dbt builds with 16 models / 115 tests each.
+- E2E `sql_git_sha` equals committed HEAD in every manifest. SANDBOX and
+  SYNTHETIC candidate digests repeat; MP-004 is DIFFERENT on the declared two
+  F1-S business keys and is not publishable.
+- Ruff, format (94 files), independent-oracle/pipeline Ruff, Mypy (81 files),
+  validator, six ADR scores, and repository hygiene passed. Pinned Gitleaks and
+  claims audit evidence is in the FIX3 gate receipt and external logs.
+- Tester V2 gave scoped PASS from code/log review; it did not independently
+  rerun database tests. No provider/key/cloud calls; USD 0. Meterproof DB
+  resources have been removed.
+
+Limitations and open conditions remain explicit: T01/T12 are preliminary;
+there is no CDC/Flink/CAS evidence; provider/invoice inputs are bounded to the
+recorded fixtures; G1's non-zero-cost condition remains open before P3; E6
+limitations are recorded in the P2.3/P2.4 receipts.
+
+RESUME_POINT: advisor FIX3 review, then advisor G2 gate review. Dat alone signs;
+no executor push/merge is authorized.
 
 
 ## FIX2 final self-check — 2026-12-02

@@ -4,8 +4,8 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current FIX2 state:** Phases3–5 complete under Amendments01/02; Phase3 source2803b77, F11 source24df7f3, F10 recordsecd910b. Final tests on ecd910b:122offline,63integration plus supplemental SQL1, E2E1 (two freshDB baselines+MP004), all exit0. G2 unsigned IN_PROGRESS; advisor FIX2 review pending. See G2_GATE_RECEIPT.md FIX2 evidence.
-- **Current Core milestone:** P2/G2 IN_PROGRESS; FIX2 evidence refreshed, release boxes unchecked and owner block blank. P2.1 advisor APPROVE stands; new FIX2 changes await advisor review. G1 CONDITIONAL_GO condition stays open before P3. No provider/key/spend; local DB resources removed.
+- **Current FIX3 state:** Phase 1 code/test commit `f2d6832`; Phase 2 final suite passed on that committed SHA: 131 offline tests, 68 integration tests, one vertical-slice E2E, and five positive dbt builds (16 models / 115 tests each). G2 remains unsigned IN_PROGRESS; advisor FIX3 review pending.
+- **Current Core milestone:** P2/G2 IN_PROGRESS; FIX3 evidence packet refreshed, release boxes unchecked and owner block blank. P2.1 advisor APPROVE stands; FIX3 awaits advisor review. G1 CONDITIONAL_GO non-zero-cost condition remains open before P3. No provider/key/spend; Meterproof DB resources will be removed before closure.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -139,3 +139,19 @@ Resources removed; USD0; request count unchanged47/150.
 Exact next command for advisor: /meterproof-advisor review WAVE-04-FIX2
 Then /meterproof-advisor gate G2; Dat alone signs. No further executor source work
 authorized by this completed order. See G2_GATE_RECEIPT.md and self-check.
+
+## WAVE-04 FIX3 final RESUME_POINT — 2026-12-02
+
+FIX3 source/test commit `f2d6832`; advisor files committed unchanged at `b21a370`.
+Phase 2 on committed HEAD: offline 131 passed; ordered integration 68 passed
+(including SQL rounding with DSN); E2E 1 passed with repeated SANDBOX and
+SYNTHETIC candidate digests and MP-004 exact-key differences; dbt 16 models / 115
+tests per positive build. All E2E manifests record the committed `sql_git_sha`.
+Ruff/format, independent Ruff, Mypy81, validator, ADR score and hygiene checks
+passed. Pinned Gitleaks and claims audit are recorded in the G2 packet. USD0;
+no provider, key-file or cloud access. Meterproof resources are torn down.
+
+G2 remains `IN_PROGRESS`, unsigned, owner block blank, all release checkboxes
+unchecked. E6 nit limitations and G1's before-P3 cost condition remain open.
+RESUME_POINT: advisor FIX3 review, then `/meterproof-advisor gate G2`; Dat alone
+decides/signs. No push or merge.

@@ -3,14 +3,87 @@
 | Field | Observed value |
 |---|---|
 | Gate | `G2 / Core P2` |
-| Status | `IN_PROGRESS — G2 packet drafted; advisor gate review and owner signoff pending` |
-| Branch / source | `p2/wave-04-p2.1-g2`; latest code commit `24df7f3`; Phase3 `2803b77`; actual test execution `ecd910b`; historical source `adf651a`; P2.4 source/repo-map commit `ea88b61`; P2.4 checkpoint records `0bae308` |
+| Status | `IN_PROGRESS — FIX3 evidence refreshed; advisor FIX3 review and owner signoff pending` |
+| Branch / source | `p2/wave-04-p2.1-g2`; FIX3 code commit and actual execution `f2d6832`; advisor-order commit `b21a370`; prior FIX2 code `24df7f3`/`2803b77`; historical source `adf651a`; P2.4 source/repo-map commit `ea88b61`; P2.4 checkpoint records `0bae308` |
 | Contract baseline | P2.1 FIX1-R1 checkpoint passed; advisor APPROVE recorded. `source_receipt.v1` and revision `0002` remain unchanged; revision `0003` contains the approved provider-binding addition. |
 | Cost / provider calls | USD 0; no provider, cloud, or paid API call in WAVE-04 continuation. |
 | Owner / authorization | Dat is the gate signer. This packet is only an executor evidence summary; the owner block below is intentionally blank. |
-| Advisor | advisor FIX2 review pending; WAVE-04 review is CHANGES_REQUESTED; no new advisor approval is inferred. |
+| Advisor | FIX3 review pending; this packet records no advisor approval or owner decision. |
 
 This receipt is an unsigned gate packet. It does not set G2 to PASS, authorize release, or advance the P2 milestone out of `IN_PROGRESS`.
+
+## WAVE-04 FIX3 final evidence — 2026-12-02
+
+Status remains `IN_PROGRESS`; Dat's owner block stays blank. FIX3 code and test
+execution commit: `f2d6832e0a7b0fe9a7bd0902879e8859157c821c`. The three advisor
+files were committed unchanged at `b21a370`. E1–E5 fixes and tests are scoped to
+revision 0004, the adapter reconciler, the dbt price-policy model, and the
+vertical-slice test. No contract, schema example, revision 0002, independent
+oracle, or SQL spike changed.
+
+### E1–E5 evidence
+
+| E | Failing-before / mutation log | Fix commit | Passing-after log |
+|---|---|---|---|
+| E1 migration precheck | `FIX3-E1-before.log`: populated 0003 A1 state upgraded successfully | `f2d6832` | `FIX3-E1-after.log`: exact required message, both evidence rows preserved; `FIX3-E1-clean-updown.log`: clean upgrade/downgrade/upgrade passed |
+| E2 adapter ID types | `FIX3-E2-before.log`: list/dict caused raw TypeError on APP and register sides (4 failed, 4 passed) | `f2d6832` | `FIX3-E2-after.log`: 19 passed; full offline `offline.log`: 131 passed |
+| E3 DB controls | `FIX3-E3a-mutation.log`: dropping attempt trigger let Y map to G; `FIX3-E3b-mutation.log`: forcing generic UniqueViolation to DEAD failed retryability assertion | `f2d6832` (regression tests; guarded behavior already existed) | `FIX3-E3-after.log`: 2 passed |
+| E4 empty policy selection | `FIX3-E4-before.log`: absent policy row silently accepted, dbt PASS=131 | `f2d6832` | `FIX3-E4-after.log`: `stg_price_policies` division by zero; all six guard cases passed in `FIX3-phase1-dbt-guards.log` and final integration |
+| E5 code provenance | `FIX3-E5-before.log`: historical constant assertion failed | `f2d6832` | `FIX3-E5-after-structure.log` passed; committed-code E2E `e2e.log` passed with SQL SHA equal to HEAD `f2d6832` |
+
+The literal missing-price-row dbt negative control temporarily drops the
+source-manifest FK and append-only trigger in its test DB, deletes only its
+synthetic policy row, and restores those guards. The normal schema contract is
+unchanged. E2 validation applies to IDs entering the reconciled sets; the
+separate L5 `PROVIDER_METADATA_NOT_FOUND` record retains its intentional null
+attempt ID and `UNDETERMINED` meaning.
+
+### Phase 2 rerun, manifests and controls
+
+All logs are under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\fix3-final\`.
+The clean ordered integration suite exited 0 with **68 passed** in 127.19s
+(`integration.log`), including SQL rounding with the loopback DSN. The offline
+contracts/unit suite exited 0 with **131 passed** (`offline.log`). The committed
+vertical-slice E2E exited 0 with **1 passed** in 73.36s (`e2e.log`): two fresh
+database baselines per origin and the MP-004 mutation. Every generated manifest
+has `sql_git_sha=f2d6832e0a7b0fe9a7bd0902879e8859157c821c`.
+
+| Run / origin | Manifest SHA256 | Candidate digest |
+|---|---|---|
+| Baseline 1 SANDBOX | `f1f6b99a548267d9a2088b4a5bb62cce514cc32da7c315e662f70e10c81a06b1` | `b6e14cce91ed1546667ca956c05c49bb16355755675bee75b6231c165a6b6822` |
+| Baseline 1 SYNTHETIC | `20a7988eb8ba41bd5e07a328bc8f4dd8f53e964924f217f0dd0697cca8b76058` | `3438040df4c4e1b7e6e126817b4991ab1a9add1662860232aeae630f95f4110f` |
+| Baseline 2 SANDBOX | `f75e62faf0a098667a9971a037bec444019fb83f87712d3ed2805e4078cd5c3f` | `b6e14cce91ed1546667ca956c05c49bb16355755675bee75b6231c165a6b6822` |
+| Baseline 2 SYNTHETIC | `a57d2fc24b3fac0e7e5d6053d94b0178914da1c963360c08b688fadc8b9bf781` | `3438040df4c4e1b7e6e126817b4991ab1a9add1662860232aeae630f95f4110f` |
+| MP-004 SANDBOX | `60b58c9787208dc158d8b69b0bf700af8951006445279c0e9f71024be082282d` | `02f032f7c8d77e596d1d215c8c82928bc206e3b82b5d413df017b928546fd7e1` |
+
+Expected/observed: SANDBOX and SYNTHETIC baseline candidate digests repeat
+exactly across fresh DB runs. MP-004 is `DIFFERENT` on exactly
+`F1-S.billable_units` and `F1-S.customer_charge_usd`; it is not VERIFIED and is
+not publishable. Each positive dbt build reports **16 models / 115 tests**
+(`PASS=131`); final `manifest.json` confirms 16 model nodes and 115 test nodes.
+
+Project Ruff check passed; Ruff format checked 94 files; independent-oracle and
+pipeline Ruff passed; Mypy passed 81 files. Structural validator passed (21
+phase cards / 82 subphases / 12 fault cases); ADR score check passed 6 ADRs;
+hygiene passed with 537 tracked files and 0 artifacts. Pinned Gitleaks
+`zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`
+history (92 commits at code tip `f2d6832`) and tree scans both exited 0; logs are
+`fix3-final/gitleaks-history.log` and `fix3-final/gitleaks-tree.log`. Claims
+audit scanned 20 changed paths and
+found 22 qualified matches (`fix3-final/claims-hits.log`, exit 0); its planted
+external negative control matched (`fix3-final/claims-negative-control.log`,
+exit 0) and was removed. Matches are explicit P2 limitations, checklist text,
+historical audit records, or review criteria; no unqualified product claim was
+found. All work used local synthetic/sandbox fixtures, USD 0, and no
+provider/key/cloud calls.
+
+E6 limitations (record only): dbt `--vars correction_window_policy=...` can
+override the model literal; `INVOICE_CSV_v1.md` lacks a link to
+`EXCEPTION_CODES.md`; no two-connection advisory-lock race tests exist.
+
+RESUME_POINT: advisor FIX3 review, then advisor G2 gate review; Dat alone signs.
+The four P2 release-gate checkboxes remain unchecked. No CDC/Flink/CAS/global
+coverage or production verification claim is added.
 
 ## Historical pre-FIX2 subphase evidence
 
