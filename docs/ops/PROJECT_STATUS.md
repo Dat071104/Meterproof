@@ -95,3 +95,9 @@ On every phase transition update per-subphase status, evidence receipt link, ope
 ### P2.1 history and FIX1 continuation (2026-12-01)
 
 History: cycles 1–3 remain historical; FIX1-R1 root V1 and tester V2 passed. P2.1 source commit daf124a and closeout docs commit a955afe. P2.1 receipt awaits advisor review. Phase2 then STOPped before API code due missing provider identity mapping; see the current STOP entry and RESUME_POINT above.
+
+## WAVE-04 FIX2 STOP — 2026-12-02
+
+Explicit D7 STOP during read-only preflight: existing fixtures use correction_window_policy 'freeze at source cut' (tests/fixtures/contracts/schema_examples.json:84) and 'first-observed-at-test-cut' (tests/integration/test_dbt_seed_fixture.py:354); freeze_manifest defaults to 'first-observed-at-as-known-at-cut-v1'. Actual PowerShell precondition exit 3. No F1..F11 implementation/tests or acceptance rounds; all verifier results NOT_RUN. Start matched 6b30fe0 and four advisor files; only those files were committed unchanged at fbaf96a38ddbd42b2d259fe3c1ca0eeb47b93294. No Meterproof resources created; Docker reachable. USD 0; no key/provider/cloud access. G2 remains IN_PROGRESS, unsigned, advisor FIX2 review pending. Historical green results are not FIX2 acceptance.
+
+RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and authorize fixture reconciliation; then re-verify live git/resource state and resume Phase 1. STOP evidence: docs/gates/G2/WAVE-04_FIX2_STOP_receipt.md. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-04_FIX2_EXECUTION_REPORT.md. STOP records are intentionally uncommitted; no source commit exists for FIX2.

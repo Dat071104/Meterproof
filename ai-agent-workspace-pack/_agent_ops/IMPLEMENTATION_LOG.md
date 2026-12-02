@@ -1071,3 +1071,9 @@ Committed the P2.2 API, worker, revision `0003`, ERD, OpenAPI artifact, tests an
 | DECISION_LOG.md | No new decision was made in G2 closeout; DEC-0017 remains the approved binding decision. |
 | RISK_REGISTER.md | No new risk was introduced; RISK-0020 and RISK-0021 remain recorded open limitations. |
 | REPO_MAP.md | No source-code path changed after the refreshed `adf651a` map; `refresh_repo_map.py --stage` exited 0 with `SKIP: no staged project-code changes`. |
+
+## WAVE-04 FIX2 STOP — 2026-12-02
+
+Explicit D7 STOP during read-only preflight: existing fixtures use correction_window_policy 'freeze at source cut' (tests/fixtures/contracts/schema_examples.json:84) and 'first-observed-at-test-cut' (tests/integration/test_dbt_seed_fixture.py:354); freeze_manifest defaults to 'first-observed-at-as-known-at-cut-v1'. Actual PowerShell precondition exit 3. No F1..F11 implementation/tests or acceptance rounds; all verifier results NOT_RUN. Start matched 6b30fe0 and four advisor files; only those files were committed unchanged at fbaf96a38ddbd42b2d259fe3c1ca0eeb47b93294. No Meterproof resources created; Docker reachable. USD 0; no key/provider/cloud access. G2 remains IN_PROGRESS, unsigned, advisor FIX2 review pending. Historical green results are not FIX2 acceptance.
+
+RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and authorize fixture reconciliation; then re-verify live git/resource state and resume Phase 1. STOP evidence: docs/gates/G2/WAVE-04_FIX2_STOP_receipt.md. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-04_FIX2_EXECUTION_REPORT.md. STOP records are intentionally uncommitted; no source commit exists for FIX2.
