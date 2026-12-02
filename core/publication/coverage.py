@@ -40,6 +40,35 @@ def evaluate_coverage(
     expected = manifest["invoice_scope"].get("export_sha256_by_import_id")
     if expected is None or any(imports.get(k) != v for k, v in expected.items()):
         unresolved.append("MISSING_INVOICE_SEGMENT")
+    coverage = manifest["invoice_scope"].get("coverage_by_import_id", {})
+    persisted = {
+        r["invoice_import_id"]: r.get("coverage_evidence")
+        for r in snapshot["tables"]["invoice_imports"]
+    }
+    if not expected:
+        unresolved.append("ABSENT_INVOICE_COVERAGE")
+    for import_id, export_hash in (expected or {}).items():
+        evidence = coverage.get(import_id)
+        if not isinstance(evidence, dict) or evidence != persisted.get(import_id):
+            unresolved.append("ABSENT_INVOICE_COVERAGE")
+            continue
+        segments = evidence.get("segments", {})
+        wanted = segments.get("expected")
+        received = segments.get("received")
+        if (
+            evidence.get("schema") != "meterproof.source-coverage.v1"
+            or evidence.get("source_kind") != "INVOICE"
+            or evidence.get("origin") != manifest["origin"]
+            or evidence.get("file_sha256") != export_hash
+            or evidence.get("evidence_state") != "COMPLETE"
+            or not isinstance(wanted, list)
+            or not wanted
+            or not isinstance(received, list)
+            or not set(wanted) <= set(received)
+            or segments.get("missing") != []
+            or evidence.get("exclusions") != []
+        ):
+            unresolved.append("INCOMPLETE_INVOICE_COVERAGE")
     correction = manifest.get("correction_window_policy")
     if correction != "first-observed-at-as-known-at-cut-v1":
         unresolved.append("UNKNOWN_CORRECTION_POLICY")

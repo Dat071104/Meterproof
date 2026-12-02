@@ -1333,3 +1333,6 @@ Resources torn down;label-filtered projectcontainer/volumeinventoriesempty.
 ProtectedCRLFfixture unchangedSHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e,
 leftuncommittedforG1C. USD0,no provider/key/cloud/push/merge.
 NextadvisorreviewWAVE-05;G1costconditionOPEN;G3unsigned,ownerblockblank.
+
+## WAVE-05 FIX1 F1
+Baseline sealed missing segment erroneously eligible; fix persists coverage JSON bound to import hash/period/tenant and seals it. 10 scoped tests pass; positive publication regression in progress. No provider calls or spend.

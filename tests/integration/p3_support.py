@@ -25,7 +25,7 @@ PERIOD = {
 }
 
 
-def seed(harness, artifacts):
+def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",)):
     logical = uuid4().hex
     receipts = []
     for _ in range(2):
@@ -61,7 +61,7 @@ def seed(harness, artifacts):
     imported = import_invoice_csv(
         ROOT / "tests/fixtures/p2_invoice/f3_duplicate_delivery.csv",
         tenant_id=harness.tenant_id,
-        expected_segments=("invoice-2026-11",),
+        expected_segments=expected_segments,
         coverage_path=artifacts / "invoice-coverage.json",
     )
     with psycopg.connect(DATABASE_URL) as db:

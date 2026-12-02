@@ -68,6 +68,17 @@ def test_coverage_denies_missing_or_unresolved_scope(missing):
             },
         }
     ]
+    evidence = {
+        "schema": "meterproof.source-coverage.v1",
+        "source_kind": "INVOICE",
+        "origin": "SYNTHETIC",
+        "file_sha256": "hash",
+        "evidence_state": "COMPLETE",
+        "segments": {"expected": ["segment"], "received": ["segment"], "missing": []},
+        "exclusions": [],
+    }
+    snapshot["source_manifest"]["invoice_scope"]["coverage_by_import_id"] = {"i": evidence}
+    snapshot["tables"]["invoice_imports"][0]["coverage_evidence"] = evidence
     assert evaluate_coverage(snapshot, rows, "case")["passed"]
     if missing == "source":
         snapshot["tables"]["source_receipts"] = []

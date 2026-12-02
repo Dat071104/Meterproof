@@ -105,13 +105,20 @@ def persist_invoice_import(
     with connection.transaction():
         connection.execute(
             "INSERT INTO meterproof.invoice_imports "
-            "(tenant_id, invoice_import_id, billing_period_id, origin, export_sha256, first_observed_at) "
-            "VALUES (%s, %s, %s, 'SYNTHETIC', %s, %s) "
+            "(tenant_id, invoice_import_id, billing_period_id, origin, export_sha256, first_observed_at, coverage_evidence) "
+            "VALUES (%s, %s, %s, 'SYNTHETIC', %s, %s, %s) "
             "ON CONFLICT (tenant_id, invoice_import_id) DO NOTHING",
-            (tenant_id, invoice_import_id, billing_period_id, export_sha256, first_observed_at),
+            (
+                tenant_id,
+                invoice_import_id,
+                billing_period_id,
+                export_sha256,
+                first_observed_at,
+                Jsonb(coverage),
+            ),
         )
         existing_import = connection.execute(
-            "SELECT billing_period_id, origin, export_sha256, first_observed_at "
+            "SELECT billing_period_id, origin, export_sha256, first_observed_at, coverage_evidence "
             "FROM meterproof.invoice_imports WHERE tenant_id = %s AND invoice_import_id = %s",
             (tenant_id, invoice_import_id),
         ).fetchone()
@@ -120,6 +127,7 @@ def persist_invoice_import(
             "SYNTHETIC",
             export_sha256,
             first_observed_at,
+            coverage,
         ):
             raise InvoiceImportConflict
 

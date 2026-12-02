@@ -171,7 +171,7 @@ def freeze_manifest(
                 "receipt.provider_attempt_id, receipt.provider_generation_id, receipt.outcome, "
                 "receipt.provider_id, receipt.provider_account_ref, event.payload, "
                 "event.payload_sha256 AS outbox_payload_sha256, event.status, "
-                "event.invoice_import_id, invoice.export_sha256, observation.provider_id AS observation_provider_id, "
+                "event.invoice_import_id, invoice.export_sha256, invoice.coverage_evidence, observation.provider_id AS observation_provider_id, "
                 "observation.provider_account_ref AS observation_account_ref, "
                 "observation.provider_generation_id AS observation_generation_id "
                 "FROM meterproof.source_receipts AS receipt "
@@ -320,6 +320,14 @@ def freeze_manifest(
         )
         invoice_scope = {
             "import_ids": invoice_import_ids,
+            "coverage_by_import_id": {
+                import_id: next(
+                    row["coverage_evidence"]
+                    for row in by_id.values()
+                    if row["invoice_import_id"] == import_id
+                )
+                for import_id in invoice_import_ids
+            },
             "export_sha256_by_import_id": {
                 invoice_import_id: next(
                     str(row["export_sha256"])
