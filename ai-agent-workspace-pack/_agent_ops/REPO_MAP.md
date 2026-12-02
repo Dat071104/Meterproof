@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`2145f8e`
+`2803b77`
 
 ## Indexed Source Fingerprint
 
-`sha256:83:256c9780f74bac2c2a00a9ee8f57c86135069d20b4c75dcdd1d390454fca84b6`
+`sha256:84:f67bcca24aaac224872792198846f95359b5dbe9d99d2ebf3f385acf99cfb07f`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 83
+- Code files indexed: 84
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 25 | 27 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `services` | 25 | 29 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `core` | 6 | 14 | - |
 | `tools` | 6 | 8 | - |
 | `independent_oracle` | 2 | 3 | - |
-| `tests` | 39 | 0 | - |
+| `tests` | 40 | 0 | - |
 | `infra` | 5 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -41,7 +41,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `services/spike_app/client_support.py` | 10 | 0 |
+| `services/spike_app/client_support.py` | 11 | 0 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
 | `services/ingestion_api/contracts.py` | 6 | 0 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-558 symbols, 1091 edges (exact 463, heuristic 591, ambiguous 37, weak 0).
+563 symbols, 1102 edges (exact 466, heuristic 597, ambiguous 39, weak 0).
 
 ### Routes
 
@@ -119,7 +119,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-20 file(s) have no resolved local imports in either direction.
+19 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

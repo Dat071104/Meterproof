@@ -193,7 +193,7 @@ def _usage_delta_status(
     before: dict[str, Any] | None,
     after: dict[str, Any] | None,
 ) -> tuple[bool | None, dict[str, tuple[Any, Any]]]:
-    if before is None or after is None:
+    if before is None or after is None or before.get("usage") is None or after.get("usage") is None:
         return None, {}
     delta = client.usage_delta(before, after)
     return bool(delta), delta
@@ -223,6 +223,8 @@ def run_live_session() -> int:
 
     try:
         key_before = client.get_key_reading()
+        if key_before.get("usage") is None:
+            raise OpenRouterClientError("pre-session key reading lacked monetary usage")
         catalog = client.get_models()
         client.free_model_allowlist(catalog)
         candidates = _free_candidates(catalog)
@@ -285,11 +287,15 @@ def run_live_session() -> int:
             try:
                 key_after = client.get_key_reading()
             except OpenRouterClientError as error:
-                stop_reason = f"post_session_key_read_{type(error).__name__}"
-                status = "STOP_POST_SESSION_KEY_READ"
+                if not status.startswith("STOP_"):
+                    stop_reason = f"post_session_key_read_{type(error).__name__}"
+                    status = "STOP_POST_SESSION_KEY_READ"
         if key_before is not None and key_after is not None:
             usage_delta, usage_delta_fields = _usage_delta_status(client, key_before, key_after)
-            if usage_delta:
+            if usage_delta is None and not status.startswith("STOP_"):
+                status = "STOP_KEY_USAGE_UNAVAILABLE"
+                stop_reason = "Monetary key usage is missing from a session reading."
+            elif usage_delta and not status.startswith("STOP_"):
                 status = "STOP_KEY_USAGE_DELTA"
                 stop_reason = "Monetary key usage changed during the session."
 
