@@ -173,3 +173,28 @@ access, push, merge, new branch or worktree. G1 cost-evidence condition OPEN
 before G3 signoff; RISK-0021/0022/0023 remain open.
 RESUME_POINT: `/meterproof-advisor review WAVE-05` including working-tree WIP;
 recovery order must resolve negative-first evidence before source work resumes.
+
+## Recovery 01 scope conflict — 2026-12-02 (current)
+
+Recovery start matched branch/HEAD 7830d47 and all 27 inventory hashes exactly;
+Docker reachable, no project resources. Recovery committed unchanged as 57f3600.
+R2 requires fixing all 15 Ruff findings; R4 forbids touching services/spike_app/**.
+Read-only Ruff confirms three findings in services/spike_app/provider_evidence.py:
+I001, TRY004, FURB162 (recovery-protected-path-ruff.log). That file remains at
+recorded SHA256 69ba8d86cb0f1a29e7adfad84f177c2ff0b7c3ebbd2c47e14f4ff5effa162195.
+No lint exclusions were added to conceal them. P3.1 checkpoint remains BLOCKED
+pending advisor resolution of R2/R4. No feature commit; Phases 2–5 NOT_RUN.
+Original WIP preserved. Recovery edits: strengthened backdating test to admit a
+forward revision first, then reject a backdated revision; Ruff corrections/format
+in nine permitted files. No mutation-control success is claimed.
+Fresh 0001->0005 succeeded. First unconfigured integration run:20 passed/60 skipped;
+enabled run:66 passed/13 failed/1 skipped (not accepted). Six failures lack explicit
+METERPROOF_DATABASE_URL; migration tests need clean ordering and current-head
+expectations; invoice-import failures remain untriaged. Do not count these as
+resolved. Supporting offline+P3 checks after edits:145 passed. Not full acceptance.
+Logs: D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/recovery-*.log.
+USD0; no provider/key/cloud/push/merge/extra branch/worktree. G1 condition OPEN.
+RESUME_POINT: advisor resolves R2/R4 for the three protected-path lint findings;
+then reverify live git/resources, complete R1 mutation table and R2 full ordered
+fresh-DB acceptance (enabled diagnostic run used round1/3; do not restart stale
+Recovery start assertion), checkpoint P3.1, continue P3.2–P3.4 and Phase5.

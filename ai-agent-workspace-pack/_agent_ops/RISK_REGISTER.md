@@ -42,3 +42,5 @@ RISK-0023 remain OPEN: partial uncommitted temporal/binding changes are not
 checkpoint-accepted. WIP must not be mistaken for the committed amendment
 HEAD or released guarantees. Required test-first evidence is missing and
 full regression/lint/V2 acceptance incomplete. Receipt: G3/P3.1_receipt.md.
+
+Recovery01: R2/R4 protected-path lint conflict prevents green checkpoint; RISK-0021/0022/0023 remain open. No full acceptance claimed.

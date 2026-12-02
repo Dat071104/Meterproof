@@ -169,3 +169,5 @@ selected raw history; typed P2 sidecar sealed with one snapshot; scoped
 execution fence before candidate computation. No new policy was selected by
 the executor. Execution stopped at P3.1 for missing negative-first evidence;
 existing test-first requirement is enforced without a retrospective waiver.
+
+Recovery01 is owner-authorized (57f3600): mutation controls replace missing chronology. No exemption from R4 protected paths inferred; R2/R4 lint conflict sent to advisor. No policy changed.
