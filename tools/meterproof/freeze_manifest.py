@@ -288,6 +288,25 @@ def freeze_manifest(
                 and _parse_timestamp(row["payload"]["first_observed_at"]) <= cutoff
             }
         )
+        # Preserve every observation in the cut; coverage reflects current revisions.
+        from core.replay.temporal import select_provider_evidence
+
+        current_provider = select_provider_evidence(connection, pinned_cut)
+        current_rows = [by_id[item["source_receipt_id"]] for item in current_provider]
+        resolved_attempts = {
+            row["provider_attempt_id"]
+            for row in current_rows
+            if row["provider_attempt_id"] is not None
+            and pinned_cut["anchor_receipt_ids"].get(row["source_receipt_id"]) is not None
+        }
+        unknown_attempt_ids = sorted(set(unknown_attempt_ids) - resolved_attempts)
+        unlinked_provider_ids = sorted(
+            {
+                row["provider_generation_id"]
+                for row in current_rows
+                if row["provider_attempt_id"] is None
+            }
+        )
         account_bindings = sorted(
             {
                 (str(row["provider_id"]), str(row["provider_account_ref"]))

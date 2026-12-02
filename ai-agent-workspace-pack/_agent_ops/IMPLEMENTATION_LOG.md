@@ -1336,3 +1336,6 @@ NextadvisorreviewWAVE-05;G1costconditionOPEN;G3unsigned,ownerblockblank.
 
 ## WAVE-05 FIX1 F1
 Baseline sealed missing segment erroneously eligible; fix persists coverage JSON bound to import hash/period/tenant and seals it. 10 scoped tests pass; positive publication regression in progress. No provider calls or spend.
+
+## FIX1 F2
+2 failing-before and 2 passing-after real sealed/publication controls; historical cuts stable. Latest revisions/anchors drive current coverage. Logs fix2-before/after.log. USD0.

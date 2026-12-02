@@ -25,10 +25,11 @@ PERIOD = {
 }
 
 
-def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",)):
+def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",), scenario=None):
     logical = uuid4().hex
     receipts = []
-    for _ in range(2):
+    pending = None
+    for index in range(2):
         attempt, generation = uuid4().hex, uuid4().hex
         app = harness.receipt(
             origin="SYNTHETIC",
@@ -50,7 +51,19 @@ def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",)):
             first_observed_at="2026-11-21T00:00:01Z",
             known_provider_cost_usd="0.01",
         )
-        for token, body in (("app", app), ("provider", provider)):
+        if index == 0 and scenario == "timeout":
+            app["outcome"] = "UNKNOWN_PROVIDER_OUTCOME"
+            pending = provider
+        elif index == 0 and scenario == "unlinked":
+            pending = dict(provider)
+            provider["logical_request_id"] = None
+            provider["provider_attempt_id"] = None
+        pairs = (
+            (("app", app),)
+            if index == 0 and scenario == "timeout"
+            else (("app", app), ("provider", provider))
+        )
+        for token, body in pairs:
             assert harness.post(token, body).status_code == 201
             assert process_event_once(
                 tenant_id=harness.tenant_id,
@@ -82,6 +95,7 @@ def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",)):
             tenant_id=harness.tenant_id, source_kind="INVOICE", source_event_id=event
         )
     return {
+        "pending": pending,
         "tenant": harness.tenant_id,
         "receipts": receipts,
         "ids": sorted({r["source_receipt_id"] for r in [*receipts, *imported.receipts]}),
