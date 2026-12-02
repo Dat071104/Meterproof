@@ -186,3 +186,20 @@ substitution; runtime migration tests remain required. No frozen revision edit.
 
 Phase5 platform refinement supersedes the Windows-only implementation note above: supported Windows/Linux native atomic no-overwrite primitives now tested. No new dependency,lock or business policy. Other unsupported platforms fail closed.
 
+
+
+## Phase 5 local-main integration (2026-12-02; authoritative current state)
+
+Owner explicitly authorized this records closeout and local main merge. Packet
+f54cb32 and merge 1817047 incorporate main 21f2ed1. Source conflict: none;
+pyproject.toml retains main's config-relative mypy_path/stub exclusion and the
+branch's frozen-0005 override. Both implementation-log histories are retained.
+G1 non-zero-cost condition is CLOSED by Dat: see G1_GATE_RECEIPT.md Owner decision
+and G1C_receipt.md (SANDBOX provider total USD 0.00000099; bounded spike evidence).
+G1 retains CONDITIONAL_GO. G3 remains IN_PROGRESS / UNSIGNED; owner decision blank,
+release checklist unchecked. No P4 authorization, push or new provider call.
+Main's -text fixture rule restores the historical committed CRLF bytes; earlier
+closeout warnings about external normalization are superseded by this authorized
+merge and post-merge offline checks. Historical OPEN/no-merge notes describe the
+prior execution, not current condition state. WAVE-05 itself incurred USD 0.
+RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.

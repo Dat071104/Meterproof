@@ -1286,3 +1286,50 @@ Closure Receipt:
 - REPO_MAP: refreshed with every source commit; final source5c5cd2b map verified
   unchanged for documentation-only closeout.
 G3 remains unsigned,owner block blank,release boxes unchecked; G1 condition OPEN.
+
+
+## Phase 5 local-main integration (2026-12-02; authoritative current state)
+
+Owner explicitly authorized this records closeout and local main merge. Packet
+f54cb32 and merge 1817047 incorporate main 21f2ed1. Source conflict: none;
+pyproject.toml retains main's config-relative mypy_path/stub exclusion and the
+branch's frozen-0005 override. Both implementation-log histories are retained.
+G1 non-zero-cost condition is CLOSED by Dat: see G1_GATE_RECEIPT.md Owner decision
+and G1C_receipt.md (SANDBOX provider total USD 0.00000099; bounded spike evidence).
+G1 retains CONDITIONAL_GO. G3 remains IN_PROGRESS / UNSIGNED; owner decision blank,
+release checklist unchecked. No P4 authorization, push or new provider call.
+Main's -text fixture rule restores the historical committed CRLF bytes; earlier
+closeout warnings about external normalization are superseded by this authorized
+merge and post-merge offline checks. Historical OPEN/no-merge notes describe the
+prior execution, not current condition state. WAVE-05 itself incurred USD 0.
+RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.
+
+
+### Post-merge verification at 1817047
+All process exits are 0; logs and .exit files: external wave05/postmerge-*. Offline
+contracts/unit: 164 passed, one existing Starlette warning. Ruff check/format
+(project + independent_oracle + pipelines): green. Mypy: 112 files, no issues;
+no MYPYPATH. Overlay (structural only), hygiene (zero artifacts), six ADRs: green.
+Commands match merged .github/workflows/meterproof-ci.yml Python-check scopes.
+DB/integration/E2E not rerun: no source conflict; final 94/1 evidence stays pinned
+to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
+
+
+Historical closeout entry (superseded by current integration above):
+## 2026-12-02  WAVE-05 Recovery01/A final verification
+
+Completed authorized recovery through P3.1-P3.4 and Phase5. AddendumA committed
+unchanged5ffccc2; WIP preserved; checkpoints8a9503a,aad1a49,3fa537c,ab16988.
+Finalsource5c5cd2bd430c7a3dcf5aee342976797bdccf58cc. Independent offline153passed;
+fresh enabled integration94passed; separate fresh P2E2E1passed. Windows sealing10
+controls and cached real Linux atomic no-overwrite controls passed. Ruff129,
+Mypy112,validator/6ADRs,hygiene green. Final Gitleaks and claims audit references
+inG3packet. Every pytest process exit separately persisted outside repository.
+All controls and before/after evidence are linked in the four G3subphase receipts.
+T05 retains v1bytes and replays old sealed cut after correction; T06realdbtmutant
+is denied; T09realconnectionsblock,commit/abort,independentscopes and rollback.
+BatchT10fiveequal+post-live-append;streamhalfNOT_RUN,P4. No gate approval inferred.
+Resources torn down;label-filtered projectcontainer/volumeinventoriesempty.
+ProtectedCRLFfixture unchangedSHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e,
+leftuncommittedforG1C. USD0,no provider/key/cloud/push/merge.
+NextadvisorreviewWAVE-05;G1costconditionOPEN;G3unsigned,ownerblockblank.

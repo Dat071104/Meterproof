@@ -53,7 +53,7 @@ moved with boundary-checked native PowerShell to external retained-repo-dbt-logs
 then strict hygiene passed. All project Docker containers/volumes were removed;
 label-filtered inventories empty. Unrelated resources untouched; probe containers
 used cached images,--network none,--rm. USD0.
-- G1 cost condition,RISK-0021 and the legacy collector limit remain explicit.
+- G1 cost condition CLOSED by owner; RISK-0021 and the legacy collector limit remain explicit.
 - Owner block blank; no gate approval,push,merge,provider/key/cloud call or spend.
 
 Closure records updated; project DB profile torn down with empty label-filtered inventories.
@@ -91,3 +91,30 @@ Closure Receipt:
 - REPO_MAP: refreshed with every source commit; final source5c5cd2b map verified
   unchanged for documentation-only closeout.
 G3 remains unsigned,owner block blank,release boxes unchecked; G1 condition OPEN.
+
+
+## Phase 5 local-main integration (2026-12-02; authoritative current state)
+
+Owner explicitly authorized this records closeout and local main merge. Packet
+f54cb32 and merge 1817047 incorporate main 21f2ed1. Source conflict: none;
+pyproject.toml retains main's config-relative mypy_path/stub exclusion and the
+branch's frozen-0005 override. Both implementation-log histories are retained.
+G1 non-zero-cost condition is CLOSED by Dat: see G1_GATE_RECEIPT.md Owner decision
+and G1C_receipt.md (SANDBOX provider total USD 0.00000099; bounded spike evidence).
+G1 retains CONDITIONAL_GO. G3 remains IN_PROGRESS / UNSIGNED; owner decision blank,
+release checklist unchecked. No P4 authorization, push or new provider call.
+Main's -text fixture rule restores the historical committed CRLF bytes; earlier
+closeout warnings about external normalization are superseded by this authorized
+merge and post-merge offline checks. Historical OPEN/no-merge notes describe the
+prior execution, not current condition state. WAVE-05 itself incurred USD 0.
+RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.
+
+
+### Post-merge verification at 1817047
+All process exits are 0; logs and .exit files: external wave05/postmerge-*. Offline
+contracts/unit: 164 passed, one existing Starlette warning. Ruff check/format
+(project + independent_oracle + pipelines): green. Mypy: 112 files, no issues;
+no MYPYPATH. Overlay (structural only), hygiene (zero artifacts), six ADRs: green.
+Commands match merged .github/workflows/meterproof-ci.yml Python-check scopes.
+DB/integration/E2E not rerun: no source conflict; final 94/1 evidence stays pinned
+to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
