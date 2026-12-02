@@ -67,6 +67,8 @@ def test_coverage_denies_missing_or_unresolved_scope(missing):
                 "unlinked_provider_generation_ids": [],
             },
             "invoice_scope": {
+                "import_ids": ["i"],
+                "period_import_ids": ["i"],
                 "export_sha256_by_import_id": {"i": "hash"},
                 "event_ids_by_import_id": {"i": ["event"]},
             },
@@ -122,3 +124,73 @@ def test_coverage_denies_missing_or_unresolved_scope(missing):
     else:
         snapshot["source_manifest"]["correction_window_policy"] = "unknown"
     assert not evaluate_coverage(snapshot, rows, "case")["passed"]
+
+
+def test_coverage_denies_undeclared_period_invoice_import():
+    from core.publication.coverage import evaluate_coverage
+
+    evidence = {
+        "schema": "meterproof.source-coverage.v1",
+        "source_kind": "INVOICE",
+        "origin": "SYNTHETIC",
+        "file_sha256": "hash",
+        "source_timestamps": [{"source_event_id": "event"}],
+        "evidence_state": "COMPLETE",
+        "segments": {"expected": ["segment"], "received": ["segment"], "missing": []},
+        "exclusions": [],
+    }
+    snapshot: dict[str, Any] = {
+        "source_manifest": {
+            "tenant_id": "synthetic",
+            "manifest_sha256": "a" * 64,
+            "origin": "SYNTHETIC",
+            "candidate_receipt_ids": {"case": ["r"]},
+            "receipt_ids": ["r"],
+            "source_exclusions": [],
+            "external_provider_scope": {
+                "missing_generation_ids": [],
+                "unknown_attempt_ids": [],
+                "unlinked_provider_generation_ids": [],
+            },
+            "invoice_scope": {
+                "import_ids": ["i"],
+                "period_import_ids": ["i", "i2"],
+                "export_sha256_by_import_id": {"i": "hash"},
+                "event_ids_by_import_id": {"i": ["event"]},
+                "coverage_by_import_id": {"i": evidence},
+            },
+            "correction_window_policy": "first-observed-at-as-known-at-cut-v1",
+        },
+        "tables": {
+            "source_receipts": [{"source_receipt_id": "r"}],
+            "outbox_events": [
+                {
+                    "invoice_import_id": "i",
+                    "source_event_id": "event",
+                    "payload": {"source_receipt_id": "r"},
+                }
+            ],
+            "invoice_imports": [
+                {
+                    "invoice_import_id": "i",
+                    "export_sha256": "hash",
+                    "coverage_evidence": evidence,
+                }
+            ],
+        },
+    }
+    rows = [
+        {
+            "case_id": "case",
+            "origin": "SYNTHETIC",
+            "facts": {
+                "known_provider_spend_usd": "0.01",
+                "customer_charge_usd": "0.05",
+                "unresolved_items": [],
+                "source_exclusions": [],
+            },
+        }
+    ]
+    result = evaluate_coverage(snapshot, rows, "case")
+    assert not result["passed"]
+    assert "UNDECLARED_INVOICE_IMPORT" in result["unresolved_items"]

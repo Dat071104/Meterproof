@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`36710a9`
+`56b6c14`
 
 ## Indexed Source Fingerprint
 
-`sha256:126:6f7b1a5ecb900654d71d1ec9a2f3267330081c934dabe8fc04a88caa527decd7`
+`sha256:127:01bfb3d9b571cf6db27799750d4284eec94bc1129a5d1261b8d16805bfda65ab`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-03`
-- Code files indexed: 126
+- Code files indexed: 127
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 16 | 59 | - |
-| `services` | 26 | 49 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 16 | 63 | - |
+| `services` | 26 | 51 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 11 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 61 | 0 | - |
+| `tests` | 62 | 0 | - |
 | `infra` | 9 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -41,25 +41,25 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `tests/integration/conftest.py` | 17 | 2 |
+| `tests/integration/conftest.py` | 18 | 2 |
+| `services/durable_worker/worker.py` | 12 | 1 |
 | `services/spike_app/client_support.py` | 12 | 0 |
-| `services/durable_worker/worker.py` | 11 | 1 |
+| `core/replay/isolated.py` | 11 | 4 |
 | `tools/meterproof/freeze_manifest.py` | 11 | 5 |
-| `core/replay/isolated.py` | 10 | 4 |
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
 | `core/comparator/__init__.py` | 9 | 0 |
-| `core/evidence/adapters/invoice_csv.py` | 8 | 1 |
+| `core/evidence/adapters/invoice_csv.py` | 9 | 1 |
+| `tests/integration/p3_support.py` | 9 | 7 |
+| `core/publication/publisher.py` | 8 | 0 |
+| `core/publication/verification.py` | 8 | 2 |
 | `services/ingestion_api/contracts.py` | 8 | 0 |
-| `tests/integration/p3_support.py` | 8 | 7 |
-| `core/publication/publisher.py` | 7 | 0 |
-| `core/publication/verification.py` | 7 | 2 |
 | `core/replay/sealed_bundle.py` | 7 | 1 |
 | `independent_oracle/__init__.py` | 6 | 1 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
 
 ## Symbol Graph
 
-690 symbols, 1729 edges (exact 520, heuristic 912, ambiguous 297, weak 0).
+694 symbols, 1755 edges (exact 521, heuristic 933, ambiguous 301, weak 0).
 
 ### Routes
 
@@ -71,18 +71,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 127 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 127 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `downgrade.Capture.execute` | 129 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 129 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
+| `process_event_once` | 17 | `services/durable_worker/worker.py:265` |
 | `run` | 17 | `services/spike_app/g1c_paid.py:86` |
-| `process_event_once` | 16 | `services/durable_worker/worker.py:265` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
+| `load_verified_snapshot` | 14 | `core/replay/isolated.py:33` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
-| `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
 
 Query it instead of grepping:
 
@@ -111,7 +111,7 @@ boundary before adding to one of these.
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |
-| `tools/meterproof/freeze_manifest.py` | 518 |
+| `tools/meterproof/freeze_manifest.py` | 525 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
 | `independent_oracle/oracle.py` | 460 |
 | `tests/unit/test_openrouter_client.py` | 436 |

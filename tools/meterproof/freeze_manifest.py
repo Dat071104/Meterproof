@@ -337,13 +337,20 @@ def freeze_manifest(
                 and row["invoice_import_id"] is not None
             }
         )
-        from tools.meterproof.invoice_population import invoice_population
+        from tools.meterproof.invoice_population import invoice_population, period_invoice_imports
 
         invoice_scope = {
             "event_ids_by_import_id": invoice_population(
                 connection, tenant_id, origin, canonical_cutoff, invoice_import_ids
             ),
             "import_ids": invoice_import_ids,
+            "period_import_ids": period_invoice_imports(
+                connection,
+                tenant_id,
+                origin,
+                billing_period["billing_period_id"],
+                canonical_cutoff,
+            ),
             "coverage_by_import_id": {
                 import_id: next(
                     row["coverage_evidence"]

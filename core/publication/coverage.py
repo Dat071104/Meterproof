@@ -47,6 +47,16 @@ def evaluate_coverage(
     }
     if not expected:
         unresolved.append("ABSENT_INVOICE_COVERAGE")
+    period_imports = manifest["invoice_scope"].get("period_import_ids")
+    declared_imports = manifest["invoice_scope"].get("import_ids")
+    if (
+        not isinstance(period_imports, list)
+        or not isinstance(declared_imports, list)
+        or any(not isinstance(item, str) or not item for item in period_imports)
+        or not set(period_imports) <= set(declared_imports)
+        or not set(period_imports) <= set(expected or {})
+    ):
+        unresolved.append("UNDECLARED_INVOICE_IMPORT")
     for import_id, export_hash in (expected or {}).items():
         evidence = coverage.get(import_id)
         if not isinstance(evidence, dict) or evidence != persisted.get(import_id):
