@@ -1089,3 +1089,13 @@ F5/F6 before: fix2_phase2_before.log exit1, 6failed5passed. After: fix2_phase2_r
 ## 2026-12-02 ? FIX2 D6 STOP closure
 
 Phase2 committed7d8d096. D6_STOP receipt records exact missing-price-sidecar precondition and all F1..F11 states. G2 packet/self-check explicitly label FIX2 blocked, no final acceptance; owner block unchanged. PROJECT_STATUS/P2 evidence resume, P2.4 historical STOP links, CURRENT_TASK/SESSION_BRIEF/context updated. Frozen paths diff exit0; validator exit0 structural only; hygiene exit0 528tracked0artifacts; teardown exit0 zero project resources. Closure checker exit0: 5/7 auto-detected; CURRENT_TASK and SESSION_BRIEF verified manually as ignored session records matching this STOP. REPO_MAP refreshed with both source commits. No new decision beyond DEC-0018; RISK-0022 recorded, RISK-0021 unchanged. Final source7d8d096; docs STOP commit next. External master report updated at closure. No final suites/dbt/E2E/Gitleaks/claims acceptance; USD0.
+
+## 2026-12-02 — FIX2 Amendment02 Phase3
+Exact start8fa979b/only amendment; session OWNED; Docker reachable/no resources.
+Amendment2145f8e. F8/F9 before unit3fail1pass; dbt five negatives accepted by old
+models (5fail). Implemented frozen price/date and row+sidecar correction guards,
+canonical constant/drift test, admitted generation binding rejection, negative
+half-even ties and fixture alignment. Collection typo exit4 then round1 actual
+136pass1seed-count failure due order; round2 cleanDB/order139pass. Ruff/format0;
+Mypy stub issue annotated then0,4files. Tester /root/fix2_verifier V2 PASS scoped
+code/log review. RISK-0023 added. Receipt P2.4 FIX2; USD0/no provider/key read.

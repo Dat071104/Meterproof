@@ -116,3 +116,9 @@ IN_PROGRESS, unsigned, advisor FIX2 review pending. USD0, no provider calls.
 DB torn down; zero Meterproof containers/volumes. Request count unchanged 47/150.
 RESUME_POINT: obtain D6 amendment for the manual dbt sidecar and exact amended
 start state, re-verify live git/Docker, then resume Phase3 with D7'.
+
+## FIX2 Amendment02 Phase3 checkpoint — 2026-12-02
+Phase3 completed:139passed at round2/3; read-only tester V2 PASS.
+Receipt: docs/gates/G2/P2.4_receipt.md FIX2 section. D6/D7 STOPs resolved by
+Amendments02/01; remain history. F7–F9 complete. Next Phase4 F10/F11, then full
+Phase5 checks and packet. USD0, no key/provider access; G2 unsigned IN_PROGRESS.

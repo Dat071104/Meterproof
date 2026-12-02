@@ -9,6 +9,9 @@ test-paths: ["tests"]
 macro-paths: ["macros"]
 clean-targets: []
 
+vars:
+  correction_window_policy: "first-observed-at-as-known-at-cut-v1"
+
 models:
   meterproof:
     +materialized: table

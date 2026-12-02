@@ -17,6 +17,11 @@ validation as (
 )
 select
     1 / case when validation.selected_count = 1 then 1 else 0 end as policy_selection_guard,
+    1 / case
+        when selected.unit_price_usd = manifest.frozen_unit_price_usd::numeric
+         and selected.effective_from = manifest.frozen_effective_from::timestamptz then 1
+        else 0
+    end as frozen_price_policy_guard,
     manifest.tenant_id,
     manifest.run_id,
     selected.price_policy_version,

@@ -24,6 +24,7 @@ _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 _ORIGINS = {"PRODUCTION", "PILOT", "SANDBOX", "SYNTHETIC"}
 _SOURCE_CUT_RULE = "include source receipts with first_observed_at <= as_known_at"
+CORRECTION_WINDOW_POLICY = "first-observed-at-as-known-at-cut-v1"
 
 
 class ManifestError(ValueError):
@@ -120,7 +121,7 @@ def freeze_manifest(
     sql_git_sha: str,
     oracle_fixture_sha256: str,
     sql_model_vars: Mapping[str, Any] | None = None,
-    correction_window_policy: str = "first-observed-at-as-known-at-cut-v1",
+    correction_window_policy: str = CORRECTION_WINDOW_POLICY,
 ) -> FrozenManifest:
     """Persist a repeatable-read source manifest and export its receipt payloads.
 
@@ -222,6 +223,16 @@ def freeze_manifest(
             for receipt_id in all_candidate_ids
             if _parse_timestamp(by_id[receipt_id]["payload"]["first_observed_at"]) <= cutoff
         )
+        # v1 stores generation IDs without bindings; reject ambiguous admitted cuts.
+        generation_bindings: dict[str, tuple[str, str]] = {}
+        for receipt_id in admitted_ids:
+            row = by_id[receipt_id]
+            generation_id = row["provider_generation_id"]
+            if generation_id is None:
+                continue
+            binding = (row["provider_id"], row["provider_account_ref"])
+            if generation_bindings.setdefault(generation_id, binding) != binding:
+                raise ManifestError("generation id appears under multiple provider bindings")
         app_source_cut = {
             "as_known_at": canonical_cutoff,
             "receipt_ids": admitted_ids,
@@ -507,8 +518,8 @@ def _validate_request(
         raise ManifestError("origin is not in the v1 origin set")
     if not isinstance(price_policy_version, str) or not price_policy_version:
         raise ManifestError("price_policy_version must be non-empty")
-    if not isinstance(correction_window_policy, str) or not correction_window_policy:
-        raise ManifestError("correction_window_policy must be non-empty")
+    if correction_window_policy != CORRECTION_WINDOW_POLICY:
+        raise ManifestError("unsupported correction_window_policy")
     if _GIT_SHA_RE.fullmatch(sql_git_sha) is None:
         raise ManifestError("sql_git_sha must be a full lowercase Git SHA-1")
     if _SHA256_RE.fullmatch(oracle_fixture_sha256) is None:

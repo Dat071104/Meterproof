@@ -9,8 +9,18 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from tools.meterproof.freeze_manifest import CORRECTION_WINDOW_POLICY
 
-def seed_dbt_cut_fixture(connection: Connection) -> dict[str, object]:
+
+def seed_dbt_cut_fixture(
+    connection: Connection,
+    *,
+    frozen_unit_price: str = "0.050000000000",
+    frozen_effective_from: str = "2026-11-01T00:00:00Z",
+    omit_price_policy: bool = False,
+    sidecar_correction_policy: str = CORRECTION_WINDOW_POLICY,
+    row_correction_policy: str = CORRECTION_WINDOW_POLICY,
+) -> dict[str, object]:
     token = uuid.uuid4().hex
     tenant_id = f"dbt_cut_{token}"
     run_id = f"dbt_run_{token}"
@@ -169,6 +179,13 @@ def seed_dbt_cut_fixture(connection: Connection) -> dict[str, object]:
         "billing_period_id": period_id,
         "origin": "SYNTHETIC",
         "price_policy_version": policy_version,
+        "price_policy": {
+            "currency": "USD",
+            "unit_price_usd": frozen_unit_price,
+            "rounding_mode": "ROUND_HALF_EVEN",
+            "effective_from": frozen_effective_from,
+        },
+        "correction_window_policy": sidecar_correction_policy,
         "money_currency": "USD",
         "money_rounding_mode": "ROUND_HALF_EVEN",
         "time_zone": "UTC",
@@ -181,6 +198,8 @@ def seed_dbt_cut_fixture(connection: Connection) -> dict[str, object]:
         "invoice_scope": invoice_scope,
         "source_exclusions": sorted([late_exclusion, scope_exclusion]),
     }
+    if omit_price_policy:
+        del manifest["price_policy"]
     manifest["manifest_sha256"] = hashlib.sha256(
         json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -351,7 +370,7 @@ def seed_dbt_cut_fixture(connection: Connection) -> dict[str, object]:
                 (:tenant_id, :run_id, :period_id, 'SYNTHETIC', :manifest_sha,
                  :snapshot_sha, cast(:app_source_cut as jsonb), cast(:provider_scope as jsonb),
                  cast(:invoice_scope as jsonb), cast(:source_exclusions as jsonb), :policy_version,
-                 'USD', 'ROUND_HALF_EVEN', 'UTC', :sql_git_sha, 'first-observed-at-test-cut')
+                 'USD', 'ROUND_HALF_EVEN', 'UTC', :sql_git_sha, :correction_policy)
             """
         ),
         {
@@ -366,6 +385,7 @@ def seed_dbt_cut_fixture(connection: Connection) -> dict[str, object]:
             "source_exclusions": json.dumps(sorted([late_exclusion, scope_exclusion])),
             "policy_version": policy_version,
             "sql_git_sha": "0" * 40,
+            "correction_policy": row_correction_policy,
         },
     )
 

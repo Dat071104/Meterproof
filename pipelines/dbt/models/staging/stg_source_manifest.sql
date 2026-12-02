@@ -10,6 +10,10 @@ selected as materialized (
 validation as (
     select
         count(*) as selected_count,
+        coalesce(bool_and(
+            manifest.correction_window_policy = '{{ var("correction_window_policy") }}'
+            and sidecar.payload ->> 'correction_window_policy' = '{{ var("correction_window_policy") }}'
+        ), false) as correction_policy_matches,
         coalesce(
             bool_and(
                 sidecar.payload ->> 'schema' = 'meterproof.p2.source-manifest.v1'
@@ -99,7 +103,12 @@ validated as (
             when validation.selected_count = 1 and validation.source_manifest_matches then 1
             else 0
         end as manifest_selection_guard,
+        1 / case when validation.correction_policy_matches then 1 else 0 end
+            as correction_policy_guard,
         selected_values.*,
+        sidecar.payload -> 'price_policy' ->> 'unit_price_usd' as frozen_unit_price_usd,
+        sidecar.payload -> 'price_policy' ->> 'effective_from' as frozen_effective_from,
+        sidecar.payload ->> 'correction_window_policy' as correction_window_policy,
         sidecar.payload ->> 'as_known_at' as as_known_at_text,
         sidecar.payload -> 'candidate_receipt_ids' as candidate_receipt_ids,
         sidecar.payload -> 'candidate_source_exclusions' as candidate_source_exclusions,
@@ -110,6 +119,10 @@ validated as (
 )
 select
     manifest_selection_guard,
+    correction_policy_guard,
+    frozen_unit_price_usd,
+    frozen_effective_from,
+    correction_window_policy,
     tenant_id,
     run_id,
     schema_version,
