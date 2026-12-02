@@ -1342,3 +1342,6 @@ Baseline sealed missing segment erroneously eligible; fix persists coverage JSON
 
 ## FIX1 F3
 Pinned ordinary period filtering is not incompleteness. Real sealed full-field comparison failed both periods before, passes after across unlinked/linked cuts and old-cut replay (6 tests incl4 unit controls). No dbt code change required: its independent period filtering already implements selected policy.
+
+## FIX1 F4
+2 real migration controls failed before and passed after; attempt-only binding backfilled, raw/API competing admissions rejected atomically; contradictory upgrade rolled back with no DDL. Migration0008 only.
