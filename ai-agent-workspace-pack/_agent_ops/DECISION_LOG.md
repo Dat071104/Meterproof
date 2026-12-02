@@ -171,3 +171,18 @@ the executor. Execution stopped at P3.1 for missing negative-first evidence;
 existing test-first requirement is enforced without a retrospective waiver.
 
 Recovery01 is owner-authorized (57f3600): mutation controls replace missing chronology. No exemption from R4 protected paths inferred; R2/R4 lint conflict sent to advisor. No policy changed.
+
+## Recovery01/A authority and implementation notes (2026-12-02)
+
+Owner-invoked addendumA (5ffccc2) resolves R2/R4: provider_evidence.py WIP is in
+scope; G1C files, G1 receipts, attributes and pinned fixture bytes stay protected.
+Recovery mutation controls replace the missing chronological evidence. No new
+billing/coverage/gate policy was invented. P3.1-P3.4 checkpoints are8a9503a,
+aad1a49,3fa537c,ab16988; final integrity refinement7eb05a6. G3 stays unsigned,
+G1 nonzero-cost condition OPEN. Windows-only no-overwrite directory publication
+fails closed on other platforms. Full configured Mypy uses a module-only
+attr-defined override for the already checkpoint-frozen0005 dynamic Alembic op
+substitution; runtime migration tests remain required. No frozen revision edit.
+
+Phase5 platform refinement supersedes the Windows-only implementation note above: supported Windows/Linux native atomic no-overwrite primitives now tested. No new dependency,lock or business policy. Other unsupported platforms fail closed.
+

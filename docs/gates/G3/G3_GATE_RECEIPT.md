@@ -1,0 +1,120 @@
+# G3 Gate Receipt � unsigned WAVE-05 packet
+
+| Field | Observed value |
+|---|---|
+| Gate | G3 / Core P3 temporal replay and publication |
+| Status | IN_PROGRESS � unsigned; Dat alone decides |
+| Branch | p3/wave-05-p3.1-p3.4 |
+| Final source | 5c5cd2b; executed final verification below |
+| Origins | SANDBOX historical imports and SYNTHETIC controlled fixtures only |
+| Cost / external authority | USD0; no provider/key/cloud access, push or merge |
+| G1 condition | OPEN: nonzero provider cost evidence (paid run or owner export), before G3 signoff per DEC-0019; separate authorization/lane |
+| Advisor review | Pending; bounded read-only tester reviews are evidence, not owner signoff |
+
+## Executed subphase evidence
+
+| Subphase | Checkpoint / tested source | Receipt |
+|---|---|---|
+| P3.1 |8a9503a; fresh integration80,offline133,mutation controls and supplemental11|P3.1_receipt.md|
+| P3.2 |aad1a49; fresh combined227,final integrity/immutability11|P3.2_receipt.md|
+| P3.3 |3fa537c; testedae794e8, five+post-live-mutation equal digests, concurrent pair, policy-v2 exact pricing diff|P3.3_receipt.md|
+| P3.4 |ab16988; tested5389157,real T05/T06/T09 thirteen checks,typed coverage and rollback/CAS controls|P3.4_receipt.md|
+
+P3.3 sourceae794e8 bundle3dfc42f3ed6828e583e9789386be69ce59158fe8065c03f51e5ffac0153f23a2
+repeated digest0a0b5f815fefb8a0c9c544fe8286cbb9c4a5066850aeab56ae6e57998ff58a01
+five times, including a concurrent pair, and after live APP append. Policy-v2
+bundle0bdebfe8d1a5e24c9eebee0394b3466c6270c1c792c1abbae3414562194b273b changes
+only customer_charge_usd0.05->0.06 and invoice_delta0.00->-0.01; comparator
+NOT_COMPARABLE across policies, analytical row diff separately labelled.
+
+P3.4 initial bundleec81821290a901c432ff4f4ccbdf2a8cbc1d47d31971444be19cba2621a32344;
+v1/v2 manifests1e931b843640320876b326c8f4443a31a4848b3124ae86ca1b7a7f9a503ff04b /
+bd3084d6fd39568339b58e772e2e1a6330d780b085a6c248193010c7fafacb48.
+Late correction produces spend0.012 from0.020 with charge/invoice0.05 unchanged;
+v1 remains addressable and its canonical wire bytes unchanged. Sealed same-policy
+SQL mutant produces DIFFERENT on billable_units,customer_charge_usd,invoice_delta;
+actual publisher refuses without pointer/version leakage. Two real READ COMMITTED
+connections block on CAS; winner commit/abort paths retain one report and counter1.
+Rollback increments counter/audit and rejects old fences/current/newer targets.
+
+## Final source refinements and verification
+
+Source7eb05a6 rejects a single appended descriptor byte (before/after mutation
+logs) and explicitly replays the original cut after a later correction. Source
+5c5cd2b keeps Windows atomic rename and adds Linux renameat2(RENAME_NOREPLACE),
+stdlib-only; no overwrite fallback. Windows sealing10tests and a real network-free
+cached Linux Python container verify seal/load,existing-target refusal and root
+symlink rejection. Linux CI itself remains NOT_RUN until an authorized push.
+Primary API reference is recorded in core/replay/atomic_directory.py.
+
+Final verification at source5c5cd2bd430c7a3dcf5aee342976797bdccf58cc:
+
+| Command/check | Exit / observed | External wave05 log |
+|---|---|---|
+| Independent contracts+unit pytest |0;153passed|v2-delivery-offline.log/.exit|
+| Fresh0001->0007,full enabled integration |0;94passed,321.55s|final3-integration.log/.exit|
+| Separate fresh DB,P2 E2E pytest |0;1passed,90.21s|final-e2e.log/.exit|
+| P3 replay/publication faults in full integration |0;five+post-live-mutation same digest,old-cut replay after correction,T05/T06/T09|p33-delivery-receipt.json,p34-delivery-receipt.json|
+| Ruff/format/configured Mypy |0;129formatted files,112typed files|delivery-ruff/format/mypy.log|
+| Structural validator / six ADR score tables |0;structural only|delivery-validator.log,delivery-adr.log|
+| Strict hygiene |0;no forbidden tracked files,0filesystem artifacts|delivery-hygiene.log|
+| Pinned Gitleaks history/tree |0;offline,no leaks|final-gitleaks-history.log,final-gitleaks-tree.log|
+| Windows/Linux atomic seal controls |0;Windows10tests;real Linux kernel no-overwrite collision/refusal and symlink controls|final-platform-windows.log,final-linux-after.log|
+
+Final batch bundle d6978ee8b8041e976701afe08c70159fb7219c555477344b6257bfedf0df8792:
+five identical digests and the post-live-mutation digest are
+275740c49e388ff3fd09f83b1bd9140b029b112b50b4ead3146afd1a7b1b479b.
+Final policy-v2 bundlede9cd1a9440cbfddc26530f9754424bde8ed1a373efa3ab2306a760885325b1b
+again changes exactly the two pricing-dependent fields.
+T05 initial bundle10c8b9d7df3c03d0587cf4bda9a715718c2243cae2235cd94c3c515dec05d8c3;
+old cut replayed after the correction repeats
+5a96246df6a6bfae3fa63e98005b6f4983e25a355ec2c7ddfc3162a85a666378.
+
+P2 E2E repeated SANDBOX digestb6e14cce91ed1546667ca956c05c49bb16355755675bee75b6231c165a6b6822
+and SYNTHETIC digest3438040df4c4e1b7e6e126817b4991ab1a9add1662860232aeae630f95f4110f
+across two fresh baselines with different manifest hashes. MP-004 still returns
+DIFFERENT on F1-S.billable_units and F1-S.customer_charge_usd,with no publication.
+Five E2E manifests record the actual committed source5c5cd2b;positive builds run
+16models/115tests each. Full GitHub CI is NOT_RUN: no push is authorized.
+
+Hygiene initially found one retained dbt log from earlier diagnostics; it was
+moved with boundary-checked native PowerShell to external retained-repo-dbt-logs,
+then strict hygiene passed. All project Docker containers/volumes were removed;
+label-filtered inventories empty. Unrelated resources untouched; probe containers
+used cached images,--network none,--rm. USD0.
+
+All final logs/artifacts are outside the repository at
+D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/. Each subphase receipt identifies
+expected/observed facts,negative controls,source/cut and code SHA. Stream fields
+stay null/NOT_RUN; no fake Flink artifact,offset vector or checkpoint is invented.
+
+## Bounds / conditions
+
+VERIFIED applies to a declared covered scope. Hashes/LSN establish sealed-byte
+integrity, never provider completeness/global accuracy. The live timestamp-only
+view is best effort; historical stability uses pinned admission/revision IDs.
+
+G1 cost condition remains OPEN. RISK-0021 attempt-row generation backfill remains
+OPEN. Core API handles new correction observation IDs; legacy P1 snapshot import
+is a single-observation path (RISK-0024), not a live correction collector. Binding-
+aware oracle spend keys are independently tested, not a global multi-account
+coverage claim. The frozen0005 dynamic Alembic-op assignment has one scoped Mypy
+attr-defined override; runtime migrations remain tested and revision bytes frozen.
+
+No Flink/CDC/end-to-end exactly-once or real money-saved claim. P4 stream/failure
+work and remaining Core P0-P7 scope are retained. Lite/Atlas/adoption unchanged.
+
+## Release checklist � owner gate not released
+
+- [ ] Owner reviews all subphases and final evidence.
+- [ ] G1 nonzero-cost evidence condition is satisfied and reviewed.
+- [ ] Authorized advisor/human review is recorded.
+- [ ] Dat explicitly signs G3; P4 is separately authorized.
+
+## Owner decision (blank)
+
+Decision:
+Owner:
+Date:
+Source SHA:
+Conditions:

@@ -291,3 +291,20 @@ The additional attempt INSERT trigger closes the reverse insertion order; attemp
 rows remain append-only and are never backfilled. `price_policies` now reuses
 `reject_append_only_mutation()` for UPDATE/DELETE. No primary/foreign key changed.
 
+
+## P3 implementation mapping (WAVE-05)
+
+Revisions0005-0007 add source_admissions,provider_observation_revisions and the
+binding/generation ownership index; publication_executions (fence before
+computation),candidate_payloads,coverage_evidence,report_pointers and
+pointer_movements. The planned PUBLICATION_POINTER/AUDIT_LOG roles map to
+report_pointers/pointer_movements for the implemented Core publication path.
+RAW_DELIVERY_AUDIT and SHADOW_CANDIDATES remain planned P4 work.
+
+Replay source membership/anchor metadata is pinned under repeatable read. A sealed
+bundle exports raw receipts/outbox,revision links,bindings,invoice/policy rows,
+period/correction semantics and versions from that snapshot. Each execution owns
+an input schema,output schema and restricted role; publication uses a separate
+Core writer. report_versions remains append-only. Its scope key includes origin;
+CAS pointer movements increment a counter and append an audit row. See G3/P3.1-
+P3.4 receipts for executed bounds; this mapping makes no stream/completeness claim.

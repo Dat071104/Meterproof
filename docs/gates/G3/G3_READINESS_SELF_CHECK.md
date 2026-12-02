@@ -1,0 +1,59 @@
+# G3 readiness self-check � executor draft
+
+Status: IN_PROGRESS; G3 unsigned. No release checkbox is checked.
+
+- Each P3 subphase has a checkpoint and an executed receipt.
+- Recovery01/A resolves the old scope/chronology STOPs; original WIP retained.
+- Four frozen v1 schemas/examples,SQL spike and earlier checkpointed revisions
+  remain unchanged. New additive bundle contract and0005-0007 implement the order.
+- Independent raw-history oracle has no production reducer import. Core consumes
+  externally computed oracle rows in the controlled verification harness.
+- SQL replay reads isolated sealed inputs; role denial of live tables is executed.
+- T05/T06/T09 and batch T10 use real DB/dbt evidence. Stream T10 and P4 faults are
+  explicitly NOT_RUN. No totals-only/source-unaligned comparison is called mismatch.
+- Publication coverage is fail closed and manifest-bound; immutable candidate
+  money supplies reports. Original execution fence precedes computation and is
+  never refreshed. Rollback points only to an older immutable same-key version.
+- Scope invoice order,coverage gaps,report money/missing coverage,wrong policy,
+  stale fence,post-start capture and rollback have negative/mutation evidence.
+- Final descriptor-byte and Linux-CI portability controls exposed and fixed real
+  defects; Windows and Linux atomic no-overwrite primitives are tested locally.
+- Final verification at source5c5cd2bd430c7a3dcf5aee342976797bdccf58cc:
+
+| Command/check | Exit / observed | External wave05 log |
+|---|---|---|
+| Independent contracts+unit pytest |0;153passed|v2-delivery-offline.log/.exit|
+| Fresh0001->0007,full enabled integration |0;94passed,321.55s|final3-integration.log/.exit|
+| Separate fresh DB,P2 E2E pytest |0;1passed,90.21s|final-e2e.log/.exit|
+| P3 replay/publication faults in full integration |0;five+post-live-mutation same digest,old-cut replay after correction,T05/T06/T09|p33-delivery-receipt.json,p34-delivery-receipt.json|
+| Ruff/format/configured Mypy |0;129formatted files,112typed files|delivery-ruff/format/mypy.log|
+| Structural validator / six ADR score tables |0;structural only|delivery-validator.log,delivery-adr.log|
+| Strict hygiene |0;no forbidden tracked files,0filesystem artifacts|delivery-hygiene.log|
+| Pinned Gitleaks history/tree |0;offline,no leaks|final-gitleaks-history.log,final-gitleaks-tree.log|
+| Windows/Linux atomic seal controls |0;Windows10tests;real Linux kernel no-overwrite collision/refusal and symlink controls|final-platform-windows.log,final-linux-after.log|
+
+Final batch bundle d6978ee8b8041e976701afe08c70159fb7219c555477344b6257bfedf0df8792:
+five identical digests and the post-live-mutation digest are
+275740c49e388ff3fd09f83b1bd9140b029b112b50b4ead3146afd1a7b1b479b.
+Final policy-v2 bundlede9cd1a9440cbfddc26530f9754424bde8ed1a373efa3ab2306a760885325b1b
+again changes exactly the two pricing-dependent fields.
+T05 initial bundle10c8b9d7df3c03d0587cf4bda9a715718c2243cae2235cd94c3c515dec05d8c3;
+old cut replayed after the correction repeats
+5a96246df6a6bfae3fa63e98005b6f4983e25a355ec2c7ddfc3162a85a666378.
+
+P2 E2E repeated SANDBOX digestb6e14cce91ed1546667ca956c05c49bb16355755675bee75b6231c165a6b6822
+and SYNTHETIC digest3438040df4c4e1b7e6e126817b4991ab1a9add1662860232aeae630f95f4110f
+across two fresh baselines with different manifest hashes. MP-004 still returns
+DIFFERENT on F1-S.billable_units and F1-S.customer_charge_usd,with no publication.
+Five E2E manifests record the actual committed source5c5cd2b;positive builds run
+16models/115tests each. Full GitHub CI is NOT_RUN: no push is authorized.
+
+Hygiene initially found one retained dbt log from earlier diagnostics; it was
+moved with boundary-checked native PowerShell to external retained-repo-dbt-logs,
+then strict hygiene passed. All project Docker containers/volumes were removed;
+label-filtered inventories empty. Unrelated resources untouched; probe containers
+used cached images,--network none,--rm. USD0.
+- G1 cost condition,RISK-0021 and the legacy collector limit remain explicit.
+- Owner block blank; no gate approval,push,merge,provider/key/cloud call or spend.
+
+Closure records updated; project DB profile torn down with empty label-filtered inventories.

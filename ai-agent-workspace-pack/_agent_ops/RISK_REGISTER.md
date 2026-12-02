@@ -44,3 +44,25 @@ HEAD or released guarantees. Required test-first evidence is missing and
 full regression/lint/V2 acceptance incomplete. Receipt: G3/P3.1_receipt.md.
 
 Recovery01: R2/R4 protected-path lint conflict prevents green checkpoint; RISK-0021/0022/0023 remain open. No full acceptance claimed.
+
+## WAVE-05 checkpoint risk disposition (2026-12-02)
+
+- RISK-0021 remains OPEN: no generation backfill into immutable attempt rows.
+- RISK-0022 Core storage/API revision restriction is resolved within the tested
+  workflow: new receipt/event IDs create revisions, redelivery is idempotent,
+  unlinked-to-linked corrections and historical pinned cuts pass real DB tests.
+  This is not a guarantee about an automated live provider collector.
+- RISK-0023 binding-aware oracle spend keys are tested with the same generation
+  ID in two bindings and a failing/restored mutant. This closes that spend-key
+  defect within raw-history fixture scope, not global multi-account completeness.
+- RISK-0024 (OPEN, medium): legacy P1 snapshot builder/importer is a single-
+  observation path with generation-derived identities. Core temporal correction
+  evidence uses the authenticated raw-receipt API with new observation identities.
+  A future live correction collector needs versioned observation IDs before its
+  re-observations can claim the same workflow. G3 packet states this limitation.
+- Sealed directory atomic no-overwrite publication currently requires Windows;
+  other platforms fail closed. The one frozen0005 Mypy dynamic-assignment
+  diagnostic is scoped/documented; migration runtime coverage is retained.
+
+Phase5 platform refinement: the Windows-only sealing limitation is removed for Linux with a real kernel collision control. Other unsupported platforms/filesystems fail closed. Full GitHub CI remains NOT_RUN; local final source5c5cd2b has153offline,94integration,1E2E green.
+
