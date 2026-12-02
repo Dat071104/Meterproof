@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`3d6444f`
+`069d22d`
 
 ## Indexed Source Fingerprint
 
-`sha256:123:e1d8eb0129990aacfc4842c4093163b2c77a4cc14310fd27a774ad13de9e3e11`
+`sha256:124:4f72985eab1da33965ce01e1aefdd17ceb9579fb26258e1a40b7ca7db1286470`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-03`
-- Code files indexed: 123
+- Code files indexed: 124
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 16 | 51 | - |
-| `services` | 26 | 46 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 16 | 55 | - |
+| `services` | 26 | 47 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 11 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 58 | 0 | - |
+| `tests` | 59 | 0 | - |
 | `infra` | 9 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -41,25 +41,25 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `tests/integration/conftest.py` | 14 | 2 |
+| `tests/integration/conftest.py` | 15 | 2 |
 | `services/spike_app/client_support.py` | 12 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 11 | 5 |
+| `services/durable_worker/worker.py` | 10 | 1 |
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
-| `services/durable_worker/worker.py` | 9 | 1 |
-| `core/replay/isolated.py` | 8 | 4 |
+| `core/replay/isolated.py` | 9 | 4 |
+| `core/comparator/__init__.py` | 8 | 0 |
 | `services/ingestion_api/contracts.py` | 8 | 0 |
-| `core/comparator/__init__.py` | 7 | 0 |
 | `core/evidence/adapters/invoice_csv.py` | 7 | 1 |
 | `core/replay/sealed_bundle.py` | 7 | 1 |
+| `tests/integration/p3_support.py` | 7 | 7 |
+| `core/publication/publisher.py` | 6 | 0 |
+| `core/publication/verification.py` | 6 | 2 |
 | `independent_oracle/__init__.py` | 6 | 1 |
-| `tests/integration/p3_support.py` | 6 | 7 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
-| `core/publication/publisher.py` | 5 | 0 |
-| `core/publication/verification.py` | 5 | 2 |
 
 ## Symbol Graph
 
-678 symbols, 1654 edges (exact 512, heuristic 861, ambiguous 281, weak 0).
+679 symbols, 1671 edges (exact 512, heuristic 878, ambiguous 281, weak 0).
 
 ### Routes
 
@@ -73,14 +73,14 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `downgrade.Capture.execute` | 120 | `infra/db/versions/0005_temporal_revisions.py:205` |
 | `_freeze.execute` | 120 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `APIHarness.post` | 39 | `tests/integration/conftest.py:144` |
+| `APIHarness.post` | 40 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 31 | `tests/integration/conftest.py:67` |
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `run` | 17 | `services/spike_app/g1c_paid.py:86` |
+| `process_event_once` | 15 | `services/durable_worker/worker.py:265` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
-| `process_event_once` | 14 | `services/durable_worker/worker.py:265` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
 

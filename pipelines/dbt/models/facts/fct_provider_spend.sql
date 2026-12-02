@@ -84,6 +84,7 @@ unresolved as (
         ) as unresolved_items
     from {{ ref('int_candidate_receipts') }} as attempt
     where attempt.is_in_source_cut
+      and attempt.is_effective_for_period
       and attempt.source_kind = 'APP'
       and attempt.outcome = 'UNKNOWN_PROVIDER_OUTCOME'
       and not exists (

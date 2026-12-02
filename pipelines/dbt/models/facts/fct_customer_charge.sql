@@ -16,6 +16,7 @@ with invoice_totals as (
        and event.run_id = invoice_import.run_id
        and event.invoice_import_id = invoice_import.invoice_import_id
     where receipt.is_in_source_cut
+      and receipt.is_effective_for_period
       and receipt.source_kind = 'INVOICE'
       and receipt.outcome = 'INVOICE_OBSERVED'
     group by receipt.tenant_id, receipt.run_id, receipt.case_id

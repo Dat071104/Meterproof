@@ -212,3 +212,6 @@ unresolved provider obligations, missing invoice coverage and explicit exclusion
 remain fail-closed. dbt and stdlib oracle implement independently; real sealed full
 canonical comparisons cover both periods and linking corrections. Legacy non-pinned
 fixture semantics remain unchanged. Owner-authorized FIX1 scope; no gate decision.
+
+### DEC-0021 additive clarification ? FIX2 R2
+Invoice monetary facts/counts use event time [start,end), regardless of period-labelled imports. Candidate unresolved_items follow the same period; external_provider_scope remains cut-scoped and unresolved obligations fail closed. Whole-import population equality precedes period filtering. Independent oracle already implements these predicates; SQL now aligns.
