@@ -89,3 +89,41 @@ rollout/file activity before launching a second session in the same checkout.
 ## Gate
 `gate G3`: NOT_READY until R1-R3 close (R1 is an INV coverage blocker). No owner decision needed: local, USD 0,
 same branch. Next: `docs/ops/prompts/WAVE-05_FIX2_CODEX.md`, then a short re-review and `gate G3`.
+
+---
+
+# FIX2 RE-REVIEW — CHANGES_REQUESTED (FIX3 ordered, small)
+
+Reviewed: FIX2 `3d6444f..12cffd8` (code `6b963dc`). Advisor, 2026-12-03.
+Primary review: read-only co-advisor Gemini 4 Hydrogen xhigh (the Codex reviewer hit its usage limit before
+starting), `D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-05_FIX2_COADVISOR_REVIEW.md`.
+Advisor overall check:
+- Re-ran at `12cffd8` from a clean `git archive` export in a scratch venv: ruff check (pass), ruff format
+  (140 files), mypy (121 files, no issues), contracts+unit (164 passed), validate_overlay (PASS structural),
+  check_adr_scores (PASS). All exit 0. Integration/E2E not re-run (executor: 110 integration + 1 SQL rounding,
+  1 P2 E2E).
+- Confirmed R2-N1/R2-N2 in code: `fct_customer_charge.sql:19,60` derives `invoice_in_scope` from period-effective
+  rows; `fct_provider_spend.sql:78` vs `independent_oracle/oracle.py:226` wording differs ("linked").
+- Advisor finding R1b, traced at `tools/meterproof/freeze_manifest.py:332-345`: in-scope invoice imports are still
+  derived from caller-selected rows, so an admitted second import for the same tenant/origin/billing period with
+  zero selected rows is invisible to coverage and computation. The co-advisor read this as within the declared
+  scope; the advisor does not: a period candidate that silently omits an admitted invoice import is not a
+  like-for-like source cut.
+
+| Item | Verdict |
+|---|---|
+| R1 BLOCKER | RESOLVED within an import (exact 3-way equality, real subset/positive controls); R1b remains at import level |
+| R2 MAJOR | PARTIAL: R2-N1, R2-N2 |
+| R3 MAJOR | RESOLVED (SHARE ROW EXCLUSIVE before check, held through DROP; real two-connection test) |
+| R4 MINOR | RESOLVED; `6b963dc` canonical-payload fix justified, no frozen schema or migration creep |
+
+## Remaining findings
+- **R1b [MAJOR]** admitted invoice imports of the candidate's billing period that the candidate does not select are
+  not sealed or checked.
+- **R2-N1 [MAJOR]** an import whose lines are all out of period gives SQL `invoice_in_scope=false` vs oracle
+  `counted_invoice_source_event_ids=[]` -> DIFFERENT; a naive fix risks NULL `invoice_delta` read as balanced
+  (`verification.py`, `0007` `coalesce(..., 0) <> 0`) -> false VERIFIED. Must fix both sides together.
+- **R2-N2 [MINOR]** unresolved-timeout wording differs between dbt and oracle -> false DIFFERENT on in-period
+  generation-bearing timeouts; tests never asserted EQUAL there.
+
+All fail closed today; none is an owner decision. Next: `docs/ops/prompts/WAVE-05_FIX3_CODEX.md`, then `gate G3`.
