@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`2803b77`
+`b21a370`
 
 ## Indexed Source Fingerprint
 
-`sha256:84:f67bcca24aaac224872792198846f95359b5dbe9d99d2ebf3f385acf99cfb07f`
+`sha256:85:266ce372a724514a048fd29643e3aad7c848f449f89c4f7a444c3af3bbfe1f77`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 84
+- Code files indexed: 85
 - Stack: Python
 
 ## Modules
@@ -32,7 +32,7 @@ code depends on it, so changes there travel further.
 | `core` | 6 | 14 | - |
 | `tools` | 6 | 8 | - |
 | `independent_oracle` | 2 | 3 | - |
-| `tests` | 40 | 0 | - |
+| `tests` | 41 | 0 | - |
 | `infra` | 5 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-563 symbols, 1102 edges (exact 466, heuristic 597, ambiguous 39, weak 0).
+570 symbols, 1116 edges (exact 469, heuristic 608, ambiguous 39, weak 0).
 
 ### Routes
 
@@ -71,11 +71,11 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `_freeze.execute` | 75 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `APIHarness.post` | 20 | `tests/integration/conftest.py:112` |
+| `_freeze.execute` | 80 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `APIHarness.post` | 21 | `tests/integration/conftest.py:112` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
+| `APIHarness.receipt` | 18 | `tests/integration/conftest.py:35` |
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
-| `APIHarness.receipt` | 17 | `tests/integration/conftest.py:35` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
@@ -107,7 +107,7 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tests/e2e/test_p2_vertical_slice.py` | 991 |
+| `tests/e2e/test_p2_vertical_slice.py` | 1031 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/freeze_manifest.py` | 670 |
 | `tools/meterproof/p1_spike.py` | 552 |
@@ -119,7 +119,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-19 file(s) have no resolved local imports in either direction.
+20 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

@@ -10,6 +10,39 @@ depends_on = None
 
 def upgrade() -> None:
     op.execute("""
+LOCK TABLE meterproof.source_receipts, meterproof.provider_attempts IN ACCESS EXCLUSIVE MODE;
+
+DO $$
+BEGIN
+    IF EXISTS (
+        WITH links AS (
+            SELECT tenant_id, provider_attempt_id, provider_id, provider_account_ref,
+                   provider_generation_id
+            FROM meterproof.source_receipts
+            WHERE provider_attempt_id IS NOT NULL AND provider_generation_id IS NOT NULL
+            UNION ALL
+            SELECT tenant_id, provider_attempt_id, provider_id, provider_account_ref,
+                   provider_generation_id
+            FROM meterproof.provider_attempts
+            WHERE provider_attempt_id IS NOT NULL AND provider_generation_id IS NOT NULL
+        )
+        SELECT 1
+        FROM links
+        GROUP BY provider_id, provider_account_ref, provider_generation_id
+        HAVING count(DISTINCT (tenant_id, provider_attempt_id)) > 1
+    ) OR EXISTS (
+        SELECT 1
+        FROM meterproof.source_receipts
+        WHERE source_kind = 'PROVIDER' AND provider_generation_id IS NOT NULL
+        GROUP BY provider_id, provider_account_ref, provider_generation_id
+        HAVING count(*) > 1
+    ) THEN
+        RAISE EXCEPTION '%',
+          '0004 requires one attempt and one PROVIDER receipt per provider generation: resolve conflicting links first';
+    END IF;
+END;
+$$;
+
 CREATE UNIQUE INDEX uq_source_receipt_provider_generation
 ON meterproof.source_receipts (provider_id, provider_account_ref, provider_generation_id)
 WHERE source_kind = 'PROVIDER';

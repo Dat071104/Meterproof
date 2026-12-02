@@ -142,6 +142,89 @@ def test_core_migration_upgrade_downgrade_upgrade() -> None:
     assert set(database_snapshot()) == EXPECTED_TABLES
 
 
+def test_populated_0003_conflicts_stop_0004_without_changing_evidence() -> None:
+    with psycopg.connect(PSYCOPG_DATABASE_URL) as connection:
+        version_table = connection.execute(
+            "SELECT to_regclass('public.alembic_version') IS NOT NULL"
+        ).fetchone()
+        if version_table is None:
+            raise AssertionError("could not inspect Alembic version table")
+        if version_table[0]:
+            version_row = connection.execute(
+                "SELECT version_num FROM public.alembic_version"
+            ).fetchone()
+            if version_row is None:
+                raise AssertionError("Alembic version table has no revision")
+            current = version_row[0]
+        else:
+            current = None
+    if current is None:
+        require_success(run_alembic(DB_DIR, "upgrade", "0001"))
+    elif current != "0001":
+        require_success(run_alembic(DB_DIR, "downgrade", "0001"))
+    require_success(run_alembic(DB_DIR, "upgrade", "0003"))
+    tenant, logical_x, logical_y = "fix3-precheck", "logical-x", "logical-y"
+    attempt_x, attempt_y, generation = "attempt-x", "attempt-y", "generation-g"
+    event_id, receipt_id = "event-x", "receipt-x"
+    try:
+        with psycopg.connect(PSYCOPG_DATABASE_URL) as connection:
+            connection.execute(
+                "INSERT INTO meterproof.request_intents (tenant_id, logical_request_id, origin) "
+                "VALUES (%s, %s, 'SANDBOX'), (%s, %s, 'SANDBOX')",
+                (tenant, logical_x, tenant, logical_y),
+            )
+            connection.execute(
+                "INSERT INTO meterproof.provider_attempts "
+                "(tenant_id, provider_attempt_id, logical_request_id) VALUES (%s, %s, %s)",
+                (tenant, attempt_x, logical_x),
+            )
+            connection.execute(
+                "INSERT INTO meterproof.outbox_events "
+                "(tenant_id, source_kind, source_event_id, aggregate_id, event_type, payload, payload_sha256) "
+                "VALUES (%s, 'APP', %s, %s, 'SOURCE_RECEIPT', '{}'::jsonb, %s)",
+                (tenant, event_id, event_id, "a" * 64),
+            )
+            connection.execute(
+                "INSERT INTO meterproof.source_receipts "
+                "(tenant_id, source_receipt_id, schema_version, source_event_id, payload_sha256, origin, "
+                "source_kind, logical_request_id, provider_attempt_id, provider_generation_id, occurred_at, "
+                "first_observed_at, outcome, redaction_status, provider_id, provider_account_ref) "
+                "VALUES (%s, %s, '1', %s, %s, 'SANDBOX', 'APP', %s, %s, %s, now(), now(), "
+                "'APP_OBSERVED_SUCCESS', 'SANITIZED', 'provider-test', 'account-test')",
+                (tenant, receipt_id, event_id, "b" * 64, logical_x, attempt_x, generation),
+            )
+            connection.execute(
+                "INSERT INTO meterproof.provider_attempts "
+                "(tenant_id, provider_attempt_id, logical_request_id, provider_id, provider_account_ref, "
+                "provider_generation_id) VALUES (%s, %s, %s, 'provider-test', 'account-test', %s)",
+                (tenant, attempt_y, logical_y, generation),
+            )
+
+        result = run_alembic(DB_DIR, "upgrade", "0004")
+        output = result.stdout + "\n" + result.stderr
+        assert result.returncode != 0, "0004 accepted conflicting generation links"
+        assert (
+            "0004 requires one attempt and one PROVIDER receipt per provider generation: "
+            "resolve conflicting links first"
+        ) in output
+        with psycopg.connect(PSYCOPG_DATABASE_URL) as connection:
+            assert connection.execute(
+                "SELECT provider_attempt_id FROM meterproof.source_receipts "
+                "WHERE tenant_id=%s AND source_receipt_id=%s",
+                (tenant, receipt_id),
+            ).fetchone() == (attempt_x,)
+            assert connection.execute(
+                "SELECT provider_attempt_id FROM meterproof.provider_attempts "
+                "WHERE tenant_id=%s ORDER BY provider_attempt_id",
+                (tenant,),
+            ).fetchall() == [(attempt_x,), (attempt_y,)]
+            assert connection.execute(
+                "SELECT version_num FROM public.alembic_version"
+            ).fetchone() == ("0003",)
+    finally:
+        require_success(run_alembic(DB_DIR, "downgrade", "0001"))
+
+
 def test_pg_dump_restore_and_nullable_schema_evolution() -> None:
     require_success(run_alembic(DB_DIR, "upgrade", "head"))
     before = database_snapshot()

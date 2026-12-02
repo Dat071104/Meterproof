@@ -9,9 +9,43 @@ import pytest
 
 from core.evidence.adapters.common import AdapterError, ExceptionCode
 from core.evidence.adapters.invoice_csv import CSV_COLUMNS, import_invoice_csv
-from core.evidence.adapters.openrouter_generation import import_openrouter_generation_snapshot
+from core.evidence.adapters.openrouter_generation import (
+    _reconcile_unknown_attempts,
+    import_openrouter_generation_snapshot,
+)
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "p1_sandbox"
+
+
+@pytest.mark.parametrize("invalid", [["attempt"], {"attempt": "id"}, "", None])
+@pytest.mark.parametrize("side", ["app", "register"])
+def test_f3_rejects_invalid_attempt_id_types_before_set_creation(
+    invalid: object, side: str
+) -> None:
+    app: dict[str, Any] = {
+        "observations": [
+            {
+                "source_receipt": {
+                    "provider_attempt_id": "attempt-1",
+                    "provider_generation_id": None,
+                    "outcome": "APP_OBSERVED_UNKNOWN",
+                }
+            }
+        ]
+    }
+    register: dict[str, Any] = {
+        "unresolved_items": [
+            {"provider_attempt_id": "attempt-1", "source_outcome": "UNKNOWN_PROVIDER_OUTCOME"}
+        ]
+    }
+    if side == "app":
+        app["observations"][0]["source_receipt"]["provider_attempt_id"] = invalid
+    else:
+        register["unresolved_items"][0]["provider_attempt_id"] = invalid
+
+    with pytest.raises(AdapterError) as exc:
+        _reconcile_unknown_attempts(app, register)
+    assert exc.value.code == ExceptionCode.INVALID_SNAPSHOT
 
 
 @pytest.mark.parametrize(

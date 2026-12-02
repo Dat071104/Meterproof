@@ -48,7 +48,6 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "p1_sandbox"
 INVOICE_DIR = ROOT / "tests" / "fixtures" / "p2_invoice"
 F3_FIXTURE_PATH = ROOT / "tests" / "fixtures" / "contracts" / "F3_invoice_late_duplicate_wrong.json"
-SQL_CODE_SHA = "a9fe257f2b1a333f65a9f29f8912a41b86118c0f"
 SANDBOX_TENANT = "meterproof-spike-sandbox"
 SYNTHETIC_TENANT = "demo-tenant"
 SANDBOX_BINDING = {
@@ -89,6 +88,37 @@ def _free_loopback_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         return int(sock.getsockname()[1])
+
+
+def _current_sql_git_sha() -> str:
+    status = subprocess.run(
+        [
+            "git",
+            "status",
+            "--porcelain",
+            "--untracked-files=no",
+            "--",
+            "pipelines/dbt",
+            "tools/meterproof",
+        ],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    if status.stdout.strip():
+        raise AssertionError(
+            "vertical-slice E2E requires committed pipelines/dbt and tools/meterproof code; "
+            f"working-tree changes found:\n{status.stdout.strip()}"
+        )
+    result = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    return result.stdout.strip()
 
 
 def _outside_repository(path: Path) -> bool:
@@ -460,6 +490,7 @@ def _freeze_scope(
     candidate_receipt_ids: dict[str, list[str]],
     candidate_source_exclusions: dict[str, list[str]],
     oracle_fixture_sha256: str,
+    sql_git_sha: str,
     mp004_wrong_bill_per_attempt: bool,
 ) -> tuple[dict[str, Any], dict[str, Any], Path, Path]:
     frozen = freeze_manifest(
@@ -472,7 +503,7 @@ def _freeze_scope(
         price_policy_version="demo-v1",
         candidate_receipt_ids=candidate_receipt_ids,
         candidate_source_exclusions=candidate_source_exclusions,
-        sql_git_sha=SQL_CODE_SHA,
+        sql_git_sha=sql_git_sha,
         oracle_fixture_sha256=oracle_fixture_sha256,
         sql_model_vars={"mp004_wrong_bill_per_attempt": True}
         if mp004_wrong_bill_per_attempt
@@ -760,6 +791,7 @@ def _run_scope(
     candidate_source_exclusions: dict[str, list[str]],
     oracle_fixture_sha256: str,
     fixture_data: dict[str, Any],
+    sql_git_sha: str,
     mutated: bool,
 ) -> dict[str, Any]:
     _seed_demo_policy(connection, tenant_id)
@@ -774,6 +806,7 @@ def _run_scope(
         candidate_receipt_ids=candidate_receipt_ids,
         candidate_source_exclusions=candidate_source_exclusions,
         oracle_fixture_sha256=oracle_fixture_sha256,
+        sql_git_sha=sql_git_sha,
         mp004_wrong_bill_per_attempt=mutated,
     )
     # Re-check the canonical sidecar immediately before each dbt build.
@@ -869,7 +902,7 @@ def _run_scope(
     }
 
 
-def _run_vertical_slice(*, run_dir: Path, mutated: bool) -> dict[str, Any]:
+def _run_vertical_slice(*, run_dir: Path, sql_git_sha: str, mutated: bool) -> dict[str, Any]:
     database_url = os.environ.get("METERPROOF_DATABASE_URL")
     if not database_url:
         raise AssertionError("METERPROOF_DATABASE_URL must point to the local db profile")
@@ -894,6 +927,7 @@ def _run_vertical_slice(*, run_dir: Path, mutated: bool) -> dict[str, Any]:
             candidate_source_exclusions=fixture_data["sandbox_source_exclusions"],
             oracle_fixture_sha256=oracle_fixture_sha256,
             fixture_data=fixture_data,
+            sql_git_sha=sql_git_sha,
             mutated=mutated,
         )
         results = {"SANDBOX": sandbox_result}
@@ -913,12 +947,14 @@ def _run_vertical_slice(*, run_dir: Path, mutated: bool) -> dict[str, Any]:
                 candidate_source_exclusions=fixture_data["synthetic_source_exclusions"],
                 oracle_fixture_sha256=oracle_fixture_sha256,
                 fixture_data=fixture_data,
+                sql_git_sha=sql_git_sha,
                 mutated=False,
             )
         return results
 
 
 def test_ingest_manifest_dbt_oracle_decision_repeats_and_catches_mp004() -> None:
+    sql_git_sha = _current_sql_git_sha()
     database_url = os.environ.get("METERPROOF_DATABASE_URL")
     if not database_url:
         pytest.skip("METERPROOF_DATABASE_URL must point at the local db profile")
@@ -932,7 +968,9 @@ def test_ingest_manifest_dbt_oracle_decision_repeats_and_catches_mp004() -> None
     for index in (1, 2):
         run_dir = log_root / "p2.4-vertical-slice" / f"baseline-{index}"
         run_dir.mkdir(parents=True, exist_ok=True)
-        baseline_runs.append(_run_vertical_slice(run_dir=run_dir, mutated=False))
+        baseline_runs.append(
+            _run_vertical_slice(run_dir=run_dir, sql_git_sha=sql_git_sha, mutated=False)
+        )
     for origin in ("SANDBOX", "SYNTHETIC"):
         first = baseline_runs[0][origin]
         second = baseline_runs[1][origin]
@@ -941,7 +979,9 @@ def test_ingest_manifest_dbt_oracle_decision_repeats_and_catches_mp004() -> None
 
     mutation_dir = log_root / "p2.4-vertical-slice" / "mp004-mutation"
     mutation_dir.mkdir(parents=True, exist_ok=True)
-    mutation = _run_vertical_slice(run_dir=mutation_dir, mutated=True)["SANDBOX"]
+    mutation = _run_vertical_slice(run_dir=mutation_dir, sql_git_sha=sql_git_sha, mutated=True)[
+        "SANDBOX"
+    ]
     if mutation["comparison_status"] != "DIFFERENT" or mutation["affected_business_keys"] != [
         "F1-S.billable_units",
         "F1-S.customer_charge_usd",

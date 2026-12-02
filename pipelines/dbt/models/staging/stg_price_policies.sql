@@ -18,7 +18,8 @@ validation as (
 select
     1 / case when validation.selected_count = 1 then 1 else 0 end as policy_selection_guard,
     1 / case
-        when selected.unit_price_usd = manifest.frozen_unit_price_usd::numeric
+        when validation.selected_count = 1
+         and selected.unit_price_usd = manifest.frozen_unit_price_usd::numeric
          and selected.effective_from = manifest.frozen_effective_from::timestamptz then 1
         else 0
     end as frozen_price_policy_guard,
@@ -30,4 +31,4 @@ select
     selected.rounding_mode
 from manifest
 cross join validation
-cross join selected
+left join selected on true

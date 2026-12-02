@@ -148,6 +148,23 @@ def _require_snapshot(
 def _reconcile_unknown_attempts(
     app_observations: Mapping[str, Any], unknown_register: Mapping[str, Any]
 ) -> None:
+    # Check every ID before using values in a set: malformed JSON can contain
+    # unhashable objects, which must map to the adapter's snapshot error.
+    for observation in app_observations["observations"]:
+        receipt = observation["source_receipt"]
+        if (
+            receipt.get("provider_generation_id") is None
+            and receipt.get("outcome") != "REQUEST_INTENT"
+        ):
+            attempt = receipt.get("provider_attempt_id")
+            if not isinstance(attempt, str) or not attempt:
+                raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
+    for item in unknown_register["unresolved_items"]:
+        if item.get("source_outcome") == "UNKNOWN_PROVIDER_OUTCOME":
+            attempt = item.get("provider_attempt_id")
+            if not isinstance(attempt, str) or not attempt:
+                raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
+
     # Intent precedes dispatch and is not an unresolved provider outcome.
     expected = {
         observation["source_receipt"].get("provider_attempt_id")
@@ -160,11 +177,7 @@ def _reconcile_unknown_attempts(
         for item in unknown_register["unresolved_items"]
         if item.get("source_outcome") == "UNKNOWN_PROVIDER_OUTCOME"
     ]
-    if (
-        any(not isinstance(attempt, str) or not attempt for attempt in expected)
-        or len(set(registered)) != len(registered)
-        or set(registered) != expected
-    ):
+    if len(set(registered)) != len(registered) or set(registered) != expected:
         raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
 
 
