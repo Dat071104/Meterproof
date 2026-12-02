@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -122,12 +123,15 @@ def build_provider_evidence(
     if cost_text is not None:
         safe_metadata["total_cost"] = cost_text
     created_at = safe_metadata.get("created_at")
-    occurred_at = created_at if isinstance(created_at, str) else occurred_at_fallback
-    safe_metadata["created_at_source"] = (
-        "generation_metadata.created_at"
-        if isinstance(created_at, str)
-        else "app_response_observed_at"
-    )
+    if created_at is None:
+        raise ValueError("provider created_at is required")
+    if not isinstance(created_at, str):
+        raise TypeError("provider created_at is required")
+    timestamp = datetime.fromisoformat(created_at)
+    if timestamp.tzinfo is None:
+        raise ValueError("provider created_at must include a timezone")
+    occurred_at = timestamp.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    safe_metadata["created_at_source"] = "generation_metadata.created_at"
 
     receipt: dict[str, Any] = {
         "schema_version": "1",

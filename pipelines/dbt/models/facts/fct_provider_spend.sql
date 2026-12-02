@@ -26,8 +26,8 @@ billed_generations as (
         observation.provider_id,
         observation.provider_account_ref,
         observation.provider_generation_id,
-        max(receipt.known_provider_cost_usd) as known_provider_cost_usd,
-        bool_or(receipt.provider_attempt_id is null and receipt.logical_request_id is null) as is_unattributed
+        receipt.known_provider_cost_usd,
+        receipt.provider_attempt_id is null as is_unattributed
     from {{ ref('int_candidate_receipts') }} as receipt
     inner join {{ ref('stg_provider_observations') }} as observation
         on receipt.tenant_id = observation.tenant_id
@@ -35,6 +35,8 @@ billed_generations as (
        and receipt.source_receipt_id = observation.source_receipt_id
        and receipt.provider_generation_id = observation.provider_generation_id
     where receipt.is_in_source_cut
+      and receipt.is_latest_revision
+      and receipt.is_effective_for_period
       and receipt.source_kind = 'PROVIDER'
       and receipt.outcome = 'PROVIDER_CONFIRMED_BILLED'
     group by
@@ -43,7 +45,9 @@ billed_generations as (
         receipt.case_id,
         observation.provider_id,
         observation.provider_account_ref,
-        observation.provider_generation_id
+        observation.provider_generation_id,
+        receipt.known_provider_cost_usd,
+        receipt.provider_attempt_id
 ),
 billed_totals as (
     select
@@ -98,6 +102,7 @@ unresolved as (
             and provider.run_id = attempt.run_id
             and provider.case_id = attempt.case_id
             and provider.is_in_source_cut
+            and provider.is_latest_revision
             and provider.source_kind = 'PROVIDER'
             and (
                 (attempt.provider_attempt_id is not null
@@ -111,6 +116,15 @@ unresolved as (
             )
       )
     group by attempt.tenant_id, attempt.run_id, attempt.case_id
+), attribution_unknowns as (
+    select tenant_id, run_id, case_id,
+        array_agg(source_receipt_id || ': ' || attribution_unresolved order by source_receipt_id) as items,
+        bool_or(attribution_unresolved='MISSING_ADMITTED_APP_ANCHOR') as missing_anchor
+    from {{ ref('int_candidate_receipts') }}
+    where source_kind='PROVIDER' and is_in_source_cut and is_latest_revision
+      and attribution_unresolved is not null
+      and (is_effective_for_period or period_effective_at is null)
+    group by tenant_id, run_id, case_id
 )
 select
     scope.tenant_id,
@@ -118,6 +132,7 @@ select
     scope.case_id,
     provider_scope.is_in_scope as provider_spend_in_scope,
     case
+        when attribution_unknowns.missing_anchor then null::numeric
         when provider_scope.is_in_scope then coalesce(totals.known_provider_spend_usd, 0::numeric)
         else null::numeric
     end as known_provider_spend_usd,
@@ -129,7 +144,7 @@ select
         when provider_scope.is_in_scope then coalesce(totals.provider_generation_ids_counted, array[]::text[])
         else null::text[]
     end as provider_generation_ids_counted,
-    coalesce(unresolved.unresolved_items, array[]::text[]) as unresolved_items
+    coalesce(unresolved.unresolved_items, array[]::text[]) || coalesce(attribution_unknowns.items, array[]::text[]) as unresolved_items
 from {{ ref('int_candidate_scope') }} as scope
 inner join provider_scope
     on scope.tenant_id = provider_scope.tenant_id
@@ -143,3 +158,7 @@ left join unresolved
     on scope.tenant_id = unresolved.tenant_id
    and scope.run_id = unresolved.run_id
    and scope.case_id = unresolved.case_id
+left join attribution_unknowns
+    on scope.tenant_id=attribution_unknowns.tenant_id
+   and scope.run_id=attribution_unknowns.run_id
+   and scope.case_id=attribution_unknowns.case_id

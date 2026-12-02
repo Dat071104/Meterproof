@@ -10,6 +10,8 @@ from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from independent_oracle.temporal import select_history
+
 _CUSTOMER_SCALE = Decimal("0.01")
 _MONEY_SCALE = Decimal("0.000000000001")
 _SOURCE_CUT_RULE = "include source receipts with first_observed_at <= as_known_at"
@@ -130,6 +132,11 @@ def _replay_case(
     period_id = _required_text(period, "billing_period_id")
     eligible: list[dict[str, Any]] = []
     exclusions: set[str] = set()
+    effective: dict[str, str | None] = {}
+    temporal_unresolved: list[str] = []
+    cut = fixture.get("pinned_cut")
+    if cut is not None:
+        receipts, effective, temporal_unresolved = select_history(receipts, cut)
     for receipt in receipts:
         if not isinstance(receipt, dict):
             raise TypeError("each receipt must be an object")
@@ -143,7 +150,10 @@ def _replay_case(
             )
             continue
 
-        occurred_text = _required_text(receipt, "occurred_at")
+        occurred_text = effective.get(receipt["source_receipt_id"], receipt["occurred_at"])
+        if occurred_text is None:
+            # A linked generation with no admitted APP anchor is not priced as zero.
+            continue
         occurred_at = _parse_timestamp(occurred_text, "occurred_at")
         if occurred_at < start or occurred_at >= end:
             exclusions.add(
@@ -152,7 +162,11 @@ def _replay_case(
             )
             continue
         receipt_period = receipt.get("billing_period_id")
-        if receipt_period is not None and receipt_period != period_id:
+        if (
+            receipt["source_kind"] == "INVOICE"
+            and receipt_period is not None
+            and receipt_period != period_id
+        ):
             exclusions.add(
                 f"{source_event_id}: billing_period_id {receipt_period} does not match {period_id}"
             )
@@ -186,7 +200,12 @@ def _replay_case(
         for receipt in providers
         if receipt.get("provider_generation_id") is not None
     }
-    unresolved: set[str] = set()
+    included_ids = {r["source_receipt_id"] for r in included}
+    unresolved: set[str] = {
+        item
+        for item in temporal_unresolved
+        if item.split(": ", 1)[0] in included_ids or item.endswith("MISSING_ADMITTED_APP_ANCHOR")
+    }
     for receipt in included:
         if (
             receipt["source_kind"] != "APP"
@@ -207,11 +226,21 @@ def _replay_case(
             f"attempt {attempt_id}: UNKNOWN_PROVIDER_OUTCOME {reason}; cost is not inferred"
         )
 
-    provider_costs: dict[str, tuple[Decimal, bool]] = {}
+    provider_costs: dict[tuple[str, str, str], tuple[Decimal, bool]] = {}
     for receipt in providers:
         if receipt["outcome"] != "PROVIDER_CONFIRMED_BILLED":
             continue
         generation_id = _required_text(receipt, "provider_generation_id")
+        binding = (
+            cut["metadata_by_receipt_id"][receipt["source_receipt_id"]]
+            if cut is not None
+            else receipt.get("provider_binding", {})
+        )
+        generation_key = (
+            binding.get("provider_id", "legacy"),
+            binding.get("provider_account_ref", "legacy"),
+            generation_id,
+        )
         cost = _parse_money(receipt.get("known_provider_cost_usd"), "known_provider_cost_usd")
         provider_attempt_id = receipt.get("provider_attempt_id")
         logical_id = receipt.get("logical_request_id")
@@ -220,10 +249,10 @@ def _replay_case(
                 "provider attempt and logical request must both be linked or both null"
             )
         unattributed = provider_attempt_id is None
-        previous = provider_costs.get(generation_id)
+        previous = provider_costs.get(generation_key)
         if previous is not None and previous != (cost, unattributed):
             raise ValueError(f"conflicting billed evidence for provider generation {generation_id}")
-        provider_costs[generation_id] = (cost, unattributed)
+        provider_costs[generation_key] = (cost, unattributed)
 
     invoice_receipts = [
         receipt
@@ -248,6 +277,7 @@ def _replay_case(
         "known_provider_spend_usd": (
             _format_money(sum((item[0] for item in provider_costs.values()), Decimal(0)), 12)
             if provider_in_scope
+            and not any(item.endswith("MISSING_ADMITTED_APP_ANCHOR") for item in unresolved)
             else None
         ),
         "invoice_amount_usd": _format_money(invoice_total, 12)
@@ -263,7 +293,7 @@ def _replay_case(
     }
 
     if provider_in_scope:
-        facts["provider_generation_ids_counted"] = sorted(provider_costs)
+        facts["provider_generation_ids_counted"] = sorted(key[2] for key in provider_costs)
         facts["unattributed_known_spend_usd"] = _format_money(
             sum(
                 (cost for cost, is_unattributed in provider_costs.values() if is_unattributed),

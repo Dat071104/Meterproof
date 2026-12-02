@@ -110,7 +110,7 @@ def test_f1_direct_sql_receipt_link_guard(api_harness: Any) -> None:
             )
 
 
-def test_f2_unlinked_provider_reobservation_rejected_without_job(api_harness: Any) -> None:
+def test_p3_unlinked_to_linked_revision_is_admitted_with_a_job(api_harness: Any) -> None:
     h = api_harness
     generation = uuid4().hex
     first = h.receipt(source_kind="PROVIDER", provider_generation_id=generation)
@@ -126,13 +126,15 @@ def test_f2_unlinked_provider_reobservation_rejected_without_job(api_harness: An
         provider_generation_id=generation,
     )
     response = h.post("provider", second)
-    assert response.status_code == 409
-    assert response.json()["detail"]["code"] == "PROVIDER_GENERATION_ALREADY_OBSERVED"
-    assert h.count_event_rows(second["source_event_id"]) == (0, 0)
+    assert response.status_code == 201
+    assert h.count_event_rows(second["source_event_id"]) == (1, 1)
+    assert process_event_once(
+        tenant_id=h.tenant_id, source_kind="PROVIDER", source_event_id=second["source_event_id"]
+    )
     assert h.post("provider", first).status_code == 200
 
 
-def test_f2_unique_observation_failure_is_dead_on_first_attempt(
+def test_p3_invalid_observation_link_keeps_worker_retryable(
     api_harness: Any,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -157,7 +159,7 @@ def test_f2_unique_observation_failure_is_dead_on_first_attempt(
             ),
         )
 
-    # Exercise a real PostgreSQL index violation in an otherwise valid leased job.
+    # A wrong generation now fails its receipt FK; it is not the removed P2 unique index.
     monkeypatch.setattr(
         "services.durable_worker.worker.normalize_outbox_event", conflicting_observation
     )
@@ -170,7 +172,7 @@ def test_f2_unique_observation_failure_is_dead_on_first_attempt(
             "WHERE tenant_id=%s AND source_event_id=%s",
             (h.tenant_id, second["source_event_id"]),
         ).fetchone()
-    assert row == ("DEAD", 1, "PROVIDER_GENERATION_ALREADY_OBSERVED")
+    assert row == ("PENDING", 1, "ForeignKeyViolation")
 
 
 def test_f3_attempt_insert_checks_prior_receipt_with_null_attempt_generation() -> None:

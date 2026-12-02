@@ -7,6 +7,7 @@ import logging
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -240,7 +241,6 @@ def _provider_receipt(record: Any, app_link: Mapping[str, str] | None) -> dict[s
         or not generation_id
         or not isinstance(metadata, Mapping)
         or not isinstance(p1_receipt, Mapping)
-        or app_link is None
     ):
         raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
 
@@ -262,9 +262,15 @@ def _provider_receipt(record: Any, app_link: Mapping[str, str] | None) -> dict[s
         (logical_request_id is None) != (provider_attempt_id is None)
         or p1_receipt.get("logical_request_id") != logical_request_id
         or p1_receipt.get("provider_attempt_id") != provider_attempt_id
-        or app_link.get("logical_request_id") != logical_request_id
-        or app_link.get("provider_attempt_id") != provider_attempt_id
-        or p1_receipt.get("tenant_id") != app_link.get("tenant_id")
+        or (app_link is None and logical_request_id is not None)
+        or (
+            app_link is not None
+            and (
+                app_link.get("logical_request_id") != logical_request_id
+                or app_link.get("provider_attempt_id") != provider_attempt_id
+                or p1_receipt.get("tenant_id") != app_link.get("tenant_id")
+            )
+        )
     ):
         raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
 
@@ -284,7 +290,8 @@ def _provider_receipt(record: Any, app_link: Mapping[str, str] | None) -> dict[s
     ):
         raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
 
-    occurred_at = validate_timestamp(app_link.get("occurred_at"))
+    created_at = validate_timestamp(metadata.get("created_at"))
+    occurred_at = datetime.fromisoformat(created_at).astimezone(UTC)
     first_observed_at = validate_timestamp(p1_receipt.get("first_observed_at"))
     tenant_id = p1_receipt.get("tenant_id")
     billing_period_id = p1_receipt.get("billing_period_id")
@@ -305,7 +312,7 @@ def _provider_receipt(record: Any, app_link: Mapping[str, str] | None) -> dict[s
         "logical_request_id": logical_request_id,
         "provider_attempt_id": provider_attempt_id,
         "provider_generation_id": generation_id,
-        "occurred_at": occurred_at,
+        "occurred_at": occurred_at.isoformat().replace("+00:00", "Z"),
         "first_observed_at": first_observed_at,
         "outcome": outcome,
         "known_provider_cost_usd": cost_text,

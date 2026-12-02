@@ -22,10 +22,6 @@ class ReceiptConflict(Exception):
     """An event identity already exists with different content or binding."""
 
 
-class ProviderGenerationObserved(Exception):
-    """P2 admits a single canonical provider receipt per generation."""
-
-
 class MissingProviderAttempt(Exception):
     """A linked provider receipt refers to no app-owned attempt in this tenant."""
 
@@ -213,17 +209,6 @@ def ingest_receipt(receipt: dict[str, Any], client: APIClient) -> IngestResult:
                 provider_account_ref=provider_account_ref,
                 provider_generation_id=provider_generation_id,
             )
-            if (
-                source_kind == "PROVIDER"
-                and connection.execute(
-                    "SELECT 1 FROM meterproof.source_receipts WHERE source_kind='PROVIDER' "
-                    "AND provider_id=%s AND provider_account_ref=%s AND provider_generation_id=%s",
-                    (provider_id, provider_account_ref, provider_generation_id),
-                ).fetchone()
-                is not None
-            ):
-                raise ProviderGenerationObserved
-
             if source_kind == "APP" and logical_request_id is not None:
                 _ensure_request_intent(
                     connection,
@@ -289,8 +274,6 @@ def ingest_receipt(receipt: dict[str, Any], client: APIClient) -> IngestResult:
                 ),
             )
     except psycopg.errors.UniqueViolation as exc:
-        if exc.diag.constraint_name == "uq_source_receipt_provider_generation":
-            raise ProviderGenerationObserved from None
         if exc.diag.constraint_name == "ck_receipt_generation_attempt_link":
             from services.ingestion_api.generation_guard import GenerationAttemptConflict
 

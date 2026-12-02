@@ -26,7 +26,6 @@ from services.ingestion_api.generation_guard import GenerationAttemptConflict
 from services.ingestion_api.storage import (
     IngestResult,
     MissingProviderAttempt,
-    ProviderGenerationObserved,
     ReceiptConflict,
     StorageInvariantError,
     get_receipt,
@@ -120,13 +119,10 @@ def create_app() -> FastAPI:
 
         try:
             result: IngestResult = ingest_receipt(receipt, client)
-        except (GenerationAttemptConflict, ProviderGenerationObserved) as exc:
-            code = (
-                "PROVIDER_GENERATION_ATTEMPT_CONFLICT"
-                if isinstance(exc, GenerationAttemptConflict)
-                else "PROVIDER_GENERATION_ALREADY_OBSERVED"
-            )
-            raise HTTPException(status_code=409, detail={"code": code}) from None
+        except GenerationAttemptConflict:
+            raise HTTPException(
+                status_code=409, detail={"code": "PROVIDER_GENERATION_ATTEMPT_CONFLICT"}
+            ) from None
         except ReceiptConflict:
             logger.info(
                 "receipt_conflict tenant_id=%s source_kind=%s source_event_id_sha256=%s source_event_id_length=%s",

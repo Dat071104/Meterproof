@@ -115,7 +115,7 @@ def test_known_missing_generation_segment_is_incomplete(tmp_path: Path) -> None:
     assert l5_exclusion["provider_generation_id"] == "gen-0000000000-meterproof-l5-20261121"
 
 
-def test_occurred_at_uses_app_timestamp_not_provider_created_at(tmp_path: Path) -> None:
+def test_occurred_at_uses_provider_time_independently_of_app_anchor(tmp_path: Path) -> None:
     app_observations = json.loads(
         (FIXTURES / "p1.1_app_observations.json").read_text(encoding="utf-8")
     )
@@ -137,8 +137,12 @@ def test_occurred_at_uses_app_timestamp_not_provider_created_at(tmp_path: Path) 
         item for item in result.receipts if item["provider_generation_id"] == generation_id
     )
 
-    assert receipt["occurred_at"] == app_receipt["occurred_at"]
-    assert receipt["occurred_at"] != provider_created_at
+    from datetime import datetime
+
+    assert datetime.fromisoformat(receipt["occurred_at"]) == datetime.fromisoformat(
+        provider_created_at
+    )
+    assert receipt["occurred_at"] != app_receipt["occurred_at"]
 
 
 def test_json_float_is_parsed_as_decimal_and_preserves_precision(

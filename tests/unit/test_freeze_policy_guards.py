@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 import yaml  # type: ignore[import-untyped]
@@ -64,6 +64,13 @@ def _freeze(*, policy: str = CANONICAL, account: str = "account-a") -> Any:
         return result
 
     connection.execute.side_effect = execute
+    with patch.object(
+        freezer, "capture_cut", return_value={"receipt_ids": ["receipt-0", "receipt-1"]}
+    ):
+        return _invoke_freezer(connection, policy)
+
+
+def _invoke_freezer(connection: Any, policy: str) -> Any:
     return freezer.freeze_manifest(
         connection,
         tenant_id="tenant",

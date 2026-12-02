@@ -100,7 +100,9 @@ def test_present_non_json_numeric_total_cost_is_rejected(
 
 
 def test_n_p1_c_w3_d6_never_uses_aggregate_usage_for_attempt_cost() -> None:
-    record = build_record({"total_cost": Decimal(0), "usage": Decimal("9.99")})
+    record = build_record(
+        {"total_cost": Decimal(0), "usage": Decimal("9.99"), "created_at": "2026-11-21T06:30:59Z"}
+    )
 
     receipt = record["source_receipt"]
     assert isinstance(receipt, dict)

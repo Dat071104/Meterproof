@@ -475,7 +475,7 @@ def test_provider_observation_cannot_map_one_generation_to_two_attempts() -> Non
             "VALUES (%s, %s, 'provider-test', 'account-test', %s)",
             (tenant_id, receipt_a, generation_id),
         )
-        with pytest.raises(psycopg.errors.UniqueViolation), connection.transaction():
+        with pytest.raises(psycopg.errors.ForeignKeyViolation), connection.transaction():
             connection.execute(
                 "INSERT INTO meterproof.provider_observations "
                 "(tenant_id, source_receipt_id, provider_id, provider_account_ref, provider_generation_id) "
@@ -604,7 +604,7 @@ def test_provider_generation_rejects_cross_tenant_attempt_mapping(
                 connection, tenant_a, logical_a, shared_attempt_id, generation_id
             )
         insert_provider_attempt(connection, tenant_b, logical_b, shared_attempt_id, None)
-        if source_linked and attempt_first:
+        if attempt_first:
             with pytest.raises(psycopg.errors.UniqueViolation) as excinfo, connection.transaction():
                 insert_provider_receipt(
                     connection, tenant_b, logical_b, shared_attempt_id, generation_id

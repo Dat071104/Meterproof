@@ -39,9 +39,12 @@ EXPECTED_TABLES = {
     "batch_candidates",
     "verification_decisions",
     "report_versions",
+    "source_admissions",
+    "provider_generation_owners",
+    "provider_observation_revisions",
 }
-CORE_REVISION = "0004"
-EVOLUTION_REVISION = "0005"
+CORE_REVISION = "0005"
+EVOLUTION_REVISION = "0006"
 
 pytestmark = [
     pytest.mark.integration,

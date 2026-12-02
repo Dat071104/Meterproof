@@ -224,13 +224,7 @@ def _ack_event(event: LeasedEvent) -> None:
 
 def _record_failure(event: LeasedEvent, error: Exception) -> None:
     error_class = type(error).__name__
-    canonical_conflict = (
-        isinstance(error, psycopg.errors.UniqueViolation)
-        and error.diag.constraint_name == "uq_provider_observation_generation"
-    )
-    if canonical_conflict:
-        error_class = "PROVIDER_GENERATION_ALREADY_OBSERVED"
-    dead = canonical_conflict or event.attempt_count >= MAX_ATTEMPTS
+    dead = event.attempt_count >= MAX_ATTEMPTS
     available_at = datetime.now(UTC) + timedelta(
         seconds=0 if dead else retry_delay_seconds(event.attempt_count)
     )

@@ -120,9 +120,6 @@ sources:
           - unique_combination_of_columns:
               arguments:
                 combination_of_columns: [tenant_id, source_receipt_id]
-          - unique_combination_of_columns:
-              arguments:
-                combination_of_columns: [provider_id, provider_account_ref, provider_generation_id]
           - relationships_same_tenant:
               arguments:
                 to: source('meterproof', 'source_receipts')
@@ -130,6 +127,12 @@ sources:
                 to_column_name: source_receipt_id
                 additional_column_name: provider_generation_id
                 to_additional_column_name: provider_generation_id
+
+      - name: provider_observation_revisions
+        data_tests:
+          - unique_combination_of_columns:
+              arguments:
+                combination_of_columns: [provider_id, provider_account_ref, provider_generation_id, revision_number]
 
       - name: price_policies
         columns:

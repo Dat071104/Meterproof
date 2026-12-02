@@ -119,6 +119,8 @@ validated as (
 )
 select
     manifest_selection_guard,
+    {{ source_manifest_json_literal() }} -> 'billing_period' ->> 'start' as period_start,
+    {{ source_manifest_json_literal() }} -> 'billing_period' ->> 'end' as period_end,
     correction_policy_guard,
     frozen_unit_price_usd,
     frozen_effective_from,

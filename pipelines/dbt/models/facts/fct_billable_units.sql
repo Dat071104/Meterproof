@@ -10,6 +10,7 @@ select
             where receipt.source_kind = 'APP'
               and receipt.outcome = 'APP_OBSERVED_SUCCESS'
               and receipt.is_in_source_cut
+              and receipt.is_effective_for_period
               and intent.logical_request_id is not null
         )::bigint
         {% else %}
@@ -17,6 +18,7 @@ select
             where receipt.source_kind = 'APP'
               and receipt.outcome = 'APP_OBSERVED_SUCCESS'
               and receipt.is_in_source_cut
+              and receipt.is_effective_for_period
               and intent.logical_request_id is not null
         )::bigint
         {% endif %} as billable_units

@@ -163,3 +163,5 @@ RESUME_POINT: advisor resolves R2/R4 for the three protected-path lint findings;
 then reverify live git/resources, complete R1 mutation table and R2 full ordered
 fresh-DB acceptance (enabled diagnostic run used round1/3; do not restart stale
 Recovery start assertion), checkpoint P3.1, continue P3.2–P3.4 and Phase5.
+
+Recovery01/A: scope conflict resolved by5ffccc2. P3.1 acceptance evidence integration80,offline133,supplemental11; seven mutated/restored controls. Next checkpoint and P3.2; G3 unsigned, G1 condition OPEN.

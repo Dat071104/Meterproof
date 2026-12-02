@@ -14,6 +14,38 @@ from uuid import uuid4
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def isolated_migration_database(request, monkeypatch):
+    """Destructive migration probes own a database, never the integration population."""
+    if (
+        request.module.__name__.split(".")[-1]
+        not in {"test_migration_smoke", "test_fix2_migration"}
+        or os.getenv("METERPROOF_DB_SMOKE") != "1"
+    ):
+        yield
+        return
+    import psycopg
+    import test_migration_smoke as smoke
+    from psycopg import sql
+
+    name = "migration_" + uuid4().hex
+    base = DATABASE_URL.rsplit("/", 1)[0]
+    url = base + "/" + name
+    with psycopg.connect(base + "/postgres", autocommit=True) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    for module in {smoke, request.module}:
+        for key, value in (("DATABASE_URL", url), ("PSYCOPG_DATABASE_URL", url), ("DB_NAME", name)):
+            if hasattr(module, key):
+                monkeypatch.setattr(module, key, value)
+    try:
+        smoke.require_success(smoke.run_alembic(smoke.DB_DIR, "upgrade", "head"))
+        yield
+    finally:
+        with psycopg.connect(base + "/postgres", autocommit=True) as admin:
+            admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
+
+
 PROVIDER_BINDING = {
     "provider_id": "openrouter",
     "provider_account_ref": "openrouter-sandbox-01",

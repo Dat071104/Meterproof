@@ -51,3 +51,14 @@ Official pages were fetched with GET on 2026-11-21:
 - Bearer authentication: <https://openrouter.ai/docs/api_reference/authentication.md>
 
 These pages describe the API; they do not establish account-specific coverage, billing behavior, or a non-zero charge.
+
+## P3 temporal attribution (WAVE-05)
+
+For PROVIDER receipts, `occurred_at` is provider-stated `created_at`, normalized
+to UTC; missing provider time is rejected. The APP row above describes APP time
+only. Linked provider evidence uses the earliest admitted APP anchor ordered by
+(occurred_at, first_observed_at, source_receipt_id) for period attribution.
+Unlinked evidence is provisional UNDETERMINED in its provider event period.
+Pinned repeatable-read descriptors carry receipt/revision membership and anchor
+IDs under earliest-admitted-app-receipt-v1. Timestamp-only live queries are
+best-effort diagnostics. `published_at` belongs only to report versions.
