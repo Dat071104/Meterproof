@@ -154,13 +154,6 @@ def oracle_for(snapshot, scope="P3-F1", as_known_at="2026-12-01T00:00:00Z"):
     return replay_fixture(
         {
             "fixture_id": scope,
-            "scope": {
-                "invoice_included": any(
-                    r["source_kind"] == "INVOICE"
-                    for rid, r in snapshot["oracle_export"]["receipts_by_id"].items()
-                    if rid in ids
-                )
-            },
             "origin": manifest["origin"],
             "billing_period": manifest["billing_period"],
             "price_policy": manifest["price_policy"],

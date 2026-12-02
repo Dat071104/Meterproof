@@ -5,6 +5,7 @@ import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -150,3 +151,78 @@ def test_money_inputs_follow_frozen_decimal_representation(amount: str) -> None:
 
     with pytest.raises(ValueError, match="v1 decimal representation"):
         replay_fixture(fixture)
+
+
+def test_oracle_all_out_of_period_and_late_only_invoice_scope() -> None:
+    base: dict[str, Any] = {
+        "origin": "SYNTHETIC",
+        "fixture_id": "S1-ORACLE",
+        "billing_period": {
+            "billing_period_id": "2026-11-01_UTC",
+            "start": "2026-11-01T00:00:00Z",
+            "end": "2026-12-01T00:00:00Z",
+            "time_zone": "UTC",
+        },
+        "price_policy": {
+            "price_policy_version": "demo-v1",
+            "unit_price_usd": "0.05",
+            "currency": "USD",
+            "rounding_mode": "ROUND_HALF_EVEN",
+        },
+        "source_cut": {
+            "as_known_at": "2026-12-01T00:00:00Z",
+            "rule": "include source receipts with first_observed_at <= as_known_at",
+        },
+        "receipts": [
+            {
+                "schema_version": "1",
+                "source_receipt_id": "r-app",
+                "source_event_id": "e-app",
+                "origin": "SYNTHETIC",
+                "source_kind": "APP",
+                "tenant_id": "t1",
+                "logical_request_id": "l1",
+                "provider_attempt_id": "a1",
+                "provider_generation_id": None,
+                "occurred_at": "2026-11-15T10:00:00Z",
+                "first_observed_at": "2026-11-15T10:00:01Z",
+                "outcome": "APP_OBSERVED_SUCCESS",
+                "known_provider_cost_usd": None,
+                "provider_amount_evidence_id": None,
+                "billing_period_id": "2026-11-01_UTC",
+                "source_reference": None,
+                "redaction_status": "SANITIZED",
+            },
+            {
+                "schema_version": "1",
+                "source_receipt_id": "r-inv",
+                "source_event_id": "e-inv",
+                "origin": "SYNTHETIC",
+                "source_kind": "INVOICE",
+                "tenant_id": "t1",
+                "logical_request_id": None,
+                "provider_attempt_id": None,
+                "provider_generation_id": None,
+                "occurred_at": "2026-12-01T00:00:00Z",
+                "first_observed_at": "2026-11-20T00:00:01Z",
+                "outcome": "INVOICE_OBSERVED",
+                "known_provider_cost_usd": None,
+                "provider_amount_evidence_id": None,
+                "billing_period_id": "2026-11-01_UTC",
+                "source_reference": "inv-1",
+                "redaction_status": "SANITIZED",
+                "invoice_amount_usd": "0.05",
+            },
+        ],
+    }
+    in_cut_out_of_period = replay_fixture(copy.deepcopy(base))[0]["facts"]
+    assert in_cut_out_of_period["invoice_amount_usd"] == "0.000000000000"
+    assert in_cut_out_of_period["invoice_delta"] == "-0.050000000000"
+    assert in_cut_out_of_period["counted_invoice_source_event_ids"] == []
+
+    late_only = copy.deepcopy(base)
+    late_only["receipts"][1]["first_observed_at"] = "2026-12-02T00:00:00Z"
+    late_facts = replay_fixture(late_only)[0]["facts"]
+    assert late_facts["invoice_amount_usd"] is None
+    assert late_facts["invoice_delta"] is None
+    assert "counted_invoice_source_event_ids" not in late_facts

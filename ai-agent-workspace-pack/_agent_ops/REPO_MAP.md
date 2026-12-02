@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`493aa32`
+`9397b0e`
 
 ## Indexed Source Fingerprint
 
-`sha256:125:784cc4a0f46b00553ea3dfe2745cae6e50a19bded641b59d295ffb8f7da7c109`
+`sha256:126:d5317d86fb9bff846404df31426abebaf883dfd619ecc869198e5a4b6f897a88`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-03`
-- Code files indexed: 125
+- Code files indexed: 126
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 16 | 54 | - |
-| `services` | 26 | 47 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 16 | 59 | - |
+| `services` | 26 | 49 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 11 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 60 | 0 | - |
+| `tests` | 61 | 0 | - |
 | `infra` | 9 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -41,25 +41,25 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `tests/integration/conftest.py` | 16 | 2 |
+| `tests/integration/conftest.py` | 17 | 2 |
 | `services/spike_app/client_support.py` | 12 | 0 |
+| `services/durable_worker/worker.py` | 11 | 1 |
 | `tools/meterproof/freeze_manifest.py` | 11 | 5 |
-| `services/durable_worker/worker.py` | 10 | 1 |
+| `core/replay/isolated.py` | 10 | 4 |
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
-| `core/replay/isolated.py` | 9 | 4 |
-| `core/comparator/__init__.py` | 8 | 0 |
+| `core/comparator/__init__.py` | 9 | 0 |
+| `core/evidence/adapters/invoice_csv.py` | 8 | 1 |
 | `services/ingestion_api/contracts.py` | 8 | 0 |
-| `core/evidence/adapters/invoice_csv.py` | 7 | 1 |
+| `tests/integration/p3_support.py` | 8 | 7 |
+| `core/publication/publisher.py` | 7 | 0 |
+| `core/publication/verification.py` | 7 | 2 |
 | `core/replay/sealed_bundle.py` | 7 | 1 |
-| `tests/integration/p3_support.py` | 7 | 7 |
-| `core/publication/publisher.py` | 6 | 0 |
-| `core/publication/verification.py` | 6 | 2 |
 | `independent_oracle/__init__.py` | 6 | 1 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
 
 ## Symbol Graph
 
-683 symbols, 1684 edges (exact 513, heuristic 880, ambiguous 291, weak 0).
+690 symbols, 1729 edges (exact 520, heuristic 912, ambiguous 297, weak 0).
 
 ### Routes
 
@@ -71,14 +71,14 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 124 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 124 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `APIHarness.post` | 40 | `tests/integration/conftest.py:144` |
-| `APIHarness.receipt` | 31 | `tests/integration/conftest.py:67` |
+| `downgrade.Capture.execute` | 127 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 127 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
+| `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `run` | 17 | `services/spike_app/g1c_paid.py:86` |
-| `process_event_once` | 15 | `services/durable_worker/worker.py:265` |
+| `process_event_once` | 16 | `services/durable_worker/worker.py:265` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
@@ -113,7 +113,7 @@ boundary before adding to one of these.
 | `services/spike_app/live_lookup.py` | 529 |
 | `tools/meterproof/freeze_manifest.py` | 518 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
-| `independent_oracle/oracle.py` | 451 |
+| `independent_oracle/oracle.py` | 460 |
 | `tests/unit/test_openrouter_client.py` | 436 |
 | `tests/integration/test_dbt_seed_fixture.py` | 405 |
 

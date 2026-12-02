@@ -3,8 +3,15 @@ with invoice_totals as (
         receipt.tenant_id,
         receipt.run_id,
         receipt.case_id,
-        sum(receipt.invoice_amount_usd) as invoice_amount_usd,
-        array_agg(receipt.source_event_id order by receipt.source_event_id) as counted_invoice_source_event_ids
+        coalesce(
+            sum(receipt.invoice_amount_usd) filter (where receipt.is_effective_for_period),
+            0::numeric(24, 12)
+        )::numeric(24, 12) as invoice_amount_usd,
+        coalesce(
+            array_agg(receipt.source_event_id order by receipt.source_event_id)
+                filter (where receipt.is_effective_for_period),
+            array[]::text[]
+        ) as counted_invoice_source_event_ids
     from {{ ref('int_candidate_receipts') }} as receipt
     inner join {{ ref('stg_outbox_events') }} as event
         on receipt.tenant_id = event.tenant_id
@@ -16,7 +23,6 @@ with invoice_totals as (
        and event.run_id = invoice_import.run_id
        and event.invoice_import_id = invoice_import.invoice_import_id
     where receipt.is_in_source_cut
-      and receipt.is_effective_for_period
       and receipt.source_kind = 'INVOICE'
       and receipt.outcome = 'INVOICE_OBSERVED'
     group by receipt.tenant_id, receipt.run_id, receipt.case_id

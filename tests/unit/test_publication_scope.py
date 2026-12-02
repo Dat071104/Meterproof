@@ -25,6 +25,24 @@ def test_invoice_gate_selects_scope(reverse):
         rows.reverse()
     assert not invoice_matches(rows, "unbalanced", "SYNTHETIC")
     assert invoice_matches(rows, "balanced", "SYNTHETIC")
+    in_scope_null = [
+        {
+            "case_id": "null-in-scope",
+            "origin": "SYNTHETIC",
+            "facts": {
+                "invoice_amount_usd": None,
+                "invoice_delta": None,
+                "counted_invoice_source_event_ids": [],
+            },
+        }
+    ]
+    assert not invoice_matches(in_scope_null, "null-in-scope", "SYNTHETIC")
+    assert not invoice_matches(
+        [{"case_id": "null-flag", "origin": "SYNTHETIC", "facts": {"invoice_delta": None}}],
+        "null-flag",
+        "SYNTHETIC",
+        invoice_in_scope=True,
+    )
     with pytest.raises(ValueError):
         invoice_matches(rows, "missing", "SYNTHETIC")
 

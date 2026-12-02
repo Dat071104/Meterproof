@@ -12,11 +12,41 @@ from core.comparator import canonical_json_bytes, canonical_sha256, compare_cand
 from core.publication.coverage import evaluate_coverage
 
 
-def invoice_matches(rows: list[dict[str, Any]], scope: str, origin: str) -> bool:
+def _matching_row(rows: list[dict[str, Any]], scope: str, origin: str) -> dict[str, Any]:
     matching = [row for row in rows if row["case_id"] == scope and row["origin"] == origin]
     if len(matching) != 1:
         raise ValueError("candidate scope is missing or duplicated")
-    delta = matching[0]["facts"].get("invoice_delta")
+    return matching[0]
+
+
+def _has_in_cut_invoice_receipt(snapshot: dict[str, Any], scope: str) -> bool:
+    manifest = snapshot.get("source_manifest", {})
+    declared = set(manifest.get("candidate_receipt_ids", {}).get(scope, []))
+    admitted = set(manifest.get("receipt_ids", []))
+    in_cut = declared & admitted
+    return any(
+        row.get("source_kind") == "INVOICE" and row.get("source_receipt_id") in in_cut
+        for row in snapshot.get("tables", {}).get("source_receipts", [])
+    )
+
+
+def invoice_matches(
+    rows: list[dict[str, Any]],
+    scope: str,
+    origin: str,
+    *,
+    invoice_in_scope: bool | None = None,
+) -> bool:
+    facts = _matching_row(rows, scope, origin)["facts"]
+    in_scope = (
+        ("counted_invoice_source_event_ids" in facts)
+        if invoice_in_scope is None
+        else invoice_in_scope
+    )
+    amount = facts.get("invoice_amount_usd")
+    delta = facts.get("invoice_delta")
+    if in_scope:
+        return amount is not None and delta is not None and Decimal(delta) == 0
     return delta is None or Decimal(delta) == 0
 
 
@@ -51,8 +81,21 @@ def finalize_execution(
             right_manifest_sha256=manifest["manifest_sha256"],
         )
         coverage = evaluate_coverage(snapshot, candidate["rows"], scope)
+        facts = _matching_row(candidate["rows"], scope, manifest["origin"])["facts"]
+        in_scope = ("counted_invoice_source_event_ids" in facts) or _has_in_cut_invoice_receipt(
+            snapshot, scope
+        )
+        if in_scope and (
+            facts.get("invoice_amount_usd") is None or facts.get("invoice_delta") is None
+        ):
+            coverage["unresolved_items"] = sorted(
+                {*coverage["unresolved_items"], "INVOICE_NULL_AMOUNT_OR_DELTA"}
+            )
+            coverage["passed"] = False
         eligible = comparison == "EQUAL" and coverage["passed"]
-        balanced = invoice_matches(candidate["rows"], scope, manifest["origin"])
+        balanced = invoice_matches(
+            candidate["rows"], scope, manifest["origin"], invoice_in_scope=in_scope
+        )
         verdict = (
             "VERIFIED" if eligible and balanced else "MISMATCH" if eligible else "UNDETERMINED"
         )

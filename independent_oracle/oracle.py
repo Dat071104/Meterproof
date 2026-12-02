@@ -137,6 +137,7 @@ def _replay_case(
     cut = fixture.get("pinned_cut")
     if cut is not None:
         receipts, effective, temporal_unresolved = select_history(receipts, cut)
+    has_in_cut_invoice = False
     for receipt in receipts:
         if not isinstance(receipt, dict):
             raise TypeError("each receipt must be an object")
@@ -149,6 +150,14 @@ def _replay_case(
                 f"is after source cut {_format_timestamp(as_known_at)}"
             )
             continue
+
+        receipt_period = receipt.get("billing_period_id")
+        if (
+            receipt.get("source_kind") == "INVOICE"
+            and receipt.get("outcome") == "INVOICE_OBSERVED"
+            and (receipt_period is None or receipt_period == period_id)
+        ):
+            has_in_cut_invoice = True
 
         occurred_text = effective.get(receipt["source_receipt_id"], receipt["occurred_at"])
         if occurred_text is None:
@@ -164,7 +173,6 @@ def _replay_case(
                     f"[{_format_timestamp(start)},{_format_timestamp(end)})"
                 )
             continue
-        receipt_period = receipt.get("billing_period_id")
         if (
             receipt["source_kind"] == "INVOICE"
             and receipt_period is not None
@@ -257,15 +265,16 @@ def _replay_case(
             raise ValueError(f"conflicting billed evidence for provider generation {generation_id}")
         provider_costs[generation_key] = (cost, unattributed)
 
+    effective_invoice_in_scope = invoice_in_scope and has_in_cut_invoice
     invoice_receipts = [
         receipt
         for receipt in included
-        if invoice_in_scope
+        if effective_invoice_in_scope
         and receipt["source_kind"] == "INVOICE"
         and receipt["outcome"] == "INVOICE_OBSERVED"
     ]
     invoice_total: Decimal | None = None
-    if invoice_in_scope and invoice_receipts:
+    if effective_invoice_in_scope:
         invoice_total = sum(
             (
                 _parse_money(r.get("invoice_amount_usd"), "invoice_amount_usd")
@@ -304,7 +313,7 @@ def _replay_case(
             ),
             12,
         )
-    if invoice_in_scope:
+    if effective_invoice_in_scope:
         facts["counted_invoice_source_event_ids"] = sorted(
             {_required_text(receipt, "source_event_id") for receipt in invoice_receipts}
         )
