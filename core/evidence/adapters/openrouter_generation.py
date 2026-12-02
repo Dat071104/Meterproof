@@ -67,7 +67,10 @@ def import_openrouter_generation_snapshot(
     received = [str(receipt["provider_generation_id"]) for receipt in receipts]
     if len(set(received)) != len(received):
         raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
+    if set(manifest["covered_generation_ids"]) != set(received):
+        raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
     exclusions = _unknown_exclusions(unknown_register["unresolved_items"])
+    _reconcile_unknown_attempts(app_observations, unknown_register)
     timestamps: list[dict[str, str | None]] = sorted(
         (
             {
@@ -138,6 +141,29 @@ def _require_snapshot(
         or unknown_register.get("origin") != "SANDBOX"
         or unknown_register.get("redaction_status") != "SANITIZED"
         or not isinstance(unknown_register.get("unresolved_items"), list)
+    ):
+        raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
+
+
+def _reconcile_unknown_attempts(
+    app_observations: Mapping[str, Any], unknown_register: Mapping[str, Any]
+) -> None:
+    # Intent precedes dispatch and is not an unresolved provider outcome.
+    expected = {
+        observation["source_receipt"].get("provider_attempt_id")
+        for observation in app_observations["observations"]
+        if observation["source_receipt"].get("provider_generation_id") is None
+        and observation["source_receipt"].get("outcome") != "REQUEST_INTENT"
+    }
+    registered = [
+        item.get("provider_attempt_id")
+        for item in unknown_register["unresolved_items"]
+        if item.get("source_outcome") == "UNKNOWN_PROVIDER_OUTCOME"
+    ]
+    if (
+        any(not isinstance(attempt, str) or not attempt for attempt in expected)
+        or len(set(registered)) != len(registered)
+        or set(registered) != expected
     ):
         raise AdapterError(ExceptionCode.INVALID_SNAPSHOT)
 

@@ -1081,3 +1081,7 @@ RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and autho
 ## 2026-12-02 ? FIX2 Amendment 01 Phase 1
 
 OWNED exact fbaf96a start; Docker 29.9.3 and zero resources. STOP committed dbb269a, amendment unchanged d0113ca. F1..F4 before: 9 failed (fix2_phase1_before.log); F7 DB before: 2 failed (fix2_f7_db_before.log). Phase1 rounds 1=45 passed/6 failed; 2=51 passed. Ruff and Mypy 18 files passed. Revision0004 includes generation lock guards, canonical provider receipt and price policy trigger; 0003 only precheck. RISK-0022 added. External logs under D:/DATA_ENGINEER/METERPROOF/.meterproof/logs/. USD0; no provider/key/network beyond locked PyPI packages. Tester reviewing.
+
+## 2026-12-02 — FIX2 Phase2 checkpoint / D6 STOP
+
+F5/F6 before: fix2_phase2_before.log exit1, 6failed5passed. After: fix2_phase2_round1.log exit0,111passed; Ruff exit0; Mypy5 files exit0. Read-only tester scoped V2 PASS. OPEN-Q-2/DEC-0018 and P3 input recorded. D6 preflight AST found dbt fixture manifest at line165 has no price_policy (unit_price_usd/effective_from); Python process exit3, fix2_d6_precondition.log. No Phase3 source edit, dbt run, F8/F9, F10/F11 or final acceptance. Teardown exit0 and zero Meterproof containers/volumes; USD0, no provider/key/cloud access. Exact continuation requires amended D6, not assumption.

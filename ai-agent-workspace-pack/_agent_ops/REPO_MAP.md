@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`d0113ca`
+`144732a`
 
 ## Indexed Source Fingerprint
 
-`sha256:80:b27d4e062e4a97900ec30adf0c13da2cdcb0f4981b532d28531114238d393d77`
+`sha256:81:bdfe0870524a99718d1e69d6cf216a200029db4956cdface7ba0ee9c7d6af879`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 80
+- Code files indexed: 81
 - Stack: Python
 
 ## Modules
@@ -29,10 +29,10 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `services` | 25 | 26 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 6 | 11 | - |
+| `core` | 6 | 14 | - |
 | `tools` | 6 | 6 | - |
 | `independent_oracle` | 2 | 3 | - |
-| `tests` | 36 | 0 | - |
+| `tests` | 37 | 0 | - |
 | `infra` | 5 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -43,23 +43,23 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `services/spike_app/client_support.py` | 10 | 0 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
+| `core/evidence/adapters/common.py` | 5 | 0 |
+| `core/evidence/adapters/invoice_csv.py` | 5 | 1 |
 | `services/ingestion_api/contracts.py` | 5 | 0 |
-| `core/evidence/adapters/common.py` | 4 | 0 |
-| `core/evidence/adapters/invoice_csv.py` | 4 | 1 |
 | `services/durable_worker/worker.py` | 4 | 1 |
 | `services/spike_app/app.py` | 4 | 2 |
 | `core/comparator/__init__.py` | 3 | 0 |
+| `core/evidence/adapters/openrouter_generation.py` | 3 | 1 |
 | `independent_oracle/__init__.py` | 3 | 1 |
 | `services/ingestion_api/app.py` | 3 | 4 |
 | `services/ingestion_api/auth.py` | 3 | 0 |
 | `services/ingestion_api/generation_guard.py` | 3 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 3 | 1 |
-| `core/evidence/adapters/openrouter_generation.py` | 2 | 1 |
 | `services/durable_worker/normalizer.py` | 2 | 2 |
 
 ## Symbol Graph
 
-546 symbols, 995 edges (exact 458, heuristic 500, ambiguous 37, weak 0).
+551 symbols, 1004 edges (exact 460, heuristic 507, ambiguous 37, weak 0).
 
 ### Routes
 
@@ -76,9 +76,9 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
 | `APIHarness.receipt` | 17 | `tests/integration/conftest.py:35` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
+| `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
-| `AdapterError` | 13 | `core/evidence/adapters/common.py:32` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
 | `StubReply` | 10 | `tests/integration/stub_openrouter.py:17` |

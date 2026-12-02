@@ -55,7 +55,7 @@ def import_invoice_csv(
     if not isinstance(tenant_id, str) or not tenant_id.strip() or tenant_id != tenant_id.strip():
         raise AdapterError(ExceptionCode.INVALID_CSV_ROW)
     expected = tuple(expected_segments)
-    if any(not isinstance(segment, str) or not segment for segment in expected):
+    if not expected or any(not isinstance(segment, str) or not segment for segment in expected):
         raise AdapterError(ExceptionCode.INVALID_CSV_ROW)
     ensure_coverage_destination_is_distinct(coverage_path, (csv_path,))
 
@@ -64,6 +64,8 @@ def import_invoice_csv(
     except OSError as exc:
         raise AdapterError(ExceptionCode.INVALID_CSV_ENCODING) from exc
     try:
+        if source_bytes.startswith(b"\xef\xbb\xbf"):
+            raise AdapterError(ExceptionCode.INVALID_CSV_ENCODING)
         source_text = source_bytes.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise AdapterError(ExceptionCode.INVALID_CSV_ENCODING) from exc

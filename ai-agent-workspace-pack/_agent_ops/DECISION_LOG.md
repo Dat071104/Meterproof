@@ -125,3 +125,15 @@
 - **Test configuration:** SANDBOX app and provider-evidence clients use `openrouter` / `openrouter-sandbox-01`; this configured label is not evidence about a real provider account.
 - **Limitations:** One binding per client means multi-account apps need one client per account; an incorrect operator binding can misattribute evidence and P2 cannot detect it. F1-D3 remains unchanged. These limitations are recorded in P2.2 evidence and RISK-0020.
 - **Authorization:** Approved by the owner by pasting `docs/ops/prompts/WAVE-04_RESUME-P2.2-G2_CODEX.md` on 2026-12-01. No provider call, spend, push or merge is authorized.
+## DEC-0018 — FIX2 pre-approved evidence policies and OPEN-Q-2 (2026-12-02)
+
+Owner authorization: WAVE-04 FIX2 and Amendment 01 pasted by owner. D1 keeps one
+canonical provider receipt per binding/generation in P2; RISK-0022 defers
+re-observation history and link upgrades to P3.1. D5 keeps PROVIDER occurred_at
+on the APP clock in P2, as FIELD_ORIGIN_MAP.md:18 specifies. **OPEN-Q-2 / P3.1:**
+reconcile that meaning with DOMAIN_SPEC_v1.md:17 and
+services/spike_app/provider_evidence.py:124-125 (provider created_at).
+No contract was changed. D7' selects the freezer default for the engine while
+replay_manifest.v1 and schema_examples.json remain permissive and frozen;
+implementation awaits Phase 3, blocked at D6 on the seeded dbt sidecar.
+
