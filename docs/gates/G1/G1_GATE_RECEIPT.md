@@ -59,3 +59,9 @@
 | Signature |  |
 
 The CONDITIONAL_GO above is the owner decision recorded by the executor; no PASS is inferred. P1.5 decision evidence is recorded; the final G1 PASS release checkbox remains unchecked pending advisor review and owner signoff. G2 remains unsigned.
+
+## G1 condition evidence (G1C)
+
+2026-12-02: [G1C receipt](G1C_receipt.md) records an authentication preflight STOP
+(GET account usage returned HTTP 401). No chat requests were dispatched;
+non-zero provider cost evidence remains unavailable. G1 status is unchanged.
