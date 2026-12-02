@@ -55,3 +55,7 @@ extend-exclude = ["tools/meterproof/validate_overlay.py"]
 python_version = "3.13"
 check_untyped_defs = true
 explicit_package_bases = true
+mypy_path = "$MYPY_CONFIG_FILE_DIR/tests/integration"
+
+# The HTTP stub is imported both as a sibling and through its package path.
+exclude = 'stub_openrouter\.py$'
