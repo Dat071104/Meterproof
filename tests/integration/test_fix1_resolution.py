@@ -28,6 +28,7 @@ def test_resolution_changes_current_obligations_only(api_harness, scenario):
         decision = finalize_execution(
             db, old_snapshot, old_candidate, old_run, "P3-F1", oracle_for(old_snapshot)
         )
+        assert decision["comparison_status"] == "EQUAL"
         assert not decision["published_eligible"]
         assert decision["business_verdict"] == "UNDETERMINED"
         with pytest.raises(PublicationDenied):
@@ -54,9 +55,11 @@ def test_resolution_changes_current_obligations_only(api_harness, scenario):
         run = begin_execution(db, new.manifest, "P3-F1")
     candidate = replay_bundle(artifacts / "new", ROOT, DATABASE_URL, artifacts, run_id=run)
     with psycopg.connect(DATABASE_URL) as db:
-        assert finalize_execution(db, snapshot, candidate, run, "P3-F1", oracle_for(snapshot))[
-            "published_eligible"
-        ]
+        resolved_decision = finalize_execution(
+            db, snapshot, candidate, run, "P3-F1", oracle_for(snapshot)
+        )
+        assert resolved_decision["comparison_status"] == "EQUAL"
+        assert resolved_decision["published_eligible"]
         publish(db, tenant_id=population["tenant"], run_id=run, scope="P3-F1")
     if scenario == "no-generation":
         removed = dict(
@@ -90,6 +93,7 @@ def test_resolution_changes_current_obligations_only(api_harness, scenario):
                 "P3-F1",
                 oracle_for(reverted_snapshot),
             )
+            assert decision["comparison_status"] == "EQUAL"
             assert decision["business_verdict"] == "UNDETERMINED"
             assert not decision["published_eligible"]
             with pytest.raises(PublicationDenied):

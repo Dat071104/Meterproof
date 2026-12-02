@@ -16,7 +16,7 @@ from core.replay.isolated import load_verified_snapshot, replay_bundle
 from services.durable_worker.worker import process_event_once
 
 
-@pytest.mark.parametrize("scenario", ["invoices", "timeout", "resolved"])
+@pytest.mark.parametrize("scenario", ["invoices", "timeout", "resolved", "in_period_timeout"])
 def test_period_all_fields(api_harness, monkeypatch, scenario):
     artifacts = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/fix2-period") / uuid4().hex
     artifacts.mkdir(parents=True)
@@ -34,7 +34,7 @@ def test_period_all_fields(api_harness, monkeypatch, scenario):
         expected_segments=("A",),
         invoice_path=csv,
     )
-    if scenario != "invoices":
+    if scenario in {"timeout", "resolved"}:
         population["ids"] = [r["source_receipt_id"] for r in population["receipts"]]
         monkeypatch.setattr(
             p3_support,
@@ -71,8 +71,15 @@ def test_period_all_fields(api_harness, monkeypatch, scenario):
     assert candidate["rows"][0]["facts"]["source_exclusions"] == []
     with psycopg.connect(DATABASE_URL) as db:
         decision = finalize_execution(db, snapshot, candidate, run, "P3-F1", oracle)
-    if scenario == "timeout":
+    if scenario in {"timeout", "in_period_timeout"}:
+        assert decision["comparison_status"] == "EQUAL"
         assert decision["business_verdict"] == "UNDETERMINED"
         assert "PROVIDER_SCOPE_unknown_attempt_ids" in decision["coverage"]["unresolved_items"]
+    if scenario == "in_period_timeout":
+        unresolved = candidate["rows"][0]["facts"]["unresolved_items"]
+        assert len(unresolved) == 1
+        assert "UNKNOWN_PROVIDER_OUTCOME with provider_generation_id " in unresolved[0]
+        assert unresolved[0].endswith("but no linked provider receipt; cost is not inferred")
+        assert oracle[0]["facts"]["unresolved_items"] == unresolved
     if scenario == "invoices":
         assert candidate["rows"][0]["facts"]["invoice_amount_usd"] == "0.050000000000"

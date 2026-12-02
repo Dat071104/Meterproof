@@ -75,7 +75,7 @@ unresolved as (
                     )
                 else
                     format(
-                        'attempt %s: UNKNOWN_PROVIDER_OUTCOME with provider_generation_id %s but no provider receipt; cost is not inferred',
+                        'attempt %s: UNKNOWN_PROVIDER_OUTCOME with provider_generation_id %s but no linked provider receipt; cost is not inferred',
                         attempt.provider_attempt_id,
                         attempt.provider_generation_id
                     )
