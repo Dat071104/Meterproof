@@ -218,3 +218,6 @@ RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.
 
 ## WAVE-05 FIX2 final acceptance
 CodeSHA6b963dc91dcab11d314b4bed60a269cd1e680a8b.110freshintegration/1skip plus explicit SQLrounding1passed,164offline,1E2E. CI Ruff/format140/Mypy121,overlay/6ADRs,strict hygiene0artifacts,pinned Gitleaks passed. R1-R4 negative controls and choices in docs/gates/G3/WAVE-05_FIX2_receipt.md. Resources removed;USD0,no provider/push/merge;G3unsigned. Next advisor FIX2 review.
+
+## WAVE-05 FIX3 final acceptance
+Code SHA `4a12ac223613a88893266e0ee270e351b87a0149` (S1 `36710a9`, S2 `56b6c14`, S3 `4a12ac2`). Fresh DB integration `117 passed` (0 skipped), `166` offline, `1` P2 E2E (`81.33s`). CI Ruff/format 142/Mypy 123, overlay/6 ADRs, strict hygiene 0 artifacts, pinned Gitleaks history/tree exit 0. Receipt: `docs/gates/G3/WAVE-05_FIX3_receipt.md`; unsigned G3 packet: `docs/gates/G3/G3_GATE_RECEIPT.md`. Meterproof Docker resources removed; USD 0; no provider/push/merge; G3 unsigned. Next: `/meterproof-advisor review WAVE-05 FIX3`, then `/meterproof-advisor gate G3`.

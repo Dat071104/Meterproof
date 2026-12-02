@@ -283,3 +283,7 @@ RESUME_POINT:/meterproof-advisor review WAVE-05 FIX1;Dat alone decides G3.
 ## WAVE-05 FIX2 (2026-12-03; current)
 R1-R4 implemented:069d22d,6edc4d1,493aa32,6b963dc. FreshDB110integrationpassed/1skip; explicitly enabled SQL rounding1passed;164offline;1P2E2E. CI static,overlay/ADR,strict hygiene and pinned Gitleaks passed. Receipt:docs/gates/G3/WAVE-05_FIX2_receipt.md. Meterproof Docker resources removed; unrelated resources retained. USD0,no provider/push/merge. G3unsigned.
 RESUME_POINT:/meterproof-advisor review WAVE-05 FIX2; Dat alone decides G3.
+
+## WAVE-05 FIX3 (2026-12-03; current)
+S1-S3 implemented: `36710a9`, `56b6c14`, `4a12ac2` (code SHA `4a12ac223613a88893266e0ee270e351b87a0149`); advisor order `9397b0e`. Fresh DB integration `117 passed` (0 skipped, incl. SQL rounding + T05/T06/T09/T10); `166` offline; `1` P2 E2E (`81.33s`); CI Ruff/format/Mypy, overlay/6 ADRs, strict hygiene (0 artifacts), and pinned Gitleaks history/tree exit 0. Receipt: `docs/gates/G3/WAVE-05_FIX3_receipt.md`; unsigned packet: `docs/gates/G3/G3_GATE_RECEIPT.md`. Meterproof Docker resources removed; unrelated resources untouched. USD 0; no provider/push/merge. G3 unsigned.
+RESUME_POINT: /meterproof-advisor review WAVE-05 FIX3; then /meterproof-advisor gate G3; Dat alone decides/signs.
