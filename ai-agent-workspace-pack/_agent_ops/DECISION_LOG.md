@@ -137,3 +137,25 @@ No contract was changed. D7' selects the freezer default for the engine while
 replay_manifest.v1 and schema_examples.json remain permissive and frozen;
 implementation awaits Phase 3, blocked at D6 on the seeded dbt sidecar.
 
+## DEC-0019 — G1 cost-evidence timing (owner, 2026-12-02)
+
+The G1 condition "non-zero provider cost evidence (paid run or owner export)"
+now applies before G3 signoff instead of before P3. It remains OPEN in the G3
+packet. This WAVE-05 order authorizes P3 work without provider calls; budget
+remains USD 0.
+
+## DEC-0020 — WAVE-05 pre-approved P3 decisions (owner order, 2026-12-02)
+
+WAVE-05 implements D2-D10 as written in
+`docs/ops/prompts/WAVE-05_P3.1-P3.4_CODEX.md`: provider event time uses
+provider-stated `created_at` normalized to UTC; unlinked provider evidence is
+unattributed and UNDETERMINED; append-only provider observation revisions
+support as-known-at selection; `published_at` is report-version-only; a new
+sealed bundle contract and immutable writer/verifier are additive; migration
+0005 supplies append-only history and publication CAS state; deterministic SQL
+replay runs against isolated schemas; publication requires the full decision
+and coverage gate; the oracle generation key includes provider/account binding;
+RISK-0021 is unchanged unless P3.1 resolves it naturally. Frozen v1 schemas,
+schema examples, revisions 0001-0004, SQL spike and oracle dependencies remain
+constrained exactly as in the order. No provider call, key file, cloud or spend.
+

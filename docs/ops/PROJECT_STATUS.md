@@ -4,12 +4,12 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current FIX3 state:** Phase 1 code/test commit `f2d6832`; Phase 2 final suite passed on that committed SHA: 131 offline tests, 68 integration tests, one vertical-slice E2E, and five positive dbt builds (16 models / 115 tests each). G2 remains unsigned IN_PROGRESS; advisor FIX3 review pending.
-- **Current Core milestone:** P2/G2 IN_PROGRESS; FIX3 evidence packet refreshed, release boxes unchecked and owner block blank. P2.1 advisor APPROVE stands; FIX3 awaits advisor review. G1 CONDITIONAL_GO non-zero-cost condition remains open before P3. No provider/key/spend; Meterproof DB resources will be removed before closure.
+- **Current FIX3 state:** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
+- **Current Core milestone:** P2/G2 PASS per the signed G2 receipt. P3/G3 IN_PROGRESS. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
-- **Spike decision:** CONDITIONAL_GO recorded from owner chat; condition: non-zero provider cost evidence before P3; condition does not block P2
+- **Spike decision:** CONDITIONAL_GO recorded from owner chat; DEC-0019 moves the non-zero provider cost evidence condition to before G3 signoff; it remains OPEN until satisfied
 - **Approved provider/cloud budget:** USD 0; OpenRouter free variants only; 150-call cap (DEC-0014); no cloud spend
 - **Approved Git actions for agents:** Codex may commit locally on its work-order branch only; push/merge are owner actions
 - **Core tests T01–T12:** P2.2 preliminary T01/T12 process/auth tests passed; full Kafka/Debezium T01 and end-to-end T12 remain `NOT_RUN`.
@@ -88,7 +88,7 @@
 - **Known items:** OPEN-Q-1 was confirmed by DEC-0013; P1.2 records observed IDs and unknowns without using aggregate usage for attempt cost. A1-5(e) remains unevidenced because the first two 401 sessions have no before/after key readings. Artifacts/object store is NOT_PINNED and moves to P3; no CDC connector, slot, topic contract or Flink job has been exercised. See `RISK_REGISTER.md` and G0 receipts.
 - **Last G0 validation:** fresh no-hardlinks offline checkout at `aff1b2f8809b8d52349d8452767c3e96428cb4cd`; 14 contract/unit tests, two migration tests, Compose configs, hygiene, validator and ADR score checks passed; no project Docker resources remained. See `docs/gates/G0/P0.4_receipt.md`.
 - **Cost / request use:** L1–L4 and P1.2 generation lookups completed under the USD 0/free-only guard. Key usage remained 0.252502529 before/after both successful live sessions; no per-attempt amount is inferred from account aggregates. Request use: 47 / 150.
-- **Next exact step:** stop for `/meterproof-advisor review WAVE-03 and WAVE-04`, then `/meterproof-advisor gate G2`; Dat alone decides and signs G2. After signoff, the owner decides merge p1 then p2 into main and push. No provider call or spend is authorized; G2 remains unsigned.
+- **Next exact step:** execute WAVE-05 Phase 1 P3.1 on `p3/wave-05-p3.1-p3.4`; prepare the G3 packet unsigned. The non-zero-cost condition remains OPEN for G3 signoff. No provider call/spend, push, or merge is authorized.
 
 ### Update protocol
 On every phase transition update per-subphase status, evidence receipt link, open risks, cost tracker, current branch/SHA, last command and exact next command. Do not replace `_agent_ops` handoff; link this file from it.

@@ -26,7 +26,7 @@
 - F3 remains SYNTHETIC and does not establish real invoice agreement.
 - P1.4 equivalence is bounded to single-tenant fixtures; cross-tenant/source identifier collisions were not exercised.
 - The first two 401 sessions have no before/after usage readings. A1-5(e) remains unevidenced; missing values are not zero.
-- Owner CONDITIONAL_GO is recorded below; the before-P3 condition remains open.
+- Owner CONDITIONAL_GO is recorded below. **History note (DEC-0019, owner, 2026-12-02):** The G1 condition "non-zero provider cost evidence (paid run or owner export)" now applies before G3 signoff instead of before P3. The condition remains OPEN in the G3 packet; this wave makes no provider calls.
 
 ## Wave hygiene and claims audit
 

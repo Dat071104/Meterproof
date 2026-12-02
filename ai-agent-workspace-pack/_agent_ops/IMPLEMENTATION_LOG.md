@@ -976,3 +976,7 @@ release boxes and owner block unchanged. Code commit f2d6832, packet commit
 e075561. Meterproof container/volume lists empty; no provider/key/cloud use;
 USD0. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/
 WAVE-04_FIX3_EXECUTION_REPORT.md. Resume: advisor FIX3 review, then G2 gate review.
+
+## 2026-12-02 — WAVE-05 Phase 0
+
+Session start reported OWNED; `main` at signed G2 PASS `686fd44`, exact order-only untracked state, Docker 29.9.3 reachable, and no Meterproof containers/volumes. Created `p3/wave-05-p3.1-p3.4` and committed the order unchanged at `18c0d53`. Reconciled project records: P2/G2 PASS; P3/G3 IN_PROGRESS; DEC-0019 moves the non-zero provider-cost condition to before G3 signoff (still OPEN); DEC-0020 records D2-D10. G1 receipt retains the owner decision with a history note. No provider/key/cloud calls, USD 0. Phase 0 records commit follows.

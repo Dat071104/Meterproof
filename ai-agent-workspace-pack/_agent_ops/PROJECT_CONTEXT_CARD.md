@@ -12,14 +12,13 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-FIX2 Amendment01 completed Phase1 source144732a (51passed,round2/3,V2 scoped
-PASS) and Phase2 source7d8d096 (111passed,round1/3,V2 scoped PASS). Explicit
-D6 STOP before Phase3: dbt seed sidecar lacks price_policy unit price/effective
-date; precondition exit3. F7 DB trigger only is done; F7 dbt/F8..F11/Phase5
-pending. G2 IN_PROGRESS unsigned, advisor FIX2 review pending. P0/G0 PASS;
-P1/G1 CONDITIONAL_GO with nonzero provider-cost evidence required before P3.
-DB resources removed, zero provider calls and USD0. Obtain D6 amendment and
-exact start state, reverify live git/Docker, then resume Phase3.
+WAVE-04 FIX3 completed and G2 was signed PASS by Dat at `686fd44`. WAVE-05
+started from that commit on `p3/wave-05-p3.1-p3.4`; Phase 0 order commit is
+`18c0d53`, and P3.1 is next. DEC-0019 moves G1's non-zero provider-cost
+condition to before G3 signoff; it remains OPEN in the draft G3 packet. No
+provider/key/cloud calls; USD 0. No Meterproof containers or volumes existed at
+start. Keep v1 contracts/examples and revisions 0001-0004 frozen; only D9 may
+change the stdlib-only oracle.
 
 ## Tech Stack
 
@@ -49,6 +48,9 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Current Branch / Commit
 
+WAVE-05: `p3/wave-05-p3.1-p3.4`, starting from signed G2 commit `686fd44`;
+Phase 0 order commit `18c0d53`.
+
 - Branch: `p2/wave-04-p2.1-g2`; code/source tip `adf651a`; D2 test tip `a2caa90`; G2 closeout records commit `c69fb4a`. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 source/repo-map commit ea88b61 and checkpoint records commit 0bae308 have root acceptance and final tester V2 PASS; R-D4 lint commit adf651a clears the baseline findings. G2 receipt `02145c5` and D1 self-check `42fa0db` are local; no signoff.
 - WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
 
@@ -73,7 +75,9 @@ See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider
 
 ## Next Step
 
-Stop for advisor review and the owner G2 decision; no owner signoff, push or merge has been performed.
+Execute P3.1 under D2-D4/D10; each subphase needs its receipt, acceptance
+evidence, commit and checkpoint. Draft G3 unsigned; Dat alone signs. No push or
+merge.
 
 ## Do Not Do
 
