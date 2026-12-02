@@ -204,3 +204,6 @@ Addendum5ffccc2 resolves scope conflict. P3.1 full enabled integration80 passed 
 
 ## P3.2 checkpoint (latest)
 Fresh contracts/unit/integration227passed exit0; final integrity/immutability11passed. See G3/P3.2_receipt.md for bundle/manifest hashes and negative controls. Next P3.3. USD0,G3unsigned,G1conditionOPEN.
+
+## P3.3 checkpoint (latest)
+Round3 accepted:five isolated equal digests plus post-live-append equality,policy-v2 exactcharge/delta diff,role denied live read. Sourceae794e8; receiptG3/P3.3_receipt.md. NextP3.4. USD0,G3unsigned,G1conditionOPEN.

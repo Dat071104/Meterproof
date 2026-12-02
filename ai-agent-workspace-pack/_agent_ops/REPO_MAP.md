@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`89909ec`
+`ae794e8`
 
 ## Indexed Source Fingerprint
 
-`sha256:106:4a0f2a2574e056d84cb6e85c416531d24860c941ae68f29e69880efe4a58c384`
+`sha256:107:ef10bbf7c0e705220960ab079e9a98029fb4435323af014be926f95fa53bfd04`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-02`
-- Code files indexed: 106
+- Code files indexed: 107
 - Stack: Python
 
 ## Modules
@@ -29,8 +29,8 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `services` | 25 | 40 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 12 | 29 | - |
-| `tools` | 9 | 14 | - |
+| `core` | 12 | 30 | - |
+| `tools` | 10 | 14 | - |
 | `independent_oracle` | 3 | 5 | - |
 | `tests` | 50 | 0 | - |
 | `infra` | 7 | 0 | - |
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-629 symbols, 1421 edges (exact 494, heuristic 684, ambiguous 243, weak 0).
+630 symbols, 1426 edges (exact 495, heuristic 688, ambiguous 243, weak 0).
 
 ### Routes
 

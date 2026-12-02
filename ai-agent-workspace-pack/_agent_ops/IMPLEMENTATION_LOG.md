@@ -1132,3 +1132,46 @@ ownership index is reconstructed from exported authoritative receipts/attempts;
 not separately exported. Full role-isolated replay is P3.3, not claimed here.
 
 RESUME_POINT: P3.3 isolated role replay, N=5, policy comparison and row diff.
+# P3.3 isolated deterministic replay receipt
+
+Status: IN_PROGRESS — evidence complete; advisor review pending.
+Tested source ae794e8 (source commits dae5104,89909ec,ae794e8). CLI wrapper
+added at checkpoint; its help command executed. No gate signoff.
+
+Final acceptance: pytest tests/integration/test_p3_isolated_replay.py -q,
+exit0,1passed in74.34s; round3/3. p33-r3.log/.exit external wave05/.
+Round1: five digests/role denials passed, then invalid live-mutation fixture
+(missing required attempt ID)422; fixture aligned. Round2: five+post-live-mutation
+passed, parent bundle link rejected as unsupported dbt var; moved parent to its
+own hashed manifest field. No bypass/waiver used.
+
+Artifacts external wave05/p33/f323b6d7f982422ea44abf9ef3cb6025/receipt.json:
+bundle3dfc42f3ed6828e583e9789386be69ce59158fe8065c03f51e5ffac0153f23a2;
+policy-v2 bundle0bdebfe8d1a5e24c9eebee0394b3466c6270c1c792c1abbae3414562194b273b.
+All five isolated digests (including a concurrent pair), plus the sixth after a
+real live APP append:0a0b5f815fefb8a0c9c544fe8286cbb9c4a5066850aeab56ae6e57998ff58a01.
+Five distinct execution/input/output namespaces and separate target/log/profile
+dirs; each role-denial.log records42501 on a live-table read. Ephemeral profiles
+are removed and schemas/roles dropped after each execution; logs remain external.
+Hand-computed facts:2 billed provider attempts0.01each => spend0.02; one logical
+request =>1unit,charge0.05; invoice0.05,delta0.00. Policy-v2 changes only charge0.06
+and delta-0.01. Row diff lists exactly customer_charge_usd and invoice_delta;
+comparison status NOT_COMPARABLE across policies, analytical diff separate.
+
+Integrity controls: resealed wrong code SHA, wrong lock hash and wrong dbt vars
+each rejected before DB execution. Read-only review found untracked SQL admission:
+p33-untracked-before.log shows an untracked model wrongly accepted; after fix,
+p33-untracked-after.log shows rejection. Version check now includes tracked,
+untracked and ignored dbt code/config paths. Verified descriptor bytes are reused
+rather than reopening them for the bundle digest. Runtime versions and raw
+receipt/outbox payload membership/digests are also checked. SQL sources all use
+an injected isolation schema; no live source table is exposed to dbt role.
+
+D9 same-generation/two-binding oracle fixture expects0.021 from0.012+0.009;
+p33-oracle-binding-mutant.log exit1 when keys ignore bindings, restored log exit0.
+Oracle remains stdlib-only; import guard passed in143-test offline support
+(p33-support.log). Subsequent14focused checks passed. SQL/Flink stream half of
+T10 NOT_RUN, remains P4. Source hashes prove sealed scope, never completeness.
+RISK-0021 unchanged; no attempt-row backfill. USD0,no provider/key/cloud/push/merge.
+
+RESUME_POINT: P3.4 publication fence, coverage evaluator and real T05/T06/T09.
