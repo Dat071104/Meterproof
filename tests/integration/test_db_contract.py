@@ -435,21 +435,31 @@ def test_provider_observation_cannot_map_one_generation_to_two_attempts() -> Non
                 "(tenant_id, provider_attempt_id, logical_request_id) VALUES (%s, %s, %s)",
                 (tenant_id, attempt_id, logical_id),
             )
-        for event_id, receipt_id, attempt_id, logical_id, digest in (
-            (event_a, receipt_a, attempt_a, logical_a, digest_a),
-            (event_b, receipt_b, attempt_b, logical_b, digest_b),
-        ):
-            insert_outbox_event(connection, tenant_id, "PROVIDER", event_id, digest)
+        insert_outbox_event(connection, tenant_id, "PROVIDER", event_a, digest_a)
+        insert_receipt(
+            connection,
+            tenant_id,
+            receipt_a,
+            event_a,
+            digest_a,
+            source_kind="PROVIDER",
+            outcome="PROVIDER_CONFIRMED_NOT_BILLED",
+            logical_id=logical_a,
+            attempt_id=attempt_a,
+            generation_id=generation_id,
+        )
+        insert_outbox_event(connection, tenant_id, "PROVIDER", event_b, digest_b)
+        with pytest.raises(psycopg.errors.UniqueViolation), connection.transaction():
             insert_receipt(
                 connection,
                 tenant_id,
-                receipt_id,
-                event_id,
-                digest,
+                receipt_b,
+                event_b,
+                digest_b,
                 source_kind="PROVIDER",
                 outcome="PROVIDER_CONFIRMED_NOT_BILLED",
-                logical_id=logical_id,
-                attempt_id=attempt_id,
+                logical_id=logical_b,
+                attempt_id=attempt_b,
                 generation_id=generation_id,
             )
         with pytest.raises(psycopg.errors.ForeignKeyViolation), connection.transaction():
@@ -546,30 +556,21 @@ def test_provider_generation_cannot_conflict_across_attempt_and_observation_tabl
             (tenant_id, attempt_b, logical_b),
         )
         insert_outbox_event(connection, tenant_id, "PROVIDER", event_b, digest_b)
-        insert_receipt(
-            connection,
-            tenant_id,
-            receipt_b,
-            event_b,
-            digest_b,
-            source_kind="PROVIDER",
-            outcome="PROVIDER_CONFIRMED_NOT_BILLED",
-            logical_id=logical_b,
-            attempt_id=attempt_b,
-            generation_id=generation_id,
-        )
         with pytest.raises(psycopg.errors.UniqueViolation) as excinfo, connection.transaction():
-            connection.execute(
-                "INSERT INTO meterproof.provider_observations "
-                "(tenant_id, source_receipt_id, provider_id, provider_account_ref, provider_generation_id) "
-                "VALUES (%s, %s, 'provider-test', 'account-test', %s)",
-                (tenant_id, receipt_b, generation_id),
+            insert_receipt(
+                connection,
+                tenant_id,
+                receipt_b,
+                event_b,
+                digest_b,
+                source_kind="PROVIDER",
+                outcome="PROVIDER_CONFIRMED_NOT_BILLED",
+                logical_id=logical_b,
+                attempt_id=attempt_b,
+                generation_id=generation_id,
             )
         assert excinfo.value.sqlstate == "23505"
-        assert (
-            excinfo.value.diag.message_primary
-            == "provider generation already maps to another attempt"
-        )
+        assert excinfo.value.diag.message_primary == "PROVIDER_GENERATION_ATTEMPT_CONFLICT"
         count_row = connection.execute(
             "SELECT count(*) FROM meterproof.provider_observations WHERE tenant_id = %s",
             (tenant_id,),
@@ -603,6 +604,13 @@ def test_provider_generation_rejects_cross_tenant_attempt_mapping(
                 connection, tenant_a, logical_a, shared_attempt_id, generation_id
             )
         insert_provider_attempt(connection, tenant_b, logical_b, shared_attempt_id, None)
+        if source_linked and attempt_first:
+            with pytest.raises(psycopg.errors.UniqueViolation) as excinfo, connection.transaction():
+                insert_provider_receipt(
+                    connection, tenant_b, logical_b, shared_attempt_id, generation_id
+                )
+            assert excinfo.value.diag.message_primary == "PROVIDER_GENERATION_ATTEMPT_CONFLICT"
+            return
         receipt_id = insert_provider_receipt(
             connection,
             tenant_b,
@@ -622,7 +630,10 @@ def test_provider_generation_rejects_cross_tenant_attempt_mapping(
                 )
 
         assert excinfo.value.sqlstate == "23505"
-        assert excinfo.value.diag.message_primary == "provider generation belongs to another tenant"
+        assert excinfo.value.diag.message_primary in {
+            "provider generation belongs to another tenant",
+            "PROVIDER_GENERATION_ATTEMPT_CONFLICT",
+        }
 
 
 def test_provider_generation_accepts_linked_attempt_and_observation_in_one_tenant() -> None:

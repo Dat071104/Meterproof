@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`0bae308`
+`d0113ca`
 
 ## Indexed Source Fingerprint
 
-`sha256:74:3153e464aeaed90d2cf2a79901b9e2a4ec2af2fa19315b092199e7a87492c9d1`
+`sha256:80:b27d4e062e4a97900ec30adf0c13da2cdcb0f4981b532d28531114238d393d77`
 
 ## Snapshot
 
 - Branch: `p2/wave-04-p2.1-g2`
 - Generated: `2026-12-02`
-- Code files indexed: 74
+- Code files indexed: 80
 - Stack: Python
 
 ## Modules
@@ -28,12 +28,12 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 24 | 20 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `services` | 25 | 26 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `core` | 6 | 11 | - |
 | `tools` | 6 | 6 | - |
 | `independent_oracle` | 2 | 3 | - |
-| `tests` | 32 | 0 | - |
-| `infra` | 4 | 0 | - |
+| `tests` | 36 | 0 | - |
+| `infra` | 5 | 0 | - |
 
 ## Hot Files (widest blast radius)
 
@@ -46,43 +46,43 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/ingestion_api/contracts.py` | 5 | 0 |
 | `core/evidence/adapters/common.py` | 4 | 0 |
 | `core/evidence/adapters/invoice_csv.py` | 4 | 1 |
+| `services/durable_worker/worker.py` | 4 | 1 |
 | `services/spike_app/app.py` | 4 | 2 |
 | `core/comparator/__init__.py` | 3 | 0 |
 | `independent_oracle/__init__.py` | 3 | 1 |
-| `services/durable_worker/worker.py` | 3 | 1 |
-| `services/ingestion_api/app.py` | 3 | 3 |
+| `services/ingestion_api/app.py` | 3 | 4 |
+| `services/ingestion_api/auth.py` | 3 | 0 |
+| `services/ingestion_api/generation_guard.py` | 3 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 3 | 1 |
 | `core/evidence/adapters/openrouter_generation.py` | 2 | 1 |
-| `services/ingestion_api/auth.py` | 2 | 0 |
-| `services/ingestion_api/invoice_imports.py` | 2 | 2 |
-| `services/spike_app/evidence_ledger.py` | 2 | 1 |
+| `services/durable_worker/normalizer.py` | 2 | 2 |
 
 ## Symbol Graph
 
-530 symbols, 946 edges (exact 454, heuristic 455, ambiguous 37, weak 0).
+546 symbols, 995 edges (exact 458, heuristic 500, ambiguous 37, weak 0).
 
 ### Routes
 
-- `GET /healthz` -> `services/ingestion_api/app.py:75` create_app.healthz
-- `GET /v1/source-receipts/{source_receipt_id}` -> `services/ingestion_api/app.py:162` create_app.read_source_receipt
-- `POST /v1/source-receipts` -> `services/ingestion_api/app.py:91` create_app.create_source_receipt
+- `GET /healthz` -> `services/ingestion_api/app.py:78` create_app.healthz
+- `GET /v1/source-receipts/{source_receipt_id}` -> `services/ingestion_api/app.py:173` create_app.read_source_receipt
+- `POST /v1/source-receipts` -> `services/ingestion_api/app.py:94` create_app.create_source_receipt
 
 ### Most-called symbols
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
+| `APIHarness.post` | 20 | `tests/integration/conftest.py:112` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
+| `APIHarness.receipt` | 17 | `tests/integration/conftest.py:35` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
 | `AdapterError` | 13 | `core/evidence/adapters/common.py:32` |
-| `APIHarness.post` | 13 | `tests/integration/conftest.py:112` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
-| `APIHarness.receipt` | 11 | `tests/integration/conftest.py:35` |
 | `OpenRouterClient.free_model_allowlist` | 10 | `services/spike_app/openrouter_client.py:141` |
 | `StubReply` | 10 | `tests/integration/stub_openrouter.py:17` |
-| `StubState.queue` | 9 | `tests/integration/stub_openrouter.py:67` |
+| `APIHarness.count_event_rows` | 9 | `tests/integration/conftest.py:118` |
 
 Query it instead of grepping:
 
@@ -108,7 +108,7 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 991 |
-| `tests/integration/test_db_contract.py` | 682 |
+| `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/freeze_manifest.py` | 659 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |
@@ -118,7 +118,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-23 file(s) have no resolved local imports in either direction.
+20 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 
 from services.ingestion_api.auth import APIClient
 from services.ingestion_api.contracts import canonical_payload_sha256
+from services.ingestion_api.generation_guard import guard_generation_link
 
 _DEFAULT_DATABASE_URL = (
     "postgresql+psycopg://meterproof_local:meterproof_local_only@127.0.0.1:54329/meterproof"
@@ -19,6 +20,10 @@ _DEFAULT_DATABASE_URL = (
 
 class ReceiptConflict(Exception):
     """An event identity already exists with different content or binding."""
+
+
+class ProviderGenerationObserved(Exception):
+    """P2 admits a single canonical provider receipt per generation."""
 
 
 class MissingProviderAttempt(Exception):
@@ -102,7 +107,7 @@ def _ensure_app_attempt(
         ),
     )
     row = connection.execute(
-        "SELECT logical_request_id, provider_id, provider_account_ref "
+        "SELECT logical_request_id, provider_id, provider_account_ref, provider_generation_id "
         "FROM meterproof.provider_attempts "
         "WHERE tenant_id = %s AND provider_attempt_id = %s",
         (tenant_id, provider_attempt_id),
@@ -110,6 +115,11 @@ def _ensure_app_attempt(
     if (
         row is None
         or row[0] != logical_request_id
+        or (
+            row[3] is not None
+            and provider_generation_id is not None
+            and row[3] != provider_generation_id
+        )
         or not _same_binding(row[1], row[2], provider_id, provider_account_ref)
     ):
         raise ReceiptConflict
@@ -195,6 +205,25 @@ def ingest_receipt(receipt: dict[str, Any], client: APIClient) -> IngestResult:
                     raise ReceiptConflict
                 return IngestResult(existing[0], duplicate=True)
 
+            guard_generation_link(
+                connection,
+                tenant_id=tenant_id,
+                provider_attempt_id=provider_attempt_id,
+                provider_id=provider_id,
+                provider_account_ref=provider_account_ref,
+                provider_generation_id=provider_generation_id,
+            )
+            if (
+                source_kind == "PROVIDER"
+                and connection.execute(
+                    "SELECT 1 FROM meterproof.source_receipts WHERE source_kind='PROVIDER' "
+                    "AND provider_id=%s AND provider_account_ref=%s AND provider_generation_id=%s",
+                    (provider_id, provider_account_ref, provider_generation_id),
+                ).fetchone()
+                is not None
+            ):
+                raise ProviderGenerationObserved
+
             if source_kind == "APP" and logical_request_id is not None:
                 _ensure_request_intent(
                     connection,
@@ -259,7 +288,13 @@ def ingest_receipt(receipt: dict[str, Any], client: APIClient) -> IngestResult:
                     provider_account_ref,
                 ),
             )
-    except psycopg.errors.UniqueViolation:
+    except psycopg.errors.UniqueViolation as exc:
+        if exc.diag.constraint_name == "uq_source_receipt_provider_generation":
+            raise ProviderGenerationObserved from None
+        if exc.diag.constraint_name == "ck_receipt_generation_attempt_link":
+            from services.ingestion_api.generation_guard import GenerationAttemptConflict
+
+            raise GenerationAttemptConflict from None
         raise ReceiptConflict from None
 
     return IngestResult(source_receipt_id, duplicate=False)

@@ -40,8 +40,8 @@ EXPECTED_TABLES = {
     "verification_decisions",
     "report_versions",
 }
-CORE_REVISION = "0003"
-EVOLUTION_REVISION = "0004"
+CORE_REVISION = "0004"
+EVOLUTION_REVISION = "0005"
 
 pytestmark = [
     pytest.mark.integration,

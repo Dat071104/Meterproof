@@ -281,3 +281,13 @@ erDiagram
 | `replay_manifest.v1` | `created_at` | `source_manifests.created_at` |
 
 The `invoice_imports` to `outbox_events` relationship is logical write lineage, implemented in Alembic revision `0002` with `outbox_events.invoice_import_id` and a tenant-leading foreign key. No DDL, migrations, indexes or application code were added by this P0.3 design artifact.
+# FIX2 revision 0004 guards (no key/FK changes)
+
+Revision 0004 adds the partial UNIQUE index `uq_source_receipt_provider_generation`
+on `(provider_id, provider_account_ref, provider_generation_id)` for PROVIDER rows.
+Receipt and attempt INSERT triggers serialize by the existing binding/generation
+advisory-lock key and reject links to a different tenant/attempt across both tables.
+The additional attempt INSERT trigger closes the reverse insertion order; attempt
+rows remain append-only and are never backfilled. `price_policies` now reuses
+`reject_append_only_mutation()` for UPDATE/DELETE. No primary/foreign key changed.
+

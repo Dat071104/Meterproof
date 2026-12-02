@@ -12,6 +12,19 @@ depends_on = None
 
 
 def upgrade() -> None:
+    if (
+        op.get_bind()
+        .execute(
+            sa.text(
+                "SELECT EXISTS (SELECT 1 FROM meterproof.source_receipts "
+                "WHERE provider_generation_id IS NOT NULL)"
+            )
+        )
+        .scalar()
+    ):
+        raise RuntimeError(
+            "0003 requires no generation receipts: provider binding cannot be inferred"
+        )
     op.add_column(
         "source_receipts",
         sa.Column("provider_id", sa.Text(), nullable=True),

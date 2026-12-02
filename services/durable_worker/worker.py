@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import os
 import socket
@@ -124,11 +125,12 @@ def _claim_event(
                 (tenant_id_value, job_id),
             )
             logger.warning(
-                "outbox_event_failed tenant_id=%s source_kind=%s source_event_id=%s "
+                "outbox_event_failed tenant_id=%s source_kind=%s source_event_id_sha256=%s source_event_id_length=%s "
                 "attempt=%s error_class=MaxAttemptsExceeded status=DEAD",
                 tenant_id_value,
                 source_kind_value,
-                event_id,
+                hashlib.sha256(event_id.encode("utf-8")).hexdigest()[:16],
+                len(event_id),
                 prior_attempts,
             )
             return None
@@ -222,7 +224,13 @@ def _ack_event(event: LeasedEvent) -> None:
 
 def _record_failure(event: LeasedEvent, error: Exception) -> None:
     error_class = type(error).__name__
-    dead = event.attempt_count >= MAX_ATTEMPTS
+    canonical_conflict = (
+        isinstance(error, psycopg.errors.UniqueViolation)
+        and error.diag.constraint_name == "uq_provider_observation_generation"
+    )
+    if canonical_conflict:
+        error_class = "PROVIDER_GENERATION_ALREADY_OBSERVED"
+    dead = canonical_conflict or event.attempt_count >= MAX_ATTEMPTS
     available_at = datetime.now(UTC) + timedelta(
         seconds=0 if dead else retry_delay_seconds(event.attempt_count)
     )
@@ -248,11 +256,12 @@ def _record_failure(event: LeasedEvent, error: Exception) -> None:
             (event.tenant_id, event.job_id),
         )
     logger.warning(
-        "outbox_event_failed tenant_id=%s source_kind=%s source_event_id=%s "
+        "outbox_event_failed tenant_id=%s source_kind=%s source_event_id_sha256=%s source_event_id_length=%s "
         "attempt=%s error_class=%s status=%s",
         event.tenant_id,
         event.source_kind,
-        event.source_event_id,
+        hashlib.sha256(event.source_event_id.encode("utf-8")).hexdigest()[:16],
+        len(event.source_event_id),
         event.attempt_count,
         error_class,
         "DEAD" if dead else "PENDING",
@@ -282,20 +291,22 @@ def process_event_once(
         _ack_event(event)
     except LeaseLost:
         logger.warning(
-            "outbox_lease_lost tenant_id=%s source_kind=%s source_event_id=%s",
+            "outbox_lease_lost tenant_id=%s source_kind=%s source_event_id_sha256=%s source_event_id_length=%s",
             event.tenant_id,
             event.source_kind,
-            event.source_event_id,
+            hashlib.sha256(event.source_event_id.encode("utf-8")).hexdigest()[:16],
+            len(event.source_event_id),
         )
     except Exception as exc:  # noqa: BLE001 — failed work must be persisted for retry/DLQ.
         try:
             _record_failure(event, exc)
         except LeaseLost:
             logger.warning(
-                "outbox_lease_lost tenant_id=%s source_kind=%s source_event_id=%s",
+                "outbox_lease_lost tenant_id=%s source_kind=%s source_event_id_sha256=%s source_event_id_length=%s",
                 event.tenant_id,
                 event.source_kind,
-                event.source_event_id,
+                hashlib.sha256(event.source_event_id.encode("utf-8")).hexdigest()[:16],
+                len(event.source_event_id),
             )
     return True
 

@@ -11,6 +11,7 @@ from services.ingestion_api.contracts import (
     canonical_payload_sha256,
     validate_source_receipt,
 )
+from services.ingestion_api.generation_guard import GenerationAttemptConflict, guard_generation_link
 
 
 class NormalizationError(Exception):
@@ -48,6 +49,17 @@ def _normalize_app_attempt(
     provider_account_ref: str | None,
     provider_generation_id: str | None,
 ) -> None:
+    try:
+        guard_generation_link(
+            connection,
+            tenant_id=tenant_id,
+            provider_attempt_id=provider_attempt_id,
+            provider_id=provider_id,
+            provider_account_ref=provider_account_ref,
+            provider_generation_id=provider_generation_id,
+        )
+    except GenerationAttemptConflict as exc:
+        raise NormalizationError from exc
     connection.execute(
         "INSERT INTO meterproof.provider_attempts "
         "(tenant_id, provider_attempt_id, logical_request_id, provider_id, "
@@ -64,7 +76,7 @@ def _normalize_app_attempt(
         ),
     )
     row = connection.execute(
-        "SELECT logical_request_id, provider_id, provider_account_ref "
+        "SELECT logical_request_id, provider_id, provider_account_ref, provider_generation_id "
         "FROM meterproof.provider_attempts "
         "WHERE tenant_id = %s AND provider_attempt_id = %s",
         (tenant_id, provider_attempt_id),
@@ -72,6 +84,11 @@ def _normalize_app_attempt(
     if (
         row is None
         or row[0] != logical_request_id
+        or (
+            row[3] is not None
+            and provider_generation_id is not None
+            and row[3] != provider_generation_id
+        )
         or (row[1], row[2])
         != (
             provider_id,
@@ -151,6 +168,18 @@ def normalize_outbox_event(
         raise NormalizationError from exc
     if canonical_payload_sha256(outbox_payload) != receipt_sha256:
         raise NormalizationError
+
+    try:
+        guard_generation_link(
+            connection,
+            tenant_id=tenant_id,
+            provider_attempt_id=provider_attempt_id,
+            provider_id=provider_id,
+            provider_account_ref=provider_account_ref,
+            provider_generation_id=provider_generation_id,
+        )
+    except GenerationAttemptConflict as exc:
+        raise NormalizationError from exc
 
     if source_kind == "INVOICE":
         return
