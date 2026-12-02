@@ -1249,3 +1249,6 @@ runtime-tested dynamic Alembic op substitution without editing frozen0005.
 No dependency/lock or frozen-schema change. USD0,no provider/key/cloud/push/merge.
 
 RESUME_POINT: Phase5 fresh full regression/E2E,final checks,unsigned G3 packet.
+## 2026-12-02 CI-FIX
+Owner-authorized config-only fix from f60b806. Baseline six missing sibling imports reproduced. Added integration mypy_path and only stub_openrouter exclusion (duplicate module discovery); seed helper needs no exclusion. Expanded CI Ruff/type scopes. Fresh external locked venv, no MYPYPATH: Ruff/format exit0 (102 files), final mypy exit0 (84 files), contracts/unit 142 passed, overlay/hygiene/ADR exit0. Hygiene warns about ignored bytecode directories. No source/deps/gates/Docker/push/merge. External report CI_FIX_REPORT.md.
+

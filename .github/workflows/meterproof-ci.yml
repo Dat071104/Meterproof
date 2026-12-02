@@ -36,10 +36,10 @@ jobs:
         run: uv sync --locked --all-groups
       - name: Lint and format
         run: |
-          uv run --locked ruff check tests tools/meterproof
-          uv run --locked ruff format --check tests tools/meterproof
+          uv run --locked ruff check infra core services tools tests independent_oracle pipelines
+          uv run --locked ruff format --check infra core services tools tests independent_oracle pipelines
       - name: Type check
-        run: uv run --locked mypy --cache-dir "$RUNNER_TEMP/mypy-cache" tests tools/meterproof
+        run: uv run --locked mypy --cache-dir "$RUNNER_TEMP/mypy-cache" infra core services tools tests
       - name: Contracts and unit tests
         run: uv run --locked pytest tests/contracts tests/unit -q
       - name: Validate overlay and repository hygiene

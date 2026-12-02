@@ -55,9 +55,14 @@ extend-exclude = ["tools/meterproof/validate_overlay.py"]
 python_version = "3.13"
 check_untyped_defs = true
 explicit_package_bases = true
+mypy_path = "$MYPY_CONFIG_FILE_DIR/tests/integration"
+
+# The HTTP stub is imported both as a sibling and through its package path.
+exclude = 'stub_openrouter\.py$'
 
 [[tool.mypy.overrides]]
 # Checkpoint-frozen 0005 dynamically substitutes Alembic op while restoring 0004.
 # Runtime migration tests cover the assignment; do not edit the frozen revision.
 module = "infra.db.versions.0005_temporal_revisions"
 disable_error_code = ["attr-defined"]
+

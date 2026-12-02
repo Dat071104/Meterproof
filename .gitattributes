@@ -12,3 +12,16 @@
 *.parquet binary
 *.jar binary
 *.zip binary
+
+# Historical fixture manifests pin exact bytes; never normalize these files.
+/tests/fixtures/contracts/F3_invoice_late_duplicate_wrong.json -text
+/tests/fixtures/p1_sandbox/P1.3_F1-S.json -text
+/tests/fixtures/p1_sandbox/P1.3_F2-S.json -text
+/tests/fixtures/p1_sandbox/coverage_manifest.json -text
+/tests/fixtures/p1_sandbox/expected_P1.3_F1-S.json -text
+/tests/fixtures/p1_sandbox/expected_P1.3_F2-S.json -text
+/tests/fixtures/p1_sandbox/expected_P1.3_F3.json -text
+/tests/fixtures/p1_sandbox/p1.1_app_observations.json -text
+/tests/fixtures/p1_sandbox/p1.3_manifest.json -text
+/tests/fixtures/p1_sandbox/provider_evidence_snapshot.json -text
+/tests/fixtures/p1_sandbox/unknown_register.json -text
