@@ -203,3 +203,12 @@ closeout warnings about external normalization are superseded by this authorized
 merge and post-merge offline checks. Historical OPEN/no-merge notes describe the
 prior execution, not current condition state. WAVE-05 itself incurred USD 0.
 RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.
+
+## DEC-0021 ? FIX1 pinned period exclusions (executor implementation of F3)
+For pinned temporal cuts, retain cross-period anchors/history, select the latest
+admitted revision before period filtering, and apply [start,end) to monetary facts.
+Ordinary period filtering is not an incomplete-evidence exclusion. Missing anchors,
+unresolved provider obligations, missing invoice coverage and explicit exclusions
+remain fail-closed. dbt and stdlib oracle implement independently; real sealed full
+canonical comparisons cover both periods and linking corrections. Legacy non-pinned
+fixture semantics remain unchanged. Owner-authorized FIX1 scope; no gate decision.

@@ -12,13 +12,11 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-WAVE-04 FIX3 completed and G2 was signed PASS by Dat at `686fd44`. WAVE-05
-started from that commit on `p3/wave-05-p3.1-p3.4`; Phase 0 order commit is
-`18c0d53`, and P3.1 is next. DEC-0019 moves G1's non-zero provider-cost
-condition to before G3 signoff; it remains OPEN in the draft G3 packet. No
-provider/key/cloud calls; USD 0. No Meterproof containers or volumes existed at
-start. Keep v1 contracts/examples and revisions 0001-0004 frozen; only D9 may
-change the stdlib-only oracle.
+WAVE-05 FIX1 F1-F5 implementation committed through d661e5d. Final acceptance
+complete: dedicated fresh0008 database102integration,164offline,static/security green,
+P2E2E1passed with test-only reset compatibility change in final closeout commit. Resources removed.
+G1 non-zero-cost condition CLOSED per owner decision merged at1817047. G3
+remains IN_PROGRESS/UNSIGNED. USD0;no provider/key/cloud/push/merge or P4.
 
 ## Tech Stack
 

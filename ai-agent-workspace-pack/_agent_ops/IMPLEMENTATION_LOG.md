@@ -835,73 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 — R-D4 lint/type cleanup (root acceptance; independent tester pending)
-
-**EXECUTION REPORT:** Baseline `mypy tests/contracts tests/unit` reproduced the authorized 31 type findings in `test_p1_3_fixture_set.py`, `test_openrouter_client.py`, `test_p1_2_sanitized_artifacts.py`, and `test_provider_evidence.py`. Project-scope `ruff check infra core services tools tests` reproduced only the two I001 findings in `infra/db/env.py` and `infra/db/versions/0001_baseline.py`. Root changes are limited to type annotations, `jsonschema` import-untyped suppressions, and import-order formatting; no runtime code or test behavior changed. No files under `independent_oracle/**` or `pipelines/sql_spike/**` changed.
-
-**Verification rounds:** 1/3 used; root acceptance passed. Offline contracts/unit: 96 passed. Project Ruff: exit 0; formatting check: 6 changed files already formatted. Project Mypy sweep: 70 source files, no issues. Post-R-D4 integration suite: 49 passed, 1 skipped; vertical slice: 1 passed. Logs are under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\r_d4_*`.
-
-**Self-review S1–S8:** S1 only the six R-D4 paths plus refreshed REPO_MAP are staged. S2 baseline counts and post-fix test results are recorded above. S3 all changes are static types/import ordering; behavioral suites pass. S4 no reducer, oracle or source-schema change. S5 claims scan found zero matches in the R-D4 files. S6 pinned Gitleaks history and working-tree scans report no leaks; hygiene reports zero artifacts after removing generated `.pyc` files; overlay validator passed. S7 P2.4 records and task status are complete; R-D4 receipt/commit and final tester are pending. S8 offline, integration and E2E outputs were rerun after the changes; no provider calls or costs.
-
-**Command scope correction:** A raw `mypy .` stopped on duplicate `build_code_index` module names from the embedded pack and project ops tools; `mypy tests` also stopped on duplicate discovery of `tests/integration/stub_openrouter.py`. A raw `ruff check .` included workspace-pack scripts (147 unrelated findings). The correct project paths reproduced the specified 31/2 baselines and the final project-scope sweeps pass. No out-of-scope file was changed to suppress those discovery findings.
-
-## 2026-12-02 — R-D4 lint/type cleanup closeout (tester V2 PASS)
-
-**EXECUTION REPORT:** Commit `adf651a` (`chore(lint): clear pre-existing ruff and mypy findings`) contains only the six authorized type/import files plus refreshed REPO_MAP. Phase began with the full baseline commands at 04:56:23 and closed at 05:28:29 Asia/Bangkok (00:32:06). **Verification rounds:** 1/3 used; root and independent tester V2 checks passed. Baseline reproduced 31 Mypy errors in the four named test files and two Ruff I001 findings; final project Mypy sweep passed 70 files, project Ruff/format checks passed, and offline contracts/unit passed 96.
-
-**Self-review:** S1–S8 complete in the R-D4 record; scope remained within the authorized six files, with no behavior changes and no oracle/SQL-spike edits. The final integration suite passed 49 tests/1 skip and the post-lint E2E passed 1 test. Hygiene/Gitleaks/claims checks passed; no provider call or cost. The profile remains local only until final G2 teardown.
-
-**Independent tester:** `/root/r_d4_lint_verifier` V2 PASS. It read tester-team/SKILL.md, TEST_HARNESS_MATRIX.md and meterproof-evidence/SKILL.md; independently reran 96 offline tests, Ruff/format and a 70-file Mypy sweep using the external locked environment. It made no DB/Docker/provider/process/file side effects.
-
-## 2026-12-02 — WAVE-04 G2 packet and Phase D closeout
-
-**EXECUTION REPORT:** G2 receipt is an unsigned `IN_PROGRESS` evidence packet; the owner block is blank. Packet commit `02145c5`, D1 self-check commit `42fa0db`, and log-footer correction commit `a2caa90` are local on `p2/wave-04-p2.1-g2`; source/code tip at D2 was `adf651a`. D1 is `docs/gates/G2/G2_READINESS_SELF_CHECK.md`; D2 output is external under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\g2_final_d2*`.
-
-**Verification rounds:** One D2 final round at docs tip `a2caa90`: offline contracts/unit 96 passed; ordered integration retry 49 passed/1 skipped; vertical E2E 1 passed; the integration and E2E dbt builds each reported 16 successful models and 115 tests passed; project Ruff passed; format check passed 83 files; Mypy passed 70 files; validator, six ADR score tables, hygiene, and pinned Gitleaks passed. The initial integration restore failed because the previous E2E left the generated `dbt_candidate` schema; I verified its 16 model tables, dropped only that schema, and reran the migration-first suite successfully. No code change was needed.
-
-**Self-review:** S1–S8 are in the D1 self-check and G2 receipt. All 25 whole-wave pattern hits are classified. P2.1–P2.4 and R-D4 V2 checkpoints are linked; the G2 packet verifier returned V2 PASS as a scoped evidence review and did not rerun tests. The hygiene reviewer rechecked the final R-D4 logs and preserved `IN_PROGRESS`/unsigned state. G2 is not PASS and no owner decision is inferred.
-
-**Lanes / time:** Lane A owned packet, D1/D2 and closeout; Lane B was idle during this phase. First retained G2 artifact time: 05:39:43 Asia/Bangkok; D2 commands ran 06:03:46–06:14:01; the initial resource/status check was 06:24:46. Final closeout end time is recorded in the master report. No provider call, no key-file read, and USD 0.
-
-**Independent G2 reviewers:** `/root/g2_repo_hygiene_reviewer` read `ai-agent-workspace-pack/repo-hygiene-team/SKILL.md`, `GIT_SAFETY_RULES.md`, `PUBLIC_REPO_HYGIENE_CHECKLIST.md`, `RELEASE_CHECKLIST.md`, and `.agents/skills/meterproof-evidence/SKILL.md`. Initial hygiene was PASS but release evidence was incomplete because final R-D4 logs were not yet cited; the recheck passed after the receipt was updated. `/root/g2_packet_verifier` read `ai-agent-workspace-pack/tester-team/SKILL.md` and `TEST_HARNESS_MATRIX.md`; V2 PASS, evidence review only, no tests rerun.
-
-### WAVE-04 subagent roles, skills, and results
-
-| Agent | Role | Skill files read | Result |
-|---|---|---|---|
-| `/root/phase0_verifier` | Read-only Phase 0 verifier | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-architecture/SKILL.md`; `.agents/skills/meterproof-evidence/SKILL.md` | PASS; start state, commits, DEC-0017, and frozen files matched; no product tests. |
-| `/root/p2_2_verifier` | P2.2 independent tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-failure-drills/SKILL.md`; `.agents/skills/meterproof-architecture/SKILL.md`; `.agents/skills/meterproof-evidence/SKILL.md` | V2 PASS twice; 82 offline tests and OpenAPI test passed; body `provider_id` rejected; reviewed process logs had no sensitive markers. |
-| W4-D6 Lane B writer; identity not retained | P2.3 adapter writer | Exact skill-file list was not retained in the handoff; not inferred. | Handoff branch `p2/laneb-p2.3 @ 36231ad`, 12 allowlisted paths; independent re-review and root acceptance passed. |
-| `/root/p2_3_verifier` | P2.3 independent tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-evidence/SKILL.md` | V2 PASS; 11 focused and 93 offline tests; mismatched app/provider link rejected; hashes and frozen files checked. |
-| `/root/p2_4_w4_d9` | Lane B W4-D9 dbt writer | `ai-agent-workspace-pack/build-team/SKILL.md`; `PONYTAIL_RULES.md`; `SELF_REVIEW_CHECKLIST.md`; `.agents/skills/meterproof-differential-replay/SKILL.md` | Commit `d7eef79`; 16 models/114 tests; parse, model listing, Ruff and format passed; no network; Lane B DB removed. |
-| `/root/p2_4_dbt_verifier` | P2.4 dbt subcheckpoint tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-differential-replay/SKILL.md` | V2 PASS; 93 offline tests; 16/115 dbt evidence and frozen interfaces checked; W4-D7 canonical-manifest-hash observation retained. |
-| `/root/p2_4_final_verifier` | P2.4 final independent tester | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-differential-replay/SKILL.md` | V2 PASS; reran 96 offline tests and reviewed external digests, schemas, and scope. |
-| `/root/r_d4_lint_verifier` | R-D4 lint/type verifier | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md`; `.agents/skills/meterproof-evidence/SKILL.md` | V2 PASS; offline 96, Ruff/format, and Mypy 70 passed; no DB/Docker/provider side effects. |
-| `/root/g2_repo_hygiene_reviewer` | Public-repo hygiene reviewer | See exact G2 reviewer list above. | Initial release-readiness finding was resolved by citing final R-D4 logs; final review PASS. |
-| `/root/g2_packet_verifier` | Read-only G2 evidence verifier | `ai-agent-workspace-pack/tester-team/SKILL.md`; `TEST_HARNESS_MATRIX.md` | V2 PASS; packet status, evidence, 25 claims hits, limitations, and D2 logs matched; no tests rerun. |
-
-### Closure check manual resolutions
-
-`closure_check.py --root . --compact --since adf651a` exited 0; it auto-detected updates to `IMPLEMENTATION_LOG.md` and `PROJECT_CONTEXT_CARD.md`. The five remaining rows were checked and resolved:
-
-| Row | Resolution |
-|---|---|
-| CURRENT_TASK.md | Gitignored session record read; it records WAVE-04, D2 results, resource cleanup, and closure as the current action. |
-| SESSION_BRIEF.md | Gitignored session brief read; it records branch/source commits, the unsigned G2 state, D2 results, and owner/advisor next steps. |
-| DECISION_LOG.md | No new decision was made in G2 closeout; DEC-0017 remains the approved binding decision. |
-| RISK_REGISTER.md | No new risk was introduced; RISK-0020 and RISK-0021 remain recorded open limitations. |
-| REPO_MAP.md | No source-code path changed after the refreshed `adf651a` map; `refresh_repo_map.py --stage` exited 0 with `SKIP: no staged project-code changes`. |
-
-## WAVE-04 FIX2 STOP — 2026-12-02
-
-Explicit D7 STOP during read-only preflight: existing fixtures use correction_window_policy 'freeze at source cut' (tests/fixtures/contracts/schema_examples.json:84) and 'first-observed-at-test-cut' (tests/integration/test_dbt_seed_fixture.py:354); freeze_manifest defaults to 'first-observed-at-as-known-at-cut-v1'. Actual PowerShell precondition exit 3. No F1..F11 implementation/tests or acceptance rounds; all verifier results NOT_RUN. Start matched 6b30fe0 and four advisor files; only those files were committed unchanged at fbaf96a38ddbd42b2d259fe3c1ca0eeb47b93294. No Meterproof resources created; Docker reachable. USD 0; no key/provider/cloud access. G2 remains IN_PROGRESS, unsigned, advisor FIX2 review pending. Historical green results are not FIX2 acceptance.
-
-RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and authorize fixture reconciliation; then re-verify live git/resource state and resume Phase 1. STOP evidence: docs/gates/G2/WAVE-04_FIX2_STOP_receipt.md. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-04_FIX2_EXECUTION_REPORT.md. STOP records are intentionally uncommitted; no source commit exists for FIX2.
-
-## 2026-12-02 ? FIX2 Amendment 01 Phase 1
-
-OWNED exact fbaf96a start; Docker 29.9.3 and zero resources. STOP committed dbb269a, amendment unchanged d0113ca. F1..F4 before: 9 failed (fix2_phase1_before.log); F7 DB before: 2 failed (fix2_f7_db_before.log). Phase1 rounds 1=45 passed/6 failed; 2=51 passed. Ruff and Mypy 18 files passed. Revision0004 includes generation lock guards, canonical provider receipt and price policy trigger; 0003 only precheck. RISK-0022 added. External logs under D:/DATA_ENGINEER/METERPROOF/.meterproof/logs/. USD0; no provider/key/network beyond locked PyPI packages. Tester reviewing.
-
 ## 2026-12-02  FIX2 Phase2 checkpoint / D6 STOP
 
 F5/F6 before: fix2_phase2_before.log exit1, 6failed5passed. After: fix2_phase2_round1.log exit0,111passed; Ruff exit0; Mypy5 files exit0. Read-only tester scoped V2 PASS. OPEN-Q-2/DEC-0018 and P3 input recorded. D6 preflight AST found dbt fixture manifest at line165 has no price_policy (unit_price_usd/effective_from); Python process exit3, fix2_d6_precondition.log. No Phase3 source edit, dbt run, F8/F9, F10/F11 or final acceptance. Teardown exit0 and zero Meterproof containers/volumes; USD0, no provider/key/cloud access. Exact continuation requires amended D6, not assumption.
@@ -1076,7 +1009,7 @@ RISK-0021 stays OPEN. SQL spike retains legacy semantics. G1 cost condition OPEN
 No frozen contracts/revisions touched; no provider/key/cloud/push/merge; USD0.
 # P3.2 sealed bundle and database immutability receipt
 
-Status: IN_PROGRESS � evidence complete; advisor review pending.
+Status: IN_PROGRESS  evidence complete; advisor review pending.
 Source SHA: feature commit containing this receipt. Working base8a9503a.
 USD0; no provider/key/cloud/push/merge. G3 unsigned; G1 condition OPEN.
 
@@ -1134,7 +1067,7 @@ not separately exported. Full role-isolated replay is P3.3, not claimed here.
 RESUME_POINT: P3.3 isolated role replay, N=5, policy comparison and row diff.
 # P3.3 isolated deterministic replay receipt
 
-Status: IN_PROGRESS � evidence complete; advisor review pending.
+Status: IN_PROGRESS  evidence complete; advisor review pending.
 Tested source ae794e8 (source commits dae5104,89909ec,ae794e8). CLI wrapper
 added at checkpoint; its help command executed. No gate signoff.
 
@@ -1177,7 +1110,7 @@ RISK-0021 unchanged; no attempt-row backfill. USD0,no provider/key/cloud/push/me
 RESUME_POINT: P3.4 publication fence, coverage evaluator and real T05/T06/T09.
 # P3.4 immutable publication and real fault receipt
 
-Status: IN_PROGRESS � evidence complete; advisor review pending. G3 unsigned.
+Status: IN_PROGRESS  evidence complete; advisor review pending. G3 unsigned.
 Tested source5389157; initial source1c94346. No owner signature inferred.
 
 Acceptance: fresh0001->0007; pytest tests/integration/test_p3_publication.py
@@ -1249,6 +1182,7 @@ runtime-tested dynamic Alembic op substitution without editing frozen0005.
 No dependency/lock or frozen-schema change. USD0,no provider/key/cloud/push/merge.
 
 RESUME_POINT: Phase5 fresh full regression/E2E,final checks,unsigned G3 packet.
+
 ## 2026-12-02 CI-FIX
 Owner-authorized config-only fix from f60b806. Baseline six missing sibling imports reproduced. Added integration mypy_path and only stub_openrouter exclusion (duplicate module discovery); seed helper needs no exclusion. Expanded CI Ruff/type scopes. Fresh external locked venv, no MYPYPATH: Ruff/format exit0 (102 files), final mypy exit0 (84 files), contracts/unit 142 passed, overlay/hygiene/ADR exit0. Hygiene warns about ignored bytecode directories. No source/deps/gates/Docker/push/merge. External report CI_FIX_REPORT.md.
 
@@ -1316,6 +1250,7 @@ to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
 
 
 Historical closeout entry (superseded by current integration above):
+
 ## 2026-12-02  WAVE-05 Recovery01/A final verification
 
 Completed authorized recovery through P3.1-P3.4 and Phase5. AddendumA committed
@@ -1348,3 +1283,16 @@ Pinned ordinary period filtering is not incompleteness. Real sealed full-field c
 
 ## FIX1 F5
 Three original controls survived corresponding guard removal; corrected reason-specific controls kill each mutant. Restored sealed suite10passed.
+
+## FIX1 final acceptance harness compatibility
+Real P2 E2E failed at protected0008 downgrade when resetting populated evidence. Test-only local opt-in schema reset retains all production migration guards. Corrected E2E1passed113.38s. Ruff/format136/Mypy117 green after test edit. Full freshDBintegration still running.
+
+## 2026-12-03 FIX1 final acceptance
+102 enabled integration tests passed in538.56s on a dedicated fresh database,
+including T05/T06/T09/T10 and8new FIX1 cases. Fresh0001->0008 passed.
+Offline164passed (one existing Starlette warning); P2E2E1passed113.38s.
+Ruff/format136files,Mypy117files,structural overlay,6ADR scores,strict hygiene
+(zero artifacts),pinned Gitleaks history/tree passed. Docker teardown exit0;
+zero Meterproof containers/volumes remain; unrelated resources untouched.
+
+Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md. Failed startup attempts retained and not accepted; dedicated102test fresh run is authoritative. G3unsigned,G1conditionCLOSED,USD0,no provider/push/merge.

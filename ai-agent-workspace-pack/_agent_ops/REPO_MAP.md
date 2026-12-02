@@ -8,16 +8,16 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`d3b442a`
+`d661e5d`
 
 ## Indexed Source Fingerprint
 
-`sha256:121:c82ab4dc7371d20e3eaf05f8b5993abffe65dfdc630c35d91a7ccb849cc2ad60`
+`sha256:121:efd62433808ad80b62d5ee42606149c5d53c05e69a756695a2ccc8df15d3da3f`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
-- Generated: `2026-12-02`
+- Generated: `2026-12-03`
 - Code files indexed: 121
 - Stack: Python
 
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-676 symbols, 1630 edges (exact 511, heuristic 844, ambiguous 275, weak 0).
+676 symbols, 1633 edges (exact 512, heuristic 844, ambiguous 277, weak 0).
 
 ### Routes
 
@@ -71,8 +71,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 117 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 117 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `downgrade.Capture.execute` | 118 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 118 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 39 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 31 | `tests/integration/conftest.py:67` |
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
@@ -107,7 +107,7 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tests/e2e/test_p2_vertical_slice.py` | 1041 |
+| `tests/e2e/test_p2_vertical_slice.py` | 1048 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |

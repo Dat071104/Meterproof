@@ -191,12 +191,19 @@ def _reset_database(env: dict[str, str], *, run_dir: Path) -> None:
         "-c",
         str(ROOT / "infra" / "db" / "alembic.ini"),
     ]
-    _run_logged_command(
-        [*alembic, "downgrade", "base"],
-        env=env,
-        log_path=run_dir / "alembic-downgrade.log",
-        label="Alembic downgrade base",
-    )
+    # This opt-in local E2E owns disposable state. Evidence-preserving migration
+    # downgrades must refuse populated coverage; fresh-run reset is not a downgrade.
+    url = make_url(env["METERPROOF_DATABASE_URL"])
+    if (
+        env.get("METERPROOF_DB_SMOKE") != "1"
+        or url.host not in {"127.0.0.1", "localhost"}
+        or url.port not in {54329, 54339, 55432}
+    ):
+        raise AssertionError("schema reset requires the opt-in local E2E database")
+    with psycopg.connect(_psycopg_dsn(env["METERPROOF_DATABASE_URL"])) as connection:
+        connection.execute("DROP SCHEMA IF EXISTS meterproof CASCADE")
+        connection.execute("DROP TABLE IF EXISTS public.alembic_version")
+    (run_dir / "schema-reset.log").write_text("Disposable local E2E schema reset\n")
     _run_logged_command(
         [*alembic, "upgrade", "head"],
         env=env,

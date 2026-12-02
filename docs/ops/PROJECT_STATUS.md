@@ -267,3 +267,15 @@ no MYPYPATH. Overlay (structural only), hygiene (zero artifacts), six ADRs: gree
 Commands match merged .github/workflows/meterproof-ci.yml Python-check scopes.
 DB/integration/E2E not rerun: no source conflict; final 94/1 evidence stays pinned
 to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
+
+## WAVE-05 FIX1 (2026-12-03; current)
+F1-F5 implemented in local commits34607cb,1aa13ba,439ee42,d3b442a,d661e5d.
+Final acceptance COMPLETE:102fresh enabled integration,164offline, Ruff/format136, Mypy117, overlay,ADR,
+pinned Gitleaks green; P2E2E1passed113.38s with test-only disposable-schema reset
+compatibility correction included in final records commit. Dedicated freshDBfix1_accept
+verified0008/zero receipts before full integration; all102tests passed.
+Earlier startup/reset-contaminated run28failed/74passed is not acceptance.
+USD0; no provider/key/cloud access,push,merge. G1 condition CLOSED;G3unsigned.
+Strict hygiene:zero artifacts. Meterproof Docker containers/volumes removed; unrelated resources untouched.
+Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md.
+RESUME_POINT:/meterproof-advisor review WAVE-05 FIX1;Dat alone decides G3.

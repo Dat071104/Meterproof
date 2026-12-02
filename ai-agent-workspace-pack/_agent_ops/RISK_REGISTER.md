@@ -68,3 +68,10 @@ Phase5 platform refinement: the Windows-only sealing limitation is removed for L
 
 
 Closeout live-state risk: packet commitf54cb32 and fixture LF normalization appeared externally; tests were run on the historical pinnedCRLFbytes. Do not infer tests remain green for the current LFworkingcopy. Preserve externalchanges pendingowner/advisorreconciliation.
+
+## FIX1 bounded compatibility notes
+Legacy invoice imports without typed coverage remain NULL and publication is denied;
+no completeness is invented or backfilled. Coverage is still only for the declared
+sealed scope, not global provider completeness. Existing RISK-0021 and RISK-0024
+remain. G1 cost condition is CLOSED per owner merge; earlier OPEN/fixture warnings
+are historical and superseded by PROJECT_STATUS local-main integration. No P4 claim.

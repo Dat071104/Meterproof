@@ -158,3 +158,19 @@ no MYPYPATH. Overlay (structural only), hygiene (zero artifacts), six ADRs: gree
 Commands match merged .github/workflows/meterproof-ci.yml Python-check scopes.
 DB/integration/E2E not rerun: no source conflict; final 94/1 evidence stays pinned
 to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
+
+## WAVE-05 FIX1 final executor evidence (2026-12-03)
+
+102 enabled integration tests passed in538.56s on a dedicated fresh database,
+including T05/T06/T09/T10 and8new FIX1 cases. Fresh0001->0008 passed.
+Offline164passed (one existing Starlette warning); P2E2E1passed113.38s.
+Ruff/format136files,Mypy117files,structural overlay,6ADR scores,strict hygiene
+(zero artifacts),pinned Gitleaks history/tree passed. Docker teardown exit0;
+zero Meterproof containers/volumes remain; unrelated resources untouched.
+
+F1-F5 commits34607cb,1aa13ba,439ee42,d3b442a,d661e5d. ProductionSHA`d661e5dca9ef70f83c2f34468fa00693fb5518e5`.
+See WAVE-05_FIX1_receipt.md for failing-before evidence,manifest/cut hashes,
+commands and recovery limits. E2E reset compatibility is test-only; production
+downgrade protections retained. G1 condition CLOSED;G3 remains IN_PROGRESS/UNSIGNED,
+owner block blank and release boxes unchanged. No P4 authorization,provider call,
+push or merge. Next:advisor FIX1 review;Dat alone signs.
