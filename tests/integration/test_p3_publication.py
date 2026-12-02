@@ -278,3 +278,73 @@ def test_t09_two_connections_block_then_commit_or_abort(api_harness, abort_winne
             indent=2,
         )
     )
+
+
+def test_independent_scopes_and_raw_sql_admission(api_harness):
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from uuid import uuid4
+
+    import psycopg
+
+    from core.publication.publisher import begin_execution
+    from core.publication.verification import finalize_execution
+    from core.replay.isolated import load_verified_snapshot, replay_bundle
+    from tests.integration.p3_support import ROOT, freeze, oracle_for, seed
+
+    artifacts = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/p34-scopes") / uuid4().hex
+    artifacts.mkdir(parents=True)
+    population = seed(api_harness, artifacts)
+    reports = []
+    for scope in ("P3-F1", "P3-F2"):
+        bundle = artifacts / scope
+        frozen, _ = freeze(population, bundle, scope=scope)
+        snapshot = load_verified_snapshot(bundle, ROOT)
+        with psycopg.connect(DATABASE_URL) as db:
+            run = begin_execution(db, frozen.manifest, scope)
+        candidate = replay_bundle(bundle, ROOT, DATABASE_URL, artifacts, run_id=run)
+        with psycopg.connect(DATABASE_URL) as db:
+            assert finalize_execution(
+                db, snapshot, candidate, run, scope, oracle_for(snapshot, scope)
+            )["published_eligible"]
+        if scope == "P3-F1":
+            with psycopg.connect(DATABASE_URL) as db:
+                reports.append(publish(db, tenant_id=population["tenant"], run_id=run, scope=scope))
+        else:
+            # Holding F1's row lock must not block publication in F2.
+            with psycopg.connect(DATABASE_URL) as held, held.transaction():
+                held.execute(
+                    "SELECT 1 FROM meterproof.report_pointers WHERE tenant_id=%s AND scope='P3-F1' FOR UPDATE",
+                    (population["tenant"],),
+                )
+
+                def other_scope(run=run, scope=scope):
+                    with psycopg.connect(DATABASE_URL) as db:
+                        db.execute("SET statement_timeout='5s'")
+                        return publish(db, tenant_id=population["tenant"], run_id=run, scope=scope)
+
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    reports.append(pool.submit(other_scope).result(timeout=10))
+    with psycopg.connect(DATABASE_URL) as db:
+        # A wrong-scope pointer target cannot leak through raw SQL.
+        with pytest.raises(psycopg.errors.ForeignKeyViolation), db.transaction():
+            db.execute(
+                "UPDATE meterproof.report_pointers SET current_report_version_id=%s,pointer_version=pointer_version+1,movement_kind='ROLLBACK' WHERE tenant_id=%s AND scope='P3-F2'",
+                (reports[0]["report_version_id"], population["tenant"]),
+            )
+        # A caller cannot invent report money, even on a verified candidate.
+        with pytest.raises(psycopg.errors.ObjectNotInPrerequisiteState), db.transaction():
+            db.execute(
+                "INSERT INTO meterproof.report_versions SELECT tenant_id,'invented-money',run_id,scope,source_manifest_sha256,schema_version,origin,business_verdict,published_at,billing_period_id,coverage_note,source_refs,known_provider_spend_usd,99,invoice_amount_usd FROM meterproof.report_versions WHERE tenant_id=%s AND report_version_id=%s",
+                (population["tenant"], reports[0]["report_version_id"]),
+            )
+        # Republishing a historical execution with a refreshed SQL counter is denied.
+        with pytest.raises(psycopg.errors.ObjectNotInPrerequisiteState), db.transaction():
+            db.execute(
+                "UPDATE meterproof.report_pointers SET current_report_version_id=current_report_version_id,pointer_version=pointer_version+1,movement_kind='PUBLISH' WHERE tenant_id=%s AND scope='P3-F1'",
+                (population["tenant"],),
+            )
+        assert db.execute(
+            "SELECT count(*) FROM meterproof.report_versions WHERE tenant_id=%s",
+            (population["tenant"],),
+        ).fetchone() == (2,)

@@ -88,7 +88,7 @@ def seed(harness, artifacts):
     }
 
 
-def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False):
+def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False, scope="P3-F1"):
     model_vars = {}
     if mutant:
         model_vars["mp004_wrong_bill_per_attempt"] = True
@@ -101,8 +101,8 @@ def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False
             origin="SYNTHETIC",
             as_known_at="2026-12-01T00:00:00Z",
             price_policy_version=policy,
-            candidate_receipt_ids={"P3-F1": population["ids"]},
-            candidate_source_exclusions={"P3-F1": []},
+            candidate_receipt_ids={scope: population["ids"]},
+            candidate_source_exclusions={scope: []},
             sql_git_sha=subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
             ).strip(),

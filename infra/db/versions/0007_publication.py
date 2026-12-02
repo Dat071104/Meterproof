@@ -108,6 +108,13 @@ BEGIN
    WHERE target.tenant_id=NEW.tenant_id AND target.report_version_id=NEW.current_report_version_id
    AND current.report_version_id=OLD.current_report_version_id AND target.published_at<current.published_at) THEN
    RAISE EXCEPTION 'rollback requires an older version' USING ERRCODE='55000'; END IF;
+  IF NEW.movement_kind='PUBLISH' AND NOT EXISTS(
+   SELECT 1 FROM meterproof.report_versions target
+   JOIN meterproof.publication_executions e ON e.tenant_id=target.tenant_id AND e.run_id=target.run_id AND e.scope=target.scope
+   WHERE target.tenant_id=NEW.tenant_id AND target.report_version_id=NEW.current_report_version_id
+   AND e.billing_period_id=NEW.billing_period_id AND e.origin=NEW.origin
+   AND e.expected_pointer_version=OLD.pointer_version) THEN
+   RAISE EXCEPTION 'publication pointer fence differs' USING ERRCODE='55000'; END IF;
  END IF; RETURN NEW;
 END $$;
 CREATE TRIGGER trg_pointer_guard BEFORE INSERT OR UPDATE OR DELETE ON meterproof.report_pointers FOR EACH ROW EXECUTE FUNCTION meterproof.guard_pointer_movement();

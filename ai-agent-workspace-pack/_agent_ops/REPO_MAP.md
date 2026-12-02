@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`3fa537c`
+`1c94346`
 
 ## Indexed Source Fingerprint
 
-`sha256:113:5cb3433dc02ea1a03bf4e9b8a41910a9847c09570a79c0d0a504a38c640aea03`
+`sha256:113:5f030e022f36fec2bd3fc8e78d15bec52025fa641a84fac52b729e394c22e2df`
 
 ## Snapshot
 
@@ -29,7 +29,7 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `services` | 25 | 41 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 15 | 36 | - |
+| `core` | 15 | 37 | - |
 | `tools` | 10 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
 | `tests` | 52 | 0 | - |
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-649 symbols, 1500 edges (exact 504, heuristic 733, ambiguous 263, weak 0).
+651 symbols, 1512 edges (exact 504, heuristic 743, ambiguous 265, weak 0).
 
 ### Routes
 
@@ -71,8 +71,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 112 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 112 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `downgrade.Capture.execute` | 113 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 113 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 36 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 29 | `tests/integration/conftest.py:67` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
