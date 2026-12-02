@@ -1339,3 +1339,6 @@ Baseline sealed missing segment erroneously eligible; fix persists coverage JSON
 
 ## FIX1 F2
 2 failing-before and 2 passing-after real sealed/publication controls; historical cuts stable. Latest revisions/anchors drive current coverage. Logs fix2-before/after.log. USD0.
+
+## FIX1 F3
+Pinned ordinary period filtering is not incompleteness. Real sealed full-field comparison failed both periods before, passes after across unlinked/linked cuts and old-cut replay (6 tests incl4 unit controls). No dbt code change required: its independent period filtering already implements selected policy.

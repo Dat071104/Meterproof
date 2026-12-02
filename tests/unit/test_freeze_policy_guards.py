@@ -64,8 +64,11 @@ def _freeze(*, policy: str = CANONICAL, account: str = "account-a") -> Any:
         return result
 
     connection.execute.side_effect = execute
-    with patch.object(
-        freezer, "capture_cut", return_value={"receipt_ids": ["receipt-0", "receipt-1"]}
+    with (
+        patch.object(
+            freezer, "capture_cut", return_value={"receipt_ids": ["receipt-0", "receipt-1"]}
+        ),
+        patch("core.replay.temporal.select_provider_evidence", return_value=[]),
     ):
         return _invoke_freezer(connection, policy)
 

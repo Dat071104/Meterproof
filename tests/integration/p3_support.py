@@ -102,7 +102,16 @@ def seed(harness, artifacts, *, expected_segments=("invoice-2026-11",), scenario
     }
 
 
-def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False, scope="P3-F1"):
+def freeze(
+    population,
+    destination,
+    *,
+    policy="p3-v1",
+    parent=None,
+    mutant=False,
+    scope="P3-F1",
+    as_known_at="2026-12-01T00:00:00Z",
+):
     model_vars = {}
     if mutant:
         model_vars["mp004_wrong_bill_per_attempt"] = True
@@ -113,7 +122,7 @@ def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False
             run_id=uuid4().hex,
             billing_period=PERIOD,
             origin="SYNTHETIC",
-            as_known_at="2026-12-01T00:00:00Z",
+            as_known_at=as_known_at,
             price_policy_version=policy,
             candidate_receipt_ids={scope: population["ids"]},
             candidate_source_exclusions={scope: []},
@@ -133,7 +142,7 @@ def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False
     return frozen, digest
 
 
-def oracle_for(snapshot, scope="P3-F1"):
+def oracle_for(snapshot, scope="P3-F1", as_known_at="2026-12-01T00:00:00Z"):
     from independent_oracle import replay_fixture
 
     manifest = snapshot["source_manifest"]
@@ -141,6 +150,13 @@ def oracle_for(snapshot, scope="P3-F1"):
     return replay_fixture(
         {
             "fixture_id": scope,
+            "scope": {
+                "invoice_included": any(
+                    r["source_kind"] == "INVOICE"
+                    for rid, r in snapshot["oracle_export"]["receipts_by_id"].items()
+                    if rid in ids
+                )
+            },
             "origin": manifest["origin"],
             "billing_period": manifest["billing_period"],
             "price_policy": manifest["price_policy"],

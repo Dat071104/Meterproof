@@ -156,10 +156,13 @@ def _replay_case(
             continue
         occurred_at = _parse_timestamp(occurred_text, "occurred_at")
         if occurred_at < start or occurred_at >= end:
-            exclusions.add(
-                f"{source_event_id}: occurred_at {occurred_text} is outside billing period "
-                f"[{_format_timestamp(start)},{_format_timestamp(end)})"
-            )
+            # Pinned temporal cuts retain cross-period anchors/history. Ordinary
+            # half-open period filtering is not evidence incompleteness.
+            if cut is None:
+                exclusions.add(
+                    f"{source_event_id}: occurred_at {occurred_text} is outside billing period "
+                    f"[{_format_timestamp(start)},{_format_timestamp(end)})"
+                )
             continue
         receipt_period = receipt.get("billing_period_id")
         if (
