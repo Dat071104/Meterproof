@@ -169,3 +169,34 @@ Recovery01/A: scope conflict resolved by5ffccc2. P3.1 acceptance evidence integr
 P3.2:227fresh combined tests,11final controls; typed sealed bundle/0006 complete. Next P3.3. Read-only review no concrete blocker. No gate signoff.
 
 P3.1-P3.4 checkpoints complete through P3.4 real13testfaults at5389157. NextPhase5 full regression/unsignedG3. No ownergateapproval. LegacyP1snapshotadaptercorrectionimport remainsoutsideCoreAPIrevisionclaim.
+
+## 2026-12-02 � WAVE-05 Recovery01/A final verification
+
+Completed authorized recovery through P3.1-P3.4 and Phase5. AddendumA committed
+unchanged5ffccc2; WIP preserved; checkpoints8a9503a,aad1a49,3fa537c,ab16988.
+Finalsource5c5cd2bd430c7a3dcf5aee342976797bdccf58cc. Independent offline153passed;
+fresh enabled integration94passed; separate fresh P2E2E1passed. Windows sealing10
+controls and cached real Linux atomic no-overwrite controls passed. Ruff129,
+Mypy112,validator/6ADRs,hygiene green. Final Gitleaks and claims audit references
+inG3packet. Every pytest process exit separately persisted outside repository.
+All controls and before/after evidence are linked in the four G3subphase receipts.
+T05 retains v1bytes and replays old sealed cut after correction; T06realdbtmutant
+is denied; T09realconnectionsblock,commit/abort,independentscopes and rollback.
+BatchT10fiveequal+post-live-append;streamhalfNOT_RUN,P4. No gate approval inferred.
+Resources torn down;label-filtered projectcontainer/volumeinventoriesempty.
+ProtectedCRLFfixture unchangedSHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e,
+leftuncommittedforG1C. USD0,no provider/key/cloud/push/merge.
+NextadvisorreviewWAVE-05;G1costconditionOPEN;G3unsigned,ownerblockblank.
+
+## Live-state reconciliation at closeout
+
+During final recordkeeping, HEAD advanced externally to f54cb32 (unsigned Phase5
+packet); this continuation did not issue that commit. Its intended packet paths
+are preserved. The protected fixture working bytes also changed externally from
+the tested CRLF SHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e
+to LF SHA703a67d33e18881a08d06ef8a86054d7db83faf61f8ac5e57ff1c647a86eedc9.
+No source or fixture bytes were changed by this closeout in response. The final
+153/94/1 test results apply to source5c5cd2b with the historical pinned CRLF fixture.
+They do not certify the currently normalized LF fixture against the old pin.
+Owner/advisor confirmation of that external normalization was requested; no
+approval or answer is inferred. The G1C merge/attribute repair remains owner work.

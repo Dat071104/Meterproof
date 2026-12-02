@@ -66,3 +66,5 @@ Recovery01: R2/R4 protected-path lint conflict prevents green checkpoint; RISK-0
 
 Phase5 platform refinement: the Windows-only sealing limitation is removed for Linux with a real kernel collision control. Other unsupported platforms/filesystems fail closed. Full GitHub CI remains NOT_RUN; local final source5c5cd2b has153offline,94integration,1E2E green.
 
+
+Closeout live-state risk: packet commitf54cb32 and fixture LF normalization appeared externally; tests were run on the historical pinnedCRLFbytes. Do not infer tests remain green for the current LFworkingcopy. Preserve externalchanges pendingowner/advisorreconciliation.

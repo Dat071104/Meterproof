@@ -1252,3 +1252,37 @@ RESUME_POINT: Phase5 fresh full regression/E2E,final checks,unsigned G3 packet.
 ## 2026-12-02 CI-FIX
 Owner-authorized config-only fix from f60b806. Baseline six missing sibling imports reproduced. Added integration mypy_path and only stub_openrouter exclusion (duplicate module discovery); seed helper needs no exclusion. Expanded CI Ruff/type scopes. Fresh external locked venv, no MYPYPATH: Ruff/format exit0 (102 files), final mypy exit0 (84 files), contracts/unit 142 passed, overlay/hygiene/ADR exit0. Hygiene warns about ignored bytecode directories. No source/deps/gates/Docker/push/merge. External report CI_FIX_REPORT.md.
 
+
+## Live-state reconciliation at closeout
+
+During final recordkeeping, HEAD advanced externally to f54cb32 (unsigned Phase5
+packet); this continuation did not issue that commit. Its intended packet paths
+are preserved. The protected fixture working bytes also changed externally from
+the tested CRLF SHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e
+to LF SHA703a67d33e18881a08d06ef8a86054d7db83faf61f8ac5e57ff1c647a86eedc9.
+No source or fixture bytes were changed by this closeout in response. The final
+153/94/1 test results apply to source5c5cd2b with the historical pinned CRLF fixture.
+They do not certify the currently normalized LF fixture against the old pin.
+Owner/advisor confirmation of that external normalization was requested; no
+approval or answer is inferred. The G1C merge/attribute repair remains owner work.
+
+## Final claims audit and closure evidence
+
+Claims scan:13changed documentation paths,25qualified matches; external
+wave05/delivery-claims-hits.log. Matches are bounded VERIFIED-scope statements,
+explicit completeness/exactly-once limitations, historical results or review
+criteria; no unqualified product accuracy/savings claim found. External planted
+negative control matched exit0 and was removed; delivery-claims-negative.log.
+
+Closure Receipt:
+- CURRENT_TASK: completed executor scope,final source/tests,next advisor command,
+  teardown and external packet/fixture-state distinction recorded.
+- SESSION_BRIEF: same final state and tested-source SHA; owner-only gate next.
+- IMPLEMENTATION_LOG: appended executed final evidence; rotated three old entries
+  to archive/IMPLEMENTATION_LOG_2026-12.md,retaining history and newest10entries.
+- PROJECT_CONTEXT_CARD: checkpoint/final state,limits and live-state difference.
+- DECISION_LOG: Recovery01/A authority and platform refinement; no policy waiver.
+- RISK_REGISTER: RISK-0021 retained,legacy collector/platform/fixture limits recorded.
+- REPO_MAP: refreshed with every source commit; final source5c5cd2b map verified
+  unchanged for documentation-only closeout.
+G3 remains unsigned,owner block blank,release boxes unchecked; G1 condition OPEN.

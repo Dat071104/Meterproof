@@ -5,7 +5,7 @@
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
 - **Current FIX3 state:** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
-- **Current Core milestone:** P2/G2 PASS per the signed G2 receipt. P3 BLOCKED at the WAVE-05 P3.1 checkpoint; G3 unsigned. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
+- **Current Core milestone:** P2/G2 PASS per the signed G2 receipt. P3.1-P3.4 implementation and Phase5 local verification complete; G3 IN_PROGRESS and unsigned, advisor review pending. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -210,3 +210,33 @@ Round3 accepted:five isolated equal digests plus post-live-append equality,polic
 
 ## P3.4 checkpoint (latest)
 T05/T06/T09 fresh13tests green at5389157; scoped rollback,coverage and fence guards mutation-controlled. P3.1-P3.4 implemented/evidenced; nextPhase5. SeeG3/P3.4_receipt.md. G3unsigned,G1conditionOPEN,USD0.
+
+## WAVE-05 Recovery01/A final executor state (latest)
+
+Source tested:5c5cd2bd430c7a3dcf5aee342976797bdccf58cc.
+Checkpoints:P3.1=8a9503a,P3.2=aad1a49,P3.3=3fa537c,P3.4=ab16988.
+Phase5:153offline,94enabledintegration,1P2E2E passed; five batch replays plus
+post-live-mutation replay equal,actual T05/T06/T09 green. Ruff/format129files,
+Mypy112files,validator,6ADR scores,hygiene and pinned Gitleaks green. Windows and
+Linux atomic sealing controls passed locally. Full GitHub CI NOT_RUN; no push.
+Receipt:docs/gates/G3/G3_GATE_RECEIPT.md; owner block blank,release boxes unchecked.
+G1 nonzero-cost condition OPEN. RISK-0021 and legacy snapshot collector limit
+remain explicit. USD0; no provider/key/cloud calls. Local project containers and
+volumes removed; unrelated resources untouched. Protected CRLF fixture stays
+unchanged and uncommitted for G1C. No gate signature or P4 execution inferred.
+RESUME_POINT:/meterproof-advisor review WAVE-05; then advisor gateG3 only after
+G1 condition evidence is available. Dat alone signs. No further executor source
+work authorized by this completed wave; no push or merge.
+
+## Live-state reconciliation at closeout
+
+During final recordkeeping, HEAD advanced externally to f54cb32 (unsigned Phase5
+packet); this continuation did not issue that commit. Its intended packet paths
+are preserved. The protected fixture working bytes also changed externally from
+the tested CRLF SHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e
+to LF SHA703a67d33e18881a08d06ef8a86054d7db83faf61f8ac5e57ff1c647a86eedc9.
+No source or fixture bytes were changed by this closeout in response. The final
+153/94/1 test results apply to source5c5cd2b with the historical pinned CRLF fixture.
+They do not certify the currently normalized LF fixture against the old pin.
+Owner/advisor confirmation of that external normalization was requested; no
+approval or answer is inferred. The G1C merge/attribute repair remains owner work.
