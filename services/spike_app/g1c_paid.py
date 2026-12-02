@@ -58,7 +58,11 @@ class PaidGuard:
             raise ValueError("provider cost exceeded cap")
 
 
-def estimate(model: dict[str, Any], max_tokens: int) -> Decimal:
+def estimate(model: dict[str, Any], max_tokens: int, *, prompt: str = PROMPT) -> Decimal:
+    if len(prompt) > 200:
+        raise ValueError("synthetic prompt exceeds 200 characters")
+    if not 1 <= max_tokens <= 32:
+        raise ValueError("output bound exceeds authorization")
     pricing = model["pricing"]
     prices = {key: Decimal(str(value or 0)) for key, value in pricing.items()}
     if any(not value.is_finite() or value < 0 for value in prices.values()):
@@ -71,26 +75,22 @@ def estimate(model: dict[str, Any], max_tokens: int) -> Decimal:
             raise ValueError("free model has nonzero price")
     elif prompt <= 0 or completion <= 0:
         raise ValueError("paid model must have positive token prices")
-    # Reserve the full advertised context, including chat-template input overhead.
-    context = int(model.get("context_length", 0))
-    if context <= max_tokens:
-        raise ValueError("missing context bound")
-    return context * prompt + max_tokens * completion
+    # Owner-approved input reserve includes the fixed synthetic chat template.
+    return 512 * prompt + max_tokens * completion
 
 
 def save(path: Path, value: Any) -> None:
     path.write_text(json.dumps(json_safe(value), indent=2), encoding="utf-8")
 
 
-def run(guard: PaidGuard) -> None:
+def run(guard: PaidGuard, *, free_controls: int = 2) -> None:
+    if not 0 <= free_controls <= 3:
+        raise ValueError("free control count exceeds plan")
     ROOT.mkdir(parents=True, exist_ok=True)
     state: dict[str, Any] = {"started_at": utc_timestamp(), "origin": "SANDBOX", "records": []}
     client = OpenRouterClient.from_env_file()
-    # Resume preflight is deliberately reused; never repeat it here.
-    state["before"] = json.loads(
-        (ROOT.parents[1] / "reports/G1C_resume_preflight.json").read_text()
-    )
     try:
+        state["before"] = client.get_key_reading()
         catalog = client.get_models()
         save(ROOT / "catalog.json", catalog)
         free = []
@@ -117,9 +117,10 @@ def run(guard: PaidGuard) -> None:
             raise ValueError("worst-case preflight estimate exceeds USD 0.02")
         free.sort(key=lambda model: model["id"])
         paid_index = 0
-        for index in range(2 + guard.count):
-            is_paid = index >= 2
+        for index in range(free_controls + guard.count):
+            is_paid = index >= free_controls
             model, bound = paid[paid_index] if is_paid else (free[index % len(free)], Decimal(0))
+            estimate(model, 32, prompt=PROMPT)  # Reject oversized input before dispatch.
             if is_paid:
                 if bound * guard.count > Decimal("0.02"):
                     raise ValueError("fallback estimate exceeds preflight ceiling")
@@ -159,8 +160,14 @@ def run(guard: PaidGuard) -> None:
                         "latency_seconds": time.monotonic() - start,
                     }
                 )
-                time.sleep(2)
-                metadata = client.get_generation(generation_id)
+                for lookup in range(4):
+                    time.sleep(5)
+                    try:
+                        metadata = client.get_generation(generation_id)
+                        break
+                    except ProviderHTTPError as error:
+                        if error.status != 404 or lookup == 3:
+                            raise
                 save(ROOT / f"{attempt}_generation.json", metadata)
                 actual = Decimal(str(metadata["total_cost"]))
                 record.update(

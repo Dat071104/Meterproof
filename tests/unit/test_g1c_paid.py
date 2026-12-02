@@ -41,3 +41,28 @@ def test_free_positive_price_rejected():
 
     with pytest.raises(ValueError):
         estimate({"id": "bad:free", "pricing": {"prompt": "0.1", "completion": "0"}}, 32)
+
+
+@pytest.mark.parametrize("prompt", ["x" * 201, "\U0001f600" * 201])
+def test_prompt_bound_rejected_before_dispatch(prompt):
+    from services.spike_app.g1c_paid import estimate
+
+    with pytest.raises(ValueError, match="prompt"):
+        estimate(
+            {"id": "paid", "pricing": {"prompt": "0.000000029", "completion": "0.00000003"}},
+            32,
+            prompt=prompt,
+        )
+
+
+def test_bounded_input_reserve():
+    from services.spike_app.g1c_paid import estimate
+
+    model = {
+        "id": "paid",
+        "context_length": 131072,
+        "pricing": {"prompt": "0.000000029", "completion": "0.00000003"},
+    }
+    assert estimate(model, 32, prompt="x" * 200) == Decimal(512) * Decimal("0.000000029") + Decimal(
+        32
+    ) * Decimal("0.00000003")
