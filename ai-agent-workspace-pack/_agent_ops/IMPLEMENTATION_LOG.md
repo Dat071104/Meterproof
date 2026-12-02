@@ -980,3 +980,22 @@ WAVE-04_FIX3_EXECUTION_REPORT.md. Resume: advisor FIX3 review, then G2 gate revi
 ## 2026-12-02 — WAVE-05 Phase 0
 
 Session start reported OWNED; `main` at signed G2 PASS `686fd44`, exact order-only untracked state, Docker 29.9.3 reachable, and no Meterproof containers/volumes. Created `p3/wave-05-p3.1-p3.4` and committed the order unchanged at `18c0d53`. Reconciled project records: P2/G2 PASS; P3/G3 IN_PROGRESS; DEC-0019 moves the non-zero provider-cost condition to before G3 signoff (still OPEN); DEC-0020 records D2-D10. G1 receipt retains the owner decision with a history note. No provider/key/cloud calls, USD 0. Phase 0 records commit follows.
+
+## 2026-12-02 ? WAVE-05 Amendment 01 P3.1 partial implementation and STOP
+
+Exact amended start matched; OWNED; amendment unchanged commit 9ca02dc. Added
+partial receipt-revision/admission migration, SQL/dbt temporal selection, raw
+history oracle and provider-time checks. All changes remain uncommitted WIP.
+Negative-before command exited 1 (7 failed/1 passed); the passing backdating
+control is coverage only. Additional guards were implemented before their
+negative controls; mandatory checkpoint STOP, no waiver. Offline round 1:
+125 passed/8 failed; round 2:133 passed. Focused cut controls:14 passed. Broad
+integration:61 passed/12 failed before final alignment. Separate populated
+migration/dbt:2 passed. Stop-state support:145 passed. Ruff:15 findings.
+Frozen-items diff exit0; no source feature commit/V2 approval. P3 BLOCKED;
+Phases2?5 NOT_RUN. Source inventory SHA256
+100b79f9317be5f5e68ae9d4d51019cf15d0dcef70fc02125be85a1edd65f43b; full logs and
+WIP copies external under .meterproof/wave05/. Local lab teardown exit0; no
+Meterproof containers/volumes; USD0, no provider/key/cloud/push/merge access.
+Read P3.1 receipt for commands, byte-pin CRLF environment repair, remaining
+gaps and exact advisor recovery point.

@@ -34,3 +34,11 @@
 | RISK-0022 | Medium | Medium | Provider temporal history | P2 admits one canonical PROVIDER receipt per binding/generation. Re-observation history and unlinked-to-linked upgrades are unavailable. | API rejects a different receipt with 409 before creating a job; P3.1 must design append-only temporal history and migration. RISK-0021 stays open; no attempt backfill. | Open — deferred to P3.1 by FIX2 D1 |
 
 | RISK-0023 | Medium | Medium | Oracle identity | Oracle keys generations by ID only; multi-account collisions can yield DIFFERENT/UNDETERMINED. FIX2 freezer now rejects ambiguous admitted generation IDs, but does not revise oracle semantics. | Keep independent_oracle unchanged in FIX2; isolated oracle writer in P3 must add binding-aware identity with independent controls. | Open — D4, WAVE-04 FIX2 |
+
+## WAVE-05 Amendment 01 STOP ? 2026-12-02
+
+RISK-0021 unchanged/open: no attempt-row generation backfill. RISK-0022 and
+RISK-0023 remain OPEN: partial uncommitted temporal/binding changes are not
+checkpoint-accepted. WIP must not be mistaken for the committed amendment
+HEAD or released guarantees. Required test-first evidence is missing and
+full regression/lint/V2 acceptance incomplete. Receipt: G3/P3.1_receipt.md.

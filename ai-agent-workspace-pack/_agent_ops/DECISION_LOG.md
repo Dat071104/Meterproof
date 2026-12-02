@@ -159,3 +159,13 @@ RISK-0021 is unchanged unless P3.1 resolves it naturally. Frozen v1 schemas,
 schema examples, revisions 0001-0004, SQL spike and oracle dependencies remain
 constrained exactly as in the order. No provider call, key file, cloud or spend.
 
+
+## DEC-0020 Amendment 01 clarification (owner order, 2026-12-02)
+
+The owner-invoked Amendment01/ADDENDA supersede the initial summary above:
+0005=P3.1,0006=P3.2,0007=P3.4; oracle D2/D3/D9 allowed; pinned committed
+receipt/revision membership and earliest admitted APP anchor; independently
+selected raw history; typed P2 sidecar sealed with one snapshot; scoped
+execution fence before candidate computation. No new policy was selected by
+the executor. Execution stopped at P3.1 for missing negative-first evidence;
+existing test-first requirement is enforced without a retrospective waiver.

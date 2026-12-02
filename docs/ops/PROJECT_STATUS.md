@@ -5,7 +5,7 @@
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
 - **Current FIX3 state:** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
-- **Current Core milestone:** P2/G2 PASS per the signed G2 receipt. P3/G3 IN_PROGRESS. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
+- **Current Core milestone:** P2/G2 PASS per the signed G2 receipt. P3 BLOCKED at the WAVE-05 P3.1 checkpoint; G3 unsigned. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -155,3 +155,21 @@ G2 remains `IN_PROGRESS`, unsigned, owner block blank, all release checkboxes
 unchecked. E6 nit limitations and G1's before-P3 cost condition remain open.
 RESUME_POINT: advisor FIX3 review, then `/meterproof-advisor gate G2`; Dat alone
 decides/signs. No push or merge.
+
+## WAVE-05 Amendment 01 STOP ? 2026-12-02 (current)
+
+Phase 0-prime matched the amended start; Amendment 01 committed unchanged at
+9ca02dc. Phase 1 is partial and uncommitted. The executor added guards before
+collecting all required failing-before controls; a baseline-green backdating
+test is coverage only. The mandatory checkpoint lacks test-first evidence,
+so P3 is BLOCKED. Phases 2?5 NOT_RUN; no feature checkpoint, V2 approval or G3
+signoff. Final support validation: 145 passed; separate migration/dbt 2 passed;
+last broad integration 61 passed/12 failed before final alignment; Ruff 15 findings.
+See docs/gates/G3/P3.1_receipt.md and the external WAVE-05_EXECUTION_REPORT.md.
+27 source/test files remain WIP; source inventory SHA256
+100b79f9317be5f5e68ae9d4d51019cf15d0dcef70fc02125be85a1edd65f43b.
+Meterproof lab torn down; unrelated resources untouched. USD 0; no provider/key
+access, push, merge, new branch or worktree. G1 cost-evidence condition OPEN
+before G3 signoff; RISK-0021/0022/0023 remain open.
+RESUME_POINT: `/meterproof-advisor review WAVE-05` including working-tree WIP;
+recovery order must resolve negative-first evidence before source work resumes.

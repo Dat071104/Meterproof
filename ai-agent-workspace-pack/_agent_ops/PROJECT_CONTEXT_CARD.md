@@ -130,3 +130,11 @@ managed `_agent_ops` records remain modified and unstaged as session memory. G2 
 IN_PROGRESS and unsigned; release boxes unchecked, owner block blank. G1's
 non-zero-cost condition remains open before P3. Next: advisor FIX3 review, then
 G2 gate review; Dat alone signs. No CDC/Flink/CAS/global coverage claim.
+
+## Current WAVE-05 STOP ? 2026-12-02
+
+P3.1 BLOCKED at mandatory test-first checkpoint. Partial source/tests remain
+uncommitted; amendment commit 9ca02dc only. 145 stop-state checks and 2 separate
+migration/dbt checks passed, not full acceptance. Ruff 15 findings and missing
+negative-before coverage remain. P3.2?P3.4/final NOT_RUN. G3 unsigned; G1 cost
+condition OPEN. Resources removed; USD 0. See P3.1 STOP receipt.
