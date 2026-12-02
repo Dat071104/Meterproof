@@ -29,3 +29,12 @@ Sign G2 (`PASS` or not), accept the open limitations (T01/T12 preliminary; RISK-
 
 ## Verdict
 `NOT_READY`. Re-run `/meterproof-advisor gate G2` after the FIX2 review.
+
+## Re-run after FIX2 — `bc31858`, 2026-12-02 — still `NOT_READY`
+- FIX2 review (`WAVE-04-FIX2_REVIEW.md`): F1–F11 **APPROVE**; P2.2, P2.3 and P2.4 blocking findings (A1, A2, C1, B1,
+  B2, B3) are closed. Advisor rerun at `bc31858`: offline 122 passed, ruff/format/mypy (80 files)/validator/hygiene
+  exit 0, tree clean.
+- Remaining before the owner signs: five MINORs N1–N5 (one pre-existing zero-row gap in the policy guard, one E2E
+  provenance label) → `docs/ops/prompts/WAVE-04_FIX3_CODEX.md`, so the evidence the owner signs is the evidence of the
+  code that gets merged. No owner decision, cost or push involved.
+- Next: FIX3, light advisor review, then this gate is re-run for `READY_FOR_OWNER_SIGNOFF`.
