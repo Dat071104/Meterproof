@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ae794e8`
+`3fa537c`
 
 ## Indexed Source Fingerprint
 
-`sha256:107:ef10bbf7c0e705220960ab079e9a98029fb4435323af014be926f95fa53bfd04`
+`sha256:113:5cb3433dc02ea1a03bf4e9b8a41910a9847c09570a79c0d0a504a38c640aea03`
 
 ## Snapshot
 
 - Branch: `p3/wave-05-p3.1-p3.4`
 - Generated: `2026-12-02`
-- Code files indexed: 107
+- Code files indexed: 113
 - Stack: Python
 
 ## Modules
@@ -28,12 +28,12 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 25 | 40 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 12 | 30 | - |
+| `services` | 25 | 41 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 15 | 36 | - |
 | `tools` | 10 | 14 | - |
-| `independent_oracle` | 3 | 5 | - |
-| `tests` | 50 | 0 | - |
-| `infra` | 7 | 0 | - |
+| `independent_oracle` | 3 | 6 | - |
+| `tests` | 52 | 0 | - |
+| `infra` | 8 | 0 | - |
 
 ## Hot Files (widest blast radius)
 
@@ -43,23 +43,23 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `services/spike_app/client_support.py` | 11 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 11 | 4 |
+| `tests/integration/conftest.py` | 9 | 2 |
 | `services/spike_app/openrouter_client.py` | 8 | 5 |
-| `tests/integration/conftest.py` | 8 | 2 |
 | `core/replay/sealed_bundle.py` | 7 | 0 |
+| `services/durable_worker/worker.py` | 7 | 1 |
 | `services/ingestion_api/contracts.py` | 7 | 0 |
+| `core/comparator/__init__.py` | 6 | 0 |
 | `core/evidence/adapters/invoice_csv.py` | 6 | 1 |
-| `services/durable_worker/worker.py` | 6 | 1 |
+| `independent_oracle/__init__.py` | 6 | 1 |
 | `core/evidence/adapters/common.py` | 5 | 0 |
-| `independent_oracle/__init__.py` | 5 | 1 |
 | `services/ingestion_api/auth.py` | 5 | 0 |
-| `core/comparator/__init__.py` | 4 | 0 |
+| `core/replay/isolated.py` | 4 | 4 |
 | `services/ingestion_api/generation_guard.py` | 4 | 0 |
 | `services/ingestion_api/storage.py` | 4 | 3 |
-| `services/spike_app/app.py` | 4 | 2 |
 
 ## Symbol Graph
 
-630 symbols, 1426 edges (exact 495, heuristic 688, ambiguous 243, weak 0).
+649 symbols, 1500 edges (exact 504, heuristic 733, ambiguous 263, weak 0).
 
 ### Routes
 
@@ -71,9 +71,9 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 102 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 102 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `APIHarness.post` | 35 | `tests/integration/conftest.py:144` |
+| `downgrade.Capture.execute` | 112 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 112 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `APIHarness.post` | 36 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 29 | `tests/integration/conftest.py:67` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `utc_timestamp` | 17 | `services/spike_app/client_support.py:33` |
@@ -81,8 +81,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
 | `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 | `settings` | 14 | `tests/unit/test_openrouter_client.py:30` |
+| `process_event_once` | 12 | `services/durable_worker/worker.py:265` |
 | `insert_request_intent` | 12 | `tests/integration/test_db_contract.py:37` |
-| `process_event_once` | 11 | `services/durable_worker/worker.py:265` |
 
 Query it instead of grepping:
 
@@ -119,7 +119,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-22 file(s) have no resolved local imports in either direction.
+23 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

@@ -98,7 +98,7 @@ def load_verified_snapshot(bundle: Path, root: Path) -> dict[str, Any]:
 
 
 def replay_bundle(
-    bundle: Path, root: Path, database_url: str, artifact_root: Path
+    bundle: Path, root: Path, database_url: str, artifact_root: Path, *, run_id: str | None = None
 ) -> dict[str, Any]:
     payload = load_verified_snapshot(bundle, root)
     manifest = payload["source_manifest"]
@@ -112,6 +112,15 @@ def replay_bundle(
     created = False
     try:
         with psycopg.connect(dsn, autocommit=True) as admin:
+            if run_id is not None:
+                binding = admin.execute(
+                    "SELECT 1 FROM meterproof.replay_runs r JOIN meterproof.publication_executions e "
+                    "USING(tenant_id,run_id) WHERE r.tenant_id=%s AND r.run_id=%s "
+                    "AND r.manifest_sha256=%s AND r.state='RUNNING' AND e.captured_at<=r.started_at",
+                    (manifest["tenant_id"], run_id, manifest["manifest_sha256"]),
+                ).fetchone()
+                if binding is None:
+                    raise ReplayError("publication fence must precede replay computation")
             server_version = admin.execute("SHOW server_version").fetchone()
             if server_version is None or server_version[0] != payload["environment"]["postgres"]:
                 raise ReplayError("PostgreSQL version mismatch")
@@ -184,6 +193,8 @@ def replay_bundle(
                 raise ReplayError("replay role can read live tables")
         (run_dir / "role-denial.log").write_text("live table read denied SQLSTATE42501\n")
         variables = dict(payload["dbt_vars"], meterproof_source_schema=input_schema)
+        if manifest.get("sql_model_vars", {}).get("mp004_wrong_bill_per_attempt") is True:
+            variables["mp004_wrong_bill_per_attempt"] = True
         profile = {
             "meterproof": {
                 "target": "isolated",
@@ -243,6 +254,7 @@ def replay_bundle(
                 limited, manifest=manifest, dbt_manifest_path=run_dir / "target/manifest.json"
             )
         candidate.update(
+            run_id=run_id,
             execution_id=execution,
             bundle_digest=descriptor["bundle_digest"],
             live_read_denied=denied,

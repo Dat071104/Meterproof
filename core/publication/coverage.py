@@ -1,0 +1,56 @@
+"""Fail-closed coverage over a declared sealed scope; no fixture labels are inputs."""
+
+from typing import Any
+
+
+def evaluate_coverage(
+    snapshot: dict[str, Any], rows: list[dict[str, Any]], scope: str
+) -> dict[str, Any]:
+    manifest = snapshot["source_manifest"]
+    declared = manifest["candidate_receipt_ids"].get(scope, [])
+    admitted = set(manifest["receipt_ids"])
+    exported = {r["source_receipt_id"] for r in snapshot["tables"]["source_receipts"]}
+    matching = [r for r in rows if r["case_id"] == scope and r["origin"] == manifest["origin"]]
+    unresolved = []
+    exclusions = list(manifest.get("source_exclusions", []))
+    external = manifest["external_provider_scope"]
+    if not declared or not set(declared) <= exported or not admitted <= exported:
+        unresolved.append("MISSING_SOURCE_SEGMENT")
+    if len(matching) != 1:
+        unresolved.append("MISSING_OR_DUPLICATE_CANDIDATE")
+    else:
+        facts = matching[0]["facts"]
+        unresolved.extend(facts.get("unresolved_items", ["MISSING_UNRESOLVED_EVIDENCE"]))
+        exclusions.extend(facts.get("source_exclusions", ["MISSING_EXCLUSION_EVIDENCE"]))
+        if (
+            facts.get("known_provider_spend_usd") is None
+            or facts.get("customer_charge_usd") is None
+        ):
+            unresolved.append("UNKNOWN_MONEY")
+    for key in (
+        "missing_generation_ids",
+        "unknown_attempt_ids",
+        "unlinked_provider_generation_ids",
+    ):
+        if key not in external or external[key]:
+            unresolved.append("PROVIDER_SCOPE_" + key)
+    imports = {
+        r["invoice_import_id"]: r["export_sha256"] for r in snapshot["tables"]["invoice_imports"]
+    }
+    expected = manifest["invoice_scope"].get("export_sha256_by_import_id")
+    if expected is None or any(imports.get(k) != v for k, v in expected.items()):
+        unresolved.append("MISSING_INVOICE_SEGMENT")
+    correction = manifest.get("correction_window_policy")
+    if correction != "first-observed-at-as-known-at-cut-v1":
+        unresolved.append("UNKNOWN_CORRECTION_POLICY")
+    return {
+        "manifest_sha256": manifest["manifest_sha256"],
+        "passed": not unresolved and not exclusions,
+        "receipt_ids": sorted(admitted),
+        "declared_receipt_ids": sorted(declared),
+        "unresolved_items": sorted(set(unresolved)),
+        "source_exclusions": sorted(set(exclusions)),
+        "correction_policy": correction,
+        "origin": manifest["origin"],
+        "scope": scope,
+    }

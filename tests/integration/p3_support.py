@@ -117,3 +117,28 @@ def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False
         )
     digest = seal_frozen(frozen, destination, ROOT)
     return frozen, digest
+
+
+def oracle_for(snapshot, scope="P3-F1"):
+    from independent_oracle import replay_fixture
+
+    manifest = snapshot["source_manifest"]
+    ids = set(manifest["candidate_receipt_ids"][scope])
+    return replay_fixture(
+        {
+            "fixture_id": scope,
+            "origin": manifest["origin"],
+            "billing_period": manifest["billing_period"],
+            "price_policy": manifest["price_policy"],
+            "source_cut": {
+                "rule": "include source receipts with first_observed_at <= as_known_at",
+                "as_known_at": manifest["as_known_at"],
+            },
+            "provider_scope": manifest["external_provider_scope"],
+            "pinned_cut": snapshot["oracle_export"]["pinned_cut"],
+            "receipts": [
+                r for rid, r in snapshot["oracle_export"]["receipts_by_id"].items() if rid in ids
+            ],
+        },
+        case_id=scope,
+    )

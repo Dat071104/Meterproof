@@ -108,6 +108,11 @@ def test_freezer_snapshot_seals_typed_bundle(api_harness, tmp_path):
 
 
 def test_every_immutable_fact_rejects_update_delete_and_truncate():
+    from psycopg.types.json import Jsonb
+
+    from core.comparator import canonical_json_bytes, canonical_sha256
+    from core.publication.publisher import begin_execution
+
     engine = create_engine(DATABASE_URL.replace("postgresql://", "postgresql+psycopg://"))
     try:
         with engine.begin() as connection:
@@ -116,21 +121,62 @@ def test_every_immutable_fact_rejects_update_delete_and_truncate():
         tenant, digest = manifest["tenant_id"], manifest["manifest_sha256"]
         run = uuid4().hex
         with psycopg.connect(DATABASE_URL) as db:
+            scope = fixture["case_id"]
+            run = begin_execution(db, manifest, scope)
             db.execute(
-                "INSERT INTO meterproof.replay_runs(tenant_id,run_id,manifest_sha256,state) VALUES (%s,%s,%s,'PENDING')",
-                (tenant, run, digest),
+                "UPDATE meterproof.replay_runs SET state='COMPLETED',completed_at=clock_timestamp() WHERE tenant_id=%s AND run_id=%s",
+                (tenant, run),
             )
+            rows = [
+                {
+                    "case_id": scope,
+                    "origin": "SYNTHETIC",
+                    "facts": {
+                        "known_provider_spend_usd": "0.000000000000",
+                        "customer_charge_usd": "0.00",
+                        "invoice_amount_usd": None,
+                    },
+                }
+            ]
             db.execute(
                 "INSERT INTO meterproof.batch_candidates VALUES (%s,%s,'candidate',%s,%s)",
-                (tenant, run, "a" * 40, "b" * 64),
+                (tenant, run, "0" * 40, canonical_sha256(rows)),
             )
             db.execute(
-                "INSERT INTO meterproof.verification_decisions(tenant_id,run_id,scope,batch_candidate_id,origin,manifest_sha256,comparison_status,business_verdict,policy_version) VALUES (%s,%s,'scope','candidate','SYNTHETIC',%s,'EQUAL','VERIFIED',%s)",
-                (tenant, run, digest, manifest["price_policy_version"]),
+                "INSERT INTO meterproof.candidate_payloads VALUES (%s,%s,'candidate',%s,%s,%s)",
+                (
+                    tenant,
+                    run,
+                    canonical_json_bytes(rows).decode(),
+                    Jsonb(rows),
+                    manifest["price_policy_version"],
+                ),
             )
             db.execute(
-                "INSERT INTO meterproof.report_versions(tenant_id,report_version_id,run_id,scope,source_manifest_sha256,origin,business_verdict,published_at,billing_period_id,coverage_note,known_provider_spend_usd,customer_charge_usd) VALUES (%s,'version',%s,'scope',%s,'SYNTHETIC','VERIFIED',now(),%s,'SYNTHETIC mutation fixture',0,0)",
-                (tenant, run, digest, manifest["billing_period_id"]),
+                "INSERT INTO meterproof.coverage_evidence VALUES (%s,%s,%s,%s)",
+                (
+                    tenant,
+                    digest,
+                    scope,
+                    Jsonb(
+                        {
+                            "manifest_sha256": digest,
+                            "passed": True,
+                            "receipt_ids": [],
+                            "unresolved_items": [],
+                            "source_exclusions": [],
+                            "correction_policy": manifest["correction_window_policy"],
+                        }
+                    ),
+                ),
+            )
+            db.execute(
+                "INSERT INTO meterproof.verification_decisions(tenant_id,run_id,scope,batch_candidate_id,origin,manifest_sha256,comparison_status,business_verdict,policy_version,published_eligible) VALUES (%s,%s,%s,'candidate','SYNTHETIC',%s,'EQUAL','VERIFIED',%s,true)",
+                (tenant, run, scope, digest, manifest["price_policy_version"]),
+            )
+            db.execute(
+                "INSERT INTO meterproof.report_versions(tenant_id,report_version_id,run_id,scope,source_manifest_sha256,origin,business_verdict,published_at,billing_period_id,coverage_note,known_provider_spend_usd,customer_charge_usd) VALUES (%s,'version',%s,%s,%s,'SYNTHETIC','VERIFIED',now(),%s,'SYNTHETIC mutation fixture',0,0)",
+                (tenant, run, scope, digest, manifest["billing_period_id"]),
             )
             for table in (
                 "source_manifests",

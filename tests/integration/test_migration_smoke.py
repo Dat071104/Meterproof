@@ -42,6 +42,11 @@ EXPECTED_TABLES = {
     "source_admissions",
     "provider_generation_owners",
     "provider_observation_revisions",
+    "report_pointers",
+    "publication_executions",
+    "candidate_payloads",
+    "coverage_evidence",
+    "pointer_movements",
 }
 CORE_REVISION = max(path.name.split("_", 1)[0] for path in (DB_DIR / "versions").glob("[0-9]*.py"))
 EVOLUTION_REVISION = "9999"
