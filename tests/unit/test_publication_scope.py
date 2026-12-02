@@ -48,11 +48,21 @@ def test_coverage_denies_missing_or_unresolved_scope(missing):
                 "unknown_attempt_ids": [],
                 "unlinked_provider_generation_ids": [],
             },
-            "invoice_scope": {"export_sha256_by_import_id": {"i": "hash"}},
+            "invoice_scope": {
+                "export_sha256_by_import_id": {"i": "hash"},
+                "event_ids_by_import_id": {"i": ["event"]},
+            },
             "correction_window_policy": "first-observed-at-as-known-at-cut-v1",
         },
         "tables": {
             "source_receipts": [{"source_receipt_id": "r"}],
+            "outbox_events": [
+                {
+                    "invoice_import_id": "i",
+                    "source_event_id": "event",
+                    "payload": {"source_receipt_id": "r"},
+                }
+            ],
             "invoice_imports": [{"invoice_import_id": "i", "export_sha256": "hash"}],
         },
     }
@@ -73,6 +83,7 @@ def test_coverage_denies_missing_or_unresolved_scope(missing):
         "source_kind": "INVOICE",
         "origin": "SYNTHETIC",
         "file_sha256": "hash",
+        "source_timestamps": [{"source_event_id": "event"}],
         "evidence_state": "COMPLETE",
         "segments": {"expected": ["segment"], "received": ["segment"], "missing": []},
         "exclusions": [],

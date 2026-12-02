@@ -37,6 +37,7 @@ def test_check_drop_gap_excludes_writer(downgrade_db, monkeypatch):
     spec = importlib.util.spec_from_file_location(
         "coverage_migration", ROOT / "infra/db/versions/0008_coverage_ownership.py"
     )
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     blocked = []

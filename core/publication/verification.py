@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from decimal import Decimal
 from typing import Any
 
@@ -71,7 +72,7 @@ def finalize_execution(
                 run_id,
                 "dbt-v1",
                 canonical_json_bytes(candidate["rows"]).decode(),
-                Jsonb(candidate["rows"]),
+                Jsonb(json.loads(canonical_json_bytes(candidate["rows"]))),
                 manifest["price_policy_version"],
             ),
         )

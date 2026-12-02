@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`6edc4d1`
+`493aa32`
 
 ## Indexed Source Fingerprint
 
-`sha256:125:be6f11014fa3b01e5f250587c6ce363c458257511584bcbace742c728c7ae7f6`
+`sha256:125:784cc4a0f46b00553ea3dfe2745cae6e50a19bded641b59d295ffb8f7da7c109`
 
 ## Snapshot
 
@@ -28,7 +28,7 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 16 | 55 | - |
+| `core` | 16 | 54 | - |
 | `services` | 26 | 47 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 11 | 14 | - |
 | `independent_oracle` | 3 | 6 | - |
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-683 symbols, 1686 edges (exact 513, heuristic 882, ambiguous 291, weak 0).
+683 symbols, 1684 edges (exact 513, heuristic 880, ambiguous 291, weak 0).
 
 ### Routes
 

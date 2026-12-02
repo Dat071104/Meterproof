@@ -53,16 +53,18 @@ def seed(
             first_observed_at="2026-11-21T00:00:01Z",
             known_provider_cost_usd="0.01",
         )
-        if index == 0 and scenario == "timeout":
+        if index == 0 and scenario in {"timeout", "no-generation"}:
             app["outcome"] = "UNKNOWN_PROVIDER_OUTCOME"
             pending = provider
+            if scenario == "no-generation":
+                app["provider_generation_id"] = None
         elif index == 0 and scenario == "unlinked":
             pending = dict(provider)
             provider["logical_request_id"] = None
             provider["provider_attempt_id"] = None
         pairs = (
             (("app", app),)
-            if index == 0 and scenario == "timeout"
+            if index == 0 and scenario in {"timeout", "no-generation"}
             else (("app", app), ("provider", provider))
         )
         for token, body in pairs:
