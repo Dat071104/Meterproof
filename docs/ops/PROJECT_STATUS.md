@@ -4,6 +4,7 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
+- **Current FIX2 state:** BLOCKED at D6 before Phase3; Phase1 source 144732a (51 passed), Phase2 source 7d8d096 (111 passed), scoped tester V2 PASS. No final FIX2 acceptance; see docs/gates/G2/WAVE-04_FIX2_D6_STOP_receipt.md. G2 remains unsigned.
 - **Current Core milestone:** P2 / G2 — IN_PROGRESS. P2.1 advisor APPROVE is recorded; P2.2 and P2.3 checkpoints passed with independent tester V2 PASS, advisor review pending. P2.4 root acceptance and final tester V2 PASS at source commit `ea88b61`; R-D4 lint/type debt was cleared with no behavior change at `adf651a`, tester V2 PASS. The unsigned G2 packet and D1 self-check are committed; D2 final checks passed at docs tip `a2caa90` with source tip `adf651a`. The packet verifier returned V2 PASS as a scoped evidence review. Local DB resources and Lane B worktrees are removed. The G2 packet remains `IN_PROGRESS`; advisor review and owner signoff are pending. Provider identity is server-derived from the verified API client and persisted by revision 0003; `source_receipt.v1` and revision 0002 remain frozen. G1 is CONDITIONAL_GO and G2 remains unsigned.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
@@ -101,3 +102,17 @@ History: cycles 1–3 remain historical; FIX1-R1 root V1 and tester V2 passed. P
 Explicit D7 STOP during read-only preflight: existing fixtures use correction_window_policy 'freeze at source cut' (tests/fixtures/contracts/schema_examples.json:84) and 'first-observed-at-test-cut' (tests/integration/test_dbt_seed_fixture.py:354); freeze_manifest defaults to 'first-observed-at-as-known-at-cut-v1'. Actual PowerShell precondition exit 3. No F1..F11 implementation/tests or acceptance rounds; all verifier results NOT_RUN. Start matched 6b30fe0 and four advisor files; only those files were committed unchanged at fbaf96a38ddbd42b2d259fe3c1ca0eeb47b93294. No Meterproof resources created; Docker reachable. USD 0; no key/provider/cloud access. G2 remains IN_PROGRESS, unsigned, advisor FIX2 review pending. Historical green results are not FIX2 acceptance.
 
 RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and authorize fixture reconciliation; then re-verify live git/resource state and resume Phase 1. STOP evidence: docs/gates/G2/WAVE-04_FIX2_STOP_receipt.md. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-04_FIX2_EXECUTION_REPORT.md. STOP records are intentionally uncommitted; no source commit exists for FIX2.
+
+## Current FIX2 continuation ? D6 STOP (2026-12-02)
+
+WAVE-04 FIX2 Amendment 01 completed Phase1 at 144732a (51 passed, round2/3,
+scoped V2 PASS) and Phase2 at 7d8d096 (111 passed, round1/3, scoped V2 PASS).
+Before Phase3, explicit D6 precondition failed: the dbt-consumed seed sidecar
+has no price_policy.unit_price_usd/effective_from. Python precondition exit3.
+See [D6 STOP receipt](../gates/G2/WAVE-04_FIX2_D6_STOP_receipt.md).
+Phase3 0/3, Phase4 0/2, final Phase5 NOT_RUN. F7 DB trigger/control only is done;
+F7 dbt and F8..F11 remain. No final FIX2 acceptance is claimed. G2 remains
+IN_PROGRESS, unsigned, advisor FIX2 review pending. USD0, no provider calls.
+DB torn down; zero Meterproof containers/volumes. Request count unchanged 47/150.
+RESUME_POINT: obtain D6 amendment for the manual dbt sidecar and exact amended
+start state, re-verify live git/Docker, then resume Phase3 with D7'.

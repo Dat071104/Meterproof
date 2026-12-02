@@ -1,3 +1,12 @@
+## FIX2 Amendment 01 status ? D6 STOP, 2026-12-02
+
+Status remains IN_PROGRESS; owner signoff remains blank; advisor FIX2 review
+pending. Phase1 commit144732a: 51 passed, scoped V2 PASS. Phase2 commit7d8d096:
+111 passed, scoped V2 PASS. Phase3 blocked by explicit D6: dbt fixture sidecar
+lacks frozen price/effective date. Final FIX2 suites and packet refresh NOT_RUN;
+prior green results below are historical. See
+[STOP receipt](WAVE-04_FIX2_D6_STOP_receipt.md). No gate signoff inferred.
+
 # G2 Gate Receipt — Codex draft, unsigned
 
 | Field | Observed value |

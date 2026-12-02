@@ -12,7 +12,14 @@ Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 n
 
 ## Current Phase / State
 
-P0 / G0 is PASS and ADR-001..006 are accepted. P1 / G1 is CONDITIONAL_GO, not PASS; non-zero provider-cost evidence remains open before P3 and does not block P2. P2.1 FIX1-R1 checkpoint passed and advisor APPROVE is recorded. DEC-0017 authorizes provider identity from the verified API client, persisted through revision 0003. P2.2 and P2.3 root acceptance and independent tester V2 passed; advisor review is pending. P2.4 root acceptance, S1–S8, and final independent tester V2 PASS are recorded at source commit ea88b61. R-D4 lint/type cleanup is committed at adf651a with tester V2 PASS. The unsigned G2 packet and D1 self-check are committed; D2 final checks passed at docs tip a2caa90 with source tip adf651a. Local DB resources and Lane B worktrees are removed; G2 remains unsigned pending advisor review and owner signoff.
+FIX2 Amendment01 completed Phase1 source144732a (51passed,round2/3,V2 scoped
+PASS) and Phase2 source7d8d096 (111passed,round1/3,V2 scoped PASS). Explicit
+D6 STOP before Phase3: dbt seed sidecar lacks price_policy unit price/effective
+date; precondition exit3. F7 DB trigger only is done; F7 dbt/F8..F11/Phase5
+pending. G2 IN_PROGRESS unsigned, advisor FIX2 review pending. P0/G0 PASS;
+P1/G1 CONDITIONAL_GO with nonzero provider-cost evidence required before P3.
+DB resources removed, zero provider calls and USD0. Obtain D6 amendment and
+exact start state, reverify live git/Docker, then resume Phase3.
 
 ## Tech Stack
 
