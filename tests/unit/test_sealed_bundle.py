@@ -8,13 +8,18 @@ import pytest
 from core.replay.sealed_bundle import BundleError, seal_files, verify_bundle
 
 
-@pytest.mark.parametrize("mutation", ["byte", "missing", "extra", "digest", "traversal", "symlink"])
+@pytest.mark.parametrize(
+    "mutation", ["byte", "descriptor_byte", "missing", "extra", "digest", "traversal", "symlink"]
+)
 def test_sealed_bundle_detects_mutation(tmp_path, mutation):
     bundle = tmp_path / "sealed"
     seal_files(bundle, {"source.json": b'{"origin":"SYNTHETIC"}'})
     assert verify_bundle(bundle)
     if mutation == "byte":
         (bundle / "source.json").write_bytes(b"{}")
+    elif mutation == "descriptor_byte":
+        descriptor = bundle / "bundle.json"
+        descriptor.write_bytes(descriptor.read_bytes() + b"\n")
     elif mutation == "missing":
         (bundle / "source.json").unlink()
     elif mutation == "extra":

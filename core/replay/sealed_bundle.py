@@ -42,6 +42,8 @@ def verify_bundle(root: Path) -> dict[str, bytes]:
                 raise BundleError("bundle links forbidden")
         raw = (root / "bundle.json").read_bytes()
         descriptor = json.loads(raw)
+        if raw != canonical(descriptor):
+            raise BundleError("bundle descriptor bytes are not canonical")
         if descriptor["schema"] != "meterproof.sealed-manifest-bundle.v1":
             raise BundleError("unsupported bundle schema")
         digest = descriptor["bundle_digest"]

@@ -79,6 +79,8 @@ def test_t05_t06_real_replay_publication_and_history(api_harness):
         source_event_id=correction["source_event_id"],
     )
     population["ids"].append(correction["source_receipt_id"])
+    old_cut_after_correction = replay_bundle(bundle, ROOT, DATABASE_URL, artifacts)
+    assert old_cut_after_correction["candidate_digest"] == candidate["candidate_digest"]
     bundle2 = artifacts / "v2"
     frozen2, _ = freeze(population, bundle2, parent=digest)
     snapshot2 = load_verified_snapshot(bundle2, ROOT)
@@ -166,7 +168,13 @@ def test_t05_t06_real_replay_publication_and_history(api_harness):
         ).fetchone() == (3,)
     (artifacts / "receipt.json").write_text(
         json.dumps(
-            {"v1": first, "v2": second, "mutant_failure": failure, "initial_bundle_digest": digest},
+            {
+                "v1": first,
+                "v2": second,
+                "mutant_failure": failure,
+                "initial_bundle_digest": digest,
+                "old_cut_after_correction_digest": old_cut_after_correction["candidate_digest"],
+            },
             indent=2,
         )
     )
