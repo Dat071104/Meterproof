@@ -90,8 +90,6 @@ def seed(harness, artifacts):
 
 def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False):
     model_vars = {}
-    if parent:
-        model_vars["parent_bundle_digest"] = parent
     if mutant:
         model_vars["mp004_wrong_bill_per_attempt"] = True
     with psycopg.connect(DATABASE_URL) as db:
@@ -115,6 +113,7 @@ def freeze(population, destination, *, policy="p3-v1", parent=None, mutant=False
             ).hexdigest(),
             sql_model_vars=model_vars,
             include_snapshot=True,
+            parent_bundle_digest=parent,
         )
     digest = seal_frozen(frozen, destination, ROOT)
     return frozen, digest

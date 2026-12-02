@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`dae5104`
+`89909ec`
 
 ## Indexed Source Fingerprint
 
-`sha256:106:8496ec680f575f953d48e32f4722e1d8fc4d7304c65cbaa279effe355834f517`
+`sha256:106:4a0f2a2574e056d84cb6e85c416531d24860c941ae68f29e69880efe4a58c384`
 
 ## Snapshot
 
@@ -111,7 +111,7 @@ boundary before adding to one of these.
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `services/spike_app/live_lookup.py` | 529 |
-| `tools/meterproof/freeze_manifest.py` | 481 |
+| `tools/meterproof/freeze_manifest.py` | 486 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
 | `independent_oracle/oracle.py` | 448 |
 | `tests/unit/test_openrouter_client.py` | 436 |

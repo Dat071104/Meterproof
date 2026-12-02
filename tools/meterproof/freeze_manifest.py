@@ -117,6 +117,7 @@ def freeze_manifest(
     sql_model_vars: Mapping[str, Any] | None = None,
     correction_window_policy: str = CORRECTION_WINDOW_POLICY,
     include_snapshot: bool = False,
+    parent_bundle_digest: str | None = None,
 ) -> FrozenManifest:
     """Persist a repeatable-read source manifest and export its receipt payloads.
 
@@ -124,6 +125,8 @@ def freeze_manifest(
     plan. Receipt bodies and payload hashes are read back from the durable
     outbox/source tables inside one PostgreSQL snapshot.
     """
+    if parent_bundle_digest is not None and _SHA256_RE.fullmatch(parent_bundle_digest) is None:
+        raise ManifestError("parent bundle digest must be a lowercase SHA-256")
     _validate_request(
         tenant_id=tenant_id,
         run_id=run_id,
@@ -386,6 +389,8 @@ def freeze_manifest(
             "previous_publication_id": None,
             "created_at": created_at,
         }
+        if parent_bundle_digest is not None:
+            manifest["parent_bundle_digest"] = parent_bundle_digest
         manifest["manifest_sha256"] = canonical_manifest_sha256(manifest)
         verify_manifest_sha256(manifest)
 
