@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`439ee42`
+`d3b442a`
 
 ## Indexed Source Fingerprint
 
-`sha256:121:070e70ecba2d80517a4dab60ab16f3f40afac486e146c5487214ca616a558aa3`
+`sha256:121:c82ab4dc7371d20e3eaf05f8b5993abffe65dfdc630c35d91a7ccb849cc2ad60`
 
 ## Snapshot
 
@@ -59,7 +59,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-676 symbols, 1629 edges (exact 511, heuristic 843, ambiguous 275, weak 0).
+676 symbols, 1630 edges (exact 511, heuristic 844, ambiguous 275, weak 0).
 
 ### Routes
 

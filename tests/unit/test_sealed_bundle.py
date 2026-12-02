@@ -1,12 +1,13 @@
 """Sealed bundles reject every single-file integrity mutation."""
 
+import hashlib
 import json
 import os
 import subprocess
 
 import pytest
 
-from core.replay.sealed_bundle import BundleError, seal_files, verify_bundle
+from core.replay.sealed_bundle import BundleError, canonical, seal_files, verify_bundle
 
 
 @pytest.mark.parametrize(
@@ -17,7 +18,9 @@ def test_sealed_bundle_detects_mutation(tmp_path, mutation):
     seal_files(bundle, {"source.json": b'{"origin":"SYNTHETIC"}'})
     assert verify_bundle(bundle)
     if mutation == "byte":
-        (bundle / "source.json").write_bytes(b"{}")
+        payload = bytearray((bundle / "source.json").read_bytes())
+        payload[-2] ^= 1
+        (bundle / "source.json").write_bytes(payload)
     elif mutation == "descriptor_byte":
         descriptor = bundle / "bundle.json"
         descriptor.write_bytes(descriptor.read_bytes() + b"\n")
@@ -28,11 +31,14 @@ def test_sealed_bundle_detects_mutation(tmp_path, mutation):
     elif mutation == "digest":
         descriptor = json.loads((bundle / "bundle.json").read_bytes())
         descriptor["bundle_digest"] = "0" * 64
-        (bundle / "bundle.json").write_text(json.dumps(descriptor))
+        (bundle / "bundle.json").write_bytes(canonical(descriptor))
     elif mutation == "traversal":
         descriptor = json.loads((bundle / "bundle.json").read_bytes())
         descriptor["files"][0]["path"] = "../escape"
-        (bundle / "bundle.json").write_text(json.dumps(descriptor))
+        descriptor["bundle_digest"] = hashlib.sha256(
+            canonical({k: v for k, v in descriptor.items() if k != "bundle_digest"})
+        ).hexdigest()
+        (bundle / "bundle.json").write_bytes(canonical(descriptor))
     else:
         outside = tmp_path / "outside"
         outside.mkdir()
@@ -47,7 +53,16 @@ def test_sealed_bundle_detects_mutation(tmp_path, mutation):
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             assert result.returncode == 0, result.stderr
-    with pytest.raises(BundleError):
+    reasons = {
+        "byte": "file digest or size differs",
+        "digest": "bundle digest differs",
+        "traversal": "unsafe bundle path",
+        "descriptor_byte": "not canonical",
+        "missing": "missing or extra bundle file",
+        "extra": "missing or extra bundle file",
+        "symlink": "bundle links forbidden",
+    }
+    with pytest.raises(BundleError, match=reasons[mutation]):
         verify_bundle(bundle)
 
 

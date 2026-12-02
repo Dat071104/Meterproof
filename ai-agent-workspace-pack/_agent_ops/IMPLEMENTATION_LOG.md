@@ -1345,3 +1345,6 @@ Pinned ordinary period filtering is not incompleteness. Real sealed full-field c
 
 ## FIX1 F4
 2 real migration controls failed before and passed after; attempt-only binding backfilled, raw/API competing admissions rejected atomically; contradictory upgrade rolled back with no DDL. Migration0008 only.
+
+## FIX1 F5
+Three original controls survived corresponding guard removal; corrected reason-specific controls kill each mutant. Restored sealed suite10passed.
