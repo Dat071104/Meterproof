@@ -69,14 +69,14 @@ def estimate(model: dict[str, Any], max_tokens: int, *, prompt: str = PROMPT) ->
         raise ValueError("invalid prices")
     if any(value != 0 for key, value in prices.items() if key not in {"prompt", "completion"}):
         raise ValueError("unsupported additional pricing")
-    prompt, completion = prices["prompt"], prices["completion"]
+    input_price, completion = prices["prompt"], prices["completion"]
     if model["id"].endswith(":free"):
-        if prompt or completion:
+        if input_price or completion:
             raise ValueError("free model has nonzero price")
-    elif prompt <= 0 or completion <= 0:
+    elif input_price <= 0 or completion <= 0:
         raise ValueError("paid model must have positive token prices")
     # Owner-approved input reserve includes the fixed synthetic chat template.
-    return 512 * prompt + max_tokens * completion
+    return 512 * input_price + max_tokens * completion
 
 
 def save(path: Path, value: Any) -> None:
