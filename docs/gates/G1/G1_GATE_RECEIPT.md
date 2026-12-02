@@ -65,3 +65,10 @@ The CONDITIONAL_GO above is the owner decision recorded by the executor; no PASS
 2026-12-02: [G1C receipt](G1C_receipt.md) records an authentication preflight STOP
 (GET account usage returned HTTP 401). No chat requests were dispatched;
 non-zero provider cost evidence remains unavailable. G1 status is unchanged.
+
+
+## G1 condition evidence (G1C)
+
+See [G1C receipt](G1C_receipt.md), 2026-12-02 resume. Authentication succeeded;
+the conservative six-request estimate exceeded USD 0.02 and stopped dispatch.
+No non-zero provider cost evidence; condition remains open. Owner status unchanged.
