@@ -1,27 +1,18 @@
-## FIX2 Amendment 01 status ? D6 STOP, 2026-12-02
-
-Status remains IN_PROGRESS; owner signoff remains blank; advisor FIX2 review
-pending. Phase1 commit144732a: 51 passed, scoped V2 PASS. Phase2 commit7d8d096:
-111 passed, scoped V2 PASS. Phase3 blocked by explicit D6: dbt fixture sidecar
-lacks frozen price/effective date. Final FIX2 suites and packet refresh NOT_RUN;
-prior green results below are historical. See
-[STOP receipt](WAVE-04_FIX2_D6_STOP_receipt.md). No gate signoff inferred.
-
 # G2 Gate Receipt — Codex draft, unsigned
 
 | Field | Observed value |
 |---|---|
 | Gate | `G2 / Core P2` |
 | Status | `IN_PROGRESS — G2 packet drafted; advisor gate review and owner signoff pending` |
-| Branch / source | `p2/wave-04-p2.1-g2`; latest source commit `adf651a`; P2.4 source/repo-map commit `ea88b61`; P2.4 checkpoint records `0bae308` |
+| Branch / source | `p2/wave-04-p2.1-g2`; latest code commit `24df7f3`; Phase3 `2803b77`; actual test execution `ecd910b`; historical source `adf651a`; P2.4 source/repo-map commit `ea88b61`; P2.4 checkpoint records `0bae308` |
 | Contract baseline | P2.1 FIX1-R1 checkpoint passed; advisor APPROVE recorded. `source_receipt.v1` and revision `0002` remain unchanged; revision `0003` contains the approved provider-binding addition. |
 | Cost / provider calls | USD 0; no provider, cloud, or paid API call in WAVE-04 continuation. |
 | Owner / authorization | Dat is the gate signer. This packet is only an executor evidence summary; the owner block below is intentionally blank. |
-| Advisor | WAVE-04 review pending; no advisor approval is inferred. |
+| Advisor | advisor FIX2 review pending; WAVE-04 review is CHANGES_REQUESTED; no new advisor approval is inferred. |
 
 This receipt is an unsigned gate packet. It does not set G2 to PASS, authorize release, or advance the P2 milestone out of `IN_PROGRESS`.
 
-## Subphase evidence
+## Historical pre-FIX2 subphase evidence
 
 | Subphase | Receipt / source | Root verification | Independent verifier | Status |
 |---|---|---|---|---|
@@ -79,7 +70,7 @@ Audit pattern: `exactly[- ]once|guarantee|completeness|real[- ]time|production[-
 
 The scan output and the matched external negative-control output are outside the repository under `D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\`. No temporary control file remains.
 
-## Final branch-tip verification (D2)
+## Historical pre-FIX2 branch-tip verification (D2)
 
 Checks ran against `p2/wave-04-p2.1-g2` at packet/self-check tip `a2caa90`; the code/source tip remained `adf651a`.
 
@@ -97,6 +88,137 @@ Checks ran against `p2/wave-04-p2.1-g2` at packet/self-check tip `a2caa90`; the 
 | Closure records / repo map | `closure_check.py --root . --compact --since adf651a`; `refresh_repo_map.py --root . --stage` | Closure checker exit 0; 2/7 ops rows auto-detected and remaining rows manually resolved in the execution log. Repo-map refresh exited 0 with `SKIP: no staged project-code changes`; the map remains current at `adf651a`. Logs: `g2_final_d2_closure_check.log`, `g2_final_repo_map_refresh.log`. |
 
 No agent read a provider key file. No OpenRouter/provider call was made and spend was USD 0.
+
+## FIX2 final execution evidence — 2026-12-02
+
+Status: IN_PROGRESS — advisor FIX2 review pending; G2 owner block stays blank.
+Actual executed Git revision: ecd910bc479e5409637f59f4bc726879e5dd0d8c.
+FIX2 source commits: Phase1 144732a, Phase2 7d8d096, Phase3 2803b77,
+F11 24df7f3; records ecd910b. Amendment02 2145f8e. No gate approval is inferred.
+
+All commands use the four external environment settings from the order and
+uv run --locked --offline --group api --group db --group test --group lint --group dbt.
+Logs below: D:/DATA_ENGINEER/METERPROOF/.meterproof/logs/.
+
+| Check / command | Exit / observed | Log |
+|---|---|---|
+| python -m pytest -p no:cacheprovider tests/contracts tests/unit -q | 0;122passed,6.88s | fix2_final_offline.log |
+| python -m pytest -p no:cacheprovider [ordered integration files] -q | 0;63passed,1skip,103.56s; exact ordered list below | fix2_final_integration.log |
+| METERPROOF_SQL_DSN=[loopback] python -m pytest -p no:cacheprovider tests/integration/test_sql_spike_round_half_even.py -q | 0;1passed,0.25s; resolves optional-DSN skip above | fix2_final_sql_rounding.log |
+| python -m pytest -p no:cacheprovider -s tests/e2e/test_p2_vertical_slice.py -q | 0;1passed,86.89s; two freshDB baselines + MP004 | fix2_final_e2e.log |
+| nested dbt build --threads 1 --no-partial-parse | 0;16models/115tests per build, PASS131 | fix2_final/dbt-target/run_results.json and E2E scope build logs |
+| ruff check --no-cache infra core services tools tests; ruff format --check infra core services tools tests | 0/0;93files formatted | fix2_final_ruff.log,fix2_final_format.log |
+| ruff check --no-cache independent_oracle pipelines | 0;unchanged independent implementations | fix2_final_independent_ruff.log |
+| MYPYPATH=tests/integration mypy infra core services tools tests --exclude '(test_dbt_seed_fixture|stub_openrouter)\\.py$' | 0;80files | fix2_final_mypy.log |
+| python tools/meterproof/validate_overlay.py; python tools/meterproof/check_adr_scores.py | 0/0;structural only;6ADRs | fix2_final_validator.log,fix2_final_adr.log |
+
+Integration order: test_migration_smoke.py, test_fix2_migration.py,
+test_db_contract.py, test_durable_worker_retry.py, test_fix2_generation_guards.py,
+test_fix2_policy_immutability.py, test_ingestion_api_provider_binding.py,
+test_ingestion_api_worker_faults.py, test_invoice_import_persistence.py,
+test_provider_source_binding_db.py, test_spike_app.py,
+test_sql_spike_round_half_even.py, test_dbt_policy_guards.py,
+test_dbt_reference_cut.py (all under tests/integration).
+Fresh Docker volume; migrations before fixture seeds. The suite's sole skip
+is resolved by the supplemental SQL rounding run. No source change followed
+these acceptance tests.
+
+### Source-cut / expected versus observed
+
+Cut: first_observed_at <= 2026-12-01T00:00:00Z, UTC November2026 period.
+SANDBOX:8admitted receipts,2cases,2retrieved provider generations,1unknown attempt,
+0invoice imports. SYNTHETIC:6admitted,3cases,0retrieved,0unknown,3invoice imports.
+Origins stay separate; the unknown timeout is UNDETERMINED, never zero spend.
+The five scope builds retain independent dbt and unchanged Python oracle paths.
+Each build passes16models/115tests, including both new negative half-even ties.
+
+| Run / origin | manifest SHA256 | candidate digest |
+|---|---|---|
+| baseline1 SANDBOX | b4371b2dee16f05aeef2e5d65f2e47d661ee8542cbcb3f96b6da8e18a54d3439 | b6e14cce91ed1546667ca956c05c49bb16355755675bee75b6231c165a6b6822 |
+| baseline2 SANDBOX | f033f7af55be271163b2af91b99f83cc27f9647a15816325ad14d3f4ed50400f | b6e14cce91ed1546667ca956c05c49bb16355755675bee75b6231c165a6b6822 |
+| baseline1 SYNTHETIC | dfc6e3efb10d165b2c0a0a534da0354d902f1815f9921e4687b5aba7b02379d2 | 3438040df4c4e1b7e6e126817b4991ab1a9add1662860232aeae630f95f4110f |
+| baseline2 SYNTHETIC | 25d981fa616686f6402a6a362a3a99637c63113e8deaa2b486eba4371be33350 | 3438040df4c4e1b7e6e126817b4991ab1a9add1662860232aeae630f95f4110f |
+| MP004 SANDBOX | 3bb5ac7e03f90dc8eab6e2e7f07ab25ecd52be86e248a4a3732397545ed115a1 | 02f032f7c8d77e596d1d215c8c82928bc206e3b82b5d413df017b928546fd7e1 |
+
+Expected/observed: equal baseline digests despite different snapshot manifests;
+MP004 DIFFERENT exactly on F1-S.billable_units and F1-S.customer_charge_usd,
+no VERIFIED decision, published_eligible=false. Summary and per-scope manifests:
+fix2_final/e2e-process-logs/p2.4-vertical-slice/summary.json and its run folders.
+
+Provenance limitation: the unchanged E2E fixture's sql_git_sha remains historical
+a9fe257f2b1a333f65a9f29f8912a41b86118c0f; it does NOT identify the current fixes.
+Actual execution revision ecd910b above and compiled dbt artifacts identify this
+run separately. These manifests alone are not proof of current code-version pinning.
+
+### Controls, rounds and limits
+
+F1–F6 before/fix/after evidence is in P2.2/P2.3 receipts and the D6 STOP history;
+F7–F9 in P2.4 FIX2 (source2803b77); F10/F11 in WAVE-04_FIX2_PHASE4_receipt.md
+(source24df7f3,records ecd910b). Phase1 2/3,Phase2 1/3,Phase3 2/3,
+Phase4 2/2. Phase3 collection typo collected0; Phase3 round1 DB ordering
+failure and Phase4 encoding/V2 repair are disclosed; final acceptance is green.
+Read-only tester /root/fix2_verifier reviewed Phase3/4 V2 PASS, no independent DB
+execution. Its residual P4-title observation was retracted after UTF-8 verification.
+
+No changes vs8fa979b to frozen contracts/examples,revision0002,independent_oracle/**
+or pipelines/sql_spike/**. RISK-0022 defers provider re-observation history;
+RISK-0023 defers oracle binding keys to P3. G1 non-zero-provider-cost condition
+remains open before P3. No CDC/Flink/CAS/full T01–T12 or global coverage evidence
+is claimed. No synthetic money-saved claim. USD0; no provider calls,key-file reads,
+cloud actions,push,merge,branch creation or worktree. Request ledger unchanged47/150.
+
+
+
+## FIX2 closeout checks
+
+- Hygiene exit0:534tracked files,0filesystem artifacts (fix2_final_hygiene.log).
+- Pinned Gitleaks v8.30.1 image sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f,
+  --pull=never --rm --network none, read-only repo. History exit0,91commits
+  (fix2_final_gitleaks_history.log). Tree first exit1: absolute /repo scan path
+  prevented the configured exact-path PACK_MANIFEST digest allowlist from matching.
+  Diagnostic report identified only PACK_MANIFEST.json:102 generic-api-key,
+  the known digest false positive. Retry using -w /repo and dir . exit0,no leaks
+  (fix2_final_gitleaks_tree_retry.log). No config/allowlist change or image pull.
+- Claims: rg pattern exactly[- ]once|guarantee|completeness|real[- ]time|production[- ]ready
+  over58changed paths since6b30fe0:exit0,41hits (fix2_final_claims_hits.log).
+  All hits classified below. External planted marker matched exit0
+  (fix2_final_claims_negative.log); control removed,Test-Path false.
+- Teardown exit0 (fix2_final_teardown.log); label-filtered container/volume
+  lists empty; temporary dbt profile removed. No unrelated resources touched.
+- Frozen-scope diff vs8fa979b exit0. Revision0003 unchanged by this run;
+  earlier authorized precheck-only change remains in144732a.
+- closure_check --compact --since8fa979b exit0 (advisory); root manually resolved
+  ignored CURRENT_TASK and SESSION_BRIEF after reading/updating them. DECISION_LOG
+  not needed: all policy choices were pre-approved; no new trade-off was made.
+  REPO_MAP refreshed with both source commits; final helper skips code-free docs.
+
+| Claims-hit files | Classification / decision |
+|---|---|
+| IMPLEMENTATION_LOG and its archive | Historical design requirements and prior audit process; no new runtime assertion. |
+| G1 P1.1/P1.2/P1.3 receipts | Prior scoped evidence limits and audit metadata/quoted controls. |
+| G2 P2.1/P2.2/P2.3/P2.4 receipts | Explicit no-global-coverage/no-attempt-backfill limits and prior audit metadata. |
+| G2 gate receipt/readiness | Scope restrictions and quoted audit pattern. |
+| P2/P3 milestone cards; G2_GATE_REVIEW | Release constraints and review findings, not executed product outcomes. |
+
+Closure Receipt:
+- CURRENT_TASK.md: completed order, files, evidence, no further source work; advisor next.
+- IMPLEMENTATION_LOG.md: appended Phase3/4/5 checks;21older entries rotated to December archive,10kept.
+- SESSION_BRIEF.md: final state and Last Verified Commit ecd910b (actual test execution).
+- PROJECT_CONTEXT_CARD.md: durable final checkpoint and gate/resource/cost limits.
+- DECISION_LOG.md: not needed; no new policy/trade-off beyond approved D1–D10/amendments.
+- RISK_REGISTER.md: RISK-0023 added; other open limitations retained.
+- REPO_MAP.md: refreshed/staged before2803b77 and24df7f3; final docs-only refresh no source changes.
+
+RESUME_POINT: /meterproof-advisor review WAVE-04-FIX2, then /meterproof-advisor gate G2.
+Dat alone decides/signs G2; release-gate boxes stay unchecked.
+
+
+Final read-only tester /root/fix2_verifier: Phase5 V2 PASS; independently
+reviewed code/logs/packet assertions, not an independent DB rerun. It confirmed
+the source-label caveat, owner block, four unchecked boxes and zero resources.
+Final packet assertions, validator and diff-check all exit0; logs
+fix2_final_packet_assertions.log,fix2_final_validator_close.log,
+fix2_final_diff_check.log and fix2_final_frozen_scope.log.
 
 ## Owner signoff — intentionally blank
 

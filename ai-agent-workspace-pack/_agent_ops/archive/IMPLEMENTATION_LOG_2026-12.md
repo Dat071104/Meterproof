@@ -142,3 +142,173 @@ WAVE-01 §2.7 pattern over the changed Step 0 documentation and authorized ops r
 **Live evidence:** Amended P1.1 package session completed L1–L4 with total request use 32/150. Nine success generation IDs have documented `response_header:X-Generation-Id` provenance and remain linked to logical/attempt IDs; L2 produced two success attempts per logical request; all 3 L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME; L4 produced 2 stream cuts with generation IDs. Key usage was `0.252502529` before and after, delta 0. The sanitized snapshot is SANDBOX/SANITIZED, 11 candidates, 12 allowlist snapshots, 24 event records; its manifest matches. Gitleaks directory scan found no leaks. No prompt/completion text or key value was printed or committed.
 
 **A1-5 and resume:** The two earlier 401 preflights had missing before/after usage readings, so their deltas remain UNDETERMINED; criterion A1-5(e) cannot be counted as zero. At B2, pause unless owner evidence resolves this and all other A1-5 criteria have paths. After committing the P1.1 receipt/snapshot/status packet, continue P1.2 generation lookups for all nine IDs and L5 under key checks and the request cap. No P2 before the B2 A1-5 rule authorizes it.
+
+## 2026-11-21 — WAVE-03 P1.1 amended checkpoint PASS
+
+**A1-1 baseline and fix:** Committed amendment 01 at `5cc589d`, the prior empty-allowlist stop packet at `ac43061`, A1-1 guard and tests at `03fddaf`, and a follow-up preserving generation-ID source in sanitized snapshots at `97fdecb`. The old-rule targeted baseline produced 6 failures (N-P1-c..g plus sorted fallback). Post-fix full scoped suite passed 41 tests; Ruff check/format and mypy (external cache) passed; independent A1-1 tester PASS.
+
+**Live P1.1:** With UV_PROJECT_ENVIRONMENT and UV_CACHE_DIR outside the repo, the amended session completed L1–L4. Request use is 32/150; key usage remained `0.252502529` before/after (`usage_delta:false`). L1: three successes. L2: two logical requests, each with two distinct successful attempts/generation IDs, first response deliberately discarded. L3: three true timeouts recorded UNKNOWN_PROVIDER_OUTCOME, no generation ID. L4: two stream cuts with generation IDs. All nine success IDs were sourced from the documented `response_header:X-Generation-Id` and remain linked to logical/attempt IDs.
+
+**Snapshot and verifier:** Sanitized fixture has 11 live free candidates, 12 allowlist snapshots, 24 event records; raw request pricing and `request_pricing_basis` are retained in the final candidate snapshot, with generation source on observations. SHA-256 matches MANIFEST.sha256. Independent full P1.1 tester PASS: 41 scoped tests, fixture/schema/manifest check, L2/L3 checks, and adversarial price guard; it read tester-team and meterproof-evidence skills. Final hygiene, validator, diff check and pinned Gitleaks scan pass. No key value, prompt or completion text was printed or committed.
+
+**A1-5 consideration:** The first two 401 auth sessions had no before/after usage readings, so their deltas remain UNDETERMINED; they cannot be presented as zero. At B2, evaluate criterion (e) against all live sessions and pause for the owner's exact decision forms unless every criterion is met with evidence paths.
+
+**Next:** Commit the populated sanitized snapshot, manifest, P1.1 receipt and status updates with explicit paths. Then proceed to P1.2 generation lookups and L5 with key usage checks and remaining cap. No P2 before the B2 A1-5 rule authorizes continuation.
+
+**Evidence packet commit:** The populated P1.1 snapshot/manifest, P1.1 receipt, P1 card, PROJECT_STATUS, and tracked _agent_ops updates were committed as `cdd8d9e` (`test(p1.1): sandbox snapshots and receipt`). No provider call was made after the P1.1 session. Resume with P1.2 generation lookups at request use 32/150; at B2 pause unless all A1-5 criteria have evidence.
+
+## 2026-11-21 — WAVE-03 P1.2 live evidence (tester PASS)
+
+**Implementation:** Added a metadata-only provider receipt mapper and an owner-local lookup runner. The mapper takes only generation metadata and linked IDs; per-attempt cost comes only from numeric total_cost parsed as Decimal. The runner uses GET /api/v1/generation and GET /api/v1/key only, applies four bounded tries per ID, and reconciles dispatch counts against the durable request ledger.
+
+**Live evidence:** The session started at 32/150 and ended at 47/150. Nine of nine captured P1.1 generation IDs returned metadata on the first lookup; every numeric total_cost was exactly 0. The fabricated L5 ID returned 404 on four tries. Three L3 timeouts remain UNKNOWN_PROVIDER_OUTCOME with no generation ID or assigned cost. Key usage remained 0.252502529 before/after; no monetary usage fields changed. The safe summary is under the external evidence root; the tracked provider snapshot, coverage manifest, unknown register and hashes are in tests/fixtures/p1_sandbox/.
+
+**Verification:** Root ran 65 scoped tests, Ruff check/format, mypy with external cache, and pre-live hygiene (exit 0). The aggregate-inference mutation made N-P1-c fail with 9.99 instead of total_cost 0; after restoration it passed. WAVE-01 §2.7 claims scan exited 0 with 12 qualified requirement, limitation, and historical/process lines; the temporary out-of-repo negative control matched and was removed. Independent tester PASS; final Gitleaks/hygiene pass; source/evidence commit 288e134 is complete; the receipt/status docs document source commit 288e134.
+
+**Limitations / next:** No non-zero provider cost evidence was observed; three L3 timeouts remain unresolved; L5 has no provider receipt. The first two 401 sessions lack key readings, so A1-5(e) remains unevidenced. P1.2 source/evidence commit 288e134 and docs checkpoint 479e053 are complete. Next, load the P1.3 authority and proceed.
+
+## 2026-11-21 — WAVE-03 P1.3 fixtures (tester pending)
+
+**Fixture set:** P1.3 F1-S and F2-S are SANDBOX cuts derived from the P1.1 app snapshot and P1.2 provider/unknown snapshots. F1-S contains two linked provider-stated zero-cost L2 attempts for one logical request. F2-S contains one L3 timeout with no generation ID and stays UNDETERMINED. F3 reuses the unchanged P0.2 SYNTHETIC invoice fixture for duplicate, late, and wrong amount cases. Hand-derived expected JSON, p1.3_manifest.json, and P1.3_MANIFEST.sha256 pin every input and expected output; manifest JSON SHA-256 is 2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20.
+
+**Verification:** Seven P1.3 contract tests passed, including v1 source-receipt validation, one-byte manifest mutation rejection, required-field schema rejection, F1-S/F2-S truth rules, and F3 invoice edge cases. The full scoped suite passed 72; Ruff check/format, mypy, overlay validator, hygiene, and git diff check passed. The configured claims scan exited 0 with eight qualified/risk/historical hits; its external negative control matched and was removed. Pinned Gitleaks exited 0 with no leaks, ~2.37 MB scanned. The independent tester is pending.
+
+**Boundary and next:** No SQL reducer or oracle implementation exists; the pre-existing independent_oracle/ARCHITECTURE_BOUNDARY.md is documentation and unchanged. The P1.3 fixture commit must remain before any P1.4 SQL/oracle implementation. After the independent tester PASS, commit the fixtures/expected/manifest/test and receipt/status, then begin P1.4.
+
+## 2026-11-21 — WAVE-03 P1.3 fixture checkpoint (tester PASS)
+
+**Fixtures:** P1.3 source/test commit abf988f contains F1-S, F2-S, the P0.2 F3 input reference, hand-derived expected JSON, P1.3 manifest/checksum, contract tests, and refreshed REPO_MAP. F1-S is one L2 logical request with two distinct provider generations, each provider-stated total_cost 0. F2-S keeps one true L3 timeout unresolved. F3 remains SYNTHETIC and covers duplicate, late, and wrong invoice lines. The P0.2 F3 input file was unchanged.
+
+**Verification:** Root suite and tester suite both passed 72 tests. The reviewer independently checked all fixture hashes, receipt schemas, links, expected facts, F1/F2 uncertainty, F3 synthetic invoice outcomes, and DEC-0008. One-byte manifest and required-field controls were rejected. Ruff, format, mypy, validator, hygiene, diff check, claims audit (8 qualified/restricted/historical lines), and pinned Gitleaks (2.37 MB, no leaks) passed. No provider calls, paid services, Docker lab, SQL reducer, or oracle implementation was used.
+
+**Resume:** P1.3 source/fixture commit precedes all P1.4 implementation. P1.3 receipt/status docs checkpoint f572475 is committed. Next load W3-D9–D12, run the oracle writer first, then the isolated SQL writer. At B2, A1-5(e) remains unevidenced because the first two 401 sessions had no key readings; pause unless owner evidence resolves all criteria.
+
+## 2026-11-21 — P1 milestone-card correction
+
+A post-checkpoint review found that a broad receipt-line edit had accidentally checked the P1.4 and P1.5 evidence-receipt placeholders. Commit a6f28ce restored both to unchecked before P1.4 started. No P1.4/P1.5 implementation or evidence is claimed.
+
+## 2026-11-22 — WAVE-03 P1.4 checkpoint (tester PASS)
+
+**Implementation:** Oracle Writer B committed at f13b6b1 before SQL Writer A at 11ff1b7; each writer remained inside its path boundary. Root added the comparator/CLI, canonical D5 formatting, manifest sidecar validation, schema-valid decision reports, and M1–M4 controls. Five per-case report/digest pairs are under tests/fixtures/p1_sandbox/spike_reports; raw reducer outputs and mutation receipts are external.
+
+**Observed:** Five baseline candidate rows from F1-S, F2-S, and the three unchanged synthetic F3 cases compare EQUAL. The combined canonical digest repeated as 44f78a4b5dd17e7553bd7c663118314e7e888b15949973529170582d6eac0512. M1 is DIFFERENT on billable_units and customer_charge_usd, with business verdict UNDETERMINED. M2 dedupes the duplicate source_event_id with unchanged digest. M3 excludes and lists the late correction. M4 is deterministic; changed manifest identity is NOT_COMPARABLE. M5 AST negative control is detected. PostgreSQL half-even tie cases pass.
+
+**Verification:** Root contracts/unit/integration suite passed 91 tests with database smoke enabled. Targeted Ruff, format, mypy, and overlay validator passed. Hygiene, pinned Gitleaks, claims audit, staged diff check, check_adr_scores, and independent tester PASS. Docker profile db used only the pinned PostgreSQL image on loopback and was removed with down -v after each run. No provider requests or spend occurred.
+
+**Limitations / next:** Fixtures are limited to the frozen P1.3 SANDBOX/SYNTHETIC cases; no non-zero provider cost or real invoice evidence is established. The SQL reducer has not been validated for multi-tenant identity collisions. A1-5(e) remains unevidenced because the first two 401 sessions have no key readings. P1.4 tester PASS; next write B1 and pause at B2 unless evidence resolves every A1-5 criterion.
+
+## 2026-11-22 — B1 G1 packet drafted (owner decision pending)
+
+**Packet:** SPIKE_DECISION.md and G1_GATE_RECEIPT.md are committed at d5522fd. The decision field and owner block remain blank; the receipt stays IN_PROGRESS. The B1 readiness self-check records P1.1–P1.4 evidence, budget/usage readings, release items, and A1-5(a)–(e) results.
+
+**Gate condition:** A1-5(a)–(d) have evidence. Criterion (e) is NOT MET because the two early 401 sessions lack before/after usage readings. No executor pre-decision or recommendation is recorded. The P1.4 tenant/source collision limitation is disclosed and scoped to the frozen single-tenant fixtures.
+
+**Next:** Commit the executor readiness self-check, run closure/final checks, then stop at B2 for a fresh owner reply using the four exact forms. Do not start Phase C before the owner responds.
+
+## 2026-11-22 — G1 owner decision B3 (CONDITIONAL_GO)
+
+Owner Dat replied exactly: G1 DECISION: CONDITIONAL_GO; conditions: non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2. The executor recorded that text in SPIKE_DECISION and G1_GATE_RECEIPT and committed it at the G1 decision checkpoint. A1-5(e) was not pre-decided because the first two 401 sessions have unknown usage deltas. The cost condition remains open before P3; Phase C Route B is authorized. G1 is not PASS and G2 remains unsigned.
+
+## 2026-11-22 — WAVE-04 Step 0 (G1 reconciliation)
+
+**Decision:** Owner Dat replied CONDITIONAL_GO with the condition non-zero provider cost evidence (paid run or owner export) before P3; conditions do not block P2. The reply is recorded in G1_GATE_RECEIPT and SPIKE_DECISION. G1 is not PASS; G2 remains unsigned. The condition remains open before P3.
+
+**Route / checks:** Route B is active on p2/wave-04-p2.1-g2 stacked on the p1 tip. Step 0 close commit 905db2d. No G1_GATE_REVIEW.md existed to copy. Step 0 updated P1/P2 status and the P2 RESUME_POINT; P1.5 decision evidence is checked, while the G1 PASS release box stays unchecked. Validator, hygiene, ADR scores and the full contracts/unit/integration suite passed; Docker resources were removed.
+
+**Next:** Read W4-D1 and P2.1 READ list; begin P2.1. Do not sign G2 or use the provider before the separately authorized cap permits it.
+
+## 2026-12-01 — WAVE-04 FIX1→G2 Phase 0
+
+Session start exited 0 and reported OWNED. The advisor files and DEC-0016 were committed at 2507eee; Phase 0 records at 698e339; rotated history at ed211fa. The read-only verifier PASS confirmed the expected root branch, commit paths, unchanged initial P2.1 paths, and clean p2.3 worktree. The p2.3 worktree was created at 14:29:38, before the Phase 0 record commits; no shared paths were written by Lane B.
+
+## 2026-12-01 — WAVE-04 FIX1→G2 P2.1 FIX1-R1
+
+**Root change:** Added cross-tenant generation-key tests with linked/unlinked receipts in both write orders, positive controls, and SQLSTATE/message assertions. The current-trigger negative control exited 1 with four expected DID NOT RAISE cases and five passing tests. The smallest trigger change compares tenant IDs and the tenant-scoped attempt pair under the existing advisory lock; ERD keys, indexes, FKs, and tables were unchanged.
+
+**Verification:** The fixed generation slice passed 9 tests; the full DB contract and migration suite passed 21; contracts/unit passed 81 in the root and fresh shell. P2.1-scope Ruff/Mypy, validator, hygiene, configured Gitleaks, claims audit, git diff check, and independent tester V2 passed. The DB profile was torn down with zero containers/volumes.
+
+**Independent tester:** PASS. It confirmed both trigger branches enforce INV-GEN and the exact messages. Nonblocking observations: direct test coverage for same-tenant pair mismatch exercises the observation-insert branch; the attempt-insert branch was checked by code inspection. The initial migration was untracked at task start, so the verifier could not diff a committed pre-fix migration.
+
+**Baseline checks:** Full Mypy reported 31 errors in four unchanged P1 test files; broad Ruff including infra/db reported I001 in two unchanged files. P2.1-scoped checks passed; no unrelated files were changed. RISK-0018 records the F1-D3 one-attempt/multiple-generation question. No provider calls or cost.
+
+**Checkpoint:** P2.1 feature commit daf124a was created after repo-map refresh. Phase time was 14:46:12–15:56:58 Asia/Bangkok (01:10:46). **Next:** start P2.2 and the isolated p2.4 lane; integrate P2.3 in Phase 3.
+
+## 2026-12-01 — WAVE-04 Phase2 STOP: provider identity source missing
+
+**Verified conflict:** The frozen source_receipt.v1 schema contains provider_generation_id but no provider_id/provider_account_ref. The P2.1 provider_observations table requires both fields NOT NULL. The sanitized P1.2 generation snapshot has nine records and zero provider/account fields in records, nested receipts or metadata. W4-D4 requires provider observation normalization; no authorized mapping source is defined. Do not infer an account reference or widen v1.
+
+**Work completed before STOP:** API group added to pyproject.toml and uv.lock from the authorized PyPI source; uv add exit 0; FastAPI 0.165.0, HTTPX 0.29.0 and Uvicorn 0.55.0 version check exit 0. No API/worker source files changed. Evidence: D:\DATA_ENGINEER\METERPROOF\.meterproof\logs\p2.2_stop_interface_evidence.log and p2.2_uv_add_api.log.
+
+**Lane B:** p2.4 worktree p2/laneb-p2.4 remains at a955afe with 10 untracked allowlisted dbt files and an ignored profiles.yml; no code commit, Docker, DB, dbt build/test, API or worker process. The only command was dbt --version exit 0. The profile scan found 7 env_var references and no literal credential/email/key patterns. The writer read REPO_MAP and a root directory listing that displayed restricted module names but opened no restricted source files.
+
+**Resources / cost:** Root and Lane B Meterproof container/volume counts are zero. No provider call or cost. P2.1 checkpoint passed and G2 remains unsigned.
+
+**Resume:** Wait for the owner/advisor to define an authoritative provider_id/provider_account_ref source that preserves source_receipt.v1, or issue an amended work order that reconciles W4-D4 without guessing. Preserve the locked API group and the p2.4 worktree; do not implement P2.2 or resume the dbt writer before that decision.
+
+## 2026-12-01 — WAVE-04 resume Phase 0
+
+**Session and start state:** `session_start.py --root .` exited 0 and reported memory `OWNED`. Root branch/HEAD, pending source/advisor paths, p2.3/p2.4 worktree SHAs and uncommitted scope matched the pasted START STATE. No Meterproof-named Docker containers or volumes were listed; unrelated Docker resources were left untouched. The expected `_agent_ops/HANDOFF.md` was absent; PROJECT_STATUS and CURRENT_TASK were read as ordered. No product code or tests ran in Phase 0.
+
+**Records:** STOP records committed as `6e27513`; advisor review/order committed unchanged as `2f8177f`; P2.1 receipt status set to `checkpoint passed — advisor APPROVE` (never PASS). DEC-0017 records R-D1/R-D2 as approved by pasting the resume order. RISK-0019 is closed with a link to DEC-0017; RISK-0020 tracks the one-binding-per-client and operator-misattribution limitations.
+
+**Verification and cost:** `git diff --check` exited 0 before the documentation commits. No provider call, spend, Docker action or external service was used. G2 remains unsigned. Next: start the fresh W4-D9 Lane B writer in the existing p2.4 worktree, then begin P2.2 regression tests first.
+
+## 2026-12-02 — WAVE-04 P2.2 root acceptance (tester pending)
+
+**Implementation:** Revision `0003` adds nullable provider identity columns and the two R-D2 CHECKs; ERD documents the server-derived binding. The private API validates the frozen v1 body, derives tenant/binding from the SHA-256 client registry, and commits source receipt + outbox atomically. The worker leases via `SKIP LOCKED`, reads binding only from persisted receipts, applies idempotent normalization, exponential retry and DEAD state. OpenAPI export and match test are included. The API group adds the already-locked `jsonschema==4.23.0` and `rfc3339-validator==0.1.4` needed by runtime schema/date-time validation; no package download occurred.
+
+**Verification:** Root P2.2/DB/migration/OpenAPI checkpoint: 40 passed, repeated from a fresh shell with 40 passed; offline contracts/unit: 82 passed, repeated from a fresh shell. Targeted Mypy: no issues in 18 changed source/test files. Changed-file Ruff check/format, overlay validator, hygiene and configured Gitleaks exited 0. Claims audit had six qualified/procedural hits and no unqualified product claim. Receipt: `docs/gates/G2/P2.2_receipt.md`; external run output: `.meterproof/logs/p2.2_root_acceptance_repeat.log` and `.meterproof/logs/p2.2_root_acceptance_round1.log`.
+
+**Faults and limits:** Real Uvicorn crash-after-commit exited 86; retry returned the existing receipt with one outbox row and one request intent. Real worker crash-after-side-effect exited 87; post-expiry retry left one provider observation and marked the event DONE. Five failed jobs reached DEAD with `NormalizationError`; no error payload is logged or copied. T01/T12 remain preliminary without Kafka. R-D3 and the append-only unbound-attempt limitation are explicit; F1-D3 is unchanged. No provider calls or spend. Independent tester V2 is pending; G2 remains unsigned.
+
+## 2026-12-02 — WAVE-04 P2.2 independent tester V2
+
+**Verdict:** PASS; no blocking findings. Tester independently reran the offline contracts/unit suite (82 passed), the OpenAPI match test (1 passed), and directly probed schema rejection of a receipt body with `provider_id`. It confirmed revision 0003 and the unchanged-v1/0002 boundary, tenant/binding derivation, worker use of persisted binding, preliminary T01/T12 status, and the G2 unsigned state. The external process-log scan found no auth/key/prompt/completion/receipt-identity markers. No tester file, DB, Docker, server, or provider side effect.
+
+**Skills:** `ai-agent-workspace-pack/tester-team/SKILL.md`, `ai-agent-workspace-pack/tester-team/TEST_HARNESS_MATRIX.md`, `.agents/skills/meterproof-failure-drills/SKILL.md`, `.agents/skills/meterproof-architecture/SKILL.md`, `.agents/skills/meterproof-evidence/SKILL.md`. No provider call or cost; advisor review remains pending.
+
+## 2026-12-02 — P2.2 test-support split and follow-up V2
+
+**Change:** Split the oversized provider-binding integration test harness into `tests/integration/conftest.py` and the focused test module; no product implementation changed. Root reran the complete P2.2 suite: 40 passed. Targeted Ruff/format and Mypy passed.
+
+**Independent tester V2 follow-up:** PASS. The read-only tester confirmed the fixture is lazy/non-autouse and stores only token hashes; the binding, idempotency and tenant-auth cases remain covered. Offline tests: 82 passed; OpenAPI match: 1 passed; direct schema probe rejects body `provider_id`. No DB, Docker, process, file or provider side effect. The receipt records both verification rounds; advisor review remains pending.
+
+## 2026-12-02 — WAVE-04 P2.2 feature commit
+
+Committed the P2.2 API, worker, revision `0003`, ERD, OpenAPI artifact, tests and locked API runtime group at `3ca5cb9` (`feat(p2.2): ingestion API, atomic outbox and durable worker`). The commit includes the required repo-map refresh. No push/merge, provider call, or cost. P2.2 receipt/status records are in the separate docs closeout; G2 remains unsigned.
+
+## 2026-12-02 — WAVE-04 P2.2 checkpoint closeout
+
+**EXECUTION REPORT:** P2.2 feature/repo-map commit `3ca5cb9`; checkpoint records commit `047ac49`. Phase time was 2026-12-01 22:19:13–2026-12-02 00:50:51 Asia/Bangkok (02:31:38). **Verification rounds:** 2/3 used; both root acceptance rounds passed (40 DB/API/worker/OpenAPI tests and 82 offline contracts/unit tests), and independent tester V2 passed both rounds. **Self-review:** S1–S8 complete; no gate PASS or owner signoff is claimed.
+
+**Lanes:** Lane A owned P2.2 implementation, verification and commits. Lane B `/root/p2_4_w4_d9` completed W4-D9 concurrently in its isolated worktree at `d7eef79`; its separate start/end duration was not captured. It reported 16 dbt models successful, 114 data tests, the integration test, parse, `dbt ls`, Ruff and format checks passed. It read the build-team skill, PONYTAIL_RULES, SELF_REVIEW_CHECKLIST, meterproof-differential-replay, W4-D7..D9, DOMAIN_SPEC_v1, ERD and P1.3 expected JSON. Its offline DB group setup failed because `psycopg-binary==3.3.9` was not cached; no network was used, and its migration/pytest harness used the existing external environment. Independent P2.2 verifier `/root/p2_2_verifier` read tester-team harness plus failure-drills, architecture and evidence skills; it returned V2 PASS twice, reran 82 offline tests and the OpenAPI check, rejected body `provider_id`, and found no sensitive markers in reviewed process logs.
+
+**Checkpoint:** `docs/gates/G2/P2.2_receipt.md`, P2 evidence boxes, PROJECT_STATUS and session records now record the passed P2.2 checkpoint. G2 remains unsigned; next integrate P2.3 from the allowlisted `p2/laneb-p2.3` handoff.
+
+## 2026-12-02 — WAVE-04 P2.3 acceptance (tester V2 PASS)
+
+**EXECUTION REPORT:** Root integrated only the W4-D6 allowlist from `p2/laneb-p2.3 @ 36231ad`: adapters, tests, synthetic invoice fixtures and contract docs. Phase ran 01:04:04–01:39:08 Asia/Bangkok (00:35:04). Source/repo-map commit `335f6a7`; checkpoint records commit `fde03d2`. **Verification rounds:** 2/3 used. Round 1 passed 93 contracts/unit tests but targeted Mypy found five P2.3 typing/import findings; annotation/import-ignore-only fixes were made. Round 2 passed focused adapters (11), full offline suite (93), Ruff, format, targeted Mypy, validator, hygiene, Gitleaks and scope checks. Product claims scan had zero matches; final changed-path audit found seven qualified/historical hits and no unqualified product claim. **Self-review:** S1–S8 complete; no gate PASS or owner signoff is claimed.
+
+**Independent tester:** `/root/p2_3_verifier` V2 PASS. It read tester-team/SKILL.md, TEST_HARNESS_MATRIX.md and meterproof-evidence/SKILL.md; reran 11 focused adapter tests and 93 offline tests; rejected a temporary mismatched app/provider attempt link as `INVALID_SNAPSHOT`; checked all eight input hashes and confirmed the frozen receipt schema and revision 0002 are unchanged. It made no repository, database, Docker, server or provider side effect.
+
+**Evidence and limits:** P1.2 inputs are SANDBOX; invoice fixtures are SYNTHETIC. Provider coverage remains `UNDETERMINED` for three unresolved attempts/L5; known missing provider/invoice segment controls return `INCOMPLETE`. Logs and input hashes are in `docs/gates/G2/P2.3_receipt.md`; G2 remains unsigned. No provider call, DB integration or CDC path ran. Feature/repo-map commit `335f6a7` and checkpoint docs closeout `fde03d2` are complete. Next: integrate the allowlisted P2.4 handoff and begin W4-D7.
+
+## 2026-12-02 — WAVE-04 P2.4 dbt subcheckpoint (tester V2 PASS; root E2E pending)
+
+**EXECUTION REPORT:** Lane A integrated the 34 W4-D9 paths from `p2/laneb-p2.4 @ d7eef79` and added the root invoice CSV persistence path needed by the vertical slice. P2.4 started at 01:45:01 Asia/Bangkok; Dbt source/repo-map commit `a9fe257` was created at 02:58:20; full phase end time is pending. **Verification rounds:** Dbt subcheckpoint root V1 passed (1 DB-backed cut test; 16 models/115 tests; parse and `dbt ls` passed). The offline contracts/unit suite passed 93; invoice persistence tests passed 2; targeted Ruff/format and Mypy passed. **Self-review:** Dbt subcheckpoint S1–S8 complete; the root manifest/E2E self-review remains pending.
+
+**Lane B / skills:** `/root/p2_4_w4_d9` was the W4-D9 dbt writer at `d7eef79`; it read build-team, PONYTAIL_RULES, SELF_REVIEW_CHECKLIST, meterproof-differential-replay, W4-D7..D9, DOMAIN_SPEC_v1, ERD and P1.3 expected JSON. Its dbt run passed 16 models/114 tests; its offline DB group setup failed because `psycopg-binary==3.3.9` was uncached; no network was used. The worktree used Lane B Postgres on 54339 and removed its DB resources.
+
+**Tester:** `/root/p2_4_dbt_verifier` read tester-team/SKILL.md, TEST_HARNESS_MATRIX.md and meterproof-differential-replay/SKILL.md. V2 PASS: reran 93 offline tests, confirmed the 16/115 root DBT evidence, source exclusion guard, source_receipt.v1/revision 0002 immutability and allowlist; no DB/Docker/repository side effect. Its W4-D7 observation is tracked in `docs/gates/G2/P2.4_receipt.md`: the root freezer must recompute canonical manifest SHA including per-case exclusions before passing dbt variables.
+
+**Limits / next:** The root DB profile is the pinned Postgres 18.7 service at loopback port 55432 and remains up. No Flink, Kafka, Debezium, provider calls or public/cloud services. Root source commit `a9fe257` contains the dbt project and invoice persistence helper. The scoped tester's W4-D7 observation remains open: the root freezer and Dbt invocation must verify the canonical manifest hash binds all per-case exclusions. P2.4 full acceptance is pending: implement W4-D7 freeze/export, move comparator without logic change, then run two fresh DB E2E passes and the MP-004 wrong-rule control. G2 remains unsigned.
+
+## 2026-12-02 — WAVE-04 P2.4 root acceptance (final tester V2 PASS)
+
+**EXECUTION REPORT:** P2.4 W4-D7..D10 source/repo-map commit `ea88b61873869cb2ce48a86da9d35305149b3492` (`feat(p2.4): manifest freeze, comparator move and vertical-slice E2E`); checkpoint records commit `0bae308` (`docs(p2): record P2.4 checkpoint`). P2.4 ran 01:45:01–04:48:09 Asia/Bangkok (03:03:08), including final V2 and DB teardown. **Verification rounds:** 3/3 used; final run passed 96 offline tests, 49 integration tests plus 1 skip, and 1 E2E test. Five dbt builds each reported 16 models and 115 data tests passing. The two fresh baselines repeated candidate digests per origin while manifest hashes differed; MP-004 returned DIFFERENT on exactly F1-S.billable_units and F1-S.customer_charge_usd with UNDETERMINED and no publication. **Self-review:** S1–S8 complete; no G2 PASS/signoff claimed.
+
+**Lanes:** Lane A owned W4-D7..D10, integration, verification and commit. Lane B `/root/p2_4_w4_d9` completed W4-D9 at `p2/laneb-p2.4 @ d7eef79` (commit time 23:19:57 Asia/Bangkok; start time not retained). It read build-team/SKILL, PONYTAIL_RULES, SELF_REVIEW_CHECKLIST, meterproof-differential-replay/SKILL and W4-D7..D9, DOMAIN_SPEC_v1, ERD and P1.3 expected JSON; it delivered 16 models/114 tests, parse, `dbt ls`, Ruff and format results. Its offline DB group setup lacked cached psycopg-binary; no network was used. Lane B DB resources were removed.
+
+**Independent tester:** `/root/p2_4_final_verifier` V2 PASS; it read tester-team/SKILL, TEST_HARNESS_MATRIX and meterproof-differential-replay/SKILL, reran the 96-test offline suite, checked the external run artifacts/digests, frozen interfaces and path scope, and made no DB/Docker/provider or file changes.
+
+**Evidence and limits:** Detailed expected/observed facts, SHA values, commands and S1–S8 are in `docs/gates/G2/P2.4_receipt.md`. The append-only provider-attempt generation field limitation is tracked as RISK-0021; source receipts and provider observations carry the generation evidence used by dbt. No provider call or cost; the profile was torn down with zero project containers/volumes/processes. P2 and G2 remain unsigned/in progress; R-D4 lint/type debt is next.

@@ -1,22 +1,13 @@
-## FIX2 Amendment 01 status ? D6 STOP, 2026-12-02
-
-Status remains IN_PROGRESS; owner signoff remains blank; advisor FIX2 review
-pending. Phase1 commit144732a: 51 passed, scoped V2 PASS. Phase2 commit7d8d096:
-111 passed, scoped V2 PASS. Phase3 blocked by explicit D6: dbt fixture sidecar
-lacks frozen price/effective date. Final FIX2 suites and packet refresh NOT_RUN;
-prior green results below are historical. See
-[STOP receipt](WAVE-04_FIX2_D6_STOP_receipt.md). No gate signoff inferred.
-
 # G2 readiness self-check — executor evidence summary
 
 | Field | Value |
 |---|---|
 | Date | 2026-12-02 |
-| Branch / source | `p2/wave-04-p2.1-g2`; current source `adf651a`; P2.4 source/map commit `ea88b61`; P2.4 checkpoint records `0bae308`; lint/type debt commit `adf651a`. |
+| Branch / source | `p2/wave-04-p2.1-g2`; current FIX2 code `24df7f3`; Phase3 `2803b77`; actual tests `ecd910b`; historical source `adf651a`; P2.4 source/map commit `ea88b61`; P2.4 checkpoint records `0bae308`; lint/type debt commit `adf651a`. |
 | Status | Executor evidence summary only. No recommendation, gate decision, or signoff is made here. G2 remains `IN_PROGRESS` and unsigned. |
 | Cost / provider calls | USD 0; no provider, cloud, or paid API call in WAVE-04 continuation. |
 
-## P2 subphase evidence, self-review, and verification rounds
+## Historical pre-FIX2 P2 evidence, self-review, and verification rounds
 
 | Subphase | Receipt / source | Self-review summary | Verification rounds |
 |---|---|---|---|
@@ -31,7 +22,7 @@ prior green results below are historical. See
 | Subphase | Acceptance area | Evidence paths |
 |---|---|---|
 | P2.1 | Schema, migrations, invariants | `infra/db/versions/0002_core_schema.py`, `tests/integration/test_db_contract.py`, `tests/integration/test_migration_smoke.py`, `docs/architecture/ERD.md`, `docs/gates/G2/P2.1_receipt.md` |
-| P2.2 | Ingest, atomic outbox, durable worker, auth and API contract | `services/ingest_api/`, `services/outbox_worker/`, `infra/db/versions/0003_provider_binding.py`, `tests/integration/`, `tests/contracts/`, `docs/gates/G2/P2.2_receipt.md` |
+| P2.2 | Ingest, atomic outbox, durable worker, auth and API contract | `services/ingestion_api/`, `services/durable_worker/`, `infra/db/versions/0003_provider_source_binding.py`, `tests/integration/`, `tests/contracts/`, `docs/gates/G2/P2.2_receipt.md` |
 | P2.3 | Provider/invoice adapters and coverage outcomes | `core/evidence/`, `tests/unit/test_*adapter*.py`, `tests/fixtures/p2_invoice/`, `docs/contracts/INVOICE_CSV_v1.md`, `docs/contracts/EXCEPTION_CODES.md`, `docs/gates/G2/P2.3_receipt.md` |
 | P2.4 | Frozen manifests, independent dbt reference, comparator and vertical slice | `tools/meterproof/freeze_manifest.py`, `tools/meterproof/export_candidate.py`, `core/comparator/`, `pipelines/dbt/`, `tests/integration/test_dbt*.py`, `tests/e2e/`, `docs/gates/G2/P2.4_receipt.md` |
 | R-D4 | Type/lint cleanup and regressions | `tests/contracts/test_p1_3_fixture_set.py`, `tests/unit/test_openrouter_client.py`, `tests/unit/test_p1_2_sanitized_artifacts.py`, `tests/unit/test_provider_evidence.py`, `infra/db/env.py`, `infra/db/versions/0001_baseline.py`, `_agent_ops/IMPLEMENTATION_LOG.md` |
@@ -55,7 +46,7 @@ prior green results below are historical. See
 - RISK-0021 remains open: an append-only `provider_attempts` row created by an earlier `REQUEST_INTENT` can retain null generation ID. Immutable source receipts and `provider_observations` retain the generation and binding used by dbt; no attempt-row backfill guarantee is claimed.
 - No keys, bearer tokens, prompts, provider responses, personal data, or real customer account identifiers were used in this continuation. No agent read a key file; no OpenRouter call was made and spend was USD 0.
 
-## D1 self-review and verification round
+## Historical D1 self-review and verification round
 
 | Check | Evidence / outcome |
 |---|---|
@@ -74,4 +65,26 @@ prior green results below are historical. See
 
 ## Next step
 
-Advisor reviews WAVE-03 and WAVE-04, then performs the G2 gate review. The owner alone decides and signs G2. No merge or push is performed by this executor.
+Advisor reviews WAVE-04-FIX2, then performs the G2 gate review. The owner alone decides and signs G2. No merge or push is performed by this executor.
+
+
+## FIX2 final self-check — 2026-12-02
+
+IN_PROGRESS; advisor FIX2 review pending; owner block stays blank.
+Phase3 2803b77 and F11 24df7f3; F10 ecd910b; tests executed ecd910b.
+Offline122passed; ordered integration63passed/1optionalDSNskip resolved by
+supplemental SQL test1passed; E2E1passed, two freshDB baselines and MP004.
+Dbt16models/115tests per build; Ruff/format93files,Mypy80files,validator/6ADRs green.
+Frozen contracts/examples,0002,oracle and SQL spike unchanged. See G2 receipt
+FIX2 section for actual manifest/candidate hashes, command/log paths, source cut,
+negative controls, round counts and historical E2E sql_git_sha limitation.
+RISK-0022/0023 and before-P3 G1 cost condition stay open. No gate signoff.
+RESUME_POINT: /meterproof-advisor review WAVE-04-FIX2, then gate G2; owner decides.
+
+Final hygiene534tracked/0artifacts; pinned history91commits/tree scans green
+after relative-path retry for known PACK_MANIFEST digest false positive.
+Claims41hits/58paths qualified; planted control detected/removed. Teardown0,
+zero project containers/volumes. See G2 receipt FIX2 closeout checks and closure.
+
+Final read-only tester /root/fix2_verifier Phase5 V2 PASS; code/log review,
+no independent DB rerun. Packet assertions,validator and diff-check all0.

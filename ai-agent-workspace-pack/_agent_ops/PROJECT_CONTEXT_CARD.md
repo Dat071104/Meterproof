@@ -102,3 +102,10 @@ RISK-0023 defers oracle binding keys to P3; G2 unsigned IN_PROGRESS. Next Phase4
 F10/F11 complete; source24df7f3, final122passed; Phase4 round2/2. Registry now
 P0PASS/P1HUMAN_CONDITIONAL_GO/P2IN_PROGRESS; G1 recorded decision unchanged.
 Next Phase5 full cleanDB suites,E2E,security/claims,packet; USD0/G2unsigned.
+
+## FIX2 final state — 2026-12-02
+Phases3–5 completed; G2 unsigned/advisorFIX2review pending. Final122offline,
+63integration plus1SQL,E2E1;16models115tests; tests executedecd910b.
+No CDC/Flink/CAS/global evidence claimed; RISK-0023 deferred oracle keys and
+historical E2E SQL_CODE_SHA limitation documented. Resources removed;USD0.
+RESUME_POINT advisor review WAVE-04-FIX2 then gate G2; owner alone signs.

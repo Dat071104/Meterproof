@@ -4,8 +4,8 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current FIX2 state:** BLOCKED at D6 before Phase3; Phase1 source 144732a (51 passed), Phase2 source 7d8d096 (111 passed), scoped tester V2 PASS. No final FIX2 acceptance; see docs/gates/G2/WAVE-04_FIX2_D6_STOP_receipt.md. G2 remains unsigned.
-- **Current Core milestone:** P2 / G2 — IN_PROGRESS. P2.1 advisor APPROVE is recorded; P2.2 and P2.3 checkpoints passed with independent tester V2 PASS, advisor review pending. P2.4 root acceptance and final tester V2 PASS at source commit `ea88b61`; R-D4 lint/type debt was cleared with no behavior change at `adf651a`, tester V2 PASS. The unsigned G2 packet and D1 self-check are committed; D2 final checks passed at docs tip `a2caa90` with source tip `adf651a`. The packet verifier returned V2 PASS as a scoped evidence review. Local DB resources and Lane B worktrees are removed. The G2 packet remains `IN_PROGRESS`; advisor review and owner signoff are pending. Provider identity is server-derived from the verified API client and persisted by revision 0003; `source_receipt.v1` and revision 0002 remain frozen. G1 is CONDITIONAL_GO and G2 remains unsigned.
+- **Current FIX2 state:** Phases3–5 complete under Amendments01/02; Phase3 source2803b77, F11 source24df7f3, F10 recordsecd910b. Final tests on ecd910b:122offline,63integration plus supplemental SQL1, E2E1 (two freshDB baselines+MP004), all exit0. G2 unsigned IN_PROGRESS; advisor FIX2 review pending. See G2_GATE_RECEIPT.md FIX2 evidence.
+- **Current Core milestone:** P2/G2 IN_PROGRESS; FIX2 evidence refreshed, release boxes unchecked and owner block blank. P2.1 advisor APPROVE stands; new FIX2 changes await advisor review. G1 CONDITIONAL_GO condition stays open before P3. No provider/key/spend; local DB resources removed.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -103,7 +103,7 @@ Explicit D7 STOP during read-only preflight: existing fixtures use correction_wi
 
 RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and authorize fixture reconciliation; then re-verify live git/resource state and resume Phase 1. STOP evidence: docs/gates/G2/WAVE-04_FIX2_STOP_receipt.md. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-04_FIX2_EXECUTION_REPORT.md. STOP records are intentionally uncommitted; no source commit exists for FIX2.
 
-## Current FIX2 continuation ? D6 STOP (2026-12-02)
+## Historical FIX2 continuation — D6 STOP (resolved by Amendment02) (2026-12-02)
 
 WAVE-04 FIX2 Amendment 01 completed Phase1 at 144732a (51 passed, round2/3,
 scoped V2 PASS) and Phase2 at 7d8d096 (111 passed, round1/3, scoped V2 PASS).
@@ -127,3 +127,15 @@ Phase5 checks and packet. USD0, no key/provider access; G2 unsigned IN_PROGRESS.
 F10 records reconciled and F11 source24df7f3;122passed,round2/2; final record
 assertions/validator/Ruff/format/Mypy green. Receipt WAVE-04_FIX2_PHASE4_receipt.md.
 Next Phase5 full checks and G2 refresh; no provider/key/spend; G2 unsigned.
+
+## FIX2 final RESUME_POINT — 2026-12-02
+
+Completed Phase3 round2/3 (139passed,V2PASS) and Phase4 round2/2 (122passed,V2PASS).
+Phase5 final122offline,63integration plus1supplementalSQL,E2E1; dbt16models/115tests.
+Ruff/format93files,Mypy80files,validator/6ADRs green. Actual tests ranecd910b;
+compiled dbt and manifests external. G2 receipt details historical E2E sql_git_sha
+label limitation; no false current-version manifest pin claimed.
+Resources removed; USD0; request count unchanged47/150.
+Exact next command for advisor: /meterproof-advisor review WAVE-04-FIX2
+Then /meterproof-advisor gate G2; Dat alone signs. No further executor source work
+authorized by this completed order. See G2_GATE_RECEIPT.md and self-check.
