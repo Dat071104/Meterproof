@@ -77,3 +77,17 @@ No non-zero provider cost evidence; condition remains open. Owner status unchang
 ## G1 condition evidence (G1C) - clarified pass
 
 2026-12-02: [G1C receipt](G1C_receipt.md) records condition evidence recorded: three paid generations, provider total USD 0.00000099, final account delta equal. Free control metadata resolved at zero; two controls returned 429. Owner status/signoff unchanged.
+
+## Owner decision — G1 condition CLOSED (2026-12-02)
+
+| Field | Value |
+|---|---|
+| Condition | "non-zero provider cost evidence (paid run or owner export)" — moved to before G3 signoff by DEC-0019 |
+| Decision | **CLOSED** by the owner (Dat), 2026-12-02 |
+| Evidence | [G1C receipt](G1C_receipt.md); advisor review `docs/ops/reviews/G1C_REVIEW.md` (APPROVE) |
+| Basis | Three paid SANDBOX generations (`mistralai/mistral-nemo`), provider-stated USD 3.3e-7 each, total USD 0.00000099 = final account usage delta; one free control at USD 0; spend within the owner's USD 0.10 cap |
+| Scope limits | SANDBOX, synthetic prompt, spike-runner linkage only (not Core-ingested receipts); no account-wide coverage claim |
+
+Recorded by the advisor at the owner's explicit instruction (reply to the closure question: proceed in the optimal
+way). The G1 Status row stays **CONDITIONAL_GO** as originally signed; its only condition is now closed, so it no
+longer blocks G3 signoff. A change of the Status value itself remains the owner's.
