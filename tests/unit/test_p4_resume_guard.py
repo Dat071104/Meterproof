@@ -68,3 +68,38 @@ def test_resume_rejects_coordinates_that_cannot_cover_stored_offset(
             slot_name="slot",
             stored_offsets=[{"offset": {"lsn": 100}}],
         )
+
+
+def test_deleted_connector_config_does_not_hide_retained_internal_offsets(monkeypatch):
+    monkeypatch.setattr(p4_cdc.psycopg, "connect", lambda *a, **k: Database())
+    monkeypatch.setattr(p4_cdc, "_http_json", lambda *a, **k: (404, {}))
+    monkeypatch.setattr(
+        p4_cdc,
+        "read_internal_connect_offsets",
+        lambda *a, **k: [{"offset": {"lsn": 100}}],
+        raising=False,
+    )
+    with pytest.raises(p4_cdc.SlotLostError):
+        p4_setup.ensure_p4_database_setup(
+            "postgresql://test:test@localhost/lab",
+            cdc_password="synthetic",
+            sink_password="synthetic",
+        )
+
+
+def test_fresh_path_cannot_claim_invalidation_when_internal_offsets_remain(monkeypatch):
+    monkeypatch.setattr(p4_cdc.psycopg, "connect", lambda *a, **k: Database())
+    monkeypatch.setattr(p4_cdc, "_http_json", lambda *a, **k: (404, {}))
+    monkeypatch.setattr(
+        p4_cdc,
+        "read_internal_connect_offsets",
+        lambda *a, **k: [{"offset": {"lsn": 100}}],
+        raising=False,
+    )
+    with pytest.raises(p4_cdc.SlotLostError):
+        p4_cdc.initialize_fresh_cdc_cut(
+            "postgresql://test:test@localhost/lab",
+            connector_name="deleted",
+            slot_name="missing",
+            new_cut_id="new-cut",
+        )

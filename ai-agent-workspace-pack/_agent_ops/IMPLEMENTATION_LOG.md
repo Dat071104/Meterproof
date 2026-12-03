@@ -1353,3 +1353,5 @@ WAVE-06 FIX1 F2:0010durableterminalidentity, DBreceiptvalidatedreuse, recoverabl
 FIX1 F3: causal conditional-effect/stable-key control replaced arithmeticcorruption; no-crash1valid-hashrow/EQUAL0, SAMEvariantactualT03crash3valid-hashrows/1normalizedkey/process1 independentlydetected. Unitcontroltransform0; canonicalbytesrestoredfinally/rebuild11tests0; scopedstatic0. Earliercorruptionclaims superseded inD15/P4.4/G4. No provider/key/push/merge; remainingF4/finalvalidationpending.
 
 FIX1 F4: wrongtenant/vectorfailingfirst2negativeassertions failed onoldpreflight; explicittenant+committedvector bindings now CutBlockedbeforeCorecomparator,17tests0/static0. ReceiptG4/WAVE-06_FIX1_F4. FinalJAR/regressionpending, USD0/no key/provider/push/merge/signoff.
+
+FIX1 F1 remaining404namespacehole foundandclosed: captured-endpointinternalConnectoffsetscan replaces404emptyinference, publicsetup/deploy/freshfailclosed; newnamespace recoveryexplicit. Before2fail, after10unitgreen, actualdeleted-configscratchloss refusal/freshrecovery0; source/JARfinalsuiteindependentcontinues. AdditionalF1followupcommit necessary, not historyrewritten. USD0, dataforgeuntouched.

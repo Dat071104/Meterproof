@@ -17,6 +17,7 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
+from tools.meterproof.p4_offset_store import read_internal_connect_offsets
 from tools.meterproof.p4_setup import (
     CDC_ROLE,
     ensure_p4_kafka_topics,
@@ -135,7 +136,7 @@ def fetch_connector_offsets(
 def retained_offsets(
     connector_name: str, *, connector_url: str | None = None
 ) -> list[dict[str, Any]]:
-    """404 means no connector/offset namespace; network/errors never mean fresh."""
+    """REST404 requires an internal offset-store scan; errors never mean fresh."""
     try:
         code, payload = _http_json(
             "GET", f"{_connect_url(connector_url)}/connectors/{connector_name}/offsets"
@@ -145,7 +146,12 @@ def retained_offsets(
             "cannot establish retained offsets; refusing initialization/resume"
         ) from error
     if code == 404:
-        return []
+        try:
+            return read_internal_connect_offsets(connector_name)
+        except RuntimeError as error:
+            raise SlotLostError(
+                "connector configuration absent but retained namespace unproven"
+            ) from error
     if code != 200 or not isinstance(payload, dict) or not isinstance(payload.get("offsets"), list):
         raise SlotLostError("cannot establish retained offsets; refusing initialization/resume")
     return payload["offsets"]
@@ -172,6 +178,10 @@ def initialize_fresh_cdc_cut(
     if not new_cut_id.strip():
         raise ValueError("fresh snapshot requires a new cut identity")
     delete_connector_if_exists(connector_name, connector_url=connector_url, clear_offsets=True)
+    if retained_offsets(connector_name, connector_url=connector_url):
+        raise SlotLostError(
+            "retained internal offsets remain; cannot initialize fresh slot under old namespace"
+        )
     with psycopg.connect(_normalize_dsn(database_url), autocommit=True) as connection:
         slot = connection.execute(
             "SELECT active FROM pg_replication_slots WHERE slot_name=%s", (slot_name,)
@@ -181,7 +191,14 @@ def initialize_fresh_cdc_cut(
                 "fresh initialization requires a separately decommissioned/missing slot"
             )
         connection.execute("SELECT pg_create_logical_replication_slot(%s,'pgoutput')", (slot_name,))
-    return {"new_cut_id": new_cut_id, "old_cut_invalidated": True, "fresh_snapshot_required": True}
+    return {
+        "new_cut_id": new_cut_id,
+        "old_cut_invalidated": True,
+        "fresh_snapshot_required": True,
+        "connector_name": connector_name,
+        "slot_name": slot_name,
+        "offset_namespace_verified_empty": True,
+    }
 
 
 def _wait_connector_running(
@@ -650,7 +667,8 @@ def run_scratch_slot_loss_drill(
     scratch_pub = "meterproof_scratch_pub"
     scratch_slot_1 = "meterproof_scratch_slot_1"
     scratch_slot_2 = "meterproof_scratch_slot_2"
-    scratch_connector = "meterproof-scratch-slot-loss"
+    scratch_connector = "meterproof-scratch-slot-loss-" + secrets.token_hex(4)
+    fresh_connector = scratch_connector + "-fresh"
     scratch_prefix = "meterproof_scratch"
     scratch_topic = f"{scratch_prefix}.public.scratch_outbox"
     base_connect = _connect_url(connector_url)
@@ -744,6 +762,13 @@ def run_scratch_slot_loss_drill(
                 sconn.execute("SELECT pg_terminate_backend(%s, 5000)", (row[1],))
             sconn.execute("SELECT pg_drop_replication_slot(%s)", (scratch_slot_1,))
 
+        # Preserve internal offsets but remove configuration, reproducing REST404.
+        delete_connector_if_exists(
+            scratch_connector, connector_url=base_connect, clear_offsets=False
+        )
+        assert retained_offsets(scratch_connector, connector_url=base_connect), (
+            "deleted config must not hide internal offsets"
+        )
         refused_error = None
         from tools.meterproof.p4_setup import ensure_p4_database_setup
 
@@ -769,14 +794,14 @@ def run_scratch_slot_loss_drill(
         # Explicit fresh snapshot invalidates the old descriptor; never silently resume it.
         fresh = initialize_fresh_cdc_cut(
             scratch_dsn,
-            connector_name=scratch_connector,
+            connector_name=fresh_connector,
             slot_name=scratch_slot_2,
             new_cut_id="fresh-" + secrets.token_hex(8),
             connector_url=base_connect,
         )
         assert fresh["old_cut_invalidated"] is True
         recovered_cfg = dict(base_cfg, **{"slot.name": scratch_slot_2})
-        deploy_connector_config(scratch_connector, recovered_cfg, connector_url=base_connect)
+        deploy_connector_config(fresh_connector, recovered_cfg, connector_url=base_connect)
         with psycopg.connect(scratch_dsn) as sconn, sconn.transaction():
             sconn.execute("INSERT INTO public.scratch_outbox (id, note) VALUES ('s2', 'fresh-wal')")
         wait_for_topic_records(
@@ -792,6 +817,7 @@ def run_scratch_slot_loss_drill(
             "stored_offset_count": len(offsets),
         }
     finally:
+        delete_connector_if_exists(fresh_connector, connector_url=base_connect, clear_offsets=True)
         delete_connector_if_exists(
             scratch_connector, connector_url=base_connect, clear_offsets=True
         )
