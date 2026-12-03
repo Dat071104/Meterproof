@@ -81,3 +81,6 @@ are historical and superseded by PROJECT_STATUS local-main integration. No P4 cl
 - JDBC atomicity is limited to the isolated inbox/candidate transaction. Delivery remains at-least-once; completed checkpoints alone do not establish external provider completeness or end-to-end exactly-once behavior.
 - P4.3's two-record CDC lab, hand-worked temporal unit case, isolated JDBC rollback controls, and real TaskManager recovery do not establish P4.4's full same-cut/topology/coverage preflight. P4.4 and its descriptor-bound faults remain mandatory.
 - Maven package artifacts and original evidence are external. Final evidence must match the post-review source/JAR; a passing earlier JAR is not acceptance for later changes.
+
+## P4 stream watermark evidence risk — 2026-12-03
+Ordered finite replay produces matching finalized candidates, but two test-source instrumentation attempts observed only MIN before records and terminal MAX at closure. Do not claim measured within/beyond5second lateness safety from these traces. T04 boundary blocked for review; no runtime/pin incompatibility established. Whole Phase4/G4 acceptance withheld; source/JAR/observations in external p44-t04-stop-evidence.json.

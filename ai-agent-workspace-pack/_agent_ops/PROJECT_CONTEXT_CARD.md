@@ -247,3 +247,10 @@ RESUME_POINT: Stop co-advisor task. Advisor reviews commit5750f6b and external e
 
 ## P4.3 bounded evidence checkpoint — 2026-12-03
 P4.3 evidence complete for the declared finite lab; docs/gates/G4/P4.3_receipt.md. Advisor review pending, G4 unsigned. P4.4 descriptor/same-cut/comparison/faults and Phase5 remain required; no deletion of intended scope. USD0.
+
+## Current authority — WAVE-06 T04 evidence STOP (2026-12-03)
+HEAD38ccc1c; Phase4 uncommitted work retained. Two finite-watermark instrumentation attempts produced FINISHED/EQUAL but finite0/within0/beyond0; strict verifier1. No pinned-runtime incompatibility conclusion. Required D14 acceptance missing -> escalation STOP. Read docs/gates/G4/P4.4_receipt.md and external reports/WAVE-06_EXECUTION_REPORT.md + wave06/p44-t04-stop-evidence.json. No Phase5/READY_FOR_REVIEW/signoff. USD0, resources retained, no running probe, dataforge untouched.
+RESUME_POINT: advisor chooses corrected bounded watermark probe after checking effective interval, source-reader activity and union callbacks. Then new executed finite within/beyond+EQUAL evidence, current source/JAR revalidation, Phase4 commit and Phase5 unsigned packet including Orchestration invariants. No third fix attempt made.
+
+## P4.4 executed final evidence (19:20 handback continuation)
+Readable refactor verified8Java/JDBC tests; finalJAR T04bothorders finite7/3/1 and7/4/1 EQUAL; actualT03+baseline equality; T01duplicate;3freshT10; actualdisabled-idempotency negative detected and byte-identical canonical rebuild. Artifact evidence external wave06/p44-readable-final-validation/ and G4/P4.4 receipt. No gate/advisor approval inferred. PreviousSTOP superseded. NextPhase5 fullcleanstack regression/security/claims, unsignedG4packet/Orchestration invariants. USD0; no provider/key/push/merge; unrelateddataforge untouched.

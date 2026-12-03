@@ -19,6 +19,7 @@
   <properties>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
+    <project.build.outputTimestamp>2026-12-03T00:00:00Z</project.build.outputTimestamp>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <flink.version>2.2.1</flink.version>
     <flink.kafka.connector.version>5.0.0-2.2</flink.kafka.connector.version>

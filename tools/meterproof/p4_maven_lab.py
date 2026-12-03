@@ -34,6 +34,7 @@ def main() -> int:
         check=True,
         capture_output=True,
         timeout=60,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     command = [
         "docker",
@@ -72,7 +73,12 @@ def main() -> int:
         command.append("-Dtest=" + args.test)
     with (ARTIFACTS / (args.label + ".log")).open("w", encoding="utf-8") as log:
         result = subprocess.run(
-            command, stdout=log, stderr=subprocess.STDOUT, check=False, timeout=180
+            command,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=False,
+            timeout=180,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     (ARTIFACTS / (args.label + ".exit")).write_text(str(result.returncode))
     print(f"{args.label}: process exit {result.returncode}")

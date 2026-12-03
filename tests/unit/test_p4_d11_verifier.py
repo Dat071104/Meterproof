@@ -80,11 +80,12 @@ def test_reject_pending_checkpoint_even_if_job_finished(evidence):
 def test_timeout_sends_explicit_cancel(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(p4_d11_verify.time, "monotonic", iter([0, 2]).__next__)
-    monkeypatch.setattr(
-        p4_d11_verify,
-        "request_json",
-        lambda url, method: calls.append((url, method)) or {},
-    )
+
+    def record_cancel(url, method):
+        calls.append((url, method))
+        return {}
+
+    monkeypatch.setattr(p4_d11_verify, "request_json", record_cancel)
     args = argparse.Namespace(
         rest_url="http://localhost:8081",
         job_id="job1",

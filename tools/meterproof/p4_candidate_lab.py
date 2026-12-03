@@ -22,7 +22,14 @@ COMPOSE = "infra/compose/compose.yaml"
 
 
 def command(args: list[str]) -> str:
-    result = subprocess.run(args, check=False, capture_output=True, text=True, timeout=120)
+    result = subprocess.run(
+        args,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
     if result.returncode:
         raise RuntimeError(f"{args[0]} exit {result.returncode}: {result.stderr[-3000:]}")
     return result.stdout

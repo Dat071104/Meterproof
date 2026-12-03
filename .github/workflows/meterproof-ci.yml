@@ -90,3 +90,15 @@ jobs:
       - name: Tear down database profile
         if: always()
         run: docker compose -f infra/compose/compose.yaml --profile db down -v --remove-orphans
+
+  flink-unit-optional:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    container:
+      image: maven:3.10-eclipse-temurin-17@sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255
+      options: --memory=1g --memory-swap=1g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Independent Java unit tests only
+        working-directory: pipelines/flink_java
+        run: mvn -B test

@@ -1333,3 +1333,10 @@ Commit5750f6b contains only probe, unchanged reproducible POM, verifier/tests an
 
 ## P4.3 executed checkpoint — 2026-12-03
 Seven Java/JDBC tests, independent temporal/money logic, strict unchanged receipt/transport schemas, finite raw state, isolated inbox+candidate transactions, same-count recovery guard, actual TaskManager kill/re-read, and completed-checkpoint-bound receipts executed. Negative atomicity/coverage/transport controls detected. Source and artifact lineage in G4/P4.3 receipt and external master report. No gate or advisor signoff; P4.4/Phase5 still required. USD0; unchanged pins, unrelated workloads untouched.
+
+## Phase4 STOP — 2026-12-03
+T04 finite within/beyond watermark evidence unresolved after2bounded attempts; all8pre-record observationsMIN despite FINISHED/EQUAL. Strict verifier1. Prior same-cut/order/T01/T03/T10 evidence remains scoped, not whole Phase4 acceptance. ReceiptG4/P4.4, external report/p44-t04-stop-evidence.json. No Phase4commit or Phase5/signoff. USD0; source/tests preserved uncommitted for review.
+RESUME_POINT: advisor review source-reader activity/union/effective watermark interval and chosen corrected probe direction; no third attempt without escalation. Then finish outstanding Phase4/5 including Orchestration invariants.
+
+## P4.4 executed final evidence (19:20 handback continuation)
+Readable refactor verified8Java/JDBC tests; finalJAR T04bothorders finite7/3/1 and7/4/1 EQUAL; actualT03+baseline equality; T01duplicate;3freshT10; actualdisabled-idempotency negative detected and byte-identical canonical rebuild. Artifact evidence external wave06/p44-readable-final-validation/ and G4/P4.4 receipt. No gate/advisor approval inferred. PreviousSTOP superseded. NextPhase5 fullcleanstack regression/security/claims, unsignedG4packet/Orchestration invariants. USD0; no provider/key/push/merge; unrelateddataforge untouched.

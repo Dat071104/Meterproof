@@ -80,7 +80,13 @@ def produce(record: dict) -> None:
         "key.separator=|",
     ]
     result = subprocess.run(
-        args, input=content, text=True, capture_output=True, check=False, timeout=30
+        args,
+        input=content,
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=30,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if result.returncode:
         raise RuntimeError("test Kafka producer failed")
@@ -287,6 +293,7 @@ def main() -> None:
                 text=True,
                 check=False,
                 timeout=20,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             (artifact / (name + ".log")).write_text(result.stdout + result.stderr)
 

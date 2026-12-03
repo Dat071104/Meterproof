@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`5750f6b`
+`38ccc1c`
 
 ## Indexed Source Fingerprint
 
-`sha256:163:d969ffc7200ea79471663c6c46fd13c364b9afd69e79f8962b2b27c4ab6b1915`
+`sha256:174:9668db879063adca98df55d28a02ee212e5d590faed8b150fd716fb568b75d21`
 
 ## Snapshot
 
 - Branch: `p4/wave-06-p4.1-p4.4`
 - Generated: `2026-12-03`
-- Code files indexed: 163
+- Code files indexed: 174
 - Stack: Python
 
 ## Modules
@@ -28,12 +28,12 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `services` | 26 | 65 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `core` | 16 | 65 | - |
-| `tools` | 18 | 21 | - |
+| `core` | 16 | 73 | - |
+| `services` | 26 | 70 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 23 | 24 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 67 | 0 | - |
-| `pipelines` | 23 | 0 | - |
+| `tests` | 69 | 0 | - |
+| `pipelines` | 27 | 0 | - |
 | `infra` | 10 | 0 | - |
 
 ## Hot Files (widest blast radius)
@@ -43,24 +43,24 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | File | Imported by | Imports |
 | --- | --- | --- |
 | `tests/integration/conftest.py` | 18 | 2 |
-| `services/durable_worker/worker.py` | 14 | 1 |
-| `services/ingestion_api/contracts.py` | 14 | 0 |
+| `services/durable_worker/worker.py` | 15 | 1 |
+| `services/ingestion_api/contracts.py` | 15 | 0 |
+| `tools/meterproof/freeze_manifest.py` | 13 | 5 |
+| `core/comparator/__init__.py` | 12 | 0 |
+| `core/replay/isolated.py` | 12 | 4 |
 | `services/spike_app/client_support.py` | 12 | 0 |
-| `tools/meterproof/freeze_manifest.py` | 12 | 5 |
-| `core/replay/isolated.py` | 11 | 4 |
+| `core/evidence/adapters/invoice_csv.py` | 10 | 1 |
+| `core/replay/sealed_bundle.py` | 10 | 1 |
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
-| `core/comparator/__init__.py` | 9 | 0 |
-| `core/evidence/adapters/invoice_csv.py` | 9 | 1 |
+| `services/ingestion_api/auth.py` | 9 | 0 |
 | `tests/integration/p3_support.py` | 9 | 7 |
+| `tools/meterproof/p4_setup.py` | 9 | 0 |
 | `core/publication/publisher.py` | 8 | 0 |
 | `core/publication/verification.py` | 8 | 2 |
-| `core/replay/sealed_bundle.py` | 8 | 1 |
-| `services/ingestion_api/auth.py` | 8 | 0 |
-| `services/ingestion_api/storage.py` | 7 | 3 |
 
 ## Symbol Graph
 
-900 symbols, 2482 edges (exact 587, heuristic 1086, ambiguous 535, weak 274).
+975 symbols, 2677 edges (exact 613, heuristic 1187, ambiguous 501, weak 376).
 
 ### Routes
 
@@ -72,18 +72,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `JdbcCandidateSink.execute` | 155 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:12` |
-| `downgrade.Capture.execute` | 149 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 149 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `JdbcCandidateSink.execute` | 159 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
+| `downgrade.Capture.execute` | 153 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 153 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
-| `run` | 29 | `services/spike_app/g1c_paid.py:86` |
-| `CoverageClosure.validate` | 21 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:7` |
-| `process_event_once` | 20 | `services/durable_worker/worker.py:265` |
-| `APIHarness.get` | 19 | `tests/integration/conftest.py:147` |
-| `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
-| `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
-| `FakeClock.sleep` | 18 | `tests/integration/test_spike_app.py:32` |
+| `run` | 31 | `services/spike_app/g1c_paid.py:86` |
+| `CoverageClosure.validate` | 23 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:8` |
+| `APIHarness.get` | 22 | `tests/integration/conftest.py:147` |
+| `process_event_once` | 21 | `services/durable_worker/worker.py:265` |
+| `FakeClock.sleep` | 20 | `tests/integration/test_spike_app.py:32` |
+| `canonical` | 19 | `core/replay/sealed_bundle.py:20` |
+| `ValidatedReceipt.field` | 18 | `pipelines/flink_java/src/main/java/io/meterproof/flink/ValidatedReceipt.java:18` |
 
 Query it instead of grepping:
 
@@ -121,7 +121,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-48 file(s) have no resolved local imports in either direction.
+53 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
