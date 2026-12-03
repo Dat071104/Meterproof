@@ -93,3 +93,6 @@ RESUME_POINT: complete Phase5 and present READY_FOR_REVIEW; owner/advisor review
 - Orchestration invariants added to `docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`: single writer, read-only reviewer, two-attempt escalation, state+activity handoff, evidence-based findings/acceptance, bounded polling/retries and owner approval boundaries.
 
 Packet readiness: READY_FOR_REVIEW only; G4 Status remains IN_PROGRESS, owner block blank, release boxes unchecked. No signing/push/merge/provider/key/cloud action performed. USD0.
+
+
+FIX1 R3 correction: earlier billable_units/hash-corruption mutant is superseded and does NOT prove disabled replay idempotency. New causal stable-effect-key/conditional-boundary control ran both no-crash(EQUAL/1persistedrow) and actualT03crash(duplicateeffects/3valid-hashrows for1businesskey, process1), originalsource restored. See WAVE-06_FIX1_F3_receipt.md and external fix1-f3-control-ab8ef6e9. D15negativeevidence depends on this correctedcontrol and finalFIX1revalidation, not the earliercorruptionrun. FIX1inprogress; no gateapproval/readinessfinal untilF4/finalregressioncomplete.

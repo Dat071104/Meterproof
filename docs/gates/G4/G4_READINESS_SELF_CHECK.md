@@ -20,3 +20,6 @@ Status: READY_FOR_REVIEW -- unsigned evidence packet, not gate approval.
 Limitations: declared finite SYNTHETIC scope only; no global/provider completeness, savings, end-to-end exactly-once, unbounded TTL or cross-version recovery guarantee. Remote GitHubCI not triggered. Initial failed environment/fixture runs preserved and excluded from acceptance. P5/MP-004 and later tracks remain deferred, not deleted.
 
 Next: advisor reviews WAVE-06 and owner alone decides/signs G4.
+
+
+FIX1 R3 correction: earlier billable_units/hash-corruption mutant is superseded and does NOT prove disabled replay idempotency. New causal stable-effect-key/conditional-boundary control ran both no-crash(EQUAL/1persistedrow) and actualT03crash(duplicateeffects/3valid-hashrows for1businesskey, process1), originalsource restored. See WAVE-06_FIX1_F3_receipt.md and external fix1-f3-control-ab8ef6e9. D15negativeevidence depends on this correctedcontrol and finalFIX1revalidation, not the earliercorruptionrun. FIX1inprogress; no gateapproval/readinessfinal untilF4/finalregressioncomplete.
