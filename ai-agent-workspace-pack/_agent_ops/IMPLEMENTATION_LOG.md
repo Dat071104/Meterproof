@@ -1389,3 +1389,24 @@ Unchanged source at `c2add44` was tested again from an empty project stack at th
 Prior final-JAR T01/T03/T04 both orders/T10 and F2/F3 evidence remains bound to unchanged source; this repeat does not replace those fault runs. Pinned Gitleaks history/tree exited 0 and the synthetic control exited 1 (`security-commands.json`); no allowlist changes. Final claims audit and negative are in `claims-audit.json`. Resource sampler: 102 bounded samples, highest sampled aggregate 2.0029 GiB including unrelated containers versus 7.61 GiB; these are not continuous peaks. Project caps were unchanged and all OOM flags false. Authorized project-only teardown exited 0; zero project containers/volumes, same dataforge container healthy/untouched; external evidence retained.
 
 G4 status remains IN_PROGRESS, owner signature blank and release boxes unchecked. USD 0; no host JDK, key/provider/cloud calls, push, merge or signoff. RESUME_POINT: advisor reviews WAVE-06 FIX1; owner alone decides/signs G4.
+
+
+## WAVE-06 FIX2
+
+Result: READY_FOR_REVIEW -- executor evidence complete; advisor review pending, G4 unsigned.
+
+Residual R1: fresh CDC recovery now durably retires the old cut and descriptor before destructive recovery side effects. An external SQLite ledger records immutable retirement identities, a pending/ready recovery generation and explicit bindings for newly sealed descriptors. Public setup/deploy and comparison preflight consult the same ledger and refuse retired or unbound generations. `old_cut_invalidated` is read from the completed recorded generation. Historical artifacts are preserved. No Java, JAR, F2/F3/F4 binding logic, source schema or migration 0001-0010 was changed. No Maven was run.
+
+| Item | Failing-before | Commit | Passing-after | Evidence |
+|---|---|---|---|---|
+| G1: durable cut retirement | Two DID NOT RAISE failures: old descriptor still EQUAL and old descriptor SHA accepted as new cut | `2266d46` | 29 focused tests; preflight, shared resume and deploy-only bypass mutants each fail with exit 1; live scratch old-binding refusal and new-binding acceptance; retirement remains enforced after Docker teardown | `fix2-before.*`, `fix2-targeted-commands.json`, `fix2-regression/cdc/fix2-retirement-live.json`, `retirement-after-teardown.json` |
+
+Commands and process exits are in `wave06/fix2-regression/commands.json`. Clean-stack full integration: 127 passed, zero skipped, including the complete P4.1 live CDC suite and its same-public-path slot-loss/retirement drill. P2 E2E: 1 passed. Offline: 223 passed. CI-scoped Ruff, format, Mypy, overlay, six ADR checks and strict hygiene all exited 0. Targeted static checks and diagnostic-fixture corrections preceded live acceptance; no runtime bug attempt was hidden or retried. The initial P2 E2E invocation refused uncommitted helper source before business execution; it was preserved as `p2-e2e-uncommitted-precondition.*`. After validated source commit `2266d46`, the committed-source E2E rerun passed without altering its guard.
+
+All nine saved accepted final-JAR scenarios were re-evaluated through the updated preflight, both before and after teardown: EQUAL in every case, none retired. Evidence: `fix2-saved-preflight.json` and the post-teardown log. The designated JAR SHA-256 remains `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`; Java/POM source tree remains `5105481ee984b53c8a4786044aef9e142036ff102c63f41949ac68953cb4d79a`. Accepted F2/F3/F4 and fault-run evidence is unchanged, not claimed as newly executed.
+
+Pinned Gitleaks history/tree exited 0, synthetic negative exited 1. Final claims audit and its negative are recorded in the regression evidence. No allowlist expansion. Resource sampler: 199 bounded samples; highest sampled aggregate 1.9707 GiB including unrelated containers against 7.61 GiB. These are not continuous peaks. All five project OOM flags were false. Authorized project-only teardown exited 0; no project containers/volumes remain, and the same dataforge container is healthy and untouched. External evidence and retirement ledger are retained.
+
+Limits: local single-writer SYNTHETIC lab only. Preserve the ledger with evidence; it is not a distributed fence or protection against an owner replacing control state. A pending recovery refuses reuse and requires evidence-based operator recovery. The scratch descriptor is transport-diagnostic, not business-comparison proof. USD 0; no host JDK, Maven, key/provider/cloud calls, push, merge or signoff. G4 status remains IN_PROGRESS, owner block blank and release boxes unchecked.
+
+RESUME_POINT: advisor reviews WAVE-06 FIX2 and the unsigned G4 packet. Owner alone decides/signs G4.

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS
 
-Unsigned draft. This packet is evidence for owner/advisor review, not gate approval. All release boxes remain unchecked. Current FIX1 source/runtime code commit: `1d666b0`. Original packet baseline was `6827949`; original P4.3/P4.4 commits and their evidence below are historical where superseded by the FIX1 crosswalk.
+Unsigned draft. This packet is evidence for owner/advisor review, not gate approval. All release boxes remain unchecked. Current recovery/preflight code commit: `2266d46` (FIX2). Accepted Java/JAR source remains the FIX1 artifact below. Original packet baseline was `6827949`; original P4.3/P4.4 commits and their evidence below are historical where superseded by the FIX1 crosswalk.
 
 ## Declared scope and artifact binding
 
@@ -168,3 +168,26 @@ Prior final-JAR T01/T03/T04 both orders/T10 and F2/F3 evidence remains bound to 
 G4 status remains IN_PROGRESS, owner signature blank and release boxes unchecked. USD 0; no host JDK, key/provider/cloud calls, push, merge or signoff. RESUME_POINT: advisor reviews WAVE-06 FIX1; owner alone decides/signs G4.
 
 Repeat stream binding: descriptor `30711125228b17cc57b6c689ebf2c73734e92d68a09658babc8c535a58a6a04e`; manifest `3b9a5df2649516d4fefc7ad1a6b1a39d50f4112655bab78dbec16941a188fe4c`; bundle `7d576eb930ccac293e887993ac50220d7c35e3bd1ba1aa9bc9eb17ce31cf1be5`. Three EQUAL executions: `p44-run-599a8643e67c`, `p44-run-89a71a38a263`, `p44-run-fc3fcb7e244b`. Job/checkpoint/completion records are retained under `wave06/p44-1946bc24a5/`; machine-readable binding is `fix1-phase5-repeat-20261204-a/stream-binding.json`. Final repeat Maven archive SHA256 `820880f99a7cad423f5db38fbc6929230da27382e3cf9fe32745c595991a6c16`; designated fault-tested archive SHA256 `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`; all entry payloads match.
+
+
+## WAVE-06 FIX2
+
+Result: READY_FOR_REVIEW -- executor evidence complete; advisor review pending, G4 unsigned.
+
+Residual R1: fresh CDC recovery now durably retires the old cut and descriptor before destructive recovery side effects. An external SQLite ledger records immutable retirement identities, a pending/ready recovery generation and explicit bindings for newly sealed descriptors. Public setup/deploy and comparison preflight consult the same ledger and refuse retired or unbound generations. `old_cut_invalidated` is read from the completed recorded generation. Historical artifacts are preserved. No Java, JAR, F2/F3/F4 binding logic, source schema or migration 0001-0010 was changed. No Maven was run.
+
+| Item | Failing-before | Commit | Passing-after | Evidence |
+|---|---|---|---|---|
+| G1: durable cut retirement | Two DID NOT RAISE failures: old descriptor still EQUAL and old descriptor SHA accepted as new cut | `2266d46` | 29 focused tests; preflight, shared resume and deploy-only bypass mutants each fail with exit 1; live scratch old-binding refusal and new-binding acceptance; retirement remains enforced after Docker teardown | `fix2-before.*`, `fix2-targeted-commands.json`, `fix2-regression/cdc/fix2-retirement-live.json`, `retirement-after-teardown.json` |
+
+Commands and process exits are in `wave06/fix2-regression/commands.json`. Clean-stack full integration: 127 passed, zero skipped, including the complete P4.1 live CDC suite and its same-public-path slot-loss/retirement drill. P2 E2E: 1 passed. Offline: 223 passed. CI-scoped Ruff, format, Mypy, overlay, six ADR checks and strict hygiene all exited 0. Targeted static checks and diagnostic-fixture corrections preceded live acceptance; no runtime bug attempt was hidden or retried. The initial P2 E2E invocation refused uncommitted helper source before business execution; it was preserved as `p2-e2e-uncommitted-precondition.*`. After validated source commit `2266d46`, the committed-source E2E rerun passed without altering its guard.
+
+All nine saved accepted final-JAR scenarios were re-evaluated through the updated preflight, both before and after teardown: EQUAL in every case, none retired. Evidence: `fix2-saved-preflight.json` and the post-teardown log. The designated JAR SHA-256 remains `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`; Java/POM source tree remains `5105481ee984b53c8a4786044aef9e142036ff102c63f41949ac68953cb4d79a`. Accepted F2/F3/F4 and fault-run evidence is unchanged, not claimed as newly executed.
+
+Pinned Gitleaks history/tree exited 0, synthetic negative exited 1. Final claims audit and its negative are recorded in the regression evidence. No allowlist expansion. Resource sampler: 199 bounded samples; highest sampled aggregate 1.9707 GiB including unrelated containers against 7.61 GiB. These are not continuous peaks. All five project OOM flags were false. Authorized project-only teardown exited 0; no project containers/volumes remain, and the same dataforge container is healthy and untouched. External evidence and retirement ledger are retained.
+
+Limits: local single-writer SYNTHETIC lab only. Preserve the ledger with evidence; it is not a distributed fence or protection against an owner replacing control state. A pending recovery refuses reuse and requires evidence-based operator recovery. The scratch descriptor is transport-diagnostic, not business-comparison proof. USD 0; no host JDK, Maven, key/provider/cloud calls, push, merge or signoff. G4 status remains IN_PROGRESS, owner block blank and release boxes unchecked.
+
+RESUME_POINT: advisor reviews WAVE-06 FIX2 and the unsigned G4 packet. Owner alone decides/signs G4.
+
+FIX2 fresh integration cut: descriptor `9a1a0a64faf29fef2ca0a5d725355720e6c2abec571f0ead680a4b20252783ec`, source manifest `4dd85ea8c7673d1a4eeef8ae8f05c20580a34006d1e0732d4079485a61579c28`, bundle `dfa33283c65365fb7c95720bd50de4064b401617f214a5f9539ab18de507dbb6`. Three EQUAL execution IDs: `p44-run-5e9be0749260`, `p44-run-642a71597ce3`, `p44-run-f59c891af04f`. Exact job IDs, digests and source directory are in `fix2-regression/stream-binding.json`. Runtime source hashes are in `fix2-source-hashes.json`; code commit `2266d46` contains those exact implementation bytes. Integration completed in 1093.40s, committed-source E2E in 67.12s, offline in 8.93s. Mypy checked 151 files.
