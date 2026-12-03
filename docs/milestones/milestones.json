@@ -69,7 +69,7 @@
     {
       "id": "P4",
       "area": "Core",
-      "title": "Real WAL CDC \u00e2\u2020\u2019 Kafka \u00e2\u2020\u2019 Flink independently implemented shadow",
+      "title": "Real WAL CDC → Kafka → Flink independently implemented shadow",
       "gate": "G4",
       "requires": [
         "G3"
