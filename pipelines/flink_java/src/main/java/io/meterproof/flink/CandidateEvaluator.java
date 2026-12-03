@@ -1,0 +1,52 @@
+package io.meterproof.flink;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.time.Instant;
+import java.math.*;
+import java.util.*;
+/** Independent implementation of DOMAIN_SPEC D3-D7 and stream addendum temporal rules. */
+public final class CandidateEvaluator {
+ private static Instant at(ValidatedReceipt r,String field){return Instant.parse(r.field(field));}
+ private static boolean inPeriod(Instant instant,SidecarConfig cfg){return !instant.isBefore(Instant.parse(cfg.root().path("billing_period").path("start").asText()))&&instant.isBefore(Instant.parse(cfg.root().path("billing_period").path("end").asText()));}
+ private static int revisionCompare(ValidatedReceipt a,ValidatedReceipt b,SidecarConfig cfg){int compare=at(a,"first_observed_at").compareTo(at(b,"first_observed_at"));return compare!=0?compare:Integer.compare(cfg.meta(a.sourceReceiptId()).path("revision_number").asInt(),cfg.meta(b.sourceReceiptId()).path("revision_number").asInt());}
+ public static CandidateResult evaluateCase(String caseId,List<ValidatedReceipt> raw,SidecarConfig cfg){
+  Set<String> members=new HashSet<>();cfg.root().path("candidate_receipt_ids").path(caseId).forEach(id->members.add(id.asText()));
+  Instant cut=Instant.parse(cfg.root().path("as_known_at").asText());
+  Map<String,ValidatedReceipt> unique=new TreeMap<>();
+  for(ValidatedReceipt r:raw){if(!members.contains(r.sourceReceiptId()))continue;
+   JsonSupport.require(cfg.tenantId().equals(r.field("tenant_id")),"tenant differs");
+   JsonNode meta=cfg.meta(r.sourceReceiptId());JsonSupport.require(meta.hasNonNull("admitted_at"),"missing metadata");
+   if(at(r,"first_observed_at").isAfter(cut)||Instant.parse(meta.path("admitted_at").asText()).isAfter(cut))continue;
+   ValidatedReceipt previous=unique.putIfAbsent(r.identity(),r);if(previous!=null)JsonSupport.require(previous.payload().equals(r.payload()),"payload conflict");
+  }
+  Map<String,ValidatedReceipt> anchors=new HashMap<>(),providers=new TreeMap<>();
+  Comparator<ValidatedReceipt> anchorOrder=Comparator.comparing((ValidatedReceipt r)->at(r,"occurred_at")).thenComparing(r->at(r,"first_observed_at")).thenComparing(ValidatedReceipt::sourceReceiptId);
+  for(ValidatedReceipt r:unique.values()){
+   if("APP".equals(r.field("source_kind")))anchors.merge(r.field("logical_request_id"),r,(a,b)->anchorOrder.compare(a,b)<=0?a:b);
+   if("PROVIDER".equals(r.field("source_kind"))){JsonNode meta=cfg.meta(r.sourceReceiptId());JsonSupport.require(meta.hasNonNull("provider_id")&&meta.hasNonNull("provider_account_ref")&&meta.path("revision_number").asInt()>0,"missing provider binding/revision");String key=JsonSupport.canonical(JsonSupport.JSON.valueToTree(List.of(meta.path("provider_id").asText(),meta.path("provider_account_ref").asText(),r.field("provider_generation_id"))));providers.merge(key,r,(a,b)->revisionCompare(a,b,cfg)>=0?a:b);}
+  }
+  Set<String> successes=new TreeSet<>(),resolvedAttempts=new HashSet<>(),generations=new TreeSet<>(),unresolved=new TreeSet<>(),invoiceIds=new TreeSet<>();
+  BigDecimal spend=BigDecimal.ZERO,unattributed=BigDecimal.ZERO,invoice=BigDecimal.ZERO;boolean invoiceSeen=false;
+  for(ValidatedReceipt r:providers.values()){
+   String logical=r.field("logical_request_id"),attempt=r.field("provider_attempt_id");
+   if(attempt!=null)resolvedAttempts.add(attempt);
+   ValidatedReceipt anchor=logical==null?null:anchors.get(logical);
+   if(logical!=null&&anchor==null){unresolved.add("missing_app_anchor:"+logical);continue;}
+   Instant effective=anchor==null?at(r,"occurred_at"):at(anchor,"occurred_at");
+   if(!inPeriod(effective,cfg))continue;
+   if("PROVIDER_CONFIRMED_BILLED".equals(r.field("outcome"))){BigDecimal amount=new BigDecimal(r.field("known_provider_cost_usd"));spend=spend.add(amount);generations.add(r.field("provider_generation_id"));if(logical==null)unattributed=unattributed.add(amount);}
+  }
+  for(ValidatedReceipt r:unique.values()){
+   if("APP".equals(r.field("source_kind"))){ValidatedReceipt anchor=anchors.get(r.field("logical_request_id"));if(!inPeriod(at(anchor,"occurred_at"),cfg))continue;
+    if("APP_OBSERVED_SUCCESS".equals(r.field("outcome")))successes.add(r.field("logical_request_id"));
+    if("UNKNOWN_PROVIDER_OUTCOME".equals(r.field("outcome"))&&!resolvedAttempts.contains(r.field("provider_attempt_id")))unresolved.add("unknown_provider_outcome:"+r.field("provider_attempt_id"));
+   }
+   if("INVOICE".equals(r.field("source_kind"))&&inPeriod(at(r,"occurred_at"),cfg)){invoice=invoice.add(new BigDecimal(r.field("invoice_amount_usd")));invoiceSeen=true;invoiceIds.add(r.field("source_event_id"));}
+  }
+  BigDecimal charge=new BigDecimal(cfg.root().path("price_policy").path("unit_price_usd").asText()).multiply(BigDecimal.valueOf(successes.size())).setScale(2,RoundingMode.HALF_EVEN);
+  ObjectNode facts=JsonSupport.JSON.createObjectNode();facts.put("billable_units",successes.size());facts.put("customer_charge_usd",charge.toPlainString());facts.put("known_provider_spend_usd",spend.setScale(12).toPlainString());facts.put("unattributed_known_spend_usd",unattributed.setScale(12).toPlainString());
+  if(invoiceSeen){facts.put("invoice_amount_usd",invoice.setScale(12).toPlainString());facts.put("invoice_delta",invoice.subtract(charge).setScale(12).toPlainString());}else{facts.putNull("invoice_amount_usd");facts.putNull("invoice_delta");}
+  facts.set("provider_generation_ids_counted",JsonSupport.JSON.valueToTree(generations));facts.set("unresolved_items",JsonSupport.JSON.valueToTree(unresolved));facts.set("counted_invoice_source_event_ids",JsonSupport.JSON.valueToTree(invoiceIds));facts.set("source_exclusions",cfg.root().path("candidate_source_exclusions").path(caseId).deepCopy());
+  return new CandidateResult(facts,unique.size());
+ }
+}

@@ -75,3 +75,9 @@ no completeness is invented or backfilled. Coverage is still only for the declar
 sealed scope, not global provider completeness. Existing RISK-0021 and RISK-0024
 remain. G1 cost condition is CLOSED per owner merge; earlier OPEN/fixture warnings
 are historical and superseded by PROJECT_STATUS local-main integration. No P4 claim.
+
+## P4.3 finite-state scope and unproven guarantees (2026-12-03)
+- The Java path is a bounded SYNTHETIC/SANDBOX replay candidate, never a publisher. State TTL is disabled; raw observations are retained to terminal completion and bounded by explicit Kafka endpoint vectors. Safe TTL/cleanup for an unbounded production stream is unproven.
+- JDBC atomicity is limited to the isolated inbox/candidate transaction. Delivery remains at-least-once; completed checkpoints alone do not establish external provider completeness or end-to-end exactly-once behavior.
+- P4.3's two-record CDC lab, hand-worked temporal unit case, isolated JDBC rollback controls, and real TaskManager recovery do not establish P4.4's full same-cut/topology/coverage preflight. P4.4 and its descriptor-bound faults remain mandatory.
+- Maven package artifacts and original evidence are external. Final evidence must match the post-review source/JAR; a passing earlier JAR is not acceptance for later changes.

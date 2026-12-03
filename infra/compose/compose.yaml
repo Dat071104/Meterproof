@@ -112,6 +112,10 @@ services:
         condition: service_healthy
     command: jobmanager
     environment:
+      METERPROOF_SINK_JDBC_URL: ${METERPROOF_SINK_JDBC_URL:-jdbc:postgresql://postgres:5432/meterproof}
+      METERPROOF_P4_HOLD_EVENT: ${METERPROOF_P4_HOLD_EVENT:-}
+      METERPROOF_SINK_PG_USER: meterproof_stream_sink
+      METERPROOF_SINK_PG_PASSWORD: ${METERPROOF_SINK_PG_PASSWORD:-}
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         jobmanager.memory.process.size: 768m
@@ -140,6 +144,10 @@ services:
         condition: service_healthy
     command: taskmanager
     environment:
+      METERPROOF_SINK_JDBC_URL: ${METERPROOF_SINK_JDBC_URL:-jdbc:postgresql://postgres:5432/meterproof}
+      METERPROOF_P4_HOLD_EVENT: ${METERPROOF_P4_HOLD_EVENT:-}
+      METERPROOF_SINK_PG_USER: meterproof_stream_sink
+      METERPROOF_SINK_PG_PASSWORD: ${METERPROOF_SINK_PG_PASSWORD:-}
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         jobmanager.memory.process.size: 768m

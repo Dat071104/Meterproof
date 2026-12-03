@@ -81,7 +81,10 @@
 
   <build>
     <directory>${flink.build.dir}</directory>
+    <resources><resource><directory>${project.basedir}/../../contracts/jsonschema</directory><includes><include>source_receipt.v1.schema.json</include></includes></resource><resource><directory>${project.basedir}/contracts</directory><includes><include>cdc_transport_envelope.v1.schema.json</include></includes></resource></resources>
     <plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><version>3.5.0</version></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.5.1</version></plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
