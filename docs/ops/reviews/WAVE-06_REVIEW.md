@@ -31,3 +31,27 @@ descriptor; Phase 5 fixture corrections; claims and teardown scope.
 
 Fix order: `docs/ops/prompts/WAVE-06_FIX1_CODEX.md` (F1-F4).
 Verdict: CHANGES_REQUESTED. Not ready for `gate G4`.
+
+## Re-review of FIX1 (2026-12-04) — CHANGES_REQUESTED (1 MAJOR)
+
+Reviewed `6827949..609991a`. Co-advisor (Sol xhigh, fresh, read-only):
+`D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-06_FIX1_COADVISOR_REVIEW.md` — R2, R3, R4 RESOLVED; R1 downgraded
+from BLOCKER to a residual MAJOR (NOT_RESOLVED).
+
+Advisor overall check at `609991a` (git archive, CI commands): ruff check 0, ruff format --check 0, mypy 0 (148 files),
+pytest contracts+unit 218 passed, validate_overlay 0, check_adr_scores 0, hygiene 0. Frozen-path diff
+`6827949..609991a` is empty; only the new migration 0010 was added. 5 Java lines over 200 characters remain (MINOR).
+
+Spot-check confirms the residual R1: `tools/meterproof/p4_cdc.py:169-203` `initialize_fresh_cdc_cut` takes only a
+non-blank `new_cut_id`, records no retired cut/descriptor and returns the literal `old_cut_invalidated=True`; nothing
+on the resume or comparison path consumes it (only callers: the scratch drill `p4_cdc.py:799-815` and
+`tests/unit/test_p4_resume_guard.py:104`). An old descriptor still preflights EQUAL after a "fresh" recovery.
+
+| Item | Verdict |
+|---|---|
+| F1 / R1 | CHANGES_REQUESTED — public slot/deploy guard accepted; old-cut invalidation missing (MAJOR) |
+| F2 / R2 | APPROVE |
+| F3 / R3 | APPROVE |
+| F4 / R4 | APPROVE |
+
+Fix order: `docs/ops/prompts/WAVE-06_FIX2_CODEX.md`. Not ready for `gate G4`.
