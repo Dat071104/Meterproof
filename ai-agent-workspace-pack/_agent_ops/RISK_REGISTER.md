@@ -87,3 +87,7 @@ Ordered finite replay produces matching finalized candidates, but two test-sourc
 
 
 WAVE-06 closeout: previous T04 finite-watermark evidence risk superseded by accepted fix and final-JAR finite7/3/1 and7/4/1 EQUAL revalidation. Remaining scoped limits: finiteSYNTHETIC only, unboundedTTL/cross-version recovery unproven, no provider/global completeness or exactly-once/savings guarantee, remoteCI not triggered. Clean offline rebuild class/resource bytes match tested artifact but archive metadata SHA differed; exact testedartifact and bothhashes retained. G4unsigned/advisorreviewpending.
+
+
+## WAVE-06 FIX1 risk reconciliation
+R1-R4 have scoped executed evidence in the FIX1 receipts; advisor review remains pending. Slot loss now refuses retained-offset resume, including deleted connector config. Terminal commits reuse a durable checkpoint identity across both injected crash boundaries. Replay control now distinguishes crash from no-crash with valid hashes. Sink tenant/vector mismatches block preflight. Remaining limits and resource sampling qualification are in the unsigned G4 packet; no broader operational guarantee is inferred.

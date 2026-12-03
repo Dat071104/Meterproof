@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS
 
-Unsigned draft. This packet is evidence for owner/advisor review, not gate approval. All release boxes remain unchecked. Source/runtime code commit: `caaeb94b34360e95576de5ab9533cd66575e5e29`. P4.3 checkpoint: `38ccc1c`. Phase5 documentation/test-harness closeout commit follows final checks.
+Unsigned draft. This packet is evidence for owner/advisor review, not gate approval. All release boxes remain unchecked. Current FIX1 source/runtime code commit: `1d666b0`. Original packet baseline was `6827949`; original P4.3/P4.4 commits and their evidence below are historical where superseded by the FIX1 crosswalk.
 
 ## Declared scope and artifact binding
 
@@ -10,13 +10,13 @@ Finite SYNTHETIC local PostgreSQL18.7 -> real Debezium3.7.1 -> Kafka4.3.2 -> ind
 
 | Binding | SHA256 / evidence |
 |---|---|
-| Final Java/POM source tree | `720215bb9ec90f78ee97a02628026e0ab7c965d62df2c56923811449eacd90fc` |
-| Final JAR | `c3460237d23d177378b630804d9f982bc4de7e9fbaeb2b65c1d286560b55978d` |
-| Same-cut input descriptor | `1ba8ac3abe678f5fae41427442ccfa23c7cad59b2604d856cd462bd3264ad1d3` |
-| Source manifest | `5b4e1c618fca075d798cce876a1244a1423107f75f4a36363eeeab5f3d601168` |
-| Sealed bundle | `3de9d15aff227f3ca2ab2c89dfaaf3dc0e67fcf0caf4e20dcf741d685a7c531f` |
-| File-by-file source lineage | external `wave06/p44-readable-final-validation/source-hashes.json` |
-| Canonical restored rebuild | same tested JAR bytes, `rebuild-comparison.json` |
+| Final Java/POM source tree | `5105481ee984b53c8a4786044aef9e142036ff102c63f41949ac68953cb4d79a` |
+| Final JAR | `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88` |
+| Same-cut input descriptor | `2297a1fb419870e176dc6a3afda868b3cc957b3c110ee95407af7cdc9dafee9a` |
+| Source manifest | `ade633ed1d270a688d7cbcf4aff47a7a238073d26f9c8ac13b1ab7ae988b20cb` |
+| Sealed bundle | `b3cf91bbd7d3aece26b81620c6feeeeeb093f9aadfca16dacaa838512a5c0e59` |
+| File-by-file source lineage | external `wave06/fix1-final-jar/artifact.json` and frozen final source |
+| Canonical final Phase 5 rebuild | same tested JAR bytes and entry payloads, `fix1-phase5/artifact-check.json` |
 
 PG snapshot/LSN, raw bindings/admissions/revisions, invoice export/coverage, exact case scope, policy, code/JAR, CDC identity/provenance, Kafka topic IDs/topology and paired per-partition explicit start/exclusive-end offsets are pinned by the P4 descriptor. Original P2 manifest/bundle/NOT_RUN fields are unchanged. Identity proof uses the full tenant/source/event/receipt/payload hash set, not counts or max LSN. Missing/changed inputs, missing partitions, recreated/truncated topics or unavailable starts block; no offset-reset fallback.
 
@@ -96,3 +96,55 @@ Packet readiness: READY_FOR_REVIEW only; G4 Status remains IN_PROGRESS, owner bl
 
 
 FIX1 R3 correction: earlier billable_units/hash-corruption mutant is superseded and does NOT prove disabled replay idempotency. New causal stable-effect-key/conditional-boundary control ran both no-crash(EQUAL/1persistedrow) and actualT03crash(duplicateeffects/3valid-hashrows for1businesskey, process1), originalsource restored. See WAVE-06_FIX1_F3_receipt.md and external fix1-f3-control-ab8ef6e9. D15negativeevidence depends on this correctedcontrol and finalFIX1revalidation, not the earliercorruptionrun. FIX1inprogress; no gateapproval/readinessfinal untilF4/finalregressioncomplete.
+
+
+## WAVE-06 FIX1 final acceptance (supersedes original R1-R4 claims)
+
+Status: IN_PROGRESS -- FIX1 evidence complete; advisor review pending. Original R1-R4 review verdict is addressed by the following executed evidence, not by the earlier suite alone. G4 remains unsigned.
+
+| Item | Failing-before | Local fix commit(s) | Passing-after / evidence |
+|---|---|---|---|
+| F1 real resume guard | public setup/deploy2fail; deleted-config2fail |638c327 +1d666b0 |10initialunit/liveCDC passed;10focused guard/internal-store tests passed; real deleted-config retained-offset slot-loss drill refused SAMEpublicsetup/deploy and fresh newnamespace recovered. Final integration includes fullP4.1live suite. `fix1-f1-*` |
+| F2 terminal recovery | repeatedreceipt1/2 mismatch; no-reusemutantuniqueconstraint1 |a1edb10; maprecordsrepaira6cfc94 |11Java/JDBCtests; livefaultafterDB andafterfile restorefinalizedsameexecution, oneDBreceipt, validfile,EQUAL. Existingconflicts rejected; forcedtemp/atomicrename/equal-file accepted. New0010only;0001-0009 unchanged. `fix1-f2-*` and final suite |
+| F3 causal control | oldhelper lacks required transformer; prior corruption evidence invalid |4fc538d |Actualconditional/stableeffectkey disabled, facts/hashes valid; SAMEvariant no-crash EQUAL/oneeffect, T03crashduplicateeffects/onebusinesskey/process1. IndependentDB counts/rows prove cause. Source restoredfinally. `fix1-f3-control-ab8ef6e9/`, finalcausalcontrols |
+| F4 sink tenant/vector |2negativefields stillEQUAL |efc881e |17preflighttests0; mismatches CutBlocked before unchangedcomparator. Sinktenant and fullcommittedvector mustmatchdescriptor/completion |
+
+Source/runtime HEAD for finalfullregression:1d666b0. Exact final Java/POM source tree `5105481ee984b53c8a4786044aef9e142036ff102c63f41949ac68953cb4d79a`; testedJAR `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`; descriptor `2297a1fb419870e176dc6a3afda868b3cc957b3c110ee95407af7cdc9dafee9a`; manifest `ade633ed1d270a688d7cbcf4aff47a7a238073d26f9c8ac13b1ab7ae988b20cb`; bundle `b3cf91bbd7d3aece26b81620c6feeeeeb093f9aadfca16dacaa838512a5c0e59`. Original P2 formats/bytes/NOT_RUN preserved. Artifact/scripts external `wave06/fix1-final-jar/` and `fix1-final-jar-run.py`; process0. Finalregression `fix1-phase5/commands.json`, all exits0;127integration/0skip1533.55s,1P2E2E104.22s,218offline9.13s/oneexistingwarning,11Java/JDBCtests. FullCI-scopedRuff/format/Mypy148,overlay,6ADRs,hygiene0. Testsource11cases versus original8 includes durableterminal/file regressions.
+
+| Final-JAR scenario | Execution | Job | Comparator |
+|---|---|---|---|
+|app-first|p44-run-b0ef569b736b|a390e92f667d5a38c9898afa72bcc539|EQUAL|
+|provider-first|p44-run-f1981eb7f529|a18c2bb07c3553e1c38b28f3dda3ac40|EQUAL|
+|after-db|p44-run-357015b5687b|b3b61281e9a130ede572ee82292ebbdd|EQUAL|
+|after-file|p44-run-0f3d914999f6|bd506fde648f4c19851fac0be53618bd|EQUAL|
+|T03|p44-run-8fddcaae5f2d|367c6d2f373890e758b1bc04f305b90a|EQUAL|
+|T10-1|p44-run-260f2d0b7931|2235f92cab9b920a54696e87ee2588d0|EQUAL|
+|T10-2|p44-run-cd2bfd4fa7a4|fe79af838697dcbb7b6d11fb1e7d5806|EQUAL|
+|T10-3|p44-run-7f025746488b|35dc956923905b44f896426ef550bada|EQUAL|
+|T01|p44-run-28b697da1a70|f7ccb93b9925b00c5b27fba9b4e7cb30|EQUAL|
+
+FinalF2faultmarkers and restored-finalized records prove the terminal checkpoints were restored, not just input replay. Exactlyone resolvedDBterminalreceipt perexecution; matching completedcheckpoint and existingcompletionrecord. ActualT03usesC0/excludedE/durableCOMMIT/SIGKILL/rereadaudit; same-source keys/count/facts/digest agree with faultfree/terminal/repeats. F3 healthybranch0 and crashbranch1 with internallyvalid hashes independentlyshow duplicatebusiness effects; earlier billable_units/hashcorruption controls are explicitly NOT accepted. F1config404 doesnotmeanfresh: internalcompactedoffsetstore scanned to capturedendpoints/tombstones, partial/unknown/error failclosed. Explicitfreshcut requires verifiedempty namespace/newidentity, retiredcut invalidated. No automaticlostslotreplacement.
+
+Deviations: F2maprefreshblocked by pendingF3test but shell erroneously committed; map repaired in explicitrecords-onlycommit without historyrewrite. F1needed followupcommit after read-onlyreview identified distinct404hole. Both documented; later commitcommands gate map exit explicitly. FirstF2actualattempt found IntNode/LongNode comparison defect, correctedcanonicalfieldequality; secondactualattemptgreen. Initialruntimefixturestartupfailures are notfaultacceptance. An offline testoverlapped active mutation and failed, discarded; restored-source218offlinepassed. No open codefinding is hidden by those diagnostics.
+
+Final Maven rebuilds may differ only in ZIPmetadata; exhaustiveentrycomparison verifies identical class/resourcepayloads. Designatedfinalartifact is the fault-tested archivedJAR above; no archive-byte reproducibility or cross-version recovery guarantee. FiniteSYNTHETICscope only, no global/provider completeness, savings or end-to-end exactly-once assertion. No Corepublishercall or sharedreducer. RemoteCI nottriggered because no push.
+
+Resource proof `fix1-phase5/resource-summary.json`:198bounded samples, maximum sampled aggregate2.2323GiB including dataforge vs7.61GiB allocation; samples not continuouspeaks. All5MeterproofOOMfalse, declaredcaps unchanged; Maven1GiB separately. Authorizedfinalteardown0 removed5projectcontainers/2volumes/network; projectlabelqueriesempty, dataforgehealthy/untouched, external evidence retained. USD0/no hostJDK/key/provider/cloud/paidcall/push/merge/signoff.
+
+Security/claims scans completed; final results and report closeout are recorded below. OwnerstatusIN_PROGRESS, ownerblockblank/releaseboxesunchecked remainunchanged. NextadvisorreviewsFIX1; owneralonedecidesG4.
+
+
+## WAVE-06 FIX1 closeout -- READY_FOR_REVIEW (2026-12-04)
+
+F1-F4 and final regression are complete for advisor review. This supersedes earlier executor readiness and historical STOP entries; the advisor's original CHANGES_REQUESTED verdict is not itself changed by the executor.
+
+- Code HEAD: `1d666b0`; F1 `638c327` + `1d666b0`, F2 `a1edb10` (map repair `a6cfc94`), F3 `4fc538d`, F4 `efc881e`. Per-item failing-before and passing-after evidence is in the FIX1 receipts and packet table.
+- Final artifact: external `wave06/fix1-final-jar/final.jar`, SHA256 `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`; Java/POM tree `5105481ee984b53c8a4786044aef9e142036ff102c63f41949ac68953cb4d79a`. Final Phase 5 Maven rebuild has the same archive SHA and all entry payloads match (`fix1-phase5/artifact-check.json`). Earlier metadata-only rebuild differences remain disclosed, not generalized into a reproducibility guarantee.
+- Final JAR: T04 both orders, T03 recovery, T01, three fresh T10 runs, and both terminal crash boundaries produced EQUAL with checkpoint/receipt binding. The corrected causal control passed without a crash and detected duplicate effects with the crash; the historical corruption mutant is excluded.
+- Clean-stack regression: 127 integration tests (zero skipped), 1 P2 E2E, 218 offline, 11 Java/JDBC tests. CI-scoped Ruff/format/Mypy (148 files), overlay, six ADR checks and strict hygiene exited 0. Exact commands/exits: external `wave06/fix1-phase5/commands.json`.
+- Pinned Gitleaks history and tree exited 0; synthetic negative exited 1 and scanned 80 bytes with one detection. Logs: `fix1-phase5/gitleaks-{history,tree,negative}.*`. No allowlist expansion. Claims audit and its negative are recorded in `fix1-phase5/claims-audit.json` (all matches reviewed as explicit limitations).
+- Resource evidence: 198 bounded samples; highest sampled total including dataforge was 2.2323 GiB against 7.61 GiB. These are samples, not continuous peaks. All five project OOM flags were false. Authorized project teardown exited 0; project container/volume label queries are empty, dataforge remains healthy, external evidence retained.
+
+G4 status remains IN_PROGRESS, owner signature blank, release boxes unchecked. USD 0; no host JDK, provider/key/cloud/paid calls, push, merge or signoff. Remaining limits: finite SYNTHETIC scope, unbounded TTL and cross-version recovery unproven; remote CI was not triggered. Orchestration invariants are in `docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`.
+
+RESUME_POINT: advisor reviews WAVE-06 FIX1 using `docs/ops/reviews/WAVE-06_REVIEW.md`, the four FIX1 receipts and unsigned G4 packet. Owner alone decides/signs G4. No next milestone execution is authorized by this closeout.
