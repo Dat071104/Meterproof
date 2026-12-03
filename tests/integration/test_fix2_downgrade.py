@@ -18,7 +18,8 @@ def downgrade_db():
     with psycopg.connect(base + "/postgres", autocommit=True) as db:
         db.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     try:
-        result = alembic(url, "upgrade", "head")
+        # This fixture probes the frozen 0008 boundary, not later P4 revisions.
+        result = alembic(url, "upgrade", "0008")
         assert result.returncode == 0, result.stderr
         yield url
     finally:

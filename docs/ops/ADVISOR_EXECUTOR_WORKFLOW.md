@@ -143,3 +143,13 @@ A verdict never upgrades a gate. "Reviewed by advisor" is recorded in the receip
 - Codex may commit on its work-order branch with explicit paths (never `git add .`) when the work order says so. Codex never pushes, merges, force-pushes, or rewrites history.
 - Push and merge are owner actions. The owner may authorize the advisor for a specific merge.
 - Any commit containing project code runs `python ai-agent-workspace-pack/_agent_ops/tools/refresh_repo_map.py --stage` after tests (pack rule).
+
+## Orchestration invariants
+
+- Exactly one agent writes to a worktree at a time. Reviewers are read-only; the executor owns integration, records and commits.
+- Escalate a hard fix after two failed evidence-based attempts. Preserve commands, process exits, negative controls and the exact RESUME_POINT before stopping.
+- Confirm handoff before another writer starts: the prior agent is stopped AND no new file or commit activity is observed. A message or checkpoint alone is insufficient.
+- Review findings identify file:line, severity, a concrete failure scenario and a fix direction. Preferences alone are not acceptance blockers.
+- Acceptance requires executed test evidence tied to source/artifact versions. Scaffolding, mock-only success, FINISHED or a digest alone cannot establish a required guarantee.
+- Use bounded waits and retries with appropriate polling intervals. Do not tightly poll agents or retry without a limit and new evidence.
+- Push, merge, paid calls, resource deletion and gate signoff require explicit relevant owner approval. Authorization for a named local teardown does not authorize unrelated deletion. Only the owner signs a gate.

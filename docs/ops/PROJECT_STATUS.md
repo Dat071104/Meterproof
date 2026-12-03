@@ -4,8 +4,8 @@
 - **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
-- **Current FIX3 state:** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
-- **Current Core milestone:** P2/G2 PASS per the signed G2 receipt. P3.1-P3.4 implementation and Phase5 local verification complete; G3 IN_PROGRESS and unsigned, advisor review pending. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
+- **Historical FIX3 state (superseded below):** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
+- **Historical Core milestone entry (superseded by WAVE-06 closeout below):** P2/G2 PASS per the signed G2 receipt. P3.1-P3.4 implementation and Phase5 local verification complete; G3 IN_PROGRESS and unsigned, advisor review pending. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
 - **Current Lite milestone:** L0 / LG0 — `NOT_STARTED` (requires G2 released contracts)
 - **Current Atlas milestone:** A0 / AG0 — `NOT_STARTED` (requires G3 verified read model)
 - **Current Adoption milestone:** U0 / UG0 — `NOT_STARTED` (no users claimed)
@@ -310,3 +310,12 @@ RESUME_POINT: advisor reviews effective watermark interval and source/union call
 
 ## WAVE-06 current state: P4.4 final evidence complete
 P4.3 commit38ccc1c; P4.4 final readable source has8Java/JDBC tests and exact final-JAR T04bothorders/T03/T01/T10/idempotency-negative evidence complete. SourceSHA720215bb9ec90f78ee97a02628026e0ab7c965d62df2c56923811449eacd90fc; JARc3460237d23d177378b630804d9f982bc4de7e9fbaeb2b65c1d286560b55978d. ReceiptG4/P4.4, advisor review pending, G4unsigned. PreviousT04STOP superseded by accepted co-advisor fix and final revalidation. Next: Phase5 clean-stack full regression and unsignedpacket/invariants. USD0/no provider/key/push/merge/signoff.
+
+
+## WAVE-06 final executor closeout -- READY_FOR_REVIEW
+
+Current Core milestone: P4/G4 IN_PROGRESS; P4.1-P4.4 executed evidence complete, unsigned G4 packet ready for advisor/owner review. G3 owner approval remains authoritative; older planning/status entries above are historical. P4.3code38ccc1c, P4.4codecaaeb94. Final-JAR suite passed T01/T03/T04/T10 and negative; corrected clean-stack127integration/0skips,1P2E2E,205offline,8Java/JDBCtests, full static/overlay/ADR/hygiene/security/claims green. Initial failed environment/fixture runs are preserved, excluded from acceptance. Test-only fixture corrections are minimal P4compatibility, no frozen migrations/contracts/algorithms changed.
+
+Packet: docs/gates/G4/G4_GATE_RECEIPT.md + G4_READINESS_SELF_CHECK.md. G4statusIN_PROGRESS/ownerblank/releaseboxesunchecked. All Meterproof containers/volumes removed under explicit authorization; external evidence retained, unrelateddataforge untouched. USD0; no provider/key/cloud/push/merge/signoff. Orchestration invariants added to workflow. Archive-level rebuild metadata limitation disclosed; class/resource bytes match tested artifact.
+
+RESUME_POINT: advisor reviews WAVE-06; owner alone decides/signs G4. No further execution, deployment or paid action authorized by this closeout.

@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`38ccc1c`
+`caaeb94`
 
 ## Indexed Source Fingerprint
 
-`sha256:174:9668db879063adca98df55d28a02ee212e5d590faed8b150fd716fb568b75d21`
+`sha256:174:fc79928243f9b0157740bb6abbe950116635ed8811a11dcacacd866133822aa4`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-975 symbols, 2677 edges (exact 613, heuristic 1187, ambiguous 501, weak 376).
+977 symbols, 2681 edges (exact 613, heuristic 1188, ambiguous 504, weak 376).
 
 ### Routes
 
@@ -72,12 +72,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `JdbcCandidateSink.execute` | 159 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
-| `downgrade.Capture.execute` | 153 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 153 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `JdbcCandidateSink.execute` | 160 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
+| `downgrade.Capture.execute` | 154 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 154 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
+| `run` | 32 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
-| `run` | 31 | `services/spike_app/g1c_paid.py:86` |
 | `CoverageClosure.validate` | 23 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:8` |
 | `APIHarness.get` | 22 | `tests/integration/conftest.py:147` |
 | `process_event_once` | 21 | `services/durable_worker/worker.py:265` |

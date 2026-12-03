@@ -84,3 +84,6 @@ are historical and superseded by PROJECT_STATUS local-main integration. No P4 cl
 
 ## P4 stream watermark evidence risk — 2026-12-03
 Ordered finite replay produces matching finalized candidates, but two test-source instrumentation attempts observed only MIN before records and terminal MAX at closure. Do not claim measured within/beyond5second lateness safety from these traces. T04 boundary blocked for review; no runtime/pin incompatibility established. Whole Phase4/G4 acceptance withheld; source/JAR/observations in external p44-t04-stop-evidence.json.
+
+
+WAVE-06 closeout: previous T04 finite-watermark evidence risk superseded by accepted fix and final-JAR finite7/3/1 and7/4/1 EQUAL revalidation. Remaining scoped limits: finiteSYNTHETIC only, unboundedTTL/cross-version recovery unproven, no provider/global completeness or exactly-once/savings guarantee, remoteCI not triggered. Clean offline rebuild class/resource bytes match tested artifact but archive metadata SHA differed; exact testedartifact and bothhashes retained. G4unsigned/advisorreviewpending.

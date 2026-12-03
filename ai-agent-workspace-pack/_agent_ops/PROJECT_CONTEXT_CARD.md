@@ -254,3 +254,8 @@ RESUME_POINT: advisor chooses corrected bounded watermark probe after checking e
 
 ## P4.4 executed final evidence (19:20 handback continuation)
 Readable refactor verified8Java/JDBC tests; finalJAR T04bothorders finite7/3/1 and7/4/1 EQUAL; actualT03+baseline equality; T01duplicate;3freshT10; actualdisabled-idempotency negative detected and byte-identical canonical rebuild. Artifact evidence external wave06/p44-readable-final-validation/ and G4/P4.4 receipt. No gate/advisor approval inferred. PreviousSTOP superseded. NextPhase5 fullcleanstack regression/security/claims, unsignedG4packet/Orchestration invariants. USD0; no provider/key/push/merge; unrelateddataforge untouched.
+
+
+## WAVE-06 final executor closeout: READY_FOR_REVIEW
+P4.3commit38ccc1c/P4.4commitcaaeb94. Final readable-JAR T04bothorders/T03/T01/T10/idempotencynegative passed; source/JAR hashes and exact scripts external. Corrected clean-stack127integration/0skip,1P2E2E,205offline,8Java/JDBCtests; Ruff/format/Mypy143,overlay,6ADRs,hygiene,Gitleakshistory/tree,claims/negative green. Initial12failures are preserved diagnostics, not acceptance; test-only0008fixture and isolatedCDCdatabase align P4revision without weakening strict validation. G4packet unsignedIN_PROGRESS,ownerblank/releaseunchecked. Orchestration invariants delivered. Meterproof containers/volumes removed, external evidence retained,dataforge untouched. USD0/no provider/key/cloud/push/merge/signoff. Clean offline rebuild allentrypayloads identical to testedJAR; archiveSHA metadata difference disclosed.
+RESUME_POINT: advisor reviews WAVE-06, owner alone decides/signs G4. No further executor work or nextmilestone starts without a new workorder.

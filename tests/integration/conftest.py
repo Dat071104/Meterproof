@@ -237,3 +237,76 @@ def api_harness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> APIHarness:
     from services.ingestion_api.app import create_app
 
     return APIHarness(create_app(), tenant_id, foreign_tenant_id, tokens, clients_file)
+
+
+@pytest.fixture(scope="session")
+def p4_transport_database():
+    """Real CDC must not snapshot deliberately malformed Core constraint fixtures."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    import psycopg
+    from psycopg import sql
+
+    name = "p4_transport_" + uuid4().hex
+    base = DATABASE_URL.rsplit("/", 1)[0]
+    with psycopg.connect(base + "/postgres", autocommit=True) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    url = base + "/" + name
+    env = {
+        **os.environ,
+        "METERPROOF_DATABASE_URL": url.replace("postgresql://", "postgresql+psycopg://", 1),
+    }
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "-c", "infra/db/alembic.ini", "upgrade", "head"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    assert result.returncode == 0, result.stderr
+    artifacts = Path(
+        os.getenv(
+            "METERPROOF_WAVE06_ARTIFACTS",
+            str(Path(__file__).resolve().parents[3] / ".meterproof" / "wave06"),
+        )
+    )
+    artifacts.mkdir(parents=True, exist_ok=True)
+    (artifacts / "transport-database.json").write_text(
+        json.dumps(
+            {
+                "database": name,
+                "purpose": "isolated real CDC fixtures",
+                "teardown": "owner-authorized final Meterproof volume teardown",
+            }
+        )
+    )
+    # Retain its immutable source rows and fixed slot until the final authorized
+    # stack teardown. Do not discard a slot underneath a running connector.
+    return name, url
+
+
+@pytest.fixture(autouse=True)
+def isolate_p4_transport_population(request, monkeypatch):
+    """Keep real transport validation strict while Core DB tests use minimal rows."""
+    module = request.module
+    if (
+        module.__name__.split(".")[-1]
+        not in {"test_p4_cdc", "test_p4_identities_retention", "test_p4_stream"}
+        or os.getenv("METERPROOF_DB_SMOKE") != "1"
+    ):
+        return
+    import importlib
+
+    name, url = request.getfixturevalue("p4_transport_database")
+    monkeypatch.setenv(
+        "METERPROOF_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://", 1)
+    )
+    monkeypatch.setenv("METERPROOF_POSTGRES_DB", name)
+    monkeypatch.setenv("METERPROOF_SINK_JDBC_URL", "jdbc:postgresql://postgres:5432/" + name)
+    if hasattr(module, "DATABASE_URL"):
+        monkeypatch.setattr(module, "DATABASE_URL", url)
+    for helper in ("p4_candidate_lab", "p4_wave_lab", "p4_compare_lab"):
+        monkeypatch.setattr(importlib.import_module("tools.meterproof." + helper), "DSN", url)
