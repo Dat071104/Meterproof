@@ -132,6 +132,58 @@ def fetch_connector_offsets(
     return offsets
 
 
+def retained_offsets(
+    connector_name: str, *, connector_url: str | None = None
+) -> list[dict[str, Any]]:
+    """404 means no connector/offset namespace; network/errors never mean fresh."""
+    try:
+        code, payload = _http_json(
+            "GET", f"{_connect_url(connector_url)}/connectors/{connector_name}/offsets"
+        )
+    except OSError as error:
+        raise SlotLostError(
+            "cannot establish retained offsets; refusing initialization/resume"
+        ) from error
+    if code == 404:
+        return []
+    if code != 200 or not isinstance(payload, dict) or not isinstance(payload.get("offsets"), list):
+        raise SlotLostError("cannot establish retained offsets; refusing initialization/resume")
+    return payload["offsets"]
+
+
+def guard_connector_resume(
+    database_url: str, *, slot_name: str, connector_name: str, connector_url: str | None = None
+) -> list[dict[str, Any]]:
+    offsets = retained_offsets(connector_name, connector_url=connector_url)
+    if offsets:
+        check_cdc_resume(database_url, slot_name=slot_name, stored_offsets=offsets)
+    return offsets
+
+
+def initialize_fresh_cdc_cut(
+    database_url: str,
+    *,
+    connector_name: str,
+    slot_name: str,
+    new_cut_id: str,
+    connector_url: str | None = None,
+) -> dict[str, Any]:
+    """Explicit destructive scratch/lab recovery; callers must seal NEW source/descriptor identities."""
+    if not new_cut_id.strip():
+        raise ValueError("fresh snapshot requires a new cut identity")
+    delete_connector_if_exists(connector_name, connector_url=connector_url, clear_offsets=True)
+    with psycopg.connect(_normalize_dsn(database_url), autocommit=True) as connection:
+        slot = connection.execute(
+            "SELECT active FROM pg_replication_slots WHERE slot_name=%s", (slot_name,)
+        ).fetchone()
+        if slot is not None:
+            raise SlotLostError(
+                "fresh initialization requires a separately decommissioned/missing slot"
+            )
+        connection.execute("SELECT pg_create_logical_replication_slot(%s,'pgoutput')", (slot_name,))
+    return {"new_cut_id": new_cut_id, "old_cut_invalidated": True, "fresh_snapshot_required": True}
+
+
 def _wait_connector_running(
     connector_name: str, *, connector_url: str | None = None, timeout_seconds: float = 30.0
 ) -> dict[str, Any]:
@@ -161,6 +213,23 @@ def deploy_connector_config(
     connector_url: str | None = None,
     timeout_seconds: float = 30.0,
 ) -> dict[str, Any]:
+    if config.get("connector.class") == "io.debezium.connector.postgresql.PostgresConnector":
+        from psycopg.conninfo import make_conninfo
+
+        admin_url = os.getenv(
+            "METERPROOF_DATABASE_URL",
+            "postgresql://meterproof_local:meterproof_local_only@127.0.0.1:54329/meterproof",
+        )
+        params = conninfo_to_dict(_normalize_dsn(admin_url))
+        params["dbname"] = str(config["database.dbname"])
+        guard_connector_resume(
+            make_conninfo(
+                **{key: str(value) for key, value in params.items() if value is not None}
+            ),
+            slot_name=str(config["slot.name"]),
+            connector_name=connector_name,
+            connector_url=connector_url,
+        )
     base = _connect_url(connector_url)
     code, resp = _http_json("PUT", f"{base}/connectors/{connector_name}/config", config)
     if code not in (200, 201):
@@ -336,6 +405,31 @@ def check_cdc_resume(
     if slot[2] == "lost":
         raise SlotLostError(
             f"replication slot {slot_name!r} has wal_status='lost'; refusing resume"
+        )
+
+    def lsn_number(value: Any) -> int:
+        if isinstance(value, int):
+            return value
+        text = str(value)
+        if "/" in text:
+            high, low = text.split("/", 1)
+            return (int(high, 16) << 32) + int(low, 16)
+        return int(text)
+
+    positions = [
+        lsn_number(value)
+        for item in stored_offsets
+        for key, value in item.get("offset", {}).items()
+        if key in {"lsn", "lsn_commit", "lsn_proc"} and value is not None
+    ]
+    if not positions or slot[3] is None or slot[4] is None:
+        raise SlotLostError(
+            "stored/slot WAL coordinates unavailable; fresh snapshot and new cut required"
+        )
+    stored = max(positions)
+    if lsn_number(slot[3]) > stored or lsn_number(slot[4]) > stored:
+        raise SlotLostError(
+            "slot starts/acknowledges beyond retained Connect offset; old cut invalid, fresh snapshot required"
         )
     return {
         "slot_name": slot[0],
@@ -571,7 +665,7 @@ def run_scratch_slot_loss_drill(
             ).fetchone()
             if row is not None:
                 if row[0] and row[1] is not None:
-                    pg_admin.execute("SELECT pg_terminate_backend(%s)", (row[1],))
+                    pg_admin.execute("SELECT pg_terminate_backend(%s, 5000)", (row[1],))
                 pg_admin.execute("SELECT pg_drop_replication_slot(%s)", (slot_name,))
         pg_admin.execute(
             sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(scratch_db))
@@ -647,23 +741,40 @@ def run_scratch_slot_loss_drill(
                 (scratch_slot_1,),
             ).fetchone()
             if row is not None and row[0] and row[1] is not None:
-                sconn.execute("SELECT pg_terminate_backend(%s)", (row[1],))
+                sconn.execute("SELECT pg_terminate_backend(%s, 5000)", (row[1],))
             sconn.execute("SELECT pg_drop_replication_slot(%s)", (scratch_slot_1,))
 
         refused_error = None
+        from tools.meterproof.p4_setup import ensure_p4_database_setup
+
         try:
-            check_cdc_resume(scratch_dsn, slot_name=scratch_slot_1, stored_offsets=offsets)
+            ensure_p4_database_setup(
+                scratch_dsn,
+                cdc_password=admin_pw,
+                sink_password=admin_pw,
+                slot_name=scratch_slot_1,
+                publication_name=scratch_pub,
+                connector_name=scratch_connector,
+                connector_url=base_connect,
+            )
+        except SlotLostError:
+            setup_refused = True
+        else:
+            raise AssertionError("public setup recreated the lost scratch slot")
+        try:
+            deploy_connector_config(scratch_connector, base_cfg, connector_url=base_connect)
         except SlotLostError as exc:
             refused_error = type(exc).__name__
 
-        # Explicit fresh-snapshot recovery with a new slot and cleared offsets.
-        delete_connector_if_exists(
-            scratch_connector, connector_url=base_connect, clear_offsets=True
+        # Explicit fresh snapshot invalidates the old descriptor; never silently resume it.
+        fresh = initialize_fresh_cdc_cut(
+            scratch_dsn,
+            connector_name=scratch_connector,
+            slot_name=scratch_slot_2,
+            new_cut_id="fresh-" + secrets.token_hex(8),
+            connector_url=base_connect,
         )
-        with psycopg.connect(scratch_dsn, autocommit=True) as sconn:
-            sconn.execute(
-                "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (scratch_slot_2,)
-            )
+        assert fresh["old_cut_invalidated"] is True
         recovered_cfg = dict(base_cfg, **{"slot.name": scratch_slot_2})
         deploy_connector_config(scratch_connector, recovered_cfg, connector_url=base_connect)
         with psycopg.connect(scratch_dsn) as sconn, sconn.transaction():
@@ -675,6 +786,8 @@ def run_scratch_slot_loss_drill(
         )
         return {
             "refused_error": refused_error,
+            "public_setup_refused": setup_refused,
+            "old_cut_invalidated": fresh["old_cut_invalidated"],
             "fresh_recovery_verified": True,
             "stored_offset_count": len(offsets),
         }
@@ -691,7 +804,7 @@ def run_scratch_slot_loss_drill(
                 ).fetchone()
                 if row is not None:
                     if row[0] and row[1] is not None:
-                        pg_admin.execute("SELECT pg_terminate_backend(%s)", (row[1],))
+                        pg_admin.execute("SELECT pg_terminate_backend(%s, 5000)", (row[1],))
                     pg_admin.execute("SELECT pg_drop_replication_slot(%s)", (slot_name,))
             pg_admin.execute(
                 sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(

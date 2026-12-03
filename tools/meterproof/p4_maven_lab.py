@@ -27,7 +27,8 @@ def main() -> int:
     os.environ["METERPROOF_SINK_JDBC_URL"] = "jdbc:postgresql://postgres:5432/meterproof"
     os.environ["METERPROOF_JDBC_SMOKE"] = "1"
     ensure_p4_database_setup(
-        "postgresql://meterproof_local:meterproof_local_only@127.0.0.1:54329/meterproof"
+        "postgresql://meterproof_local:meterproof_local_only@127.0.0.1:54329/meterproof",
+        create_cdc_slot=False,
     )
     subprocess.run(
         ["docker", "stop", "meterproof-flink-taskmanager-1", "meterproof-flink-jobmanager-1"],

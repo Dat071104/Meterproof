@@ -80,12 +80,27 @@ def ensure_p4_database_setup(
     sink_password: str | None = None,
     slot_name: str = OUTBOX_SLOT,
     publication_name: str = OUTBOX_PUBLICATION,
+    connector_name: str = "meterproof-outbox-connector",
+    connector_url: str | None = None,
+    create_cdc_slot: bool = True,
 ) -> dict[str, Any]:
     """Create/update least-privilege P4 roles, pgoutput publication, and fixed slot."""
     cdc_pw = _require_secret("METERPROOF_CDC_PG_PASSWORD", cdc_password)
     sink_pw = _require_secret("METERPROOF_SINK_PG_PASSWORD", sink_password)
     dsn = _normalize_dsn(database_url)
     dbname = str(conninfo_to_dict(dsn).get("dbname") or "meterproof")
+
+    if create_cdc_slot:
+        with psycopg.connect(dsn) as preflight:
+            existing_slot = preflight.execute(
+                "SELECT 1 FROM pg_replication_slots WHERE slot_name=%s", (slot_name,)
+            ).fetchone()
+        if existing_slot is None:
+            from tools.meterproof.p4_cdc import guard_connector_resume
+
+            guard_connector_resume(
+                dsn, slot_name=slot_name, connector_name=connector_name, connector_url=connector_url
+            )
 
     with psycopg.connect(dsn) as admin, admin.transaction():
         _upsert_role(
@@ -173,12 +188,25 @@ def ensure_p4_database_setup(
                 )
             )
 
+    if not create_cdc_slot:
+        return {
+            "database": dbname,
+            "cdc_role": CDC_ROLE,
+            "sink_role": SINK_ROLE,
+            "slot_provisioned": False,
+        }
+
     with psycopg.connect(dsn, autocommit=True) as admin_slot:
         slot_exists = admin_slot.execute(
             "SELECT 1 FROM pg_replication_slots WHERE slot_name = %s",
             (slot_name,),
         ).fetchone()
         if slot_exists is None:
+            from tools.meterproof.p4_cdc import guard_connector_resume
+
+            guard_connector_resume(
+                dsn, slot_name=slot_name, connector_name=connector_name, connector_url=connector_url
+            )
             admin_slot.execute(
                 "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')",
                 (slot_name,),

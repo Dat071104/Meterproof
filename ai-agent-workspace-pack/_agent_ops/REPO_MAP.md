@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`caaeb94`
+`7f37213`
 
 ## Indexed Source Fingerprint
 
-`sha256:174:fc79928243f9b0157740bb6abbe950116635ed8811a11dcacacd866133822aa4`
+`sha256:175:afc794fbc521ee57176b455aef964cdf41e44e9b427a1af5e18b6e10ddbea005`
 
 ## Snapshot
 
 - Branch: `p4/wave-06-p4.1-p4.4`
 - Generated: `2026-12-03`
-- Code files indexed: 174
+- Code files indexed: 175
 - Stack: Python
 
 ## Modules
@@ -32,7 +32,7 @@ code depends on it, so changes there travel further.
 | `services` | 26 | 70 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 23 | 24 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 69 | 0 | - |
+| `tests` | 70 | 0 | - |
 | `pipelines` | 27 | 0 | - |
 | `infra` | 10 | 0 | - |
 
@@ -54,13 +54,13 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
 | `services/ingestion_api/auth.py` | 9 | 0 |
 | `tests/integration/p3_support.py` | 9 | 7 |
-| `tools/meterproof/p4_setup.py` | 9 | 0 |
+| `tools/meterproof/p4_setup.py` | 9 | 1 |
 | `core/publication/publisher.py` | 8 | 0 |
 | `core/publication/verification.py` | 8 | 2 |
 
 ## Symbol Graph
 
-977 symbols, 2681 edges (exact 613, heuristic 1188, ambiguous 504, weak 376).
+993 symbols, 3054 edges (exact 628, heuristic 1226, ambiguous 819, weak 381).
 
 ### Routes
 
@@ -72,18 +72,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `JdbcCandidateSink.execute` | 160 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
-| `downgrade.Capture.execute` | 154 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 154 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `JdbcCandidateSink.execute` | 161 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
+| `downgrade.Capture.execute` | 155 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 155 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `Database.execute` | 155 | `tests/unit/test_p4_resume_guard.py:20` |
+| `Database.fetchone` | 81 | `tests/unit/test_p4_resume_guard.py:24` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 81 | `tests/unit/test_p4_resume_guard.py:61` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
 | `run` | 32 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
+| `Database.transaction` | 32 | `tests/unit/test_p4_resume_guard.py:17` |
 | `CoverageClosure.validate` | 23 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:8` |
 | `APIHarness.get` | 22 | `tests/integration/conftest.py:147` |
-| `process_event_once` | 21 | `services/durable_worker/worker.py:265` |
-| `FakeClock.sleep` | 20 | `tests/integration/test_spike_app.py:32` |
-| `canonical` | 19 | `core/replay/sealed_bundle.py:20` |
-| `ValidatedReceipt.field` | 18 | `pipelines/flink_java/src/main/java/io/meterproof/flink/ValidatedReceipt.java:18` |
 
 Query it instead of grepping:
 
@@ -110,7 +110,7 @@ boundary before adding to one of these.
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1049 |
 | `tools/meterproof/p4_identities.py` | 838 |
-| `tools/meterproof/p4_cdc.py` | 700 |
+| `tools/meterproof/p4_cdc.py` | 813 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `tests/integration/test_p4_cdc.py` | 534 |
@@ -121,7 +121,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-53 file(s) have no resolved local imports in either direction.
+54 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
