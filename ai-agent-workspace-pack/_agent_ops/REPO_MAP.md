@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`454704f`
+`19c3b5e`
 
 ## Indexed Source Fingerprint
 
-`sha256:138:fdbb2f2ab22eeaac46c5887ea9978169a21f8bcbff98cefcae047d6adf22ce49`
+`sha256:141:6ac924133b8f42b47eb02cf26e8a847fc611ac519fd3c46e9de39a984562fe53`
 
 ## Snapshot
 
 - Branch: `p4/wave-06-p4.1-p4.4`
 - Generated: `2026-12-03`
-- Code files indexed: 138
+- Code files indexed: 141
 - Stack: Python
 
 ## Modules
@@ -30,11 +30,11 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 16 | 63 | - |
 | `services` | 26 | 62 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 14 | 20 | - |
+| `tools` | 15 | 21 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 66 | 0 | - |
+| `tests` | 67 | 0 | - |
 | `infra` | 10 | 0 | - |
-| `pipelines` | 3 | 0 | - |
+| `pipelines` | 4 | 0 | - |
 
 ## Hot Files (widest blast radius)
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-773 symbols, 1967 edges (exact 572, heuristic 1021, ambiguous 355, weak 19).
+796 symbols, 1996 edges (exact 579, heuristic 1025, ambiguous 365, weak 27).
 
 ### Routes
 
@@ -72,8 +72,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `downgrade.Capture.execute` | 144 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 144 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `downgrade.Capture.execute` | 145 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 145 | `tests/unit/test_freeze_policy_guards.py:53` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
 | `run` | 25 | `services/spike_app/g1c_paid.py:86` |
@@ -81,9 +81,9 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `utc_timestamp` | 18 | `services/spike_app/client_support.py:33` |
 | `OpenRouterClient` | 18 | `services/spike_app/openrouter_client.py:61` |
 | `token` | 15 | `tests/integration/test_db_contract.py:29` |
+| `FakeClock.sleep` | 15 | `tests/integration/test_spike_app.py:32` |
 | `AdapterError` | 14 | `core/evidence/adapters/common.py:32` |
 | `load_verified_snapshot` | 14 | `core/replay/isolated.py:33` |
-| `StubOpenRouterServer` | 14 | `tests/integration/stub_openrouter.py:79` |
 
 Query it instead of grepping:
 
@@ -121,7 +121,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-28 file(s) have no resolved local imports in either direction.
+29 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
