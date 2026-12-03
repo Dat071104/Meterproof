@@ -1347,3 +1347,5 @@ P4.3commit38ccc1c/P4.4commitcaaeb94. Final readable-JAR T04bothorders/T03/T01/T1
 RESUME_POINT: advisor reviews WAVE-06, owner alone decides/signs G4. No further executor work or nextmilestone starts without a new workorder.
 
 WAVE-06 FIX1 F1: public CDC setup/deploy now guard missing/incompatible slot against retained Connect offsets before slotcreation/deployPUT. Explicitfreshcut invalidates oldidentity. Before2guardtestsfailed; after10unit/liveP4.1passed139.85s; initialscratchterminationrace corrected boundedly. Scopedstaticgreen; receiptG4/WAVE-06_FIX1_F1. USD0/no key/provider/push/merge, finalFIX1acceptance stillpendingF2-F4.
+
+WAVE-06 FIX1 F2:0010durableterminalidentity, DBreceiptvalidatedreuse, recoverableforcedtemp/atomiccompletionpublication. Beforeterminalrepeat returnedtwoDBreceipts; after11tests0, actualafterDB+afterfilefaults finalizedrestore/count1/filevalid/EQUAL0. No-reusemutantfailsuniqueconstraint; originalbytesrestored/rebuild0. FirstactualnumericJsonNode equalitydefect corrected, secondactualrecoverygreen. Scope/limits inG4/WAVE-06_FIX1_F2receipt; remainingF3F4/finalregressionpending, USD0/dataforgeuntouched.

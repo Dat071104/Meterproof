@@ -30,7 +30,12 @@ from tools.meterproof.p4_wave_lab import live_topology, write
 
 
 def run_one(
-    directory: Path, *, batch: dict | None = None, crash: bool = False, order: str = ""
+    directory: Path,
+    *,
+    batch: dict | None = None,
+    crash: bool = False,
+    order: str = "",
+    terminal_fault: str = "",
 ) -> dict:
     descriptor = json.loads((directory / "descriptor.json").read_text())
     verify_descriptor(descriptor)
@@ -166,6 +171,7 @@ def run_one(
         held["value"]["payload"]["source_event_id"] if crash else ""
     )
     os.environ["METERPROOF_P4_CONSUME_ORDER"] = order
+    os.environ["METERPROOF_P4_TERMINAL_FAULT"] = terminal_fault
     ensure_p4_database_setup(DSN)
     execution = "p44-run-" + uuid4().hex[:12]
     inputs = ARTIFACTS / "flink-checkpoints/inputs" / execution

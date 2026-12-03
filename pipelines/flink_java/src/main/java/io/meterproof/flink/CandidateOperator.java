@@ -62,6 +62,12 @@ final class CandidateOperator extends AbstractStreamOperator<String>
       finalized = saved.path("finalized").asBoolean();
       covering = saved.path("covering_checkpoint_id").asLong(-1);
       watermark = saved.path("watermark_ms").asLong(Long.MIN_VALUE);
+      if (finalized) {
+        Path restored =
+            Path.of(evidence, cfg.root().path("execution_id").asText(), "restored-finalized.json");
+        Files.createDirectories(restored.getParent());
+        CompletionFiles.publish(restored, saved);
+      }
     }
   }
 
@@ -240,14 +246,19 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     if (!finalized || covering < 0 || checkpointId < covering || committed) return;
     var rows = candidateRows();
     String digest = JsonSupport.sha(JsonSupport.canonical(rows));
-    long seq = sink.commitReceipt(digest, JsonSupport.JSON.readTree(bounds), watermark);
+    String jobId = getContainingTask().getEnvironment().getJobID().toString();
+    var terminal =
+        sink.commitReceipt(
+            digest, JsonSupport.JSON.readTree(bounds), watermark, covering, checkpointId, jobId);
+    terminalFault("after-db");
+    long seq = terminal.sequence();
     ObjectNode receipt = JsonSupport.JSON.createObjectNode();
     receipt.put("execution_id", cfg.root().path("execution_id").asText());
     receipt.put("descriptor_sha256", cfg.root().path("descriptor_sha256").asText());
     receipt.put("source_manifest_sha256", cfg.root().path("source_manifest_sha256").asText());
     receipt.put("job_id", getContainingTask().getEnvironment().getJobID().toString());
     receipt.put("covering_checkpoint_id", covering);
-    receipt.put("checkpoint_id", checkpointId);
+    receipt.put("checkpoint_id", terminal.completedCheckpoint());
     receipt.put("covering_snapshot_finalized", true);
     receipt.put("finalized", true);
     receipt.put("final_watermark_ms", watermark);
@@ -257,16 +268,20 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     receipt.set("candidates", rows);
     Path directory = Path.of(evidence, cfg.root().path("execution_id").asText());
     Files.createDirectories(directory);
-    try (var channel =
-        java.nio.channels.FileChannel.open(
-            directory.resolve("completion.json"),
-            StandardOpenOption.CREATE_NEW,
-            StandardOpenOption.WRITE)) {
-      var bytes = java.nio.charset.StandardCharsets.UTF_8.encode(JsonSupport.canonical(receipt));
-      while (bytes.hasRemaining()) channel.write(bytes);
-      channel.force(true);
-    }
+    CompletionFiles.publish(directory.resolve("completion.json"), receipt);
+    terminalFault("after-file");
     committed = true;
+  }
+
+  private void terminalFault(String boundary) throws Exception {
+    if (!boundary.equals(System.getenv("METERPROOF_P4_TERMINAL_FAULT"))) return;
+    Path marker =
+        Path.of(evidence, cfg.root().path("execution_id").asText(), "fault-" + boundary + ".once");
+    Files.createDirectories(marker.getParent());
+    if (Files.exists(marker)) return;
+    Files.writeString(
+        marker, "terminal fault after durable boundary", StandardOpenOption.CREATE_NEW);
+    throw new IllegalStateException("test terminal crash " + boundary);
   }
 
   private com.fasterxml.jackson.databind.node.ArrayNode candidateRows() {

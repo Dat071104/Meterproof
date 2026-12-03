@@ -75,7 +75,6 @@ def main() -> Path:
     os.environ["METERPROOF_CDC_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(ARTIFACTS / "flink-checkpoints")
     os.environ["METERPROOF_CONNECT_PLUGINS_DIR"] = str(ARTIFACTS / "connect-plugins")
-    ensure_p4_database_setup(DSN)
     command(["docker", "compose", "-f", COMPOSE, "--profile", "cdc", "up", "-d", "connect"])
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
@@ -86,6 +85,7 @@ def main() -> Path:
             time.sleep(2)
     else:
         raise RuntimeError("Connect readiness timeout")
+    ensure_p4_database_setup(DSN)
     deploy_outbox_connector()
     label = "p44-" + uuid4().hex[:10]
     directory = ARTIFACTS / label

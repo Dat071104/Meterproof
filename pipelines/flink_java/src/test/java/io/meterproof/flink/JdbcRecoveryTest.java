@@ -247,4 +247,31 @@ class JdbcRecoveryTest {
           "commit receipt must attest persisted facts, not echo supplied digest");
     }
   }
+
+  @Test
+  void repeatedTerminalNotificationReusesOneDurableReceipt() throws Exception {
+    ObjectNode root = SidecarAndReceiptValidationTest.validSidecarNode();
+    root.put("execution_id", "terminal-reuse-" + UUID.randomUUID());
+    SidecarConfig cfg = SidecarConfig.fromJson(SidecarAndReceiptValidationTest.signSidecar(root));
+    var receipt =
+        FixtureEnvelope.parse(
+            "meterproof.app.events.v1",
+            0,
+            0,
+            SidecarAndReceiptValidationTest.validEnvelopeJson(null, null));
+    var result = CandidateEvaluator.evaluateCase("CASE-1", List.of(receipt), cfg);
+    var rows = JsonSupport.JSON.createArrayNode();
+    var row = rows.addObject();
+    row.put("case_id", "CASE-1");
+    row.put("origin", "SYNTHETIC");
+    row.set("facts", result.facts());
+    try (var sink = new JdbcCandidateSink(cfg)) {
+      sink.apply(receipt, List.of(receipt), Map.of("CASE-1", result), "terminal-before");
+      sink.finalizeCandidates(Long.MAX_VALUE);
+      String digest = JsonSupport.sha(JsonSupport.canonical(rows));
+      long first = sink.commitReceipt(digest, JsonSupport.JSON.createArrayNode(), Long.MAX_VALUE);
+      long second = sink.commitReceipt(digest, JsonSupport.JSON.createArrayNode(), Long.MAX_VALUE);
+      assertEquals(first, second, "same terminal identity must resolve exactly one receipt");
+    }
+  }
 }

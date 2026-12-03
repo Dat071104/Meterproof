@@ -232,30 +232,79 @@ final class JdbcCandidateSink implements AutoCloseable {
     }
   }
 
+  record TerminalReceipt(long sequence, long completedCheckpoint, String jobId) {}
+
   long commitReceipt(String digest, JsonNode endpoints, long watermark) throws Exception {
+    return commitReceipt(digest, endpoints, watermark, 1, 1, "jdbc-unit").sequence();
+  }
+
+  TerminalReceipt commitReceipt(
+      String digest,
+      JsonNode endpoints,
+      long watermark,
+      long covering,
+      long completed,
+      String jobId)
+      throws Exception {
     verifyPersisted(digest, watermark);
-    try (PreparedStatement s =
-        db.prepareStatement(
-            "INSERT INTO"
-                + " meterproof_stream.sink_commit_receipts(execution_id,tenant_id,descriptor_sha256,source_manifest_sha256,case_count,canonical_digest,last_committed_offset_vector,finalized_watermark_ms)"
-                + " VALUES (?,?,?,?,?,?,?::jsonb,?) RETURNING commit_seq")) {
-      s.setString(1, execution());
-      s.setString(2, cfg.tenantId());
-      s.setString(3, cfg.root().path("descriptor_sha256").asText());
-      s.setString(4, cfg.root().path("source_manifest_sha256").asText());
-      s.setInt(5, cfg.caseIds().size());
-      s.setString(6, digest);
-      s.setString(7, JsonSupport.canonical(endpoints));
-      s.setLong(8, watermark);
-      try (ResultSet row = s.executeQuery()) {
-        row.next();
-        long seq = row.getLong(1);
-        db.commit();
-        return seq;
-      }
-    } catch (Exception e) {
+    try {
+      execute(
+          "INSERT INTO meterproof_stream.sink_commit_receipts "
+              + "(execution_id,tenant_id,descriptor_sha256,source_manifest_sha256,case_count,canonical_digest,last_committed_offset_vector,finalized_watermark_ms,covering_checkpoint_id,completed_checkpoint_id,flink_job_id)"
+              + " VALUES (?,?,?,?,?,?,?::jsonb,?,?,?,?) ON CONFLICT DO NOTHING",
+          execution(),
+          cfg.tenantId(),
+          cfg.root().path("descriptor_sha256").asText(),
+          cfg.root().path("source_manifest_sha256").asText(),
+          cfg.caseIds().size(),
+          digest,
+          JsonSupport.canonical(endpoints),
+          watermark,
+          covering,
+          completed,
+          jobId);
+      TerminalReceipt receipt =
+          resolveTerminal(digest, endpoints, watermark, covering, completed, jobId);
+      db.commit();
+      return receipt;
+    } catch (Exception failure) {
       db.rollback();
-      throw e;
+      throw failure;
+    }
+  }
+
+  private TerminalReceipt resolveTerminal(
+      String digest,
+      JsonNode endpoints,
+      long watermark,
+      long covering,
+      long completed,
+      String jobId)
+      throws Exception {
+    try (var query =
+        db.prepareStatement(
+            "SELECT"
+                + " commit_seq,tenant_id,source_manifest_sha256,case_count,canonical_digest,last_committed_offset_vector,finalized_watermark_ms,completed_checkpoint_id,flink_job_id"
+                + " FROM meterproof_stream.sink_commit_receipts WHERE execution_id=? AND"
+                + " descriptor_sha256=? AND covering_checkpoint_id=?")) {
+      query.setString(1, execution());
+      query.setString(2, cfg.root().path("descriptor_sha256").asText());
+      query.setLong(3, covering);
+      try (var row = query.executeQuery()) {
+        JsonSupport.require(row.next(), "durable terminal receipt missing");
+        boolean equal =
+            cfg.tenantId().equals(row.getString(2))
+                && cfg.root().path("source_manifest_sha256").asText().equals(row.getString(3))
+                && cfg.caseIds().size() == row.getInt(4)
+                && digest.equals(row.getString(5))
+                && JsonSupport.JSON.readTree(row.getString(6)).equals(endpoints)
+                && watermark == row.getLong(7)
+                && row.getLong(8) >= covering
+                && row.getLong(8) <= completed
+                && jobId.equals(row.getString(9));
+        JsonSupport.require(equal, "existing terminal receipt conflicts with finalized execution");
+        return new TerminalReceipt(row.getLong(1), row.getLong(8), row.getString(9));
+      }
     }
   }
 
