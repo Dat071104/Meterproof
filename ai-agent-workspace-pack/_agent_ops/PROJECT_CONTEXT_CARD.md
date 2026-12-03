@@ -228,3 +228,6 @@ G3 owner signed PASS; P4 IN_PROGRESS on p4/wave-06-p4.1-p4.4 at 5060959. Phase 0
 ## WAVE-06 P4.1 checkpoint (2026-12-03)
 P4.1 evidence complete (`docs/gates/G4/P4.1_receipt.md`, Tester V2 Round 2/3 PASS). `0009_stream_outbox_and_sink.py`, packaging-only Connect SMT + `EventRouter`, least-privilege CDC/sink roles, kill/restart resume, isolated raw probe, and scratch slot-loss refusal verified live under D2 limits. D15 canonical effect discharge deferred to P4.4. Next: P4.2. USD 0.
 
+## WAVE-06 P4.2 checkpoint (2026-12-03)
+P4.2 evidence complete (`docs/gates/G4/P4.2_receipt.md`, Tester V2 PASS). Transport envelope & offset vector schemas, strict v1 receipt dead-letter rejection, duplicate raw audit without attempt inflation, Kafka expiry `OffsetUnavailableError`, capped pause/resume recovery, and transport-only probe DDL verified live. D15 canonical effect discharge deferred to P4.4. Next: P4.3. USD 0.
+
