@@ -3,13 +3,13 @@
 | Field | Observed value |
 |---|---|
 | Gate | G3 / Core P3 temporal replay and publication |
-| Status | IN_PROGRESS � unsigned; Dat alone decides |
+| Status | PASS (owner signed: Dat, 2026-12-03, source c0ac4dd / code 4a12ac2) |
 | Branch | p3/wave-05-p3.1-p3.4 |
 | Final source | 5c5cd2b; executed final verification below |
 | Origins | SANDBOX historical imports and SYNTHETIC controlled fixtures only |
 | Cost / external authority | USD0; no provider/key/cloud access, push or merge |
 | G1 condition | CLOSED by Dat (2026-12-02); G1 Owner decision and G1C receipt; bounded SANDBOX evidence |
-| Advisor review | Pending; bounded read-only tester reviews are evidence, not owner signoff |
+| Advisor review | READY_FOR_OWNER_SIGNOFF: docs/ops/reviews/G3_GATE_REVIEW.md (P3.1-P3.4 APPROVE after FIX1-FIX3) |
 
 ## Executed subphase evidence
 
@@ -106,18 +106,20 @@ work and remaining Core P0-P7 scope are retained. Lite/Atlas/adoption unchanged.
 
 ## Release checklist � owner gate not released
 
-- [ ] Owner reviews all subphases and final evidence.
-- [ ] G1 nonzero-cost evidence condition is satisfied and reviewed.
-- [ ] Authorized advisor/human review is recorded.
-- [ ] Dat explicitly signs G3; P4 is separately authorized.
+- [x] Owner reviews all subphases and final evidence (accepted by signoff on the advisor gate review).
+- [x] G1 nonzero-cost evidence condition is satisfied and reviewed (CLOSED by Dat, 2026-12-02).
+- [x] Authorized advisor/human review is recorded (G3_GATE_REVIEW.md; co-advisor reports FIX1-FIX3).
+- [x] Dat explicitly signs G3; P4 is separately authorized (WAVE-06 authorized by Dat, 2026-12-03).
 
-## Owner decision (blank)
+## Owner decision
 
-Decision:
-Owner:
-Date:
-Source SHA:
-Conditions:
+Decision: PASS
+Owner: Dat (Đạt Nguyễn)
+Date: 2026-12-03
+Source SHA: c0ac4dd (code 4a12ac2), branch p3/wave-05-p3.1-p3.4
+Conditions: none. Signed with the known limits listed in docs/ops/reviews/G3_GATE_REVIEW.md
+(GitHub CI runs on push to main; legacy coverage fails closed; RISK-0021/RISK-0024 open; two MINOR P5 follow-ups).
+Recorded by the advisor (Claude Code) on Dat's explicit instruction "G3 PASS, merge+push, chạy P4".
 
 ## Live-state reconciliation at closeout
 

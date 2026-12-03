@@ -127,3 +127,40 @@ Advisor overall check:
   generation-bearing timeouts; tests never asserted EQUAL there.
 
 All fail closed today; none is an owner decision. Next: `docs/ops/prompts/WAVE-05_FIX3_CODEX.md`, then `gate G3`.
+
+---
+
+# FIX3 REVIEW — APPROVE (WAVE-05 closed for gate G3)
+
+Reviewed: FIX3 `9397b0e..c0ac4dd` (S1 `36710a9`, S2 `56b6c14`, S3 `4a12ac2`, records `c0ac4dd`). Advisor, 2026-12-03.
+Executor: Gemini 4 Hydrogen xhigh (Codex usage limit until 05:49). Review: advisor directly (diff is small; the
+executor's model was not reused as reviewer).
+Checks I re-ran at `c0ac4dd` from a clean `git archive` export in a scratch venv: ruff check (pass), ruff format
+(142 files), mypy (123 files, no issues), contracts+unit (166 passed, 1 warning), validate_overlay (PASS
+structural), check_adr_scores (PASS). All exit 0.
+Executor evidence inspected (not re-run): `.meterproof/wave05/fix3-s{1,2,3}-before.exit` = 1 and `-after.exit` = 0
+(failing-first chronology), `fix3-fresh-integration.log` 117 passed in 725.76s on a fresh DB, `fix3-final-e2e.log`
+1 passed, migrate/ruff/format/mypy/overlay/ADR/hygiene/gitleaks dir+git/teardown all exit 0.
+
+Findings:
+- S1 RESOLVED: `fct_customer_charge.sql` derives in-scope invoices from cut membership with period-filtered
+  `coalesce(sum, 0)` and `[]`; the oracle mirrors it independently (`has_in_cut_invoice`, stdlib only);
+  `core/publication/verification.py` adds `INVOICE_NULL_AMOUNT_OR_DELTA` and an in-scope `invoice_matches` that
+  requires non-NULL amount and delta == 0 (closes the NULL-delta false-VERIFIED path).
+- S2 RESOLVED: one canonical wording ("no linked provider receipt") written separately in dbt and oracle; EQUAL
+  asserted on in-period generation-bearing timeouts.
+- S3 RESOLVED: `period_invoice_imports` (same REPEATABLE READ snapshot) seals all admitted imports of the billing
+  period; the gate denies `UNDECLARED_INVOICE_IMPORT` unless all are declared and covered; real two-import controls.
+- [MINOR, no action for G3] the oracle's `has_in_cut_invoice` also checks the billing-period label while dbt relies
+  on the freezer's label validation (`manifest_support.py`); equivalent for frozen manifests, noted for P5 mutation
+  tests. Pre-FIX3 sealed manifests lack `period_import_ids` and now fail closed (intended).
+
+## Final per-subphase verdicts (supersedes the table at the top)
+| Subphase | Verdict | Closing evidence |
+|---|---|---|
+| P3.1 temporal + revisions | APPROVE | F3/R2/S1/S2 parity fixes, F4/R3 ownership + 0008; `P3.1_receipt.md`, FIX1–3 receipts |
+| P3.2 sealed bundle | APPROVE | F5 resolved; `P3.2_receipt.md` |
+| P3.3 isolated replay | APPROVE | `P3.3_receipt.md` |
+| P3.4 CAS publication | APPROVE | F1/R1/R1b/S3 coverage binding, F2 obligations, S1 NULL guard; `P3.4_receipt.md`, FIX1–3 receipts |
+
+Owner decisions needed: G3 signoff only (see `docs/ops/reviews/G3_GATE_REVIEW.md`).
