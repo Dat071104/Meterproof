@@ -529,7 +529,11 @@ def test_isolated_raw_probe_insert_update_delete_tombstone() -> None:
 def test_scratch_slot_loss_refuses_resume_and_recovers_with_fresh_cut() -> None:
     from tools.meterproof.p4_cdc import SlotLostError, run_scratch_slot_loss_drill
 
-    result = run_scratch_slot_loss_drill(DATABASE_URL, str(COMPOSE_FILE))
+    result = run_scratch_slot_loss_drill(
+        DATABASE_URL,
+        str(COMPOSE_FILE),
+        scratch_connector=os.environ["METERPROOF_P4_SCRATCH_CONNECTOR"],
+    )
     assert result["refused_error"] == SlotLostError.__name__
     assert result["fresh_recovery_verified"] is True
 

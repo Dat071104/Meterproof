@@ -13,6 +13,9 @@ from tools.meterproof import p4_cdc, p4_handshake, p4_setup
 @pytest.fixture
 def recovery(monkeypatch, tmp_path):
     monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path / "cuts.sqlite3"))
+    from tools.meterproof.p4_cut_registry import bootstrap
+
+    bootstrap(legacy_descriptors=[fixture()[0]])
     database = MagicMock()
     database.__enter__.return_value = database
     database.execute.return_value.fetchone.return_value = None
@@ -160,3 +163,98 @@ def test_later_recovery_rejects_previous_generation_and_identity_reuse(recovery)
             generation=first["recovery_generation"],
             new_cut_id="new-cut",
         )
+
+
+@pytest.mark.parametrize("storage", ["missing", "empty", "other_path"])
+@pytest.mark.parametrize("entry", ["compare", "setup", "deploy", "resume"])
+def test_lost_ledger_never_readmits_retired_descriptor(
+    recovery, monkeypatch, tmp_path, storage, entry
+):
+    from tools.meterproof.p4_cut_registry import RetiredCutError
+
+    values = fixture()
+    fresh(values)
+    selected = tmp_path / "cuts.sqlite3"
+    if storage == "missing":
+        selected.unlink()
+    elif storage == "empty":
+        selected.write_bytes(b"")
+    else:
+        selected = tmp_path / "other" / "cuts.sqlite3"
+        selected.parent.mkdir()
+        selected.write_bytes(b"")
+        monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(selected))
+    monkeypatch.setattr(p4_cdc, "_http_json", lambda *a, **k: (200, {}))
+    monkeypatch.setattr(p4_cdc, "_wait_connector_running", lambda *a, **k: {})
+    expected = p4_handshake.CutBlocked if entry == "compare" else RetiredCutError
+    with pytest.raises(expected, match="ledger|legacy|unavailable"):
+        if entry == "compare":
+            p4_handshake.compare_completed(*values)
+        elif entry == "setup":
+            p4_setup.ensure_p4_database_setup(
+                "postgresql://synthetic/lab",
+                cdc_password="test",
+                sink_password="test",
+                connector_name="test-connector",
+                cut_binding=values[0],
+            )
+        elif entry == "deploy":
+            p4_cdc.deploy_connector_config(
+                "test-connector",
+                {
+                    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+                    "database.dbname": "lab",
+                    "slot.name": "fresh_slot",
+                },
+                cut_binding=values[0],
+            )
+        else:
+            p4_cdc.guard_connector_resume(
+                "postgresql://synthetic/lab",
+                connector_name="test-connector",
+                slot_name="fresh_slot",
+                cut_binding=values[0],
+            )
+    assert (selected.exists(), selected.stat().st_size if selected.exists() else 0) == (
+        storage != "missing",
+        0,
+    )
+
+
+def test_explicit_legacy_and_unrelated_initialized_ledger(recovery, monkeypatch, tmp_path):
+    from tools.meterproof.p4_cut_registry import RetiredCutError, bootstrap
+
+    values = fixture()
+    assert p4_handshake.compare_completed(*values) == ("EQUAL", [])
+    with pytest.raises(RetiredCutError, match="already bootstrapped"):
+        bootstrap(legacy_namespaces=["other"])
+    altered = p4_handshake.seal_descriptor(dict(values[0], postgres_lsn="0/456"))
+    with pytest.raises(p4_handshake.CutBlocked, match="legacy eligibility"):
+        p4_handshake.verify_descriptor(altered)
+    fresh(values)
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path / "unrelated.sqlite3"))
+    bootstrap(legacy_namespaces=["other"])
+    with pytest.raises(p4_handshake.CutBlocked, match="legacy eligibility"):
+        p4_handshake.compare_completed(*values)
+
+
+def test_copied_ledger_and_uninitialized_database_refused(recovery, monkeypatch, tmp_path):
+    import shutil
+    import sqlite3
+
+    from tools.meterproof.p4_cut_registry import RetiredCutError, bootstrap
+
+    copied = tmp_path / "copied.sqlite3"
+    shutil.copyfile(tmp_path / "cuts.sqlite3", copied)
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(copied))
+    with pytest.raises(p4_handshake.CutBlocked, match="path identity"):
+        p4_handshake.verify_descriptor(fixture()[0])
+    uninitialized = tmp_path / "uninitialized.sqlite3"
+    with sqlite3.connect(uninitialized) as db:
+        db.execute("CREATE TABLE unrelated (value TEXT)")
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(uninitialized))
+    with pytest.raises(p4_handshake.CutBlocked, match="unavailable"):
+        p4_handshake.verify_descriptor(fixture()[0])
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path))
+    with pytest.raises(RetiredCutError, match="unavailable"):
+        bootstrap()

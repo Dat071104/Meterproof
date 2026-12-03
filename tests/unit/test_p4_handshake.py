@@ -15,6 +15,15 @@ from tools.meterproof.p4_handshake import (
     validate_topology,
 )
 
+
+@pytest.fixture(autouse=True)
+def declared_lab_ledger(monkeypatch, tmp_path):
+    from tools.meterproof.p4_cut_registry import bootstrap
+
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path / "declared.sqlite3"))
+    bootstrap(legacy_namespaces=["test-connector"])
+
+
 FIELDS = {
     "billable_units": 1,
     "customer_charge_usd": "0.05",

@@ -673,6 +673,7 @@ def run_scratch_slot_loss_drill(
     database_url: str,
     compose_file: str | Path,
     *,
+    scratch_connector: str,
     connector_url: str | None = None,
 ) -> dict[str, Any]:
     """Prove slot deletion with retained offsets refuses resume until an explicit fresh snapshot."""
@@ -686,7 +687,6 @@ def run_scratch_slot_loss_drill(
     scratch_pub = "meterproof_scratch_pub"
     scratch_slot_1 = "meterproof_scratch_slot_1"
     scratch_slot_2 = "meterproof_scratch_slot_2"
-    scratch_connector = "meterproof-scratch-slot-loss-" + secrets.token_hex(4)
     fresh_connector = scratch_connector + "-fresh"
     scratch_prefix = "meterproof_scratch"
     scratch_topic = f"{scratch_prefix}.public.scratch_outbox"

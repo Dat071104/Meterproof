@@ -7,6 +7,14 @@ import pytest
 from tools.meterproof import p4_cdc, p4_setup
 
 
+@pytest.fixture(autouse=True)
+def declared_lab_ledger(monkeypatch, tmp_path):
+    from tools.meterproof.p4_cut_registry import bootstrap
+
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path / "declared.sqlite3"))
+    bootstrap(legacy_namespaces=["meterproof-outbox-connector"])
+
+
 class Database:
     def __enter__(self):
         return self
@@ -89,6 +97,9 @@ def test_deleted_connector_config_does_not_hide_retained_internal_offsets(monkey
 
 def test_fresh_path_cannot_claim_invalidation_when_internal_offsets_remain(monkeypatch, tmp_path):
     monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path / "cuts.sqlite3"))
+    from tools.meterproof.p4_cut_registry import bootstrap
+
+    bootstrap(legacy_namespaces=["deleted"])
     monkeypatch.setattr(p4_cdc.psycopg, "connect", lambda *a, **k: Database())
     monkeypatch.setattr(p4_cdc, "_http_json", lambda *a, **k: (404, {}))
     monkeypatch.setattr(

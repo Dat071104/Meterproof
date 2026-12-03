@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`8cadfce`
+`28d497e`
 
 ## Indexed Source Fingerprint
 
-`sha256:184:e18ab683dc1db09c1ad748f63fbc4aadc424fa4d48f89287aaab27ada4371206`
+`sha256:184:01ec13cf814b433456a412cec2472430e271ade48fe96c68c7523674f143be35`
 
 ## Snapshot
 
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 16 | 75 | - |
 | `services` | 26 | 70 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 26 | 27 | - |
+| `tools` | 26 | 29 | - |
 | `independent_oracle` | 3 | 6 | - |
 | `tests` | 73 | 0 | - |
 | `pipelines` | 29 | 0 | - |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1034 symbols, 3258 edges (exact 656, heuristic 1263, ambiguous 915, weak 424).
+1041 symbols, 3295 edges (exact 661, heuristic 1283, ambiguous 927, weak 424).
 
 ### Routes
 
@@ -72,16 +72,16 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `JdbcCandidateSink.execute` | 172 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
-| `downgrade.Capture.execute` | 165 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 165 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `Database.execute` | 165 | `tests/unit/test_p4_resume_guard.py:20` |
-| `Database.fetchone` | 88 | `tests/unit/test_p4_resume_guard.py:24` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 88 | `tests/unit/test_p4_resume_guard.py:61` |
+| `JdbcCandidateSink.execute` | 174 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
+| `downgrade.Capture.execute` | 167 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 167 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `Database.execute` | 167 | `tests/unit/test_p4_resume_guard.py:28` |
+| `Database.fetchone` | 90 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 90 | `tests/unit/test_p4_resume_guard.py:69` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
 | `run` | 33 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
-| `Database.transaction` | 32 | `tests/unit/test_p4_resume_guard.py:17` |
+| `Database.transaction` | 32 | `tests/unit/test_p4_resume_guard.py:25` |
 | `CompletionFiles.validate` | 24 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
 | `CoverageClosure.validate` | 23 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:8` |
 
@@ -113,7 +113,7 @@ boundary before adding to one of these.
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
-| `tests/integration/test_p4_cdc.py` | 541 |
+| `tests/integration/test_p4_cdc.py` | 545 |
 | `services/spike_app/live_lookup.py` | 529 |
 | `tools/meterproof/freeze_manifest.py` | 525 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
@@ -121,7 +121,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-57 file(s) have no resolved local imports in either direction.
+56 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

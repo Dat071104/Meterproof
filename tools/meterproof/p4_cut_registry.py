@@ -1,7 +1,7 @@
 """Local durable CDC retirement ledger, outside disposable Docker databases.
 
 The descriptor format and Java artifact stay unchanged. A recovery generation binds
-its newly sealed descriptor in this ledger; legacy namespaces have no generation.
+its newly sealed descriptor in this ledger; legacy eligibility is declared at bootstrap.
 """
 
 from __future__ import annotations
@@ -9,8 +9,8 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
-from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
+from collections.abc import Iterable, Iterator, Mapping
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -22,15 +22,8 @@ class RetiredCutError(ValueError):
     """Retired, unbound, pending or unavailable recovery evidence; refuse reuse."""
 
 
-@contextmanager
-def ledger() -> Iterator[sqlite3.Connection]:
-    path = Path(os.environ.get("METERPROOF_P4_CUT_REGISTRY", str(DEFAULT_PATH)))
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(path, timeout=10) as db:
-            db.row_factory = sqlite3.Row
-            db.execute("PRAGMA synchronous=FULL")
-            db.executescript("""
+_BOOTSTRAP_SCHEMA = """
+                BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS recoveries (
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
                     generation TEXT NOT NULL UNIQUE,
@@ -63,9 +56,85 @@ def ledger() -> Iterator[sqlite3.Connection]:
                     BEGIN SELECT RAISE(ABORT, 'bindings are permanent'); END;
                 CREATE TRIGGER IF NOT EXISTS freeze_bindings BEFORE UPDATE ON bindings
                     BEGIN SELECT RAISE(ABORT, 'bindings are immutable'); END;
-            """)
-            # Serialize identity checks and writes as one transaction, including readers.
+                CREATE TABLE IF NOT EXISTS ledger_identity (
+                    singleton INTEGER PRIMARY KEY CHECK (singleton=1),
+                    identity TEXT NOT NULL, path TEXT NOT NULL, version INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS legacy_eligibility (
+                    connector TEXT NOT NULL, descriptor TEXT NOT NULL,
+                    PRIMARY KEY (connector, descriptor)
+                );
+                CREATE TRIGGER IF NOT EXISTS keep_identity BEFORE DELETE ON ledger_identity
+                    BEGIN SELECT RAISE(ABORT, 'ledger identity is permanent'); END;
+                CREATE TRIGGER IF NOT EXISTS freeze_identity BEFORE UPDATE ON ledger_identity
+                    BEGIN SELECT RAISE(ABORT, 'ledger identity is immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS keep_legacy BEFORE DELETE ON legacy_eligibility
+                    BEGIN SELECT RAISE(ABORT, 'legacy eligibility is permanent'); END;
+                CREATE TRIGGER IF NOT EXISTS freeze_legacy BEFORE UPDATE ON legacy_eligibility
+                    BEGIN SELECT RAISE(ABORT, 'legacy eligibility is immutable'); END;
+            """
+
+
+def _path() -> Path:
+    return Path(os.environ.get("METERPROOF_P4_CUT_REGISTRY", str(DEFAULT_PATH))).resolve()
+
+
+def bootstrap(
+    *,
+    legacy_namespaces: Iterable[str] = (),
+    legacy_descriptors: Iterable[Mapping[str, Any]] = (),
+) -> str:
+    """Explicit operator action; also adopts an intact pre-FIX3 ledger in place.
+
+    Namespace declarations grant initial lab eligibility to that namespace. Prefer
+    exact descriptors for saved artifacts. Never bootstrap to repair lost history:
+    restore the retained ledger instead. Existing identity/eligibility is immutable.
+    """
+    path = _path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(path, timeout=10)) as db, db:
+            db.execute("PRAGMA synchronous=FULL")
+            db.executescript(_BOOTSTRAP_SCHEMA)
+            if db.execute("SELECT 1 FROM ledger_identity").fetchone():
+                raise RetiredCutError(
+                    "ledger already bootstrapped; restore it, do not reinitialize"
+                )
+            identity = uuid4().hex
+            db.execute("INSERT INTO ledger_identity VALUES (1,?,?,1)", (identity, str(path)))
+            eligible = {(name, "*") for name in legacy_namespaces}
+            eligible.update(
+                (d["cdc_handoff"]["connector"], d["descriptor_sha256"]) for d in legacy_descriptors
+            )
+            if any(not name.strip() or not digest for name, digest in eligible):
+                raise ValueError("explicit nonempty legacy identities required")
+            db.executemany("INSERT INTO legacy_eligibility VALUES (?,?)", sorted(eligible))
+            return identity
+    except (sqlite3.Error, OSError) as error:
+        raise RetiredCutError("CDC retirement ledger bootstrap unavailable") from error
+
+
+@contextmanager
+def ledger() -> Iterator[sqlite3.Connection]:
+    # shortcut: local single-writer fence; retain this file with the evidence.
+    # Distributed fencing/tamper resistance needs a separate authorized design.
+    path = _path()
+    try:
+        # mode=rw never creates a lost or incorrectly selected ledger.
+        with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=10)) as db, db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA synchronous=FULL")
             db.execute("BEGIN IMMEDIATE")
+            identity = db.execute("SELECT * FROM ledger_identity WHERE singleton=1").fetchone()
+            if (
+                identity is None
+                or identity["version"] != 1
+                or not identity["identity"]
+                or identity["path"] != str(path)
+            ):
+                raise RetiredCutError(
+                    "CDC retirement ledger uninitialized or path identity differs"
+                )
             yield db
     except (sqlite3.Error, OSError) as error:
         raise RetiredCutError("CDC retirement ledger unavailable; refusing reuse") from error
@@ -153,7 +222,16 @@ def assert_current(connector: str, descriptor: Mapping[str, Any] | None = None) 
             (connector, connector),
         ).fetchone()
         if latest is None:
-            return  # Legacy namespace with no retirement; accepted v1 artifacts unchanged.
+            digest = descriptor["descriptor_sha256"] if descriptor is not None else "*"
+            eligible = db.execute(
+                "SELECT 1 FROM legacy_eligibility WHERE connector=? AND descriptor IN (?, '*')",
+                (connector, digest),
+            ).fetchone()
+            if eligible is None or (
+                descriptor is not None and descriptor["cdc_handoff"]["connector"] != connector
+            ):
+                raise RetiredCutError("no declared legacy eligibility in CDC retirement ledger")
+            return
         if descriptor is None:
             raise RetiredCutError("recovered namespace requires an explicit generation binding")
         cut = descriptor["source_manifest_sha256"]
