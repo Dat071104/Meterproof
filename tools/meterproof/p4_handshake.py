@@ -256,6 +256,8 @@ def compare_completed(
         )
     for key, expected in {
         "execution_id": completion["execution_id"],
+        "tenant_id": descriptor["tenant_id"],
+        "last_committed_offset_vector": descriptor["offsets"],
         "commit_seq": completion["sink_commit_seq"],
         "descriptor_sha256": descriptor["descriptor_sha256"],
         "source_manifest_sha256": descriptor["source_manifest_sha256"],

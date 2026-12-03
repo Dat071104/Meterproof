@@ -74,6 +74,8 @@ def fixture():
     checkpoints = {"history": [{"id": 5, "status": "COMPLETED"}]}
     sink = {
         "execution_id": "exec",
+        "tenant_id": descriptor["tenant_id"],
+        "last_committed_offset_vector": deepcopy(descriptor["offsets"]),
         "commit_seq": 7,
         "descriptor_sha256": descriptor["descriptor_sha256"],
         "source_manifest_sha256": "a" * 64,
@@ -212,3 +214,17 @@ def test_missing_handoff_evidence_cannot_be_sealed_as_comparable():
                 }
             ],
         )
+
+
+def test_sink_receipt_wrong_tenant_blocks_before_comparator():
+    descriptor, batch, completion, job, checkpoints, sink = fixture()
+    sink["tenant_id"] = "different-tenant"
+    with pytest.raises(CutBlocked, match="tenant"):
+        compare_completed(descriptor, batch, completion, job, checkpoints, sink)
+
+
+def test_sink_receipt_wrong_committed_vector_blocks_before_comparator():
+    descriptor, batch, completion, job, checkpoints, sink = fixture()
+    sink["last_committed_offset_vector"] = []
+    with pytest.raises(CutBlocked, match="vector"):
+        compare_completed(descriptor, batch, completion, job, checkpoints, sink)
