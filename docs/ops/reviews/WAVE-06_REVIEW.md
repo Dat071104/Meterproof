@@ -55,3 +55,20 @@ on the resume or comparison path consumes it (only callers: the scratch drill `p
 | F4 / R4 | APPROVE |
 
 Fix order: `docs/ops/prompts/WAVE-06_FIX2_CODEX.md`. Not ready for `gate G4`.
+
+## Re-review of FIX2 (2026-12-04) — CHANGES_REQUESTED (1 MAJOR, escalated)
+
+Reviewed `609991a..43dff3e`. Co-advisor (Sol xhigh, fresh, read-only):
+`D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-06_FIX2_COADVISOR_REVIEW.md` — R1 NOT_RESOLVED, 1 MAJOR.
+Retirement with an intact ledger is accepted (recorded before destructive effects, resume/deploy/preflight refuse
+the retired descriptor, the new generation is accepted, mutants fail, nine saved final-JAR scenarios stay EQUAL).
+
+Advisor overall check at `43dff3e` (git archive, CI commands): ruff 0, format 0, mypy 0 (151 files), pytest 223
+passed, overlay 0, ADR 0, hygiene 0; `git diff 609991a 43dff3e -- pipelines/ infra/db/versions/ core/
+independent_oracle/ docs/contracts/*.v1*` empty. MINOR (P5): `tools/meterproof/p4_cdc.py` is 923 lines.
+
+Spot-check confirms the residual: `tools/meterproof/p4_cut_registry.py:27-33` `ledger()` creates the directory,
+database and schema on every check, and `assert_current` (`:155-156`) accepts a namespace with no history as legacy.
+A lost ledger or a different `METERPROOF_P4_CUT_REGISTRY` path therefore re-admits a retired descriptor (fail-open).
+R1 has had two executor attempts (FIX1 F1, FIX2); per the workflow the fix goes to the co-advisor:
+`docs/ops/prompts/WAVE-06_FIX3_CODEX.md`. Not ready for `gate G4`.
