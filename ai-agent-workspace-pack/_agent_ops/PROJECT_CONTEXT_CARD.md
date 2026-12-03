@@ -275,3 +275,21 @@ F1-F4 and final regression are complete for advisor review. This supersedes earl
 G4 status remains IN_PROGRESS, owner signature blank, release boxes unchecked. USD 0; no host JDK, provider/key/cloud/paid calls, push, merge or signoff. Remaining limits: finite SYNTHETIC scope, unbounded TTL and cross-version recovery unproven; remote CI was not triggered. Orchestration invariants are in `docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`.
 
 RESUME_POINT: advisor reviews WAVE-06 FIX1 using `docs/ops/reviews/WAVE-06_REVIEW.md`, the four FIX1 receipts and unsigned G4 packet. Owner alone decides/signs G4. No next milestone execution is authorized by this closeout.
+
+
+## WAVE-06 FIX1 requested Phase 5 repeat (2026-12-04)
+
+Result: READY_FOR_REVIEW -- evidence only; advisor review and owner gate decision remain pending.
+
+Unchanged source at `c2add44` was tested again from an empty project stack at the owner's explicit request. External evidence: `wave06/fix1-phase5-repeat-20261204-a/commands.json` with exact commands, process exits and durations. All stages exited 0: four Compose profiles, migration to 0010, 127 integration tests (zero skipped), 1 P2 E2E, 218 offline, 11 Java/JDBC tests, CI-scoped Ruff/format/Mypy, overlay, six ADR checks and strict hygiene. Pinned Maven container only; final Java/POM source hashes match the frozen final-JAR source, and every rebuilt JAR entry matches the designated fault-tested artifact (`artifact-check.json`). Any ZIP metadata difference is not a payload difference or an archive reproducibility guarantee.
+
+| FIX1 item | Failing-before | Commit(s) | Passing-after / evidence |
+|---|---|---|---|
+| F1 real resume guard | Public resume and deleted-config controls failed | `638c327`, `1d666b0` | Live same-entry-point refusal and explicit fresh-cut recovery; `fix1-f1-*`; repeat integration includes P4.1 CDC |
+| F2 recoverable terminal commit | Repeated receipt mismatch; no-reuse mutant fails | `a1edb10` (map repair `a6cfc94`) | Canonical numeric equality; after-DB/after-file finalized restore, one receipt/file, EQUAL; `fix1-f2-terminal-recovery2.*`, `fix1-final-jar/positive-results.json` |
+| F3 causal replay control | Prior corruption control invalid | `4fc538d` | Same disabled boundary: no-crash EQUAL, crash duplicate valid-hash effects detected; final control evidence in `fix1-final-jar/` |
+| F4 tenant/vector binding | Both mismatches incorrectly returned EQUAL | `efc881e` | Both block before comparison; final offline regression green |
+
+Prior final-JAR T01/T03/T04 both orders/T10 and F2/F3 evidence remains bound to unchanged source; this repeat does not replace those fault runs. Pinned Gitleaks history/tree exited 0 and the synthetic control exited 1 (`security-commands.json`); no allowlist changes. Final claims audit and negative are in `claims-audit.json`. Resource sampler: 102 bounded samples, highest sampled aggregate 2.0029 GiB including unrelated containers versus 7.61 GiB; these are not continuous peaks. Project caps were unchanged and all OOM flags false. Authorized project-only teardown exited 0; zero project containers/volumes, same dataforge container healthy/untouched; external evidence retained.
+
+G4 status remains IN_PROGRESS, owner signature blank and release boxes unchecked. USD 0; no host JDK, key/provider/cloud calls, push, merge or signoff. RESUME_POINT: advisor reviews WAVE-06 FIX1; owner alone decides/signs G4.
