@@ -247,6 +247,7 @@ def test_pg_dump_restore_and_nullable_schema_evolution() -> None:
         assert dump_path.stat().st_size > 0
 
         with psycopg.connect(PSYCOPG_DATABASE_URL) as connection:
+            connection.execute("DROP SCHEMA IF EXISTS meterproof_stream CASCADE")
             connection.execute("DROP SCHEMA meterproof CASCADE")
             connection.execute("DROP TABLE public.alembic_version")
 

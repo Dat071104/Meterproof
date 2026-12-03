@@ -6,6 +6,7 @@ services:
   postgres:
     image: postgres:18.7@sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a
     profiles: [db, cdc, full]
+    mem_limit: 512m
     environment:
       POSTGRES_USER: ${METERPROOF_POSTGRES_USER:-meterproof_local}
       POSTGRES_PASSWORD: ${METERPROOF_POSTGRES_PASSWORD:-meterproof_local_only}
@@ -37,6 +38,7 @@ services:
   kafka:
     image: apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
     profiles: [cdc, stream, full]
+    mem_limit: 1024m
     environment:
       CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
       KAFKA_NODE_ID: 1
@@ -48,12 +50,12 @@ services:
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_LOG_DIRS: /var/lib/kafka/data
-      KAFKA_HEAP_OPTS: -Xms512M -Xmx1G
+      KAFKA_HEAP_OPTS: ${METERPROOF_KAFKA_HEAP_OPTS:--Xms256m -Xmx512m}
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
     ports:
       - 127.0.0.1:${METERPROOF_KAFKA_PORT:-29092}:29092
     volumes:
@@ -68,6 +70,7 @@ services:
   connect:
     image: quay.io/debezium/connect:3.7.1.Final@sha256:1589366704e1e016bad42b15fbdb364ba48780c61d0094197ca8632cb1271539
     profiles: [cdc, full]
+    mem_limit: 1280m
     depends_on:
       postgres:
         condition: service_healthy
@@ -82,9 +85,17 @@ services:
       CONFIG_STORAGE_REPLICATION_FACTOR: 1
       OFFSET_STORAGE_REPLICATION_FACTOR: 1
       STATUS_STORAGE_REPLICATION_FACTOR: 1
-      KAFKA_HEAP_OPTS: -Xms512M -Xmx768M
+      OFFSET_FLUSH_INTERVAL_MS: ${METERPROOF_CONNECT_OFFSET_FLUSH_MS:-2000}
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_PLUGIN_PATH: /kafka/connect,/kafka/connect/meterproof-plugins
+      KAFKA_HEAP_OPTS: ${METERPROOF_CONNECT_HEAP_OPTS:--Xms256m -Xmx640m}
     ports:
       - 127.0.0.1:${METERPROOF_CONNECT_PORT:-8083}:8083
+    volumes:
+      - ${METERPROOF_CONNECT_PLUGINS_DIR:-../../pipelines/debezium/plugins}:/kafka/connect/meterproof-plugins:ro
     healthcheck:
       test: [CMD-SHELL, 'curl -fsS http://localhost:8083/connector-plugins | grep -q PostgresConnector']
       interval: 10s
@@ -95,6 +106,7 @@ services:
   flink-jobmanager:
     image: flink:2.2.1-java17@sha256:55ccb2ad4b98362c3f3503c5a6d7cd00b92eb25e38815ddaf0be5903ade54ffe
     profiles: [stream, full]
+    mem_limit: 1024m
     depends_on:
       kafka:
         condition: service_healthy
@@ -103,11 +115,15 @@ services:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         jobmanager.memory.process.size: 768m
-        taskmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 1280m
         taskmanager.numberOfTaskSlots: 1
         parallelism.default: 1
+        state.checkpoints.dir: file:///opt/meterproof/checkpoints
+        execution.checkpointing.dir: file:///opt/meterproof/checkpoints
     ports:
       - 127.0.0.1:${METERPROOF_FLINK_PORT:-8081}:8081
+    volumes:
+      - ${METERPROOF_FLINK_CHECKPOINTS_DIR:-/tmp/meterproof-flink-checkpoints}:/opt/meterproof/checkpoints
     healthcheck:
       test: [CMD-SHELL, "/opt/flink/bin/flink list -m localhost:8081 >/dev/null 2>&1"]
       interval: 10s
@@ -118,6 +134,7 @@ services:
   flink-taskmanager:
     image: flink:2.2.1-java17@sha256:55ccb2ad4b98362c3f3503c5a6d7cd00b92eb25e38815ddaf0be5903ade54ffe
     profiles: [stream, full]
+    mem_limit: 1640m
     depends_on:
       flink-jobmanager:
         condition: service_healthy
@@ -126,9 +143,13 @@ services:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         jobmanager.memory.process.size: 768m
-        taskmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 1280m
         taskmanager.numberOfTaskSlots: 1
         parallelism.default: 1
+        state.checkpoints.dir: file:///opt/meterproof/checkpoints
+        execution.checkpointing.dir: file:///opt/meterproof/checkpoints
+    volumes:
+      - ${METERPROOF_FLINK_CHECKPOINTS_DIR:-/tmp/meterproof-flink-checkpoints}:/opt/meterproof/checkpoints
     healthcheck:
       test: [CMD-SHELL, "/opt/flink/bin/flink list -m flink-jobmanager:8081 >/dev/null 2>&1"]
       interval: 10s

@@ -225,3 +225,6 @@ Code SHA `4a12ac223613a88893266e0ee270e351b87a0149` (S1 `36710a9`, S2 `56b6c14`,
 ## WAVE-06 Phase 0 (2026-12-03)
 G3 owner signed PASS; P4 IN_PROGRESS on p4/wave-06-p4.1-p4.4 at 5060959. Phase 0 only; all P4 implementation acceptance NOT_RUN. No G4 readiness claim. Resume P4.1.
 
+## WAVE-06 P4.1 checkpoint (2026-12-03)
+P4.1 evidence complete (`docs/gates/G4/P4.1_receipt.md`, Tester V2 Round 2/3 PASS). `0009_stream_outbox_and_sink.py`, packaging-only Connect SMT + `EventRouter`, least-privilege CDC/sink roles, kill/restart resume, isolated raw probe, and scratch slot-loss refusal verified live under D2 limits. D15 canonical effect discharge deferred to P4.4. Next: P4.2. USD 0.
+

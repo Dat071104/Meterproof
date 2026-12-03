@@ -1,0 +1,700 @@
+"""Debezium Connect orchestration, Kafka topic inspection, raw probe, and slot-loss drills."""
+
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import subprocess
+import time
+from collections.abc import Callable, Mapping
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict
+
+from tools.meterproof.p4_setup import (
+    CDC_ROLE,
+    ensure_p4_kafka_topics,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+CONNECTOR_TEMPLATE = ROOT / "pipelines" / "debezium" / "outbox-connector.json"
+CONNECTOR_NAME = "meterproof-outbox-connector"
+_FIELD_SEP = "|MPSEP|"
+
+
+class SlotLostError(RuntimeError):
+    """Replication slot is missing or invalidated while Connect offsets remain."""
+
+
+def _normalize_dsn(database_url: str) -> str:
+    return database_url.replace("postgresql+psycopg://", "postgresql://", 1)
+
+
+def _connect_url(explicit: str | None = None) -> str:
+    if explicit:
+        return explicit.rstrip("/")
+    port = os.getenv("METERPROOF_CONNECT_PORT", "8083")
+    return f"http://127.0.0.1:{port}"
+
+
+def build_adr005_key(
+    *,
+    tenant_id: str,
+    source_kind: str,
+    source_event_id: str,
+    payload: Mapping[str, Any],
+) -> dict[str, str]:
+    """Construct the canonical ADR-005 composite Kafka key for a source receipt."""
+    if not tenant_id or not source_event_id:
+        raise ValueError("tenant_id and source_event_id are required")
+    if source_kind == "APP":
+        logical_request_id = payload.get("logical_request_id")
+        if not isinstance(logical_request_id, str) or not logical_request_id:
+            raise ValueError("APP receipt requires non-empty logical_request_id")
+        return {"tenant_id": tenant_id, "logical_request_id": logical_request_id}
+    if source_kind == "PROVIDER":
+        return {"tenant_id": tenant_id, "source_event_id": source_event_id}
+    if source_kind == "INVOICE":
+        billing_period_id = payload.get("billing_period_id")
+        if not isinstance(billing_period_id, str) or not billing_period_id:
+            raise ValueError("INVOICE receipt requires non-empty billing_period_id")
+        return {
+            "tenant_id": tenant_id,
+            "billing_period_id": billing_period_id,
+            "source_event_id": source_event_id,
+        }
+    raise ValueError(f"unsupported source_kind: {source_kind}")
+
+
+def sanitize_connector_config(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a copy of connector config with password/secret fields redacted."""
+    redacted: dict[str, Any] = {}
+    for key, value in config.items():
+        lowered = key.lower()
+        if any(marker in lowered for marker in ("password", "secret", "token", "apikey")):
+            redacted[key] = "<REDACTED>"
+        else:
+            redacted[key] = value
+    return redacted
+
+
+def _http_json(
+    method: str,
+    url: str,
+    body: Mapping[str, Any] | None = None,
+    *,
+    timeout: float = 10.0,
+) -> tuple[int, Any]:
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    headers = {"Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = Request(url, data=data, headers=headers, method=method)
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8")
+            return resp.status, (json.loads(raw) if raw.strip() else None)
+    except HTTPError as err:
+        raw = err.read().decode("utf-8", errors="replace")
+        try:
+            parsed = json.loads(raw) if raw.strip() else None
+        except json.JSONDecodeError:
+            parsed = raw
+        return err.code, parsed
+
+
+def fetch_connector_status(
+    connector_name: str, *, connector_url: str | None = None
+) -> dict[str, Any]:
+    base = _connect_url(connector_url)
+    code, payload = _http_json("GET", f"{base}/connectors/{connector_name}/status")
+    if code != 200 or not isinstance(payload, dict):
+        raise RuntimeError(f"connector status check failed ({code}): {payload}")
+    return payload
+
+
+def fetch_connector_offsets(
+    connector_name: str, *, connector_url: str | None = None
+) -> list[dict[str, Any]]:
+    base = _connect_url(connector_url)
+    code, payload = _http_json("GET", f"{base}/connectors/{connector_name}/offsets")
+    if code != 200 or not isinstance(payload, dict):
+        raise RuntimeError(f"connector offsets fetch failed ({code}): {payload}")
+    offsets = payload.get("offsets")
+    if not isinstance(offsets, list):
+        raise TypeError(f"unexpected offsets payload: {payload}")
+    return offsets
+
+
+def _wait_connector_running(
+    connector_name: str, *, connector_url: str | None = None, timeout_seconds: float = 30.0
+) -> dict[str, Any]:
+    deadline = time.monotonic() + timeout_seconds
+    last_status: Any = None
+    while time.monotonic() < deadline:
+        try:
+            status = fetch_connector_status(connector_name, connector_url=connector_url)
+            last_status = status
+            tasks = status.get("tasks") or []
+            if (
+                status.get("connector", {}).get("state") == "RUNNING"
+                and tasks
+                and all(task.get("state") == "RUNNING" for task in tasks)
+            ):
+                return status
+        except (RuntimeError, URLError, OSError):
+            pass
+        time.sleep(0.5)
+    raise TimeoutError(f"connector {connector_name} did not reach RUNNING: {last_status}")
+
+
+def deploy_connector_config(
+    connector_name: str,
+    config: Mapping[str, Any],
+    *,
+    connector_url: str | None = None,
+    timeout_seconds: float = 30.0,
+) -> dict[str, Any]:
+    base = _connect_url(connector_url)
+    code, resp = _http_json("PUT", f"{base}/connectors/{connector_name}/config", config)
+    if code not in (200, 201):
+        raise RuntimeError(f"failed deploying connector {connector_name} ({code}): {resp}")
+    return _wait_connector_running(
+        connector_name, connector_url=base, timeout_seconds=timeout_seconds
+    )
+
+
+def deploy_outbox_connector(
+    *,
+    cdc_user: str = CDC_ROLE,
+    cdc_password: str | None = None,
+    dbname: str | None = None,
+    connector_url: str | None = None,
+) -> dict[str, Any]:
+    password = cdc_password or os.getenv("METERPROOF_CDC_PG_PASSWORD")
+    if not password:
+        raise ValueError("METERPROOF_CDC_PG_PASSWORD is required")
+    selected_db = dbname or os.getenv("METERPROOF_POSTGRES_DB", "meterproof")
+    raw = json.loads(CONNECTOR_TEMPLATE.read_text(encoding="utf-8"))
+    config: dict[str, Any] = dict(raw["config"])
+    config["database.user"] = cdc_user
+    config["database.password"] = password
+    config["database.dbname"] = selected_db
+    return deploy_connector_config(raw["name"], config, connector_url=connector_url)
+
+
+def delete_connector_if_exists(
+    connector_name: str,
+    *,
+    connector_url: str | None = None,
+    clear_offsets: bool = False,
+) -> None:
+    base = _connect_url(connector_url)
+    code, _ = _http_json("GET", f"{base}/connectors/{connector_name}")
+    if code == 404:
+        return
+    if clear_offsets:
+        _http_json("PUT", f"{base}/connectors/{connector_name}/stop")
+        deadline = time.monotonic() + 15.0
+        while time.monotonic() < deadline:
+            st_code, st = _http_json("GET", f"{base}/connectors/{connector_name}/status")
+            if st_code == 404:
+                return
+            if isinstance(st, dict) and st.get("connector", {}).get("state") == "STOPPED":
+                tasks = st.get("tasks") or []
+                if all(t.get("state") == "STOPPED" for t in tasks):
+                    break
+            time.sleep(0.3)
+        del_code, del_resp = _http_json("DELETE", f"{base}/connectors/{connector_name}/offsets")
+        if del_code not in (200, 204, 404):
+            raise RuntimeError(
+                f"failed clearing offsets for {connector_name} ({del_code}): {del_resp}"
+            )
+    _http_json("DELETE", f"{base}/connectors/{connector_name}")
+    deadline = time.monotonic() + 10.0
+    while time.monotonic() < deadline:
+        check_code, _ = _http_json("GET", f"{base}/connectors/{connector_name}")
+        if check_code == 404:
+            break
+        time.sleep(0.2)
+
+
+def consume_topic_records(
+    compose_file: str | Path,
+    topic: str,
+    *,
+    timeout_ms: int = 2500,
+) -> list[dict[str, Any]]:
+    """Consume all currently available records from a Kafka topic from offset 0."""
+    result = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "-f",
+            str(compose_file),
+            "exec",
+            "-T",
+            "kafka",
+            "/opt/kafka/bin/kafka-console-consumer.sh",
+            "--bootstrap-server",
+            "kafka:9092",
+            "--topic",
+            topic,
+            "--from-beginning",
+            "--timeout-ms",
+            str(timeout_ms),
+            "--property",
+            "print.partition=true",
+            "--property",
+            "print.offset=true",
+            "--property",
+            "print.key=true",
+            "--property",
+            "print.value=true",
+            "--property",
+            f"key.separator={_FIELD_SEP}",
+            "--property",
+            "null.literal=__MP_NULL__",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    records: list[dict[str, Any]] = []
+    for raw_line in result.stdout.splitlines():
+        line = raw_line.strip()
+        if not line or _FIELD_SEP not in line:
+            continue
+        parts = line.split(_FIELD_SEP)
+        if len(parts) != 4:
+            continue
+        part_text, offset_text, key_text, value_text = parts
+        partition = int(part_text.split(":", 1)[1])
+        offset = int(offset_text.split(":", 1)[1])
+        key_obj = None if key_text == "__MP_NULL__" else json.loads(key_text)
+        tombstone = value_text == "__MP_NULL__"
+        value_obj = None if tombstone else json.loads(value_text)
+        records.append(
+            {
+                "topic": topic,
+                "partition": partition,
+                "offset": offset,
+                "key": key_obj,
+                "value": value_obj,
+                "tombstone": tombstone,
+            }
+        )
+    records.sort(key=lambda item: (item["partition"], item["offset"]))
+    return records
+
+
+def wait_for_topic_records(
+    compose_file: str | Path,
+    topic: str,
+    predicate: Callable[[dict[str, Any]], bool],
+    *,
+    timeout_seconds: float = 30.0,
+) -> list[dict[str, Any]]:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        records = consume_topic_records(compose_file, topic, timeout_ms=2000)
+        matched = [rec for rec in records if predicate(rec)]
+        if matched:
+            return matched
+        time.sleep(0.5)
+    raise TimeoutError(f"timed out waiting for expected record on {topic}")
+
+
+def check_cdc_resume(
+    database_url: str,
+    *,
+    slot_name: str,
+    stored_offsets: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Refuse connector resume if stored Connect offsets exist while the PG slot is lost."""
+    if not stored_offsets:
+        raise SlotLostError("no stored Connect offsets found for resume verification")
+    dsn = _normalize_dsn(database_url)
+    with psycopg.connect(dsn) as conn:
+        slot = conn.execute(
+            "SELECT slot_name, active, wal_status, restart_lsn::text, confirmed_flush_lsn::text "
+            "FROM pg_replication_slots WHERE slot_name = %s",
+            (slot_name,),
+        ).fetchone()
+    if slot is None:
+        raise SlotLostError(
+            f"replication slot {slot_name!r} is missing while stored Connect offsets remain; "
+            "refusing silent initial re-snapshot"
+        )
+    if slot[2] == "lost":
+        raise SlotLostError(
+            f"replication slot {slot_name!r} has wal_status='lost'; refusing resume"
+        )
+    return {
+        "slot_name": slot[0],
+        "active": slot[1],
+        "wal_status": slot[2],
+        "restart_lsn": slot[3],
+        "confirmed_flush_lsn": slot[4],
+        "offset_count": len(stored_offsets),
+    }
+
+
+def _delete_kafka_topic(compose_file: str | Path, topic: str) -> None:
+    subprocess.run(
+        [
+            "docker",
+            "compose",
+            "-f",
+            str(compose_file),
+            "exec",
+            "-T",
+            "kafka",
+            "/opt/kafka/bin/kafka-topics.sh",
+            "--bootstrap-server",
+            "kafka:9092",
+            "--delete",
+            "--if-exists",
+            "--topic",
+            topic,
+        ],
+        capture_output=True,
+        check=False,
+    )
+
+
+def run_isolated_raw_probe(
+    database_url: str,
+    compose_file: str | Path,
+    *,
+    connector_url: str | None = None,
+) -> list[dict[str, Any]]:
+    """Exercise real INSERT/UPDATE/DELETE/tombstone on a disposable non-Core probe table."""
+    dsn = _normalize_dsn(database_url)
+    dbname = str(conninfo_to_dict(dsn).get("dbname") or "meterproof")
+    probe_schema = "meterproof_raw_probe"
+    probe_role = "meterproof_raw_probe_role"
+    probe_pw = secrets.token_urlsafe(24)
+    probe_pub = "meterproof_raw_probe_pub"
+    probe_slot = "meterproof_raw_probe_slot"
+    probe_connector = "meterproof-raw-probe"
+    probe_prefix = "meterproof_probe"
+    probe_topic = f"{probe_prefix}.{probe_schema}.probe_events"
+
+    base = _connect_url(connector_url)
+    delete_connector_if_exists(probe_connector, connector_url=base, clear_offsets=True)
+    _delete_kafka_topic(compose_file, probe_topic)
+
+    with psycopg.connect(dsn) as admin, admin.transaction():
+        admin.execute(
+            sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(probe_schema))
+        )
+        admin.execute(sql.SQL("DROP PUBLICATION IF EXISTS {}").format(sql.Identifier(probe_pub)))
+        slot_row = admin.execute(
+            "SELECT active, active_pid FROM pg_replication_slots WHERE slot_name = %s",
+            (probe_slot,),
+        ).fetchone()
+        if slot_row is not None:
+            if slot_row[0] and slot_row[1] is not None:
+                admin.execute("SELECT pg_terminate_backend(%s)", (slot_row[1],))
+            admin.execute("SELECT pg_drop_replication_slot(%s)", (probe_slot,))
+        role_exists = admin.execute(
+            "SELECT 1 FROM pg_roles WHERE rolname = %s", (probe_role,)
+        ).fetchone()
+        if role_exists is None:
+            admin.execute(
+                sql.SQL(
+                    "CREATE ROLE {} LOGIN PASSWORD {} "
+                    "NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT REPLICATION"
+                ).format(sql.Identifier(probe_role), sql.Literal(probe_pw))
+            )
+        admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(probe_schema)))
+        admin.execute(
+            sql.SQL(
+                "CREATE TABLE {}.probe_events (id text PRIMARY KEY, note text NOT NULL)"
+            ).format(sql.Identifier(probe_schema))
+        )
+        admin.execute(
+            sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                sql.Identifier(dbname), sql.Identifier(probe_role)
+            )
+        )
+        admin.execute(
+            sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
+                sql.Identifier(probe_schema), sql.Identifier(probe_role)
+            )
+        )
+        admin.execute(
+            sql.SQL("GRANT SELECT ON TABLE {}.probe_events TO {}").format(
+                sql.Identifier(probe_schema), sql.Identifier(probe_role)
+            )
+        )
+        admin.execute(
+            sql.SQL("CREATE PUBLICATION {} FOR TABLE {}.probe_events").format(
+                sql.Identifier(probe_pub), sql.Identifier(probe_schema)
+            )
+        )
+    with psycopg.connect(dsn, autocommit=True) as slot_conn:
+        slot_conn.execute(
+            "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (probe_slot,)
+        )
+
+    ensure_p4_kafka_topics(compose_file, topics=[probe_topic], partitions=1)
+    try:
+        deploy_connector_config(
+            probe_connector,
+            {
+                "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+                "tasks.max": "1",
+                "database.hostname": "postgres",
+                "database.port": "5432",
+                "database.user": probe_role,
+                "database.password": probe_pw,
+                "database.dbname": dbname,
+                "topic.prefix": probe_prefix,
+                "plugin.name": "pgoutput",
+                "publication.name": probe_pub,
+                "publication.autocreate.mode": "disabled",
+                "slot.name": probe_slot,
+                "snapshot.mode": "initial",
+                "table.include.list": f"{probe_schema}.probe_events",
+                "tombstones.on.delete": "true",
+                "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+                "key.converter.schemas.enable": "false",
+                "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+                "value.converter.schemas.enable": "false",
+            },
+            connector_url=base,
+        )
+        with psycopg.connect(dsn) as admin:
+            with admin.transaction():
+                admin.execute(
+                    sql.SQL("INSERT INTO {}.probe_events (id, note) VALUES ('p1', 'v1')").format(
+                        sql.Identifier(probe_schema)
+                    )
+                )
+            with admin.transaction():
+                admin.execute(
+                    sql.SQL("UPDATE {}.probe_events SET note = 'v2' WHERE id = 'p1'").format(
+                        sql.Identifier(probe_schema)
+                    )
+                )
+            with admin.transaction():
+                admin.execute(
+                    sql.SQL("DELETE FROM {}.probe_events WHERE id = 'p1'").format(
+                        sql.Identifier(probe_schema)
+                    )
+                )
+        matched = wait_for_topic_records(
+            compose_file,
+            probe_topic,
+            lambda rec: rec["tombstone"],
+            timeout_seconds=30.0,
+        )
+        assert matched
+        all_events = consume_topic_records(compose_file, probe_topic, timeout_ms=2500)
+        parsed: list[dict[str, Any]] = []
+        for rec in all_events:
+            if rec["tombstone"]:
+                parsed.append({"op": None, "tombstone": True, "key": rec["key"]})
+            else:
+                parsed.append(
+                    {
+                        "op": rec["value"].get("op"),
+                        "tombstone": False,
+                        "key": rec["key"],
+                    }
+                )
+        return parsed
+    finally:
+        delete_connector_if_exists(probe_connector, connector_url=base, clear_offsets=True)
+        _delete_kafka_topic(compose_file, probe_topic)
+        with psycopg.connect(dsn) as admin, admin.transaction():
+            slot_row = admin.execute(
+                "SELECT active, active_pid FROM pg_replication_slots WHERE slot_name = %s",
+                (probe_slot,),
+            ).fetchone()
+            if slot_row is not None:
+                if slot_row[0] and slot_row[1] is not None:
+                    admin.execute("SELECT pg_terminate_backend(%s)", (slot_row[1],))
+                admin.execute("SELECT pg_drop_replication_slot(%s)", (probe_slot,))
+            admin.execute(
+                sql.SQL("DROP PUBLICATION IF EXISTS {}").format(sql.Identifier(probe_pub))
+            )
+            admin.execute(
+                sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(probe_schema))
+            )
+            admin.execute(
+                sql.SQL("REVOKE ALL ON DATABASE {} FROM {}").format(
+                    sql.Identifier(dbname), sql.Identifier(probe_role)
+                )
+            )
+            admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(probe_role)))
+
+
+def run_scratch_slot_loss_drill(
+    database_url: str,
+    compose_file: str | Path,
+    *,
+    connector_url: str | None = None,
+) -> dict[str, Any]:
+    """Prove slot deletion with retained offsets refuses resume until an explicit fresh snapshot."""
+    dsn = _normalize_dsn(database_url)
+    parsed = conninfo_to_dict(dsn)
+    admin_user = str(parsed.get("user") or "meterproof_local")
+    admin_pw = str(parsed.get("password") or "meterproof_local_only")
+    base_url = dsn.rsplit("/", 1)[0]
+    scratch_db = "meterproof_scratch_slot_loss"
+    scratch_dsn = f"{base_url}/{scratch_db}"
+    scratch_pub = "meterproof_scratch_pub"
+    scratch_slot_1 = "meterproof_scratch_slot_1"
+    scratch_slot_2 = "meterproof_scratch_slot_2"
+    scratch_connector = "meterproof-scratch-slot-loss"
+    scratch_prefix = "meterproof_scratch"
+    scratch_topic = f"{scratch_prefix}.public.scratch_outbox"
+    base_connect = _connect_url(connector_url)
+
+    delete_connector_if_exists(scratch_connector, connector_url=base_connect, clear_offsets=True)
+    _delete_kafka_topic(compose_file, scratch_topic)
+    with psycopg.connect(f"{base_url}/postgres", autocommit=True) as pg_admin:
+        for slot_name in (scratch_slot_1, scratch_slot_2):
+            row = pg_admin.execute(
+                "SELECT active, active_pid FROM pg_replication_slots WHERE slot_name = %s",
+                (slot_name,),
+            ).fetchone()
+            if row is not None:
+                if row[0] and row[1] is not None:
+                    pg_admin.execute("SELECT pg_terminate_backend(%s)", (row[1],))
+                pg_admin.execute("SELECT pg_drop_replication_slot(%s)", (slot_name,))
+        pg_admin.execute(
+            sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(scratch_db))
+        )
+        pg_admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(scratch_db)))
+
+    ensure_p4_kafka_topics(compose_file, topics=[scratch_topic], partitions=1)
+    try:
+        with psycopg.connect(scratch_dsn) as sconn, sconn.transaction():
+            sconn.execute(
+                "CREATE TABLE public.scratch_outbox (id text PRIMARY KEY, note text NOT NULL)"
+            )
+            sconn.execute(
+                sql.SQL("CREATE PUBLICATION {} FOR TABLE public.scratch_outbox").format(
+                    sql.Identifier(scratch_pub)
+                )
+            )
+            sconn.execute("INSERT INTO public.scratch_outbox (id, note) VALUES ('s1', 'initial')")
+        with psycopg.connect(scratch_dsn, autocommit=True) as sconn_slot:
+            sconn_slot.execute(
+                "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (scratch_slot_1,)
+            )
+
+        base_cfg = {
+            "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+            "tasks.max": "1",
+            "database.hostname": "postgres",
+            "database.port": "5432",
+            "database.user": admin_user,
+            "database.password": admin_pw,
+            "database.dbname": scratch_db,
+            "topic.prefix": scratch_prefix,
+            "plugin.name": "pgoutput",
+            "publication.name": scratch_pub,
+            "publication.autocreate.mode": "disabled",
+            "slot.name": scratch_slot_1,
+            "snapshot.mode": "initial",
+            "table.include.list": "public.scratch_outbox",
+            "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+            "key.converter.schemas.enable": "false",
+            "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+            "value.converter.schemas.enable": "false",
+        }
+        deploy_connector_config(scratch_connector, base_cfg, connector_url=base_connect)
+        wait_for_topic_records(
+            compose_file,
+            scratch_topic,
+            lambda r: not r["tombstone"] and (r["value"].get("after") or {}).get("id") == "s1",
+        )
+        # Wait briefly for Connect offset flush (2s interval).
+        offsets: list[dict[str, Any]] = []
+        deadline = time.monotonic() + 15.0
+        while time.monotonic() < deadline:
+            offsets = fetch_connector_offsets(scratch_connector, connector_url=base_connect)
+            if offsets:
+                break
+            time.sleep(0.5)
+        assert offsets, "expected stored Connect offsets before stopping connector"
+
+        # Stop connector first, then drop the disposable scratch slot while keeping stored offsets.
+        code, _ = _http_json("PUT", f"{base_connect}/connectors/{scratch_connector}/stop")
+        assert code in (202, 204)
+        stop_deadline = time.monotonic() + 15.0
+        while time.monotonic() < stop_deadline:
+            st = fetch_connector_status(scratch_connector, connector_url=base_connect)
+            if st.get("connector", {}).get("state") == "STOPPED":
+                break
+            time.sleep(0.3)
+
+        with psycopg.connect(scratch_dsn, autocommit=True) as sconn:
+            row = sconn.execute(
+                "SELECT active, active_pid FROM pg_replication_slots WHERE slot_name = %s",
+                (scratch_slot_1,),
+            ).fetchone()
+            if row is not None and row[0] and row[1] is not None:
+                sconn.execute("SELECT pg_terminate_backend(%s)", (row[1],))
+            sconn.execute("SELECT pg_drop_replication_slot(%s)", (scratch_slot_1,))
+
+        refused_error = None
+        try:
+            check_cdc_resume(scratch_dsn, slot_name=scratch_slot_1, stored_offsets=offsets)
+        except SlotLostError as exc:
+            refused_error = type(exc).__name__
+
+        # Explicit fresh-snapshot recovery with a new slot and cleared offsets.
+        delete_connector_if_exists(
+            scratch_connector, connector_url=base_connect, clear_offsets=True
+        )
+        with psycopg.connect(scratch_dsn, autocommit=True) as sconn:
+            sconn.execute(
+                "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (scratch_slot_2,)
+            )
+        recovered_cfg = dict(base_cfg, **{"slot.name": scratch_slot_2})
+        deploy_connector_config(scratch_connector, recovered_cfg, connector_url=base_connect)
+        with psycopg.connect(scratch_dsn) as sconn, sconn.transaction():
+            sconn.execute("INSERT INTO public.scratch_outbox (id, note) VALUES ('s2', 'fresh-wal')")
+        wait_for_topic_records(
+            compose_file,
+            scratch_topic,
+            lambda r: not r["tombstone"] and (r["value"].get("after") or {}).get("id") == "s2",
+        )
+        return {
+            "refused_error": refused_error,
+            "fresh_recovery_verified": True,
+            "stored_offset_count": len(offsets),
+        }
+    finally:
+        delete_connector_if_exists(
+            scratch_connector, connector_url=base_connect, clear_offsets=True
+        )
+        _delete_kafka_topic(compose_file, scratch_topic)
+        with psycopg.connect(f"{base_url}/postgres", autocommit=True) as pg_admin:
+            for slot_name in (scratch_slot_1, scratch_slot_2):
+                row = pg_admin.execute(
+                    "SELECT active, active_pid FROM pg_replication_slots WHERE slot_name = %s",
+                    (slot_name,),
+                ).fetchone()
+                if row is not None:
+                    if row[0] and row[1] is not None:
+                        pg_admin.execute("SELECT pg_terminate_backend(%s)", (row[1],))
+                    pg_admin.execute("SELECT pg_drop_replication_slot(%s)", (slot_name,))
+            pg_admin.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
+                    sql.Identifier(scratch_db)
+                )
+            )

@@ -201,6 +201,7 @@ def _reset_database(env: dict[str, str], *, run_dir: Path) -> None:
     ):
         raise AssertionError("schema reset requires the opt-in local E2E database")
     with psycopg.connect(_psycopg_dsn(env["METERPROOF_DATABASE_URL"])) as connection:
+        connection.execute("DROP SCHEMA IF EXISTS meterproof_stream CASCADE")
         connection.execute("DROP SCHEMA IF EXISTS meterproof CASCADE")
         connection.execute("DROP TABLE IF EXISTS public.alembic_version")
     (run_dir / "schema-reset.log").write_text("Disposable local E2E schema reset\n")
