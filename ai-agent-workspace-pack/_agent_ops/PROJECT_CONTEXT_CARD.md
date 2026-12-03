@@ -221,3 +221,7 @@ CodeSHA6b963dc91dcab11d314b4bed60a269cd1e680a8b.110freshintegration/1skip plus e
 
 ## WAVE-05 FIX3 final acceptance
 Code SHA `4a12ac223613a88893266e0ee270e351b87a0149` (S1 `36710a9`, S2 `56b6c14`, S3 `4a12ac2`). Fresh DB integration `117 passed` (0 skipped), `166` offline, `1` P2 E2E (`81.33s`). CI Ruff/format 142/Mypy 123, overlay/6 ADRs, strict hygiene 0 artifacts, pinned Gitleaks history/tree exit 0. Receipt: `docs/gates/G3/WAVE-05_FIX3_receipt.md`; unsigned G3 packet: `docs/gates/G3/G3_GATE_RECEIPT.md`. Meterproof Docker resources removed; USD 0; no provider/push/merge; G3 unsigned. Next: `/meterproof-advisor review WAVE-05 FIX3`, then `/meterproof-advisor gate G3`.
+
+## WAVE-06 Phase 0 (2026-12-03)
+G3 owner signed PASS; P4 IN_PROGRESS on p4/wave-06-p4.1-p4.4 at 5060959. Phase 0 only; all P4 implementation acceptance NOT_RUN. No G4 readiness claim. Resume P4.1.
+
