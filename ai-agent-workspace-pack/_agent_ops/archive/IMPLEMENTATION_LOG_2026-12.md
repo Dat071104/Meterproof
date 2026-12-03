@@ -452,3 +452,29 @@ RESUME_POINT: advisor/owner must amend D7 to choose a canonical policy and autho
 ## 2026-12-02 ? FIX2 Amendment 01 Phase 1
 
 OWNED exact fbaf96a start; Docker 29.9.3 and zero resources. STOP committed dbb269a, amendment unchanged d0113ca. F1..F4 before: 9 failed (fix2_phase1_before.log); F7 DB before: 2 failed (fix2_f7_db_before.log). Phase1 rounds 1=45 passed/6 failed; 2=51 passed. Ruff and Mypy 18 files passed. Revision0004 includes generation lock guards, canonical provider receipt and price policy trigger; 0003 only precheck. RISK-0022 added. External logs under D:/DATA_ENGINEER/METERPROOF/.meterproof/logs/. USD0; no provider/key/network beyond locked PyPI packages. Tester reviewing.
+
+## 2026-12-02  FIX2 Phase2 checkpoint / D6 STOP
+
+F5/F6 before: fix2_phase2_before.log exit1, 6failed5passed. After: fix2_phase2_round1.log exit0,111passed; Ruff exit0; Mypy5 files exit0. Read-only tester scoped V2 PASS. OPEN-Q-2/DEC-0018 and P3 input recorded. D6 preflight AST found dbt fixture manifest at line165 has no price_policy (unit_price_usd/effective_from); Python process exit3, fix2_d6_precondition.log. No Phase3 source edit, dbt run, F8/F9, F10/F11 or final acceptance. Teardown exit0 and zero Meterproof containers/volumes; USD0, no provider/key/cloud access. Exact continuation requires amended D6, not assumption.
+
+## 2026-12-02 ? FIX2 D6 STOP closure
+
+Phase2 committed7d8d096. D6_STOP receipt records exact missing-price-sidecar precondition and all F1..F11 states. G2 packet/self-check explicitly label FIX2 blocked, no final acceptance; owner block unchanged. PROJECT_STATUS/P2 evidence resume, P2.4 historical STOP links, CURRENT_TASK/SESSION_BRIEF/context updated. Frozen paths diff exit0; validator exit0 structural only; hygiene exit0 528tracked0artifacts; teardown exit0 zero project resources. Closure checker exit0: 5/7 auto-detected; CURRENT_TASK and SESSION_BRIEF verified manually as ignored session records matching this STOP. REPO_MAP refreshed with both source commits. No new decision beyond DEC-0018; RISK-0022 recorded, RISK-0021 unchanged. Final source7d8d096; docs STOP commit next. External master report updated at closure. No final suites/dbt/E2E/Gitleaks/claims acceptance; USD0.
+
+## 2026-12-02 — FIX2 Amendment02 Phase3
+Exact start8fa979b/only amendment; session OWNED; Docker reachable/no resources.
+Amendment2145f8e. F8/F9 before unit3fail1pass; dbt five negatives accepted by old
+models (5fail). Implemented frozen price/date and row+sidecar correction guards,
+canonical constant/drift test, admitted generation binding rejection, negative
+half-even ties and fixture alignment. Collection typo exit4 then round1 actual
+136pass1seed-count failure due order; round2 cleanDB/order139pass. Ruff/format0;
+Mypy stub issue annotated then0,4files. Tester /root/fix2_verifier V2 PASS scoped
+code/log review. RISK-0023 added. Receipt P2.4 FIX2; USD0/no provider/key read.
+
+## 2026-12-02 — FIX2 Phase4 F10/F11
+F11 regression9failed before; fix24df7f3 rejects missing usage and preserves first
+STOP/reason. Offline122passed twice. F10 before assertions12defects; corrected
+records PASS. Initial encoding failure and V2 detection repaired with UTF8 and
+status-only registry diff; final assertions0/validator0, Ruff/format0,Mypy2files0.
+Phase4 round2/2. Receipt docs/gates/G2/WAVE-04_FIX2_PHASE4_receipt.md.
+G1 owner block preserved; G2 unsigned. USD0,no key/provider IO. Next Phase5.

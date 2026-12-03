@@ -835,32 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02  FIX2 Phase2 checkpoint / D6 STOP
-
-F5/F6 before: fix2_phase2_before.log exit1, 6failed5passed. After: fix2_phase2_round1.log exit0,111passed; Ruff exit0; Mypy5 files exit0. Read-only tester scoped V2 PASS. OPEN-Q-2/DEC-0018 and P3 input recorded. D6 preflight AST found dbt fixture manifest at line165 has no price_policy (unit_price_usd/effective_from); Python process exit3, fix2_d6_precondition.log. No Phase3 source edit, dbt run, F8/F9, F10/F11 or final acceptance. Teardown exit0 and zero Meterproof containers/volumes; USD0, no provider/key/cloud access. Exact continuation requires amended D6, not assumption.
-
-## 2026-12-02 ? FIX2 D6 STOP closure
-
-Phase2 committed7d8d096. D6_STOP receipt records exact missing-price-sidecar precondition and all F1..F11 states. G2 packet/self-check explicitly label FIX2 blocked, no final acceptance; owner block unchanged. PROJECT_STATUS/P2 evidence resume, P2.4 historical STOP links, CURRENT_TASK/SESSION_BRIEF/context updated. Frozen paths diff exit0; validator exit0 structural only; hygiene exit0 528tracked0artifacts; teardown exit0 zero project resources. Closure checker exit0: 5/7 auto-detected; CURRENT_TASK and SESSION_BRIEF verified manually as ignored session records matching this STOP. REPO_MAP refreshed with both source commits. No new decision beyond DEC-0018; RISK-0022 recorded, RISK-0021 unchanged. Final source7d8d096; docs STOP commit next. External master report updated at closure. No final suites/dbt/E2E/Gitleaks/claims acceptance; USD0.
-
-## 2026-12-02 â€” FIX2 Amendment02 Phase3
-Exact start8fa979b/only amendment; session OWNED; Docker reachable/no resources.
-Amendment2145f8e. F8/F9 before unit3fail1pass; dbt five negatives accepted by old
-models (5fail). Implemented frozen price/date and row+sidecar correction guards,
-canonical constant/drift test, admitted generation binding rejection, negative
-half-even ties and fixture alignment. Collection typo exit4 then round1 actual
-136pass1seed-count failure due order; round2 cleanDB/order139pass. Ruff/format0;
-Mypy stub issue annotated then0,4files. Tester /root/fix2_verifier V2 PASS scoped
-code/log review. RISK-0023 added. Receipt P2.4 FIX2; USD0/no provider/key read.
-
-## 2026-12-02 â€” FIX2 Phase4 F10/F11
-F11 regression9failed before; fix24df7f3 rejects missing usage and preserves first
-STOP/reason. Offline122passed twice. F10 before assertions12defects; corrected
-records PASS. Initial encoding failure and V2 detection repaired with UTF8 and
-status-only registry diff; final assertions0/validator0, Ruff/format0,Mypy2files0.
-Phase4 round2/2. Receipt docs/gates/G2/WAVE-04_FIX2_PHASE4_receipt.md.
-G1 owner block preserved; G2 unsigned. USD0,no key/provider IO. Next Phase5.
-
 ## 2026-12-02 â€” FIX2 Phase5 final checks
 Source ecd910b actual test execution; code24df7f3 and Phase32803b77. CleanDB
 ordered suite63passed1optionalDSNskip; supplemental SQL1passed resolves skip.
@@ -1319,11 +1293,11 @@ Failing-before controls: `p41-before-unit.log` (exit 1, 3 failed) and `p41-befor
 Failing-before controls: `p42-before-unit.log` (exit 1) and `p42-before-int.log` (exit 1) before `tools/meterproof/p4_identities.py`. Added `pipelines/flink_java/contracts/{cdc_transport_envelope,offset_vector}.v1.schema.json`, `tools/meterproof/p4_identities.py` (extensible outer transport validation + strict frozen `source_receipt.v1` rejection/dead-letter persistence, `raw_delivery_audit`, Kafka offset-bound/expiry check, capped pause/resume drill, isolated probe additive DDL). Passing logs: `p42-after-unit.log` (`1 passed`), `p42-live-retention.log` (`4 passed in 61.00s`), `p42-retention-metrics.json` (WAL `396,896 -> 56` bytes, `10` rows, `0` gaps), `p42-kafka-expiry.json` (`OffsetUnavailableError`), Ruff/format/Mypy (`131` files), hygiene (0 artifacts), overlay/Gitleaks green. Tester V2 PASS (`2a24bc5b`). Receipt: `docs/gates/G4/P4.2_receipt.md` (D15 canonical effect deferred to P4.4). USD 0.
 
 
-## WAVE-06 takeover D11 STOP — 2026-12-03
+## WAVE-06 takeover D11 STOP  2026-12-03
 HEAD remains 19c3b5e. Inherited D11 JAR submitted to pinned Flink: job df1dde535b3a0c495fbf33e57eb3ee3e FINISHED, 1 record, 7 completed checkpoints, latest 7 discarded. Terminal FINAL_COUNT=1 marker lacks execution/checkpoint/endpoint binding; no matching JDBC commit receipt. Terminal-marker binding assertion process exit 1. BLOCKED under D11 covering-completion evidence STOP; no runtime incompatibility conclusion. Source unchanged; inherited untracked pom.xml/src preserved. No P4.3 acceptance or Phase 4/5 claimed. Full commands/evidence in external reports/WAVE-06_EXECUTION_REPORT.md and wave06/p43-resume-*; USD 0, unrelated containers untouched, no cleanup/push/merge/signoff.
 RESUME_POINT: repair execution-specific terminal/endpoint evidence and actual completed-checkpoint binding in CheckpointCompatibilityProbe, rebuild using pinned Maven container and rerun D11 before proceeding. Phase 5 must include owner-requested orchestration invariants.
 
-## WAVE-06 D11 two-attempt escalation — 2026-12-03
+## WAVE-06 D11 two-attempt escalation  2026-12-03
 Earlier inherited-probe BLOCKED superseded by advisor clarification. Instrumented probe now built offline twice from source in pinned Maven/1GiB cap; both live attempts fail terminal-checkpoint deadline on unchanged Flink2.2.1. Attempt2 job0e21a24d1b965125b7bf1ad27e096fda FAILED; verification exit1; no terminal commit, no acceptance. Root cause remains probe/lifecycle, not proven runtime incompatibility. HEAD19c3b5e unchanged; Java work untracked/uncommitted. Report: external reports/WAVE-06_EXECUTION_REPORT.md with full hashes/commands/logs. USD0, no unrelated resource changes, no running probe, no cleanup/signoff.
 RESUME_POINT: advisor reviews blocking endInput wait against snapshot/notification lifecycle and saved attempt1/2 evidence before next fix; remaining P4.3/P4.4/Phase5 including orchestration invariants still due.
 
@@ -1331,10 +1305,10 @@ RESUME_POINT: advisor reviews blocking endInput wait against snapshot/notificati
 Owner-authorized narrow escalation, solo single repo writer. Verified deadlock in inherited endInput under StreamOperatorWrapper.finish; removed mailbox/deadline wait, retained snapshot/notify lifecycle and fsynced execution/job/offset-bound CREATE_NEW commit. Added fail-closed verifier with external90s timeout/explicit cancel, and20unit controls. Corrected attempt1 accepted on pinned Flink2.2.1 + connector5.0.0-2.2; job91f1d87cb716ea72493b4e5ca8d15922 FINISHED, covering/notified checkpoint5 COMPLETED in REST, count1. Both required negative controls exit1, including disabled after-finish FINISHED without commit. Offline capped Maven build exit0 with inherited unrelated Java tests skipped;20verifier tests/Ruff/format/Mypy exit0. Source/POM/JAR hashes and full commands/resources in external report D11 co-advisor fix and wave06/p43-d11-fix-*.
 Commit5750f6b contains only probe, unchanged reproducible POM, verifier/tests and mandatory generated map; explicit staging, refresh_repo_map --stage exit0. Three inherited untracked Java tests temporarily held externally for the map gate, restored with identical hashes; no other P4.3 content committed. Records updated but left uncommitted. USD0, no unrelated changes or deleted resources, no provider/key/host-JDK/push/merge/signoff. Task complete; full P4.3 still incomplete. No new architecture decision/risk: user explicitly allowed this operator alternative, existing no-recovery/JDBC limitations retained. RESUME_POINT: advisor reviews D11-only commit/evidence; separate executor rechecks live state and resumes remaining wave.
 
-## P4.3 executed checkpoint — 2026-12-03
+## P4.3 executed checkpoint  2026-12-03
 Seven Java/JDBC tests, independent temporal/money logic, strict unchanged receipt/transport schemas, finite raw state, isolated inbox+candidate transactions, same-count recovery guard, actual TaskManager kill/re-read, and completed-checkpoint-bound receipts executed. Negative atomicity/coverage/transport controls detected. Source and artifact lineage in G4/P4.3 receipt and external master report. No gate or advisor signoff; P4.4/Phase5 still required. USD0; unchanged pins, unrelated workloads untouched.
 
-## Phase4 STOP — 2026-12-03
+## Phase4 STOP  2026-12-03
 T04 finite within/beyond watermark evidence unresolved after2bounded attempts; all8pre-record observationsMIN despite FINISHED/EQUAL. Strict verifier1. Prior same-cut/order/T01/T03/T10 evidence remains scoped, not whole Phase4 acceptance. ReceiptG4/P4.4, external report/p44-t04-stop-evidence.json. No Phase4commit or Phase5/signoff. USD0; source/tests preserved uncommitted for review.
 RESUME_POINT: advisor review source-reader activity/union/effective watermark interval and chosen corrected probe direction; no third attempt without escalation. Then finish outstanding Phase4/5 including Orchestration invariants.
 
@@ -1410,3 +1384,16 @@ Pinned Gitleaks history/tree exited 0, synthetic negative exited 1. Final claims
 Limits: local single-writer SYNTHETIC lab only. Preserve the ledger with evidence; it is not a distributed fence or protection against an owner replacing control state. A pending recovery refuses reuse and requires evidence-based operator recovery. The scratch descriptor is transport-diagnostic, not business-comparison proof. USD 0; no host JDK, Maven, key/provider/cloud calls, push, merge or signoff. G4 status remains IN_PROGRESS, owner block blank and release boxes unchecked.
 
 RESUME_POINT: advisor reviews WAVE-06 FIX2 and the unsigned G4 packet. Owner alone decides/signs G4.
+
+
+## WAVE-06 FIX3 H1 implementation checkpoint (2026-12-04)
+Owner order 28d497e committed as-is. Twelve public loss/empty/override entry-point cases reproduced DID NOT RAISE before; in-memory inherited-registry mutant fails the same twelve. Minimal registry bootstrap/path identity/explicit eligibility fix 7dba908 passes 43 focused and 237 offline tests; CI Ruff/format/Mypy151 green. Explicit lab bootstrap preserved every FIX2 recovery/binding; byte-copy evidence retained outside repo; nine saved final-JAR preflights EQUAL. Explicit scratch namespace selected before bootstrap; only two lines of p4_cdc runtime changed for this selection. No Java/JAR/migration changes, Maven/host JDK/provider/key/cloud/push/merge/signoff. Full clean-stack regression now running; not READY_FOR_REVIEW yet. External fix3-* commands and diagnostics retained. First runtime attempt only.
+
+
+## WAVE-06 FIX3 H1 -- READY_FOR_REVIEW (2026-12-04)
+
+Current code `7dba90840a9126118ba2683b0d68fe8dc3188c37`; scope H1 only. Explicit bootstrap/path identity/declared legacy eligibility replace read-created storage and blanket no-history admission. Twelve public loss/empty/other-path cases failed before, pass after, and fail under the inherited fail-open registry mutant. 43 focused / 237 offline tests, 127 live integration (zero skipped, including P4.1 retirement drill and three same-cut stream executions), 1 committed-source P2 E2E; CI static/overlay/ADR/hygiene and pinned Gitleaks controls green. Nine saved final-JAR scenarios remain EQUAL through updated preflight before/after teardown. Java/JAR/F2-F4/migrations unchanged; no Maven/host JDK.
+
+Receipt and full evidence crosswalk: `docs/gates/G4/WAVE-06_FIX3_receipt.md`. External commands/hashes/cuts: `wave06/fix3-commands.json`, `fix3-source-hashes.json`, `fix3-regression/commands.json`, `stream-binding.json`, `retirement-after-teardown.json`. FIX2 history preserved. 101 bounded resource samples, sampled aggregate maximum 2.2919 GiB including unrelated containers (not a continuous peak); project OOM flags false. Project-only teardown complete, dataforge unchanged, external evidence retained. USD 0; no provider/key/cloud/push/merge/signoff. G4 IN_PROGRESS, owner blank/release boxes unchecked. All earlier FIX3-pending or historical readiness entries are superseded only for this executor evidence; advisor verdict/signoff is not inferred.
+
+RESUME_POINT: advisor review WAVE-06 FIX3; owner alone decides G4. No next milestone work authorized.

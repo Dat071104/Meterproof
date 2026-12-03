@@ -95,3 +95,7 @@ R1-R4 have scoped executed evidence in the FIX1 receipts; advisor review remains
 ## WAVE-06 FIX2 control-ledger limits
 
 The local retirement ledger must be retained with external evidence across Docker teardown and restored consistently with descriptors. It is not a distributed lock or protection against an owner replacing the ledger/path. Corrupt/unavailable storage and a recorded pending recovery fail closed; a lost ledger requires recovery of control evidence, not a new empty registry. F2/F3/F4 and final-JAR evidence remain accepted and untouched. The raw scratch descriptor is transport-diagnostic only; it is not business-comparison acceptance.
+
+
+## WAVE-06 FIX3 H1 risk reconciliation (2026-12-04)
+Missing/empty/uninitialized/path-mismatched ledger now refuses reuse through public checks; explicit legacy eligibility replaces the fail-open no-history fallback. Twelve failing-first and causal mutant cases plus real P4.1 regression are in the FIX3 receipt. FIX2 retirement evidence survives adoption and teardown. Residual: operator must retain/restore ledger at its declared resolved path; explicit replacement/redeclaration, distributed fencing and unbounded-stream safety remain outside this local guarantee. Advisor review and G4 owner decision pending.

@@ -366,3 +366,7 @@ D18 Claims and records. No exactly-once, no provider completeness from lag/check
 ## WAVE-06 FIX2 local retirement decision (2026-12-04)
 
 Owner-authorized order: docs/ops/prompts/WAVE-06_FIX2_CODEX.md. Select an external local SQLite control ledger rather than a table in a disposable Compose database or hand-rolled JSON locking. Record old cut/descriptor and recovery generation before recovery side effects; bind new descriptors explicitly; setup/deploy/preflight refuse old or unbound generations. No source schema, Java, JAR, migration 0001-0010, accepted F2-F4 logic, or Core publication change. Details and limits: docs/contracts/P4_STREAM_ADDENDUM.md and docs/architecture/ARCHITECTURE_DECISIONS.md. Evidence is still in progress; this decision is not gate acceptance.
+
+
+## WAVE-06 FIX3 explicit control-state bootstrap (2026-12-04)
+Owner order WAVE-06_FIX3_CODEX.md. Choose one-time explicit SQLite bootstrap/adoption with path-bound identity and immutable declared legacy eligibility. Reject automatic reader initialization, which cannot distinguish lost history from legacy. Preserve FIX2 history in place; do not add an external identity service or modify Java/migrations. Namespace declarations intentionally authorize initial artifacts for that named lab namespace; exact descriptors can be listed instead. Restore lost control evidence at its identity path. This is a local single-writer decision, not gate acceptance.
