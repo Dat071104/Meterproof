@@ -215,3 +215,150 @@ fixture semantics remain unchanged. Owner-authorized FIX1 scope; no gate decisio
 
 ### DEC-0021 additive clarification ? FIX2 R2
 Invoice monetary facts/counts use event time [start,end), regardless of period-labelled imports. Candidate unresolved_items follow the same period; external_provider_scope remains cut-scoped and unresolved obligations fail closed. Whole-import population equality precedes period filtering. Independent oracle already implements these predicates; SQL now aligns.
+
+## DEC-0022 ? WAVE-06 owner-approved decisions D1?D18
+Authority: owner-launched WAVE-06 Rev 2; order commit 023c271. Implement these decisions without reinterpretation; frozen conflicts STOP.
+DECISIONS (pre-approved; implement, do not re-decide; a real conflict with code or a frozen contract -> STOP)
+D1 Scope and cost. P4.1–P4.4 plus an unsigned G4 packet. Local Docker only (compose profiles cdc/stream/full),
+   SYNTHETIC/SANDBOX origins only, no provider/cloud/paid calls. USD 0.
+D2 Resources [C14]. Docker allocation ~7.61 GiB shared with unrelated containers. Start with: PG 512MiB; Kafka 1GiB
+   with -Xms256m/-Xmx512m; Connect 1280MiB with -Xms256m/-Xmx640m; JM 1GiB/process 768MiB; TM 1640MiB/process
+   1280MiB; parallelism 1. Build Maven sequentially while heavy services are down, with its own memory cap. Report
+   per-container peaks/OOM flags, total Docker usage incl. unrelated containers, and disk headroom. Tune within the
+   pins/allocation before calling anything incompatible; if the runtime cannot fit with a measured margin -> STOP
+   with numbers. Never stop unrelated workloads or change the Docker allocation.
+D3 Outbox reality [C4]. Source receipt history is append-only; outbox_events carries mutable delivery bookkeeping
+   used by services/durable_worker/worker.py — preserve that behavior. Revision 0009 rejects DELETE and any change to
+   outbox business identity/payload/hash/routing/import fields while permitting only the existing worker bookkeeping
+   columns. Capture INSERT and initial-snapshot rows; filter bookkeeping UPDATEs before the router, with live evidence
+   that they cause no new business delivery/effect. Never disable existing source/admission/revision triggers.
+   UPDATE/DELETE/tombstone coverage comes from an isolated raw probe (D5). No source-table polling may replace WAL
+   delivery; bounded health/status polling for orchestration is allowed.
+D4 Router, keys, converters [C3]. Configure the pinned Outbox Event Router explicitly for the real 0002 columns:
+   event id = source_event_id, routing discriminator = source_kind, payload = payload, event type = event_type, and
+   exact APP/PROVIDER/INVOICE topic mappings from ADR-005. Kafka keys are unambiguous tuples containing the ADR-005
+   fields, never aggregate_id alone. A small packaging-only Connect SMT is authorized if built-in transforms cannot
+   preserve these keys and source metadata; it contains no billing/selection logic and preserves payload semantics.
+   Define and test converter key/value settings (JsonConverter, no schema registry, no Confluent-licensed parts),
+   JSON payload expansion vs string encoding, headers, null/tombstone handling. Preserve Debezium op/snapshot status,
+   source LSN and txId in the transport envelope/audit before routing; snapshot-unavailable coordinates stay
+   explicitly null with provenance. Golden captures from the real 3.7.1 router prove all three keys/topics and
+   snapshot-to-WAL metadata, including an invoice without logical_request_id.
+D5 Privileges and setup [C11]. Run Alembic through the new revision first. A local admin step (tools/meterproof/
+   p4_setup*.py) then provisions env-secret-backed NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOINHERIT CDC and sink login
+   roles; passwords never appear in migrations, recorded commands, config dumps or committed files. CDC role: CONNECT,
+   USAGE on meterproof, SELECT only on outbox_events; admin pre-creates the fixed pgoutput publication
+   FOR TABLE meterproof.outbox_events; publication.autocreate.mode=disabled; one fixed slot; heartbeats on;
+   snapshot.mode=initial. State explicitly that REPLICATION is an elevated local-lab capability, not table-level WAL
+   authorization. Sink role: USAGE + required DML on its pre-created schema/tables/sequences only; no ownership or
+   inherited/PUBLIC grants reaching Core tables. Prove real CDC capture and real-role denied writes to source,
+   decision, report and pointer tables. The raw probe (test-only table in its own schema, created by the test fixture,
+   never by a migration) has its own publication/slot/privileges/connector and is removed after its sequential test.
+D6 Retention and backpressure [C12]. Slot-loss drill only on a disposable, explicitly named scratch DB/connector/slot,
+   connector stopped first, never the primary lab slot: delete the slot, keep stored offsets, and show the resume
+   preflight REFUSES (invalidates the old cut) instead of silently accepting a new initial snapshot; recovery needs an
+   explicit fresh snapshot, new cut/descriptor and re-proven identities. No unbounded WAL generation: record a fixed
+   write/time budget and abort thresholds before the drill; monitor pg_replication_slots state, retained WAL, Kafka
+   log-start/end offsets, log bytes and Docker disk. Pre-create non-compacted business topics with explicit
+   partitions and retention longer than the test/recovery horizon. A scratch Kafka expiry test proves an unavailable
+   required start offset BLOCKS with no earliest/latest fallback; a capped downstream pause/resume shows observed
+   lag/retained-byte growth, recovery without gap and no unbounded buffering.
+D7 Java independence [C5]. Phase 0 commits docs/contracts/P4_STREAM_ADDENDUM.md containing EXACTLY these neutral
+   rules (cite DOMAIN_SPEC_v1, DOMAIN_AND_EVIDENCE_CONTRACT, DEC-0021; no new semantics):
+   - PROVIDER: latest admitted revision ordered by first_observed_at, then DB-allocated revision_number.
+   - APP anchor: earliest admitted APP receipt ordered by occurred_at, first_observed_at, source_receipt_id.
+   - Select the revision BEFORE period attribution/filtering; linked PROVIDER period attribution follows the admitted
+     APP anchor; half-open [start,end) on money; ordinary period filtering is not an incompleteness exclusion.
+   - Unresolved obligations are cut-scoped and fail closed; timeouts/unlinked provider evidence stay UNDETERMINED
+     items, never zero cost; whole-import invoice coverage per the P3 coverage rules.
+   Java receives receipt bodies through real Kafka and may receive, from the same sealed snapshot via a
+   packaging-only, hash-bound sidecar: raw provider bindings (provider_id, provider_account_ref), admission/revision
+   facts, invoice import/coverage facts, price-policy values and case membership. Missing required metadata BLOCKS;
+   no live DB lookup, no inferred binding. Java independently selects revisions, links anchors, computes amounts and
+   unresolved items; it must NOT consume SQL-selected anchor_receipt_ids, selected winners, SQL facts or oracle
+   answers, and you must not read/port dbt, sql_spike, oracle or core/replay/temporal.py as algorithm sources.
+   Record raw-input lineage and hand-worked temporal/tie/cross-period cases in the P4.3 receipt.
+D8 Time and state [C9]. Bounded lab watermark: 5-second bounded out-of-orderness, 1-second partition idleness —
+   recorded as test configuration, not a provider-completeness guarantee. Membership only from the sealed knowledge
+   cut. Retain admitted raw observations/revisions through terminal closure; beyond-watermark admitted evidence goes
+   through correction/recomputation, never dropped silently. State TTL disabled for this finite replay; state bounded
+   by the sealed population and released only after durable final receipts. Unbounded-stream TTL safety: unproven
+   (risk entry). Later knowledge needs a new cut, never mutation of an old one.
+D9 Identities and schema [C2][C10]. Raw-delivery audit per record: source identity (tenant_id, source_kind,
+   source_event_id, source_receipt_id, payload_sha256), Debezium LSN/txId/op/snapshot, transport_delivery_id =
+   (topic, partition, offset), and read-attempt id (distinct from coordinates). Transport ids never enter
+   source_receipt.v1. A duplicate delivery or connector retry produces another audit row, no second canonical
+   effect, never a new provider attempt; APP/PROVIDER/INVOICE stay distinct streams. Keep strict frozen v1 receipt
+   validation: unknown receipt fields, unknown schema versions, missing required fields and invalid source/outcome
+   pairs produce a retained rejection/dead-letter record and BLOCK the cut; only explicitly extensible
+   transport-envelope fields may be ignored, with audit. Probe-table additive DDL is tested separately and labelled
+   as transport-only scope.
+D10 Sink and replay isolation [C6]. Revision 0009 adds a separate schema (e.g. meterproof_stream) with: candidate
+   rows keyed by execution_id + tenant/origin/period/policy/business key; an inbox keyed by (execution_id,
+   tenant_id, source_kind, source_event_id) — document this source-qualified clarification of ADR-005 in the
+   addendum; sink commit receipts. Each independent replay uses a fresh execution_id; recovery keeps it. One serial
+   JDBC writer transaction inserts the inbox identity and all affected deterministic candidate effects; any failure
+   rolls back both; a payload-hash conflict BLOCKS. Replayed inputs must rebuild restored Flink state even when the DB
+   already has their effects (never suppress upstream state reconstruction via the inbox); prove replay cannot
+   overwrite a newer complete candidate with a stale partial aggregate. Tests: duplicate input, rollback, partial-run
+   restart then a new event, cross-source identical event ids, three fresh executions without deleting shared source
+   evidence. At-least-once delivery + idempotent effect; no end-to-end exactly-once claim.
+D11 Checkpoint semantics [C7]. RuntimeExecutionMode.STREAMING explicitly, KafkaSource with explicit start offsets and
+   setBounded(exclusive end offsets), checkpointing, declared restart strategy; never BATCH/AUTOMATIC as a
+   substitute. Enable checkpoints after tasks finish via the pinned 2.2.1 API/config and prove end-of-input behavior
+   on the real job. One persistent host directory bound to the same Linux checkpoint URI in JM and TM. Success needs:
+   source progress covering every vector endpoint, terminal finalization, a completed checkpoint covering that
+   finalized state, flushed JDBC effects and a matching sink commit receipt. A timer checkpoint before the last input,
+   job FINISHED, Kafka group offsets or a savepoint alone are insufficient. Run a tiny pinned-version compatibility
+   probe first; if covering completion cannot be evidenced -> BLOCKED, never an invented checkpoint id.
+D12 Same-cut proof and P4 artifacts [C1][C2]. Keep the P2 source manifest, sealed bundle, DB rows and hashes
+   unchanged; do not claim new artifacts validate as replay_manifest.v1; do not rewrite a bundle's NOT_RUN stream
+   fields. Freeze with include_snapshot=True and seal the same-transaction export. New versioned P4 input descriptor
+   (schema under pipelines/flink_java/contracts/) binds: source manifest SHA, bundle digest, PG snapshot/LSN, CDC
+   snapshot/handoff evidence, explicit Kafka start/end vectors as arrays of {topic, partition, offset} (end exclusive),
+   pinned topic identity/partition topology, Flink code SHA + JAR SHA, policy/config, external scope hashes. Seal it
+   before Flink runs; write a separate immutable completion receipt (checkpoint id, final watermark, sink
+   keys/count/digest, commit evidence). Fail on topic recreation, truncation, missing partitions or unavailable
+   starts; auto offset reset disabled. Reconcile deduplicated (tenant_id, source_kind, source_event_id,
+   source_receipt_id, payload_sha256) against admitted sealed rows; classify/audit out-of-scope records without
+   applying them; undeclared in-scope extras, missing identities or changed payloads -> NOT_COMPARABLE/BLOCKED with a
+   diff. Never substitute lag, max LSN or counts. Negative controls: missing event, changed payload, foreign-scope
+   event, duplicate boundary delivery, unavailable start offset.
+D13 Comparison [C15]. Export exactly one {case_id, origin, facts} row per declared case, sorted, full agreed fact
+   fields, decimal scales, sorted unordered arrays, stable provenance. Preflight both bindings, unique/exact case
+   membership, policy/coverage/correction closure, descriptor integrity and completed sink/checkpoint evidence;
+   reject duplicate cases and missing/extra fields; then call the UNCHANGED core.comparator.compare_candidates
+   (never hard-code equal hashes as a substitute for preflight). Adapters serialize/select only. Record
+   EQUAL/DIFFERENT/NOT_COMPARABLE/ERROR and differing keys; disagreement is not business MISMATCH. P5 verifier,
+   mutants and MP-004 stay deferred.
+D14 Faults [C8][C9]. T03: record completed checkpoint C0 and its source progress; commit a distinguishable event E
+   beyond C0 to JDBC, emit an external durable COMMIT marker, hold a test-only barrier preventing any checkpoint
+   containing E; verify marker + checkpoint state, then SIGKILL the actual TaskManager (keep container id, PID,
+   exit/restart logs, checkpoint timeline). Resume the same execution from C0; prove E's coordinates were re-read and
+   its effect applied once; release finalization; complete a new covering checkpoint; compare final business keys,
+   counts and canonical digest with the fault-free run (checkpoint ids/timestamps may differ). Negative control:
+   sink idempotency disabled -> double apply detected. Connect kill mid-stream is part of P4.1. T04: permute real
+   Kafka consumption/delay partitions (never insert a linked provider before its required DB attempt exists):
+   provider-before-APP consumption, within/beyond-bound lateness, equal-time revisions, cross-period anchors, a
+   receipt first observed after the cut; finalize only after all endpoints/corrections drain; equal to in-order
+   output. T10 stream half: 3 fresh executions of one descriptor -> equal canonical digests.
+D15 Phase dependencies [C13]. Phase 1 proves real snapshot/WAL delivery, connector-offset resume, identity coverage
+   and retention-loss refusal via the raw audit — not the final JDBC effect guarantee. Phase 2 proves identity
+   separation, schema rejection, retention/backpressure and unchanged source attempt identities. Canonical-effect
+   assertions from P4.1/P4.2 are discharged in Phase 4 (live T01/T03); record that dependency in both receipts and
+   link the evidence before the G4 packet. These named dependencies permit continuation; any other missing
+   acceptance evidence still stops the wave.
+D16 Java packaging [C16]. Pin exact Flink, Kafka connector 5.0.0-2.2, PostgreSQL JDBC, serializer, test and Maven
+   plugin versions; record dependency tree and licenses (Apache-2.0/BSD/MIT only). Flink runtime deps provided;
+   package Kafka/JDBC runtime deps without duplicate Flink classes; keep SPI metadata; strip invalid shaded
+   signatures. Verify JAR SHA, Java 17 bytecode, deserialization, JDBC connection and bounded submission on the
+   unchanged 2.2.1 images; verify the 5.0.0-2.2 KafkaSource API against the pinned artifacts (do not trust older
+   examples). Download pinned artifacts once, then show a cached/offline rebuild. No pin upgrade.
+D17 CI. GitHub CI stays light: one optional job running `mvn -B test` (unit only) in the pinned Maven image; live
+   CDC/Flink tests stay local and opt-in (env-gated, like METERPROOF_DB_SMOKE).
+D18 Claims and records. No exactly-once, no provider completeness from lag/checkpoints, no global accuracy, no
+   money-saved claims; the stream path produces a candidate, never a publication (only the existing Core publisher
+   writes reports/pointers; nothing in P4 calls it). DEC-0022 summarizes D1–D18; RISK entries for every guarantee
+   left unproven. OSS study just-in-time per the register; study-only licenses never copied.
+
+
