@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`efc881e`
+`8cadfce`
 
 ## Indexed Source Fingerprint
 
-`sha256:181:0e43e43ac6f31dbfca20c7af25e74715e2d0bb5d3a7f492ce1c899e5cc9bef96`
+`sha256:184:e18ab683dc1db09c1ad748f63fbc4aadc424fa4d48f89287aaab27ada4371206`
 
 ## Snapshot
 
 - Branch: `p4/wave-06-p4.1-p4.4`
-- Generated: `2026-12-03`
-- Code files indexed: 181
+- Generated: `2026-12-04`
+- Code files indexed: 184
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 16 | 74 | - |
+| `core` | 16 | 75 | - |
 | `services` | 26 | 70 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 24 | 26 | - |
+| `tools` | 26 | 27 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 72 | 0 | - |
+| `tests` | 73 | 0 | - |
 | `pipelines` | 29 | 0 | - |
 | `infra` | 11 | 0 | - |
 
@@ -45,7 +45,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tests/integration/conftest.py` | 18 | 2 |
 | `services/durable_worker/worker.py` | 15 | 1 |
 | `services/ingestion_api/contracts.py` | 15 | 0 |
-| `core/comparator/__init__.py` | 13 | 0 |
+| `core/comparator/__init__.py` | 14 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 13 | 5 |
 | `core/replay/isolated.py` | 12 | 4 |
 | `services/spike_app/client_support.py` | 12 | 0 |
@@ -54,13 +54,13 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
 | `services/ingestion_api/auth.py` | 9 | 0 |
 | `tests/integration/p3_support.py` | 9 | 7 |
-| `tools/meterproof/p4_setup.py` | 9 | 1 |
+| `tools/meterproof/p4_setup.py` | 9 | 2 |
 | `core/publication/publisher.py` | 8 | 0 |
 | `core/publication/verification.py` | 8 | 2 |
 
 ## Symbol Graph
 
-1017 symbols, 3161 edges (exact 637, heuristic 1225, ambiguous 875, weak 424).
+1034 symbols, 3258 edges (exact 656, heuristic 1263, ambiguous 915, weak 424).
 
 ### Routes
 
@@ -72,12 +72,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `JdbcCandidateSink.execute` | 165 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
-| `downgrade.Capture.execute` | 158 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 158 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `Database.execute` | 158 | `tests/unit/test_p4_resume_guard.py:20` |
-| `Database.fetchone` | 82 | `tests/unit/test_p4_resume_guard.py:24` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 82 | `tests/unit/test_p4_resume_guard.py:61` |
+| `JdbcCandidateSink.execute` | 172 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
+| `downgrade.Capture.execute` | 165 | `infra/db/versions/0005_temporal_revisions.py:205` |
+| `_freeze.execute` | 165 | `tests/unit/test_freeze_policy_guards.py:53` |
+| `Database.execute` | 165 | `tests/unit/test_p4_resume_guard.py:20` |
+| `Database.fetchone` | 88 | `tests/unit/test_p4_resume_guard.py:24` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 88 | `tests/unit/test_p4_resume_guard.py:61` |
 | `APIHarness.post` | 41 | `tests/integration/conftest.py:144` |
 | `run` | 33 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 32 | `tests/integration/conftest.py:67` |
@@ -109,11 +109,11 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1049 |
-| `tools/meterproof/p4_cdc.py` | 839 |
+| `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p1_spike.py` | 552 |
-| `tests/integration/test_p4_cdc.py` | 534 |
+| `tests/integration/test_p4_cdc.py` | 541 |
 | `services/spike_app/live_lookup.py` | 529 |
 | `tools/meterproof/freeze_manifest.py` | 525 |
 | `infra/db/versions/0002_core_schema.py` | 468 |

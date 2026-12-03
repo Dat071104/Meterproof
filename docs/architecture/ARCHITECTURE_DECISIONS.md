@@ -100,3 +100,9 @@ Architecture must pass ADR review before adding infra. Changes to source IDs, bu
 - Can a concurrent stale publish overwrite a newer approved version? Show the CAS test.
 - How would you measure lag, WAL retention, cost, throughput, p95 and recovery with provenance?
 - Why does Lite not need the heavy cluster, and what guarantee is intentionally weaker in Lite?
+
+## WAVE-06 FIX2 local control-ledger clarification
+
+The residual R1 retirement is implemented as local control metadata in SQLite, stored beside the external evidence rather than in disposable PostgreSQL volumes. This keeps the retirement after owner-authorized clean-stack teardown without changing the accepted Java artifact or source schemas. Alternative considered: a new PostgreSQL 0011 retirement table. That would require a separate durable control database or preserved volume to survive the required teardown; a table in the disposable test database alone would lose the retirement. A plain JSON file would need separate locking and atomic multi-record update machinery. SQLite supplies the required bounded single-writer transaction and synchronous durability with no new dependency or service.
+
+Authority and limits: the executor may retire and bind cuts only through the explicitly authorized fresh-recovery flow; Atlas and the Java JDBC role do not write this ledger. Historical artifacts remain immutable. The local owner must retain and restore the ledger together with evidence; deleting or changing its configured path is not a supported reset. This is a local single-writer lab mechanism, not a distributed fencing service, production rollout or scientific reliability upgrade. Pending recovery and unreadable/corrupt storage refuse reuse. Tests and causal controls are linked in the FIX2 G4 receipt; G4 remains unsigned.

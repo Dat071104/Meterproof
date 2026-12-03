@@ -87,7 +87,8 @@ def test_deleted_connector_config_does_not_hide_retained_internal_offsets(monkey
         )
 
 
-def test_fresh_path_cannot_claim_invalidation_when_internal_offsets_remain(monkeypatch):
+def test_fresh_path_cannot_claim_invalidation_when_internal_offsets_remain(monkeypatch, tmp_path):
+    monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(tmp_path / "cuts.sqlite3"))
     monkeypatch.setattr(p4_cdc.psycopg, "connect", lambda *a, **k: Database())
     monkeypatch.setattr(p4_cdc, "_http_json", lambda *a, **k: (404, {}))
     monkeypatch.setattr(
@@ -102,4 +103,7 @@ def test_fresh_path_cannot_claim_invalidation_when_internal_offsets_remain(monke
             connector_name="deleted",
             slot_name="missing",
             new_cut_id="new-cut",
+            retired_connector_name="deleted",
+            old_cut_id="old-cut",
+            old_descriptor_sha256="a" * 64,
         )

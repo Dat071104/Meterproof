@@ -10,6 +10,7 @@ from typing import Any
 import jsonschema  # type: ignore[import-untyped]
 
 from core.comparator import canonical_sha256, compare_candidates
+from tools.meterproof.p4_cut_registry import RetiredCutError, assert_current, bind_descriptor
 
 FACT_FIELDS = frozenset(
     {
@@ -43,6 +44,15 @@ def seal_descriptor(value: Mapping[str, Any]) -> dict[str, Any]:
     return result
 
 
+def seal_recovery_descriptor(
+    value: Mapping[str, Any], *, generation: str, new_cut_id: str
+) -> dict[str, Any]:
+    result = seal_descriptor(value)
+    bind_descriptor(result, generation=generation, new_cut_id=new_cut_id)
+    verify_descriptor(result)
+    return result
+
+
 def verify_descriptor(descriptor: Mapping[str, Any]) -> None:
     schema = json.loads(
         (
@@ -57,6 +67,10 @@ def verify_descriptor(descriptor: Mapping[str, Any]) -> None:
     require(descriptor.get("schema") == "meterproof.p4.input.v1", "unsupported P4 descriptor")
     actual = seal_descriptor(descriptor)["descriptor_sha256"]
     require(actual == descriptor.get("descriptor_sha256"), "descriptor integrity differs")
+    try:
+        assert_current(descriptor["cdc_handoff"]["connector"], descriptor)
+    except RetiredCutError as error:
+        raise CutBlocked(str(error)) from error
     require(descriptor.get("origin") in {"SYNTHETIC", "SANDBOX"}, "local lab origin required")
     for key in (
         "source_manifest_sha256",

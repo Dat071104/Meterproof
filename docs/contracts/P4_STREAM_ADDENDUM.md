@@ -27,3 +27,13 @@ its execution_id. This preserves the outbox source-qualified primary key and
 prevents cross-source event-id collisions. At-least-once delivery with
 idempotent effects is the intended boundary; transport coordinates remain audit
 metadata outside source_receipt.v1. The stream produces candidates only.
+
+## WAVE-06 FIX2: local CDC recovery retirement
+
+The explicit fresh-recovery operation records the retired connector namespace, old source cut identity and descriptor SHA-256, new cut identity, and a unique recovery generation in a local SQLite ledger before deleting connector configuration/offsets or creating the replacement slot. The default ledger is `D:/DATA_ENGINEER/METERPROOF/.meterproof/wave06/cdc-cut-registry.sqlite3`; `METERPROOF_P4_CUT_REGISTRY` selects an isolated ledger for tests. All tools for one lab must use the same ledger. Keep it with the external evidence, outside the disposable Compose volumes, and preserve it across teardown and restore. Do not remove or replace it to bypass a retirement. If it is lost, restore the control evidence before resuming a recovered namespace.
+
+Retirement identities and descriptor-generation bindings are immutable. Retirement is committed with SQLite synchronous FULL before recovery side effects. A failed recovery remains pending and refuses reuse; it does not silently reactivate the old cut. After successful initialization, `seal_recovery_descriptor` seals a new v1 descriptor and records its binding to the current recovery generation. Historical descriptor and completion files are retained unchanged. This is a P4 local control binding, not a change to source receipt, Java, or completion schemas.
+
+`ensure_p4_database_setup`, the connector deploy guard, and `verify_descriptor` consult the same ledger. A recovered namespace requires an explicit registered `cut_binding` on setup/deploy; use `deploy_connector_config` for that operation. Old cut/descriptor reuse or a missing, pending, stale, or conflicting generation is refused with a typed error. Comparison maps the refusal to `CutBlocked` before the unchanged comparator is called. Namespaces with no recovery history retain the accepted legacy v1 behavior.
+
+The raw scratch drill uses a diagnostic descriptor to exercise transport retirement, not to establish a business source manifest or SQL/Java agreement. The unit boundary test uses matching business candidate inputs and proves EQUAL before retirement, rejection afterward, and EQUAL for a newly sealed generation. Saved final-JAR business scenarios are independently re-evaluated through the updated preflight.

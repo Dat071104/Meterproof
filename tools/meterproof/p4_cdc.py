@@ -17,6 +17,7 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
+from tools.meterproof import p4_cut_registry
 from tools.meterproof.p4_offset_store import read_internal_connect_offsets
 from tools.meterproof.p4_setup import (
     CDC_ROLE,
@@ -158,8 +159,14 @@ def retained_offsets(
 
 
 def guard_connector_resume(
-    database_url: str, *, slot_name: str, connector_name: str, connector_url: str | None = None
+    database_url: str,
+    *,
+    slot_name: str,
+    connector_name: str,
+    connector_url: str | None = None,
+    cut_binding: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
+    p4_cut_registry.assert_current(connector_name, cut_binding)
     offsets = retained_offsets(connector_name, connector_url=connector_url)
     if offsets:
         check_cdc_resume(database_url, slot_name=slot_name, stored_offsets=offsets)
@@ -172,11 +179,19 @@ def initialize_fresh_cdc_cut(
     connector_name: str,
     slot_name: str,
     new_cut_id: str,
+    retired_connector_name: str,
+    old_cut_id: str,
+    old_descriptor_sha256: str,
     connector_url: str | None = None,
 ) -> dict[str, Any]:
-    """Explicit destructive scratch/lab recovery; callers must seal NEW source/descriptor identities."""
-    if not new_cut_id.strip():
-        raise ValueError("fresh snapshot requires a new cut identity")
+    """Retire old evidence durably before any destructive recovery side effect."""
+    generation = p4_cut_registry.retire(
+        retired_connector=retired_connector_name,
+        connector=connector_name,
+        old_cut=old_cut_id,
+        old_descriptor=old_descriptor_sha256,
+        new_cut=new_cut_id,
+    )
     delete_connector_if_exists(connector_name, connector_url=connector_url, clear_offsets=True)
     if retained_offsets(connector_name, connector_url=connector_url):
         raise SlotLostError(
@@ -193,7 +208,9 @@ def initialize_fresh_cdc_cut(
         connection.execute("SELECT pg_create_logical_replication_slot(%s,'pgoutput')", (slot_name,))
     return {
         "new_cut_id": new_cut_id,
-        "old_cut_invalidated": True,
+        "old_cut_invalidated": p4_cut_registry.complete_recovery(generation),
+        "recovery_generation": generation,
+        "retired_descriptor_sha256": old_descriptor_sha256,
         "fresh_snapshot_required": True,
         "connector_name": connector_name,
         "slot_name": slot_name,
@@ -229,6 +246,7 @@ def deploy_connector_config(
     *,
     connector_url: str | None = None,
     timeout_seconds: float = 30.0,
+    cut_binding: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     if config.get("connector.class") == "io.debezium.connector.postgresql.PostgresConnector":
         from psycopg.conninfo import make_conninfo
@@ -243,6 +261,7 @@ def deploy_connector_config(
             make_conninfo(
                 **{key: str(value) for key, value in params.items() if value is not None}
             ),
+            cut_binding=cut_binding,
             slot_name=str(config["slot.name"]),
             connector_name=connector_name,
             connector_url=connector_url,
@@ -742,6 +761,21 @@ def run_scratch_slot_loss_drill(
                 break
             time.sleep(0.5)
         assert offsets, "expected stored Connect offsets before stopping connector"
+        from tools.meterproof.p4_handshake import (
+            CutBlocked,
+            seal_recovery_descriptor,
+            verify_descriptor,
+        )
+        from tools.meterproof.p4_retirement_drill import scratch_descriptor
+
+        old_descriptor = scratch_descriptor(
+            scratch_dsn,
+            compose_file,
+            connector=scratch_connector,
+            topic=scratch_topic,
+            stored_offsets=offsets,
+        )
+        verify_descriptor(old_descriptor)
 
         # Stop connector first, then drop the disposable scratch slot while keeping stored offsets.
         code, _ = _http_json("PUT", f"{base_connect}/connectors/{scratch_connector}/stop")
@@ -797,11 +831,55 @@ def run_scratch_slot_loss_drill(
             connector_name=fresh_connector,
             slot_name=scratch_slot_2,
             new_cut_id="fresh-" + secrets.token_hex(8),
+            retired_connector_name=scratch_connector,
+            old_cut_id=old_descriptor["source_manifest_sha256"],
+            old_descriptor_sha256=old_descriptor["descriptor_sha256"],
             connector_url=base_connect,
         )
-        assert fresh["old_cut_invalidated"] is True
+        try:
+            verify_descriptor(old_descriptor)
+        except CutBlocked:
+            retired_preflight_refused = True
+        else:
+            raise AssertionError("retired descriptor still passes comparison preflight")
+        for entry_point in ("setup", "deploy"):
+            try:
+                if entry_point == "setup":
+                    ensure_p4_database_setup(
+                        scratch_dsn,
+                        cdc_password=admin_pw,
+                        sink_password=admin_pw,
+                        connector_name=scratch_connector,
+                        cut_binding=old_descriptor,
+                    )
+                else:
+                    deploy_connector_config(
+                        scratch_connector,
+                        base_cfg,
+                        connector_url=base_connect,
+                        cut_binding=old_descriptor,
+                    )
+            except p4_cut_registry.RetiredCutError:
+                pass
+            else:
+                raise AssertionError("retired binding accepted by public " + entry_point)
+        new_descriptor = scratch_descriptor(
+            scratch_dsn,
+            compose_file,
+            connector=fresh_connector,
+            topic=scratch_topic,
+            stored_offsets=[],
+        )
+        new_descriptor = seal_recovery_descriptor(
+            new_descriptor,
+            generation=fresh["recovery_generation"],
+            new_cut_id=fresh["new_cut_id"],
+        )
+        verify_descriptor(new_descriptor)
         recovered_cfg = dict(base_cfg, **{"slot.name": scratch_slot_2})
-        deploy_connector_config(fresh_connector, recovered_cfg, connector_url=base_connect)
+        deploy_connector_config(
+            fresh_connector, recovered_cfg, connector_url=base_connect, cut_binding=new_descriptor
+        )
         with psycopg.connect(scratch_dsn) as sconn, sconn.transaction():
             sconn.execute("INSERT INTO public.scratch_outbox (id, note) VALUES ('s2', 'fresh-wal')")
         wait_for_topic_records(
@@ -813,6 +891,12 @@ def run_scratch_slot_loss_drill(
             "refused_error": refused_error,
             "public_setup_refused": setup_refused,
             "old_cut_invalidated": fresh["old_cut_invalidated"],
+            "retired_preflight_refused": retired_preflight_refused,
+            "retired_setup_and_deploy_refused": True,
+            "recovery_generation": fresh["recovery_generation"],
+            "old_descriptor": old_descriptor,
+            "new_descriptor": new_descriptor,
+            "new_generation_preflight_accepted": True,
             "fresh_recovery_verified": True,
             "stored_offset_count": len(offsets),
         }

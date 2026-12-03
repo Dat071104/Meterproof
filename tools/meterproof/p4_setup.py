@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +83,7 @@ def ensure_p4_database_setup(
     connector_name: str = "meterproof-outbox-connector",
     connector_url: str | None = None,
     create_cdc_slot: bool = True,
+    cut_binding: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Create/update least-privilege P4 roles, pgoutput publication, and fixed slot."""
     cdc_pw = _require_secret("METERPROOF_CDC_PG_PASSWORD", cdc_password)
@@ -91,6 +92,9 @@ def ensure_p4_database_setup(
     dbname = str(conninfo_to_dict(dsn).get("dbname") or "meterproof")
 
     if create_cdc_slot:
+        from tools.meterproof.p4_cut_registry import assert_current
+
+        assert_current(connector_name, cut_binding)
         with psycopg.connect(dsn) as preflight:
             existing_slot = preflight.execute(
                 "SELECT 1 FROM pg_replication_slots WHERE slot_name=%s", (slot_name,)
@@ -99,7 +103,11 @@ def ensure_p4_database_setup(
             from tools.meterproof.p4_cdc import guard_connector_resume
 
             guard_connector_resume(
-                dsn, slot_name=slot_name, connector_name=connector_name, connector_url=connector_url
+                dsn,
+                slot_name=slot_name,
+                connector_name=connector_name,
+                connector_url=connector_url,
+                cut_binding=cut_binding,
             )
 
     with psycopg.connect(dsn) as admin, admin.transaction():
@@ -205,7 +213,11 @@ def ensure_p4_database_setup(
             from tools.meterproof.p4_cdc import guard_connector_resume
 
             guard_connector_resume(
-                dsn, slot_name=slot_name, connector_name=connector_name, connector_url=connector_url
+                dsn,
+                slot_name=slot_name,
+                connector_name=connector_name,
+                connector_url=connector_url,
+                cut_binding=cut_binding,
             )
             admin_slot.execute(
                 "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')",

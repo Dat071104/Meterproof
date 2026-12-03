@@ -91,3 +91,7 @@ WAVE-06 closeout: previous T04 finite-watermark evidence risk superseded by acce
 
 ## WAVE-06 FIX1 risk reconciliation
 R1-R4 have scoped executed evidence in the FIX1 receipts; advisor review remains pending. Slot loss now refuses retained-offset resume, including deleted connector config. Terminal commits reuse a durable checkpoint identity across both injected crash boundaries. Replay control now distinguishes crash from no-crash with valid hashes. Sink tenant/vector mismatches block preflight. Remaining limits and resource sampling qualification are in the unsigned G4 packet; no broader operational guarantee is inferred.
+
+## WAVE-06 FIX2 control-ledger limits
+
+The local retirement ledger must be retained with external evidence across Docker teardown and restored consistently with descriptors. It is not a distributed lock or protection against an owner replacing the ledger/path. Corrupt/unavailable storage and a recorded pending recovery fail closed; a lost ledger requires recovery of control evidence, not a new empty registry. F2/F3/F4 and final-JAR evidence remain accepted and untouched. The raw scratch descriptor is transport-diagnostic only; it is not business-comparison acceptance.

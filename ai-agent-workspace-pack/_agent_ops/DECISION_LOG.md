@@ -362,3 +362,7 @@ D18 Claims and records. No exactly-once, no provider completeness from lag/check
    left unproven. OSS study just-in-time per the register; study-only licenses never copied.
 
 
+
+## WAVE-06 FIX2 local retirement decision (2026-12-04)
+
+Owner-authorized order: docs/ops/prompts/WAVE-06_FIX2_CODEX.md. Select an external local SQLite control ledger rather than a table in a disposable Compose database or hand-rolled JSON locking. Record old cut/descriptor and recovery generation before recovery side effects; bind new descriptors explicitly; setup/deploy/preflight refuse old or unbound generations. No source schema, Java, JAR, migration 0001-0010, accepted F2-F4 logic, or Core publication change. Details and limits: docs/contracts/P4_STREAM_ADDENDUM.md and docs/architecture/ARCHITECTURE_DECISIONS.md. Evidence is still in progress; this decision is not gate acceptance.

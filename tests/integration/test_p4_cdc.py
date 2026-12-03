@@ -532,3 +532,10 @@ def test_scratch_slot_loss_refuses_resume_and_recovers_with_fresh_cut() -> None:
     result = run_scratch_slot_loss_drill(DATABASE_URL, str(COMPOSE_FILE))
     assert result["refused_error"] == SlotLostError.__name__
     assert result["fresh_recovery_verified"] is True
+
+    assert result["retired_preflight_refused"] is True
+    assert result["retired_setup_and_deploy_refused"] is True
+    assert result["new_generation_preflight_accepted"] is True
+    target = os.getenv("METERPROOF_WAVE06_ARTIFACTS")
+    if target:
+        Path(target, "fix2-retirement-live.json").write_text(json.dumps(result, indent=2))
