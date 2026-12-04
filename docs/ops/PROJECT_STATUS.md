@@ -462,3 +462,33 @@ Status: STOPPED under D-A3.1 and D-A3.4 before business-code edits.
 - Audited accepted Flink populations: wave06 P4.3/P4.4/FIX1-3, wave07/p44-c2b7b31d94, wave07/p44-eb1c4b901d, and wave07/manual-1e086f9629 declare non-empty external_provider_scope; wave07/manual-e7e7de3cc6 (half-even, 0.025 manual parity) has ALL 6 external_provider_scope lists empty [] and 0 PROVIDER receipts, byte-identical in external_provider_scope to invoice-only F3 (p2.4-synthetic-baseline) because FROZEN freeze_manifest.py always writes that 6-key dict.
 - Because dbt cannot distinguish F3 (must emit known_provider_spend_usd=null) from manual-e7e7de3cc6 half-even (p5_manual_reference.json, unchanged Flink CandidateEvaluator.java:194, and p5_verify.py expect "0.000000000000") without either changing FROZEN freeze_manifest.py/schema or changing half-even/Flink, both D-A3.1 ("cannot see declared scope without FROZEN contract change") and D-A3.4 ("if any accepted Flink population does not declare provider scope, STOP") require STOP.
 RESUME_POINT: advisor decides between (a) half-even emitting null (updating p5_manual_reference.json + Java CandidateEvaluator.java + p5_verify.py) or (b) authorizing a manifest/freezer provider_scope_declared signal (true for half-even, false for F3), before executing D-A3.1..D-A3.5 and Phase 4 closeout.
+
+
+## WAVE-07A FINAL AUTHORITY ? READY_FOR_REVIEW (2026-12-04)
+This supersedes historical STOP/resume/checkpoint entries above, including the provisional concurrent-executor observation. The inherited phase4e runner was monitored to actual exit; no duplicate test runner or concurrent source writer was started. Amendments 1, 2 and 3 (including D-A3.8) govern final behavior. P5.1/P5.2 evidence complete for advisor review; P5/G5 remain IN_PROGRESS, not signed PASS. WAVE-07B scope is not executed.
+
+Final business-code source 73c599297f615c89ad790a6f12b774320c5ee54f; mechanical lint/type cleanup 05c6e0d changes only import order, formatting and test annotations. Final JAR aec260b5fcc216af54177fd0a1f3d23f1bd316f433d35d1fd45121c4cced6117. Latest-suite source manifest 55a7b0dee61d1a398bb9b1379e82885de96559dc08ffa7ea61164a8bae8b58f5; sealed bundle 07b64a43cf74b0c4e90b976c9dffaf85c1bd843d129fa216ca5e695766cd159d; descriptor bba149ceb45fbd87b0f1cfc1d70407b72b38faf2f8ec3f1c7af77b3b170f7dfc. Source/JAR hashes and per-run snapshot/LSN, Kafka identity/vector, checkpoint/JDBC/coverage proof remain external; no accepted descriptor or wave06 evidence overwritten.
+
+| Acceptance | Executed evidence under external wave07/ |
+|---|---|
+| Full fresh integration | phase4e/integration.log; 148 passed, 1 explicitly skipped; commands-part1.json exit0, 1311.913s process duration |
+| P2 E2E | phase4e/e2e.log, exit0, 95.506s; frozen P1 expectations preserved, Amendment3 pinned presentation mapping only |
+| Java offline/JDBC | phase4e/maven-unit-jdbc.log, pinned offline Docker/JDK17, 26 passed, 0 skipped, 32.023s |
+| Final offline | final-closeout/offline.log: 284 passed, 1 warning |
+| Full CI static | final-closeout/ruff-after.log, format-after.log, mypy-after.log exit0; Mypy176 files; final control annotations then configured SQL control2 passed |
+| Overlay/ADR/strict hygiene | final-closeout/{overlay,adr,hygiene-final}.log exit0 |
+| Current manual parity | phase4e/part2.log: 12 .05 cases + 1 .025 case exact SQL/Flink/oracle; scope-conditional provider facts per D-A3.8 |
+| Latest-JAR faults | phase4e/latest-jar-regressions/positive-results.json: 9 EQUAL executions, T04bothorders finite evidence, both terminal boundaries, T03, T10x3, T01; suite completion marker present |
+| SQL/Java mutations | phase4e/mutants/engine-results.json: 7 KILLED, VALIDATED proofs, exact keys/slices, reproducible fields and actual blocked publication/unchanged pointers |
+| Comparator/oracle meta | phase4e/mutants/python-results.json: 4 KILLED, intended assertion failures and restored controls, imported file/hash checked |
+| Restored baselines | phase4e/restored-baselines-final.json/log: 2 EQUAL, VALIDATED; external driver run_id repaired after guard refusal; no production guard weakened |
+| Security/claims | final-closeout/security/commands.json: pinned Gitleaks history0/tree0/negative1; claims-audit.json reviewed 3 explicit negations/limitations, claims-negative.log exit1 |
+| Cleanup | final-closeout/teardown.log exit0, project container/volume labels empty; dataforge-postgres running untouched; wave06 ledger hash retained |
+
+Metrics apply only to the executed synthetic population: 11/11 valid mutants detected; engine false-VERIFIED0/7, unsafe publication refusals7/7, exact-key localization7/7. Initial invalid materialization/setup/invocation trials are excluded, not kills. Final metric source: p52-metrics-final.json. No production accuracy, savings or provider completeness claim.
+
+Corrections and controls: original D3 STOP resolved Amendment1; Java admitted-time defect captured live/targeted failing-first and fixed per Amendment2; manual Java/oracle/dbt mismatches and APP-period regression captured before/after; E2E provider-scope/late-exclusion/presentation defects fixed independently per Amendment3. Empty provider scope means known_provider_spend_usd present NULL, optional provider array/unattributed keys absent (D-A3.8); no missing provider evidence represented as zero. Existing frozen schemas/freezer/replay and G4 JAR remain historical unchanged. Full source/tier/negative-control history retained in earlier receipt/report sections and external report backups.
+
+Limitations: finite local SYNTHETIC scope, one integration test skipped (reported, not a zero-skip claim); legacy unpinned P1 presentation retained only as authorized offline compatibility. Seal-time membership is bundle-specific. Local ledger is not a distributed fence. Unbounded state TTL/cross-version recovery remain unproven. Resource samples are not continuous peaks; per-container caps unchanged. No paid/provider/key/cloud call, host JDK, push/merge or gate signoff. USD0.
+
+RESUME_POINT: STOP WAVE-07A execution. Advisor reviews P5.1/P5.2 receipts and final external execution report, then owner may authorize separate WAVE-07B (P5.4 MP-004, P5.3 final T01?T12 and unsigned G5 packet). Do not execute WAVE-07B from this receipt.

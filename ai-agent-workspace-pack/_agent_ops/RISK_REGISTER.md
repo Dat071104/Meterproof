@@ -137,3 +137,7 @@ Receipts in flight at as_known_at count when admitted before the seal and first_
 ## WAVE-07A Amendment 3 Java unconditional provider-spend and half-even scope gap (2026-12-04)
 - Risk: CandidateEvaluator.java:194-195,203 emits known_provider_spend_usd="0.000000000000", unattributed_known_spend_usd="0.000000000000", and provider_generation_ids_counted=[] unconditionally. Accepted Flink population wave07/manual-e7e7de3cc6 (half-even, APP-only) has all-empty external_provider_scope arrays identical to F3, so dbt cannot distinguish them without a FROZEN freeze_manifest/schema change or a half-even/Java expectation update.
 - Mitigation / Owner: STOPPED per D-A3.1 and D-A3.4 before modifying dbt/oracle/E2E; awaiting advisor decision.
+
+
+## WAVE-07A final reconciliation
+Final risks: finite synthetic scope; one integration skip; P1 unpinned presentation compatibility; source membership per sealed bundle; local ledger retention; unbounded TTL and cross-version restore unproven. No new guarantee inferred from scaffolding.

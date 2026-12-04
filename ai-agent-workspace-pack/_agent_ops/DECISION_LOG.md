@@ -382,3 +382,7 @@ RESUME_POINT: advisor clarifies that D3/D10 prohibit tools/oracle imports in the
 
 
 WAVE-07A execution is stopped under D5: admission-time edge is unresolved in the written specification. No new admission rule selected. See docs/contracts/P5_SEMANTICS_NOTE.md and the P5.1 receipt for the exact scenario and requested clarification.
+
+
+## WAVE-07A final reconciliation
+WAVE-07A final reconciliation: apply Amendments1/2/3 and exact D-A3.8 conditional shape. Admission proven by sealed membership plus first-observed cut; empty provider scope retains known subtotal NULL rather than zero. Final evidence READY_FOR_REVIEW, owner alone signs G5.
