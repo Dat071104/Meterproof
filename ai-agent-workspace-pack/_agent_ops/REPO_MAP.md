@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`c27a78c`
+`e1692a9`
 
 ## Indexed Source Fingerprint
 
-`sha256:189:0a8fc2d6173878895bc25e22bc7819834c15dcae9029f19d8ebb53c42c2e2551`
+`sha256:191:d40052109f30a140751d32fc646977f7441518007072a50a2da6d055c6cc95e4`
 
 ## Snapshot
 
 - Branch: `p5/wave-07-p5`
 - Generated: `2026-12-04`
-- Code files indexed: 189
+- Code files indexed: 191
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 18 | 77 | - |
+| `core` | 19 | 79 | - |
 | `services` | 26 | 70 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 26 | 29 | - |
 | `independent_oracle` | 3 | 6 | - |
-| `tests` | 76 | 0 | - |
+| `tests` | 77 | 0 | - |
 | `pipelines` | 29 | 0 | - |
 | `infra` | 11 | 0 | - |
 
@@ -42,8 +42,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
+| `core/comparator/__init__.py` | 18 | 0 |
 | `tests/integration/conftest.py` | 18 | 2 |
-| `core/comparator/__init__.py` | 16 | 0 |
 | `services/durable_worker/worker.py` | 15 | 1 |
 | `services/ingestion_api/contracts.py` | 15 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 13 | 5 |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1055 symbols, 3321 edges (exact 668, heuristic 1299, ambiguous 930, weak 424).
+1061 symbols, 3333 edges (exact 671, heuristic 1308, ambiguous 930, weak 424).
 
 ### Routes
 
