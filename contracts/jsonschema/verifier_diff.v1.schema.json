@@ -48,6 +48,7 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "reason": {
+      "minLength": 1,
       "type": [
         "string",
         "null"
