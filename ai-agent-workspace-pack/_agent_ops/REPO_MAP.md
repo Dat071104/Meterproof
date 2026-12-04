@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`1ec4226`
+`1820854`
 
 ## Indexed Source Fingerprint
 
-`sha256:210:fd8fd7bcf50f91c4e00cf02e5e12c82948d1375709c32b73c7a26028690c590c`
+`sha256:210:c62f318ee9ef9a687e3f2677953806fcc311f4432d98566dac36e919de981bcc`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1114 symbols, 3656 edges (exact 694, heuristic 1514, ambiguous 994, weak 454).
+1116 symbols, 3658 edges (exact 696, heuristic 1514, ambiguous 994, weak 454).
 
 ### Routes
 
@@ -108,7 +108,7 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tests/e2e/test_p2_vertical_slice.py` | 1049 |
+| `tests/e2e/test_p2_vertical_slice.py` | 1108 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tests/integration/test_db_contract.py` | 693 |

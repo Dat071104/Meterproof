@@ -533,15 +533,62 @@ def _freeze_scope(
     )
 
 
+# Explicit presentation-only bridge from legacy P1.3 expected_facts to P4+/P5 pinned presentation.
+# Authority: docs/contracts/P5_SEMANTICS_NOTE.md#L59-L60 and Presentation profiles note.
+P13_LEGACY_UNRESOLVED_TO_P5_PINNED: dict[str, str] = {
+    "attempt dab592cf-8ac7-4d8f-8a9b-e44066493815: UNKNOWN_PROVIDER_OUTCOME with no provider_generation_id; cost is not inferred": (
+        "dab592cf-8ac7-4d8f-8a9b-e44066493815: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+    ),
+}
+
+
+def _case_pinned_cut(base_cut: dict[str, Any], receipt_ids: list[str]) -> dict[str, Any]:
+    admitted = set(base_cut["receipt_ids"])
+    scoped_ids = [rid for rid in receipt_ids if rid in admitted]
+    return {
+        **base_cut,
+        "receipt_ids": scoped_ids,
+        "metadata_by_receipt_id": {
+            rid: base_cut["metadata_by_receipt_id"][rid]
+            for rid in scoped_ids
+            if rid in base_cut["metadata_by_receipt_id"]
+        },
+    }
+
+
+def _normalize_p13_expected_facts(expected_facts: dict[str, Any], case_id: str) -> dict[str, Any]:
+    normalized = copy.deepcopy(expected_facts)
+    changed_fields: set[str] = set()
+    if "counted_invoice_source_event_ids" not in normalized:
+        normalized["counted_invoice_source_event_ids"] = []
+        changed_fields.add("counted_invoice_source_event_ids")
+    mapped_unresolved = [
+        P13_LEGACY_UNRESOLVED_TO_P5_PINNED.get(item, item)
+        for item in normalized.get("unresolved_items", [])
+    ]
+    if mapped_unresolved != normalized.get("unresolved_items", []):
+        normalized["unresolved_items"] = mapped_unresolved
+        changed_fields.add("unresolved_items")
+    for key, value in expected_facts.items():
+        if key not in changed_fields and normalized[key] != value:
+            raise AssertionError(f"{case_id}: forbidden field mutation {key}")
+    allowed = {"counted_invoice_source_event_ids", "unresolved_items"}
+    if not changed_fields <= allowed:
+        raise AssertionError(f"{case_id}: unexpected bridged fields {changed_fields - allowed}")
+    return normalized
+
+
 def _oracle_rows(
     *,
     origin: str,
+    manifest: dict[str, Any],
     frozen_export: dict[str, Any],
     f1: dict[str, Any],
     f2: dict[str, Any],
     f3: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     expected_by_case: dict[str, dict[str, Any]] = {}
+    base_cut = frozen_export["pinned_cut"]
     if origin == "SANDBOX":
         input_and_expected = (
             ("F1-S", f1, _load_json(FIXTURE_DIR / "expected_P1.3_F1-S.json")),
@@ -554,6 +601,8 @@ def _oracle_rows(
             fixture_for_oracle["receipts"] = [
                 frozen_export["receipts_by_id"][receipt_id] for receipt_id in receipt_ids
             ]
+            fixture_for_oracle["provider_scope"] = manifest["external_provider_scope"]
+            fixture_for_oracle["pinned_cut"] = _case_pinned_cut(base_cut, receipt_ids)
             rows.extend(replay_fixture(fixture_for_oracle, case_id=case_id))
             expected_by_case[case_id] = {
                 "expected_root": expected,
@@ -563,24 +612,28 @@ def _oracle_rows(
             }
         return sorted(rows, key=lambda row: row["case_id"]), expected_by_case
 
-    fixture_for_oracle = copy.deepcopy(f3)
     expected_root = _load_json(FIXTURE_DIR / "expected_P1.3_F3.json")
     expected_cases = {case["case_id"]: case for case in expected_root["cases"]}
-    fixture_cases = {case["case_id"]: case for case in fixture_for_oracle["cases"]}
+    fixture_cases = {case["case_id"]: case for case in f3["cases"]}
+    rows = []
     for case_id, case in fixture_cases.items():
         receipt_ids = frozen_export["candidate_receipt_ids"][case_id]
-        case["receipts"] = [
+        single_fixture = copy.deepcopy(f3)
+        single_case = copy.deepcopy(case)
+        single_case["receipts"] = [
             frozen_export["receipts_by_id"][receipt_id] for receipt_id in receipt_ids
         ]
+        single_fixture["cases"] = [single_case]
+        single_fixture["provider_scope"] = manifest["external_provider_scope"]
+        single_fixture["pinned_cut"] = _case_pinned_cut(base_cut, receipt_ids)
+        rows.extend(replay_fixture(single_fixture))
         expected_by_case[case_id] = {
             "expected_root": expected_root,
             "expected_case": expected_cases[case_id],
-            "fixture": fixture_for_oracle,
-            "fixture_case": case,
+            "fixture": single_fixture,
+            "fixture_case": single_case,
         }
-    return sorted(
-        replay_fixture(fixture_for_oracle), key=lambda row: row["case_id"]
-    ), expected_by_case
+    return sorted(rows, key=lambda row: row["case_id"]), expected_by_case
 
 
 def _assert_expected_facts(
@@ -589,7 +642,9 @@ def _assert_expected_facts(
     row_by_case = {row["case_id"]: row for row in rows}
     for case_id, detail in expected_by_case.items():
         facts = row_by_case[case_id]["facts"]
-        expected_facts = detail["expected_case"]["expected_facts"]
+        expected_facts = _normalize_p13_expected_facts(
+            detail["expected_case"]["expected_facts"], case_id
+        )
         fixture = detail["fixture"]
         if case_id in {"F1-S", "F2-S"}:
             expected_exclusion = fixture["scope"]["invoice_exclusion"]
@@ -622,6 +677,9 @@ def _assert_expected_facts(
                 raise AssertionError(
                     f"{case_id} {key}: expected {expected!r}, observed {observed!r}"
                 )
+        unexpected_keys = set(facts) - (set(expected_facts) - {"known_provider_spend_basis"})
+        if unexpected_keys:
+            raise AssertionError(f"{case_id} emitted unexpected fact keys {sorted(unexpected_keys)}")
 
 
 def _expected_business_verdict(detail: dict[str, Any]) -> str:
@@ -838,6 +896,7 @@ def _run_scope(
     write_candidate_output(candidate, output_path=candidate_path, project_root=ROOT)
     oracle_rows, expected_by_case = _oracle_rows(
         origin=origin,
+        manifest=manifest,
         frozen_export=oracle_export,
         f1=fixture_data["f1"],
         f2=fixture_data["f2"],
