@@ -80,8 +80,7 @@ where receipt.payload_sha256 = manifest.payload_sha256_by_receipt_id ->> receipt
     ) owner on true
 ), attributed as (
     select receipt.*, anchor.source_receipt_id as anchor_receipt_id,
-        case when receipt.source_kind='APP'
-                   or (receipt.source_kind='PROVIDER' and receipt.resolved_provider_attempt_id is not null)
+        case when receipt.source_kind='PROVIDER' and receipt.resolved_provider_attempt_id is not null
              then anchor.occurred_at else receipt.occurred_at end as period_effective_at
     from correlated receipt
     left join lateral (
