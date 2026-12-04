@@ -3,11 +3,19 @@ with provider_scope as (
         candidate.tenant_id,
         candidate.run_id,
         candidate.case_id,
-        coalesce(
-            bool_or(
-                receipt.source_kind in ('APP','PROVIDER')
-            ),
-            false
+        (
+            exists (
+                select 1
+                from jsonb_each(coalesce(candidate.external_provider_scope, '{}'::jsonb)) as eps(scope_key, scope_items)
+                where jsonb_typeof(eps.scope_items) = 'array'
+                  and jsonb_array_length(eps.scope_items) > 0
+            )
+            or coalesce(
+                bool_or(
+                    receipt.source_kind = 'PROVIDER'
+                ),
+                false
+            )
         ) as is_in_scope
     from {{ ref('int_candidate_scope') }} as candidate
     left join {{ ref('int_candidate_receipts') }} as receipt
@@ -15,7 +23,7 @@ with provider_scope as (
        and candidate.run_id = receipt.run_id
        and candidate.case_id = receipt.case_id
        and receipt.is_in_source_cut
-    group by candidate.tenant_id, candidate.run_id, candidate.case_id
+    group by candidate.tenant_id, candidate.run_id, candidate.case_id, candidate.external_provider_scope
 ),
 billed_generations as (
     select
