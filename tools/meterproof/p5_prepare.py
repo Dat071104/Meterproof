@@ -360,6 +360,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
         "price_policy": tables["price_policies"][0],
         "candidate_receipt_ids": manifest["candidate_receipt_ids"],
         "candidate_source_exclusions": manifest["candidate_source_exclusions"],
+        "external_provider_scope": manifest["external_provider_scope"],
         "receipt_metadata": metadata,
         "invoice_imports": imports,
         "source_manifest_sha256": manifest["manifest_sha256"],

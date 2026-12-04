@@ -188,11 +188,20 @@ public final class CandidateEvaluator {
           new BigDecimal(cfg.root().path("price_policy").path("unit_price_usd").asText())
               .multiply(BigDecimal.valueOf(successes.size()))
               .setScale(2, RoundingMode.HALF_EVEN);
+      boolean hasProviderScope =
+          cfg.hasExternalProviderScope()
+              || unique.values().stream()
+                  .anyMatch(r -> "PROVIDER".equals(r.field("source_kind")));
       ObjectNode facts = JsonSupport.JSON.createObjectNode();
       facts.put("billable_units", successes.size());
       facts.put("customer_charge_usd", charge.toPlainString());
-      facts.put("known_provider_spend_usd", spend.setScale(12).toPlainString());
-      facts.put("unattributed_known_spend_usd", unattributed.setScale(12).toPlainString());
+      if (hasProviderScope) {
+        facts.put("known_provider_spend_usd", spend.setScale(12).toPlainString());
+        facts.put("unattributed_known_spend_usd", unattributed.setScale(12).toPlainString());
+        facts.set("provider_generation_ids_counted", JsonSupport.JSON.valueToTree(generations));
+      } else {
+        facts.putNull("known_provider_spend_usd");
+      }
       if (invoiceSeen) {
         facts.put("invoice_amount_usd", invoice.setScale(12).toPlainString());
         facts.put("invoice_delta", invoice.subtract(charge).setScale(12).toPlainString());
@@ -200,7 +209,6 @@ public final class CandidateEvaluator {
         facts.putNull("invoice_amount_usd");
         facts.putNull("invoice_delta");
       }
-      facts.set("provider_generation_ids_counted", JsonSupport.JSON.valueToTree(generations));
       facts.set("unresolved_items", JsonSupport.JSON.valueToTree(unresolved));
       facts.set("counted_invoice_source_event_ids", JsonSupport.JSON.valueToTree(invoiceIds));
       facts.set(

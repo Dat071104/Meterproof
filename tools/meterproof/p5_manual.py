@@ -236,6 +236,7 @@ def _seal_transport(directory: Path, snapshot: dict, bundle: str, jar: Path) -> 
         "price_policy": tables["price_policies"][0],
         "candidate_receipt_ids": source["candidate_receipt_ids"],
         "candidate_source_exclusions": source["candidate_source_exclusions"],
+        "external_provider_scope": source["external_provider_scope"],
         "receipt_metadata": metadata,
         "invoice_imports": {},
         "source_manifest_sha256": source["manifest_sha256"],

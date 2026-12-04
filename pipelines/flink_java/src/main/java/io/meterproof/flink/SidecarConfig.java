@@ -23,6 +23,8 @@ public record SidecarConfig(JsonNode root) implements java.io.Serializable {
           "invoice_imports",
           "sidecar_sha256");
 
+  private static final Set<String> OPTIONAL_FIELDS = Set.of("external_provider_scope");
+
   public static SidecarConfig fromJson(String raw) {
     try {
       ObjectNode node = (ObjectNode) JsonSupport.JSON.readTree(raw);
@@ -47,7 +49,7 @@ public record SidecarConfig(JsonNode root) implements java.io.Serializable {
     node.fieldNames()
         .forEachRemaining(
             k -> {
-              if (!FIELDS.contains(k))
+              if (!FIELDS.contains(k) && !OPTIONAL_FIELDS.contains(k))
                 throw new SidecarValidationException("undeclared sidecar field: " + k);
             });
     for (String k : FIELDS)
@@ -78,6 +80,45 @@ public record SidecarConfig(JsonNode root) implements java.io.Serializable {
     if (!node.path("descriptor_sha256").asText().matches("[0-9a-f]{64}")
         || !node.path("source_manifest_sha256").asText().matches("[0-9a-f]{64}"))
       throw new SidecarValidationException("invalid digest");
+    if (node.has("external_provider_scope")) {
+      JsonNode scope = node.get("external_provider_scope");
+      if (!scope.isObject()) {
+        throw new SidecarValidationException("external_provider_scope must be an object");
+      }
+      scope
+          .fields()
+          .forEachRemaining(
+              entry -> {
+                if (!entry.getValue().isArray()) {
+                  throw new SidecarValidationException(
+                      "external_provider_scope entries must be arrays");
+                }
+                entry
+                    .getValue()
+                    .forEach(
+                        item -> {
+                          if (!item.isTextual()) {
+                            throw new SidecarValidationException(
+                                "external_provider_scope items must be strings");
+                          }
+                        });
+              });
+    }
+  }
+
+  public boolean hasExternalProviderScope() {
+    JsonNode scope = root.path("external_provider_scope");
+    if (!scope.isObject()) {
+      return false;
+    }
+    var fields = scope.fields();
+    while (fields.hasNext()) {
+      JsonNode items = fields.next().getValue();
+      if (items.isArray() && !items.isEmpty()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public String tenantId() {

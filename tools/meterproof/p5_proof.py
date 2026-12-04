@@ -120,6 +120,7 @@ def _validate(
     if (
         metadata["candidate_receipt_ids"] != source["candidate_receipt_ids"]
         or metadata["candidate_source_exclusions"] != source["candidate_source_exclusions"]
+        or metadata.get("external_provider_scope") != source["external_provider_scope"]
     ):
         raise CutBlocked("case/exclusion scope differs from sealed manifest")
     if (

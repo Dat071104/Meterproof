@@ -3,6 +3,7 @@ package io.meterproof.flink;
 import static io.meterproof.flink.SidecarAndReceiptValidationTest.signSidecar;
 import static io.meterproof.flink.SidecarAndReceiptValidationTest.validSidecarNode;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -348,5 +349,42 @@ class TemporalAndMoneyEvaluatorTest {
     assertEquals(List.of("inv-ev-ok"), result.countedInvoiceSourceEventIds());
     assertEquals(0, new BigDecimal("0.05").compareTo(new BigDecimal(result.invoiceAmountUsd())));
     assertEquals(0, new BigDecimal("0.00").compareTo(new BigDecimal(result.invoiceDelta())));
+  }
+
+  @Test
+  void emptyProviderScopeAndNoProviderReceiptsEmitsNullSpend() throws Exception {
+    ObjectNode sidecar = validSidecarNode();
+    ObjectNode cases = (ObjectNode) sidecar.get("candidate_receipt_ids");
+    cases.removeAll();
+    cases.putArray("APP-ONLY-SCOPE").add("app-only-1");
+    ((ObjectNode) sidecar.get("candidate_source_exclusions")).putArray("APP-ONLY-SCOPE");
+    addMeta(sidecar, "app-only-1", "openrouter", "acct-1",
+        "2026-12-04T03:39:32Z", null, null);
+    ValidatedReceipt app = makeReceipt("app-only-1", "ev-app-only-1", "APP",
+        "req-app-only", "att-app-only", null, "2026-11-15T10:00:00Z",
+        "2026-11-15T10:00:01Z", "APP_OBSERVED_SUCCESS", null, null, 1);
+    CandidateResult result = CandidateEvaluator.evaluateCase("APP-ONLY-SCOPE", List.of(app),
+        SidecarConfig.fromJson(signSidecar(sidecar)));
+    assertTrue(result.facts().has("known_provider_spend_usd"));
+    assertTrue(result.facts().get("known_provider_spend_usd").isNull());
+    assertFalse(result.facts().has("unattributed_known_spend_usd"));
+    assertFalse(result.facts().has("provider_generation_ids_counted"));
+
+    ObjectNode emptyScope = sidecar.putObject("external_provider_scope");
+    emptyScope.putArray("expected_generation_ids");
+    emptyScope.putArray("expected_attempt_ids");
+    emptyScope.putArray("unknown_attempt_ids");
+    emptyScope.putArray("expected_logical_ids");
+    emptyScope.putArray("provider_receipt_ids");
+    emptyScope.putArray("expected_receipt_ids");
+    ValidatedReceipt unknownApp = makeReceipt("app-only-1", "ev-app-only-1", "APP",
+        "req-app-only", "att-app-only", null, "2026-11-15T10:00:00Z",
+        "2026-11-15T10:00:01Z", "UNKNOWN_PROVIDER_OUTCOME", null, null, 2);
+    CandidateResult unknownResult = CandidateEvaluator.evaluateCase("APP-ONLY-SCOPE",
+        List.of(unknownApp), SidecarConfig.fromJson(signSidecar(sidecar)));
+    assertTrue(unknownResult.facts().has("known_provider_spend_usd"));
+    assertTrue(unknownResult.facts().get("known_provider_spend_usd").isNull());
+    assertFalse(unknownResult.facts().has("unattributed_known_spend_usd"));
+    assertFalse(unknownResult.facts().has("provider_generation_ids_counted"));
   }
 }
