@@ -386,3 +386,8 @@ WAVE-07A execution is stopped under D5: admission-time edge is unresolved in the
 
 ## WAVE-07A final reconciliation
 WAVE-07A final reconciliation: apply Amendments1/2/3 and exact D-A3.8 conditional shape. Admission proven by sealed membership plus first-observed cut; empty provider scope retains known subtotal NULL rather than zero. Final evidence READY_FOR_REVIEW, owner alone signs G5.
+
+
+## WAVE-07A FIX1 wrapper boundary (2026-12-04)
+- Trusted context is established by load_proof_snapshot; failure raises TrustedContextError before any finalization (non-publishable).
+- Post-context failures (descriptor, oracle, proof validation, completion.json) map through one error boundary to finalize_p5_execution with status ERROR and original type: message diagnostic (preserving CutBlocked/RetiredCutError -> NOT_COMPARABLE); finalize_p5_execution accepts optional None oracle/flink rows only for ERROR/NOT_COMPARABLE proofs and persists diagnostic into coverage_summary and unresolved_items.

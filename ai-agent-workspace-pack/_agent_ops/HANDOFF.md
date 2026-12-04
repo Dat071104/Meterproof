@@ -154,3 +154,11 @@ Corrections and controls: original D3 STOP resolved Amendment1; Java admitted-ti
 Limitations: finite local SYNTHETIC scope, one integration test skipped (reported, not a zero-skip claim); legacy unpinned P1 presentation retained only as authorized offline compatibility. Seal-time membership is bundle-specific. Local ledger is not a distributed fence. Unbounded state TTL/cross-version recovery remain unproven. Resource samples are not continuous peaks; per-container caps unchanged. No paid/provider/key/cloud call, host JDK, push/merge or gate signoff. USD0.
 
 RESUME_POINT: STOP WAVE-07A execution. Advisor reviews P5.1/P5.2 receipts and final external execution report, then owner may authorize separate WAVE-07B (P5.4 MP-004, P5.3 final T01?T12 and unsigned G5 packet). Do not execute WAVE-07B from this receipt.
+
+
+## WAVE-07A FIX1 - P5 wrapper durable ERROR outcome (2026-12-04)
+- Code commit: 1e9c026f72676ba0307f51ed053fab720e20b1c2 (branch p5/wave-07-p5).
+- Fixed F1: verify_execution now enforces a TrustedContextError boundary on load_proof_snapshot, places descriptor read, oracle, proof validation, and completion read/parse in one post-context error boundary (CutBlocked/RetiredCutError -> NOT_COMPARABLE; unexpected failures -> ERROR with original type: message diagnostic without re-reading unavailable completion.json), and persists ERROR/diagnostic via finalize_p5_execution (optional None rows only when proof status is ERROR/NOT_COMPARABLE).
+- Re-verification (unchanged semantics/JAR aec260b5.../mutation evidence reused under D13): failing-first wrapper-before.log (exit 1, 5 failed at 3ddf936), external negative control against 3ddf936 wrapper (exit 1, 11 failed, 2 passed), offline 290 passed (exit 0), P5 integration 27 passed (exit 0), Ruff/format/Mypy/overlay/ADR/strict hygiene exit 0, live healthy P5 execution on JAR aec260b5... (p44-0895777cdf / p44-run-e37ebfb25d4e -> EQUAL / VALIDATED / VERIFIED).
+- Project containers torn down cleanly (exit 0); dataforge-postgres and wave06 ledger untouched; USD 0. P5/G5 remain IN_PROGRESS.
+RESUME_POINT: Advisor reviews WAVE-07A FIX1 at 1e9c026 + docs commit; owner may then authorize WAVE-07B.
