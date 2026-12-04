@@ -24,3 +24,6 @@ D9 also updates only the Gate state line in `docs/contracts/DOMAIN_AND_EVIDENCE_
 
 ### WAVE-05 P3.2
 Add sealed_manifest_bundle.v1 for the typed P2 sidecar/snapshot payload. The enclosing bundle.json lists sorted unique paths, sizes and SHA256 values; its digest excludes only bundle_digest. Existing v1 contracts unchanged. Hashes prove sealed-byte integrity, never provider completeness.
+
+## WAVE-07A additive verifier diff
+Added verifier_diff.v1.schema.json: separate comparison/business axes, explicit coverage, row and aggregate diagnostics. Existing v1 files unchanged.

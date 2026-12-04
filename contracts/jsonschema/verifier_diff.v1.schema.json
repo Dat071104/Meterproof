@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P5 canonical verifier diff v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "comparison_status",
+    "business_verdict",
+    "published_eligible",
+    "row_diffs",
+    "aggregates",
+    "source_coverage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "comparison_status": {
+      "enum": [
+        "EQUAL",
+        "DIFFERENT",
+        "NOT_COMPARABLE",
+        "ERROR"
+      ]
+    },
+    "business_verdict": {
+      "enum": [
+        "VERIFIED",
+        "MISMATCH",
+        "INCOMPLETE",
+        "UNDETERMINED"
+      ]
+    },
+    "published_eligible": {
+      "type": "boolean"
+    },
+    "row_diffs": {
+      "type": "object"
+    },
+    "aggregates": {
+      "type": "object"
+    },
+    "source_coverage": {
+      "type": "object"
+    },
+    "business_diff_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "comparison_status": {
+            "enum": [
+              "DIFFERENT",
+              "NOT_COMPARABLE",
+              "ERROR"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "business_verdict": {
+            "enum": [
+              "INCOMPLETE",
+              "UNDETERMINED"
+            ]
+          },
+          "published_eligible": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "published_eligible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "comparison_status": {
+            "const": "EQUAL"
+          },
+          "business_verdict": {
+            "const": "VERIFIED"
+          }
+        }
+      }
+    }
+  ]
+}

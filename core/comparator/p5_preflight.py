@@ -15,7 +15,7 @@ def validate_proof(
     if proof is None:
         return "ABSENT_PROOF"
     if proof.get("status") != "VALIDATED":
-        return "UNVALIDATED_PROOF"
+        return str(proof.get("reason_code", "UNVALIDATED_PROOF"))
     if (
         proof.get("run_id") != run_id
         or proof.get("manifest_sha256") != manifest_sha256

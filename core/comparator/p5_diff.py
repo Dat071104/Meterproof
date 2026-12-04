@@ -1,5 +1,6 @@
 """Origin-qualified canonical field differences, preserving missing versus NULL."""
 
+import json
 from typing import Any
 
 from core.comparator import canonical_json_bytes
@@ -11,7 +12,7 @@ def _index(rows: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:
         key = (row["origin"], row["case_id"])
         if key in result:
             raise ValueError("duplicate candidate business key")
-        result[key] = row["facts"]
+        result[key] = json.loads(canonical_json_bytes(row["facts"]))
     return result
 
 

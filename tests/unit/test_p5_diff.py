@@ -2,6 +2,7 @@
 
 import pytest
 
+from core.comparator import canonical_json_bytes
 from core.comparator.p5_diff import compare_rows
 
 
@@ -38,3 +39,13 @@ def test_origins_are_separate():
     other = row()
     other["origin"] = "SANDBOX"
     assert len(compare_rows([row()], [other])) == 2
+
+
+def test_repeated_serialization_is_identical():
+    from core.comparator.p5_result import three_way_diff
+
+    args = dict(
+        sql_rows=[row()], flink_rows=[row("0.10")], oracle_rows=[row()], memberships={"case": ["r"]}
+    )
+    first = canonical_json_bytes(three_way_diff(**args))
+    assert first == canonical_json_bytes(three_way_diff(**args))

@@ -40,7 +40,8 @@ jobs:
           uv run --locked ruff format --check infra core services tools tests independent_oracle pipelines
       - name: Type check
         run: uv run --locked mypy --cache-dir "$RUNNER_TEMP/mypy-cache" infra core services tools tests
-      - name: Contracts and unit tests
+      # P5 offline verifier/import/semantics/harness tests live in tests/unit; live stacks stay opt-in.
+      - name: Contracts and unit tests (including offline P5 controls)
         run: uv run --locked pytest tests/contracts tests/unit -q
       - name: Validate overlay and repository hygiene
         run: |
