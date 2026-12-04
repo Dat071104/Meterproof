@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`73c5992`
+`3ddf936`
 
 ## Indexed Source Fingerprint
 
-`sha256:210:9d3bb59e707cd1c7c231894c634e73c5900f4868edd34f99b8924a81c06d4a36`
+`sha256:212:dfeef454698cfdf72b343909cb6f572cb7b95bb97807b8565c73fa554dd4aae9`
 
 ## Snapshot
 
 - Branch: `p5/wave-07-p5`
 - Generated: `2026-12-04`
-- Code files indexed: 210
+- Code files indexed: 212
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 101 | - |
-| `services` | 26 | 80 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 34 | 38 | - |
+| `core` | 19 | 107 | - |
+| `services` | 26 | 81 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 34 | 44 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 87 | 0 | - |
+| `tests` | 89 | 0 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 11 | 0 | - |
 
@@ -42,25 +42,25 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `core/comparator/__init__.py` | 23 | 0 |
-| `tests/integration/conftest.py` | 20 | 2 |
+| `core/comparator/__init__.py` | 25 | 0 |
+| `tests/integration/conftest.py` | 21 | 2 |
 | `services/durable_worker/worker.py` | 18 | 1 |
+| `services/ingestion_api/contracts.py` | 18 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 18 | 5 |
-| `services/ingestion_api/contracts.py` | 17 | 0 |
+| `core/replay/sealed_bundle.py` | 16 | 1 |
 | `core/replay/isolated.py` | 15 | 4 |
-| `core/replay/sealed_bundle.py` | 14 | 1 |
+| `tools/meterproof/p4_handshake.py` | 15 | 2 |
+| `tools/meterproof/p4_setup.py` | 13 | 2 |
 | `services/spike_app/client_support.py` | 12 | 0 |
-| `tools/meterproof/p4_handshake.py` | 12 | 2 |
-| `tools/meterproof/p4_setup.py` | 12 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 11 | 1 |
+| `core/publication/verification.py` | 11 | 4 |
 | `services/ingestion_api/auth.py` | 11 | 0 |
-| `core/publication/verification.py` | 10 | 4 |
-| `services/ingestion_api/storage.py` | 10 | 3 |
-| `services/spike_app/openrouter_client.py` | 10 | 5 |
+| `tests/integration/p3_support.py` | 11 | 7 |
+| `core/publication/publisher.py` | 10 | 0 |
 
 ## Symbol Graph
 
-1119 symbols, 3672 edges (exact 698, heuristic 1524, ambiguous 996, weak 454).
+1139 symbols, 3174 edges (exact 708, heuristic 1543, ambiguous 489, weak 434).
 
 ### Routes
 
@@ -72,18 +72,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `JdbcCandidateSink.execute` | 183 | `pipelines/flink_java/src/main/java/io/meterproof/flink/JdbcCandidateSink.java:26` |
-| `downgrade.Capture.execute` | 176 | `infra/db/versions/0005_temporal_revisions.py:205` |
-| `_freeze.execute` | 176 | `tests/unit/test_freeze_policy_guards.py:53` |
-| `Database.execute` | 176 | `tests/unit/test_p4_resume_guard.py:28` |
-| `Database.fetchone` | 96 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 96 | `tests/unit/test_p4_resume_guard.py:69` |
+| `Database.fetchone` | 99 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 99 | `tests/unit/test_p4_resume_guard.py:69` |
+| `_DummyConn.fetchone` | 99 | `tests/unit/test_p5_verify_boundary.py:139` |
 | `APIHarness.post` | 43 | `tests/integration/conftest.py:144` |
 | `run` | 38 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 34 | `tests/integration/conftest.py:67` |
 | `Database.transaction` | 34 | `tests/unit/test_p4_resume_guard.py:25` |
-| `CompletionFiles.validate` | 26 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
-| `canonical_sha256` | 25 | `core/comparator/__init__.py:71` |
+| `_DummyConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:133` |
+| `canonical_sha256` | 30 | `core/comparator/__init__.py:71` |
+| `CompletionFiles.validate` | 28 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
+| `CoverageClosure.validate` | 27 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:8` |
+| `process_event_once` | 25 | `services/durable_worker/worker.py:265` |
 
 Query it instead of grepping:
 

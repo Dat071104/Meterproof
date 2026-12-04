@@ -159,8 +159,8 @@ def finalize_p5_execution(
     run_id: str,
     scope: str,
     *,
-    oracle_rows: list[dict[str, Any]],
-    flink_rows: list[dict[str, Any]],
+    oracle_rows: list[dict[str, Any]] | None = None,
+    flink_rows: list[dict[str, Any]] | None = None,
     proof: dict[str, Any] | None,
 ) -> dict[str, Any]:
     manifest = snapshot["source_manifest"]
@@ -178,7 +178,13 @@ def finalize_p5_execution(
             raise ValueError("execution binding differs")
         if candidate["candidate_digest"] != canonical_sha256(candidate["rows"]):
             raise ValueError("candidate digest differs")
-        oracle = oracle_rows
+        allow_missing_rows = proof is not None and proof.get("status") in {
+            "ERROR",
+            "NOT_COMPARABLE",
+        }
+        if (oracle_rows is None or flink_rows is None) and not allow_missing_rows:
+            raise ValueError("oracle_rows and flink_rows required")
+        oracle = oracle_rows or []
         from core.comparator.p5_preflight import validate_proof
         from core.comparator.p5_result import three_way_diff
 
@@ -186,29 +192,40 @@ def finalize_p5_execution(
             proof,
             run_id=run_id,
             manifest_sha256=manifest["manifest_sha256"],
-            rows={"sql": candidate["rows"], "flink": flink_rows, "oracle": oracle_rows},
+            rows={
+                "sql": candidate["rows"],
+                "flink": flink_rows or [],
+                "oracle": oracle,
+            },
         )
-        try:
-            diff = three_way_diff(
-                sql_rows=candidate["rows"],
-                flink_rows=flink_rows,
-                oracle_rows=oracle_rows,
-                memberships=manifest["candidate_receipt_ids"],
-            )
-            comparison = "NOT_COMPARABLE" if reason else diff["comparison_status"]
-            if proof is not None and proof.get("status") == "ERROR":
-                comparison = "ERROR"
-            keys = sorted(
-                {
-                    f"{r['case_id']}.{r['field']}"
-                    for pair in diff["row_diffs"].values()
-                    for r in pair
-                }
-            )
-        except (ValueError, TypeError, ArithmeticError) as error:
-            comparison, keys = "ERROR", []
-            reason = "INVALID_CANDIDATE: " + str(error)
-            diff = {"comparison_status": "ERROR", "row_diffs": {}, "aggregates": {}}
+        diff: dict[str, Any]
+        if allow_missing_rows and (oracle_rows is None or flink_rows is None):
+            comparison = str(proof["status"]) if proof is not None else "ERROR"
+            keys = []
+            diff = {"comparison_status": comparison, "row_diffs": {}, "aggregates": {}}
+        else:
+            assert oracle_rows is not None and flink_rows is not None
+            try:
+                diff = three_way_diff(
+                    sql_rows=candidate["rows"],
+                    flink_rows=flink_rows,
+                    oracle_rows=oracle_rows,
+                    memberships=manifest["candidate_receipt_ids"],
+                )
+                comparison = "NOT_COMPARABLE" if reason else diff["comparison_status"]
+                if proof is not None and proof.get("status") == "ERROR":
+                    comparison = "ERROR"
+                keys = sorted(
+                    {
+                        f"{r['case_id']}.{r['field']}"
+                        for pair in diff["row_diffs"].values()
+                        for r in pair
+                    }
+                )
+            except (ValueError, TypeError, ArithmeticError) as error:
+                comparison, keys = "ERROR", []
+                reason = "INVALID_CANDIDATE: " + str(error)
+                diff = {"comparison_status": "ERROR", "row_diffs": {}, "aggregates": {}}
         coverage = evaluate_coverage(snapshot, candidate["rows"], scope)
         facts = _matching_row(candidate["rows"], scope, manifest["origin"])["facts"]
         in_scope = ("counted_invoice_source_event_ids" in facts) or _has_in_cut_invoice_receipt(
@@ -224,6 +241,14 @@ def finalize_p5_execution(
         if reason:
             coverage["unresolved_items"] = sorted({*coverage["unresolved_items"], reason})
             coverage["passed"] = False
+        diagnostic = proof.get("diagnostic") if isinstance(proof, dict) else None
+        if isinstance(diagnostic, str) and diagnostic:
+            coverage["diagnostic"] = diagnostic
+            diff["diagnostic"] = diagnostic
+            if reason:
+                coverage["unresolved_items"] = sorted(
+                    {*coverage["unresolved_items"], f"{reason}: {diagnostic}"}
+                )
         eligible = comparison == "EQUAL" and coverage["passed"]
         balanced = invoice_matches(
             candidate["rows"], scope, manifest["origin"], invoice_in_scope=in_scope
