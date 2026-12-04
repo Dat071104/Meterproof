@@ -341,8 +341,9 @@ class TemporalAndMoneyEvaluatorTest {
     assertEquals(
         0, new BigDecimal("0.0040").compareTo(new BigDecimal(result.unattributedKnownSpendUsd())));
     assertEquals(List.of("gen-1", "gen-unlinked"), result.providerGenerationIdsCounted());
-    assertEquals(1, result.unresolvedItems().size());
-    assertTrue(result.unresolvedItems().get(0).contains("att-timeout"));
+    assertEquals(List.of(
+        "UNLINKED_PROVIDER_EVIDENCE: provider openrouter, account acct-1, generation gen-unlinked",
+        "att-timeout: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"), result.unresolvedItems());
     assertEquals(1, result.sourceExclusions().size());
     assertEquals(List.of("inv-ev-ok"), result.countedInvoiceSourceEventIds());
     assertEquals(0, new BigDecimal("0.05").compareTo(new BigDecimal(result.invoiceAmountUsd())));

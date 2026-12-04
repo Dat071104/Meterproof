@@ -1,9 +1,8 @@
 # P5 semantics note — in progress, admission rule clarified
 
 Authority: DOMAIN_SPEC_v1.md, P4_STREAM_ADDENDUM.md, WAVE-07A D5 and
-Amendment 1. This note does not introduce a new business rule. P5.2 has not
-started acceptance; the manual reference and its exact serialized fact
-vocabulary remain to be completed after the question below is resolved.
+Amendments 1 and 2. This note does not introduce a new business rule. Manual
+reference/parity acceptance remains pending.
 
 Confirmed written semantics:
 
@@ -51,3 +50,19 @@ Historical failing-before evidence stays external:
 G4 JAR `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`.
 The original live cut must not be moved to hide this case. New healthy P5 Java
 runs and mandatory D5 regressions remain required.
+
+## Canonical diagnostic facts for the manual reference
+
+Arrays are sorted sets of strings. Preserve the existing v1 timeout and exclusion
+wording; do not erase differing facts in the comparator:
+
+- No generation correlation: `<attempt>: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt`.
+- Unresolved generation hint: `<attempt>: UNKNOWN_PROVIDER_OUTCOME with provider_generation_id <generation> but no linked provider receipt; cost is not inferred`.
+- Unlinked admitted provider evidence in its money-period scope: `UNLINKED_PROVIDER_EVIDENCE: provider <provider>, account <account>, generation <generation>`.
+- A late knowledge exclusion: `<source_event_id>: first_observed_at <observed> is after source cut <cut>`.
+- Explicit caller/source exclusions remain exactly as declared. Ordinary money-period filtering adds no exclusion.
+
+The unlinked item names a known source and account-qualified generation; it does
+not assign it to a logical request. Both billed and explicitly not-billed
+uncorrelated evidence stay unlinked. Superseded records contribute neither these
+items nor resolved-attempt identities. Compare full facts without translation.

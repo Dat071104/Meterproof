@@ -1,0 +1,983 @@
+{
+  "schema": "meterproof.manual-spec.p5.v1",
+  "origin": "SYNTHETIC",
+  "as_known_at": "2026-12-04T00:00:00Z",
+  "billing_period": {
+    "billing_period_id": "2026-11-01_UTC",
+    "start": "2026-11-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z",
+    "time_zone": "UTC"
+  },
+  "cases": [
+    {
+      "case_id": "revision-supersede",
+      "rule": "P4 latest revision before attribution",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "revision-supersede-app",
+            "source_event_id": "event-revision-supersede-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "revision-supersede-request",
+            "provider_attempt_id": "revision-supersede-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "revision-supersede-p1",
+            "source_event_id": "event-revision-supersede-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "revision-supersede-request",
+            "provider_attempt_id": "revision-supersede-attempt",
+            "provider_generation_id": "revision-supersede-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-16T00:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "revision-supersede-p2",
+            "source_event_id": "event-revision-supersede-p2",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "revision-supersede-request",
+            "provider_attempt_id": "revision-supersede-attempt",
+            "provider_generation_id": "revision-supersede-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-17T00:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.020",
+            "provider_amount_evidence_id": "evidence-p2"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 2,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": "0.020000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [
+          "revision-supersede-gen"
+        ],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "equal-time-tie",
+      "rule": "P4 revision_number breaks first-observed tie",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "equal-time-tie-app",
+            "source_event_id": "event-equal-time-tie-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "equal-time-tie-request",
+            "provider_attempt_id": "equal-time-tie-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "equal-time-tie-p1",
+            "source_event_id": "event-equal-time-tie-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "equal-time-tie-request",
+            "provider_attempt_id": "equal-time-tie-attempt",
+            "provider_generation_id": "equal-time-tie-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "equal-time-tie-p2",
+            "source_event_id": "event-equal-time-tie-p2",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "equal-time-tie-request",
+            "provider_attempt_id": "equal-time-tie-attempt",
+            "provider_generation_id": "equal-time-tie-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.030",
+            "provider_amount_evidence_id": "evidence-p2"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 2,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": "0.030000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [
+          "equal-time-tie-gen"
+        ],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "cross-period-anchor",
+      "rule": "P4 earliest APP anchor owns spend period",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "cross-period-anchor-app",
+            "source_event_id": "event-cross-period-anchor-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "cross-period-anchor-request",
+            "provider_attempt_id": "cross-period-anchor-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-10-31T23:59:59Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "cross-period-anchor-p1",
+            "source_event_id": "event-cross-period-anchor-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "cross-period-anchor-request",
+            "provider_attempt_id": "cross-period-anchor-attempt",
+            "provider_generation_id": "cross-period-anchor-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "half-open-end",
+      "rule": "D3 excludes exact period end",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "half-open-end-app",
+            "source_event_id": "event-half-open-end-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "half-open-end-request",
+            "provider_attempt_id": "half-open-end-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-12-01T00:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "half-open-end-p1",
+            "source_event_id": "event-half-open-end-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "half-open-end-request",
+            "provider_attempt_id": "half-open-end-attempt",
+            "provider_generation_id": "half-open-end-gen",
+            "occurred_at": "2026-12-01T00:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "truth-a",
+      "rule": "D5 a explicit link resolves UNKNOWN outside provider period",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-a-app",
+            "source_event_id": "event-truth-a-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+            "logical_request_id": "truth-a-request",
+            "provider_attempt_id": "truth-a-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-a-p1",
+            "source_event_id": "event-truth-a-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "truth-a-request",
+            "provider_attempt_id": "truth-a-attempt",
+            "provider_generation_id": "truth-a-gen",
+            "occurred_at": "2026-12-02T00:00:00Z",
+            "first_observed_at": "2026-12-03T00:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.012000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [
+          "truth-a-gen"
+        ],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "truth-b",
+      "rule": "D5 b account-qualified generation correlation resolves and anchors",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-b-app",
+            "source_event_id": "event-truth-b-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+            "logical_request_id": "truth-b-request",
+            "provider_attempt_id": "truth-b-attempt",
+            "provider_generation_id": "truth-b-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-b-p1",
+            "source_event_id": "event-truth-b-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": null,
+            "provider_attempt_id": null,
+            "provider_generation_id": "truth-b-gen",
+            "occurred_at": "2026-12-02T00:00:00Z",
+            "first_observed_at": "2026-12-03T00:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.012000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [
+          "truth-b-gen"
+        ],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "truth-c",
+      "rule": "D5 c unrelated outside-period evidence cannot resolve UNKNOWN",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-c-app",
+            "source_event_id": "event-truth-c-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+            "logical_request_id": "truth-c-request",
+            "provider_attempt_id": "truth-c-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-c-p1",
+            "source_event_id": "event-truth-c-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": null,
+            "provider_attempt_id": null,
+            "provider_generation_id": "truth-c-gen",
+            "occurred_at": "2026-12-02T00:00:00Z",
+            "first_observed_at": "2026-12-03T00:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [
+          "truth-c-attempt: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+        ],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "truth-d",
+      "rule": "D5 d superseded linked revision cannot resolve UNKNOWN",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-d-app",
+            "source_event_id": "event-truth-d-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+            "logical_request_id": "truth-d-request",
+            "provider_attempt_id": "truth-d-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-d-p1",
+            "source_event_id": "event-truth-d-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "truth-d-request",
+            "provider_attempt_id": "truth-d-attempt",
+            "provider_generation_id": "truth-d-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "truth-d-p2",
+            "source_event_id": "event-truth-d-p2",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": null,
+            "provider_attempt_id": null,
+            "provider_generation_id": "truth-d-gen",
+            "occurred_at": "2026-12-02T00:00:00Z",
+            "first_observed_at": "2026-12-03T00:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.020",
+            "provider_amount_evidence_id": "evidence-p2"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 2,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [
+          "truth-d-attempt: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+        ],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "timeout",
+      "rule": "D7 unknown never becomes known zero-cost total",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "timeout-app",
+            "source_event_id": "event-timeout-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+            "logical_request_id": "timeout-request",
+            "provider_attempt_id": "timeout-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [
+          "timeout-attempt: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+        ],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "two-attempts",
+      "rule": "D6 spend counts two generations, charge one logical request",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "two-attempts-app-A",
+            "source_event_id": "event-two-attempts-app-A",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "two-attempts-request",
+            "provider_attempt_id": "two-attempts-aA",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "two-attempts-app-B",
+            "source_event_id": "event-two-attempts-app-B",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "two-attempts-request",
+            "provider_attempt_id": "two-attempts-aB",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "two-attempts-p1",
+            "source_event_id": "event-two-attempts-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "two-attempts-request",
+            "provider_attempt_id": "two-attempts-aA",
+            "provider_generation_id": "two-attempts-gA",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.012",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "two-attempts-p2",
+            "source_event_id": "event-two-attempts-p2",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": "two-attempts-request",
+            "provider_attempt_id": "two-attempts-aB",
+            "provider_generation_id": "two-attempts-gB",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.009",
+            "provider_amount_evidence_id": "evidence-p2"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": "0.021000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [
+          "two-attempts-gA",
+          "two-attempts-gB"
+        ],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "admission-after-cut",
+      "rule": "Amendment 2 admission time is provenance",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "admission-after-cut-app",
+            "source_event_id": "event-admission-after-cut-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "admission-after-cut-request",
+            "provider_attempt_id": "admission-after-cut-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "half-even",
+      "rule": "D5 money HALF_EVEN 1 x .025 -> .02",
+      "unit_price_usd": "0.025",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "half-even-app",
+            "source_event_id": "event-half-even-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "half-even-request",
+            "provider_attempt_id": "half-even-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 1,
+        "customer_charge_usd": "0.02",
+        "known_provider_spend_usd": "0.000000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": [],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [],
+        "source_exclusions": []
+      }
+    },
+    {
+      "case_id": "unlinked",
+      "rule": "D7 preserve unattributed cost and unlinked evidence",
+      "unit_price_usd": "0.05",
+      "receipts": [
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
+            "source_receipt_id": "unlinked-p1",
+            "source_event_id": "event-unlinked-p1",
+            "source_kind": "PROVIDER",
+            "origin": "SYNTHETIC",
+            "outcome": "PROVIDER_CONFIRMED_BILLED",
+            "logical_request_id": null,
+            "provider_attempt_id": null,
+            "provider_generation_id": "unlinked-gen",
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-15T10:00:01Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": "0.004",
+            "provider_amount_evidence_id": "evidence-p1"
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": 1,
+            "invoice_import_id": null
+          }
+        }
+      ],
+      "expected_facts": {
+        "billable_units": 0,
+        "customer_charge_usd": "0.00",
+        "known_provider_spend_usd": "0.004000000000",
+        "unattributed_known_spend_usd": "0.004000000000",
+        "provider_generation_ids_counted": [
+          "unlinked-gen"
+        ],
+        "invoice_amount_usd": null,
+        "invoice_delta": null,
+        "counted_invoice_source_event_ids": [],
+        "unresolved_items": [
+          "UNLINKED_PROVIDER_EVIDENCE: provider openrouter, account manual-account, generation unlinked-gen"
+        ],
+        "source_exclusions": []
+      }
+    }
+  ]
+}

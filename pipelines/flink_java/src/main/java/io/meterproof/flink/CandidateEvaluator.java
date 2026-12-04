@@ -117,6 +117,13 @@ public final class CandidateEvaluator {
     void providers() {
       for (ValidatedReceipt r : providers.values()) {
         String logical = r.field("logical_request_id"), attempt = r.field("provider_attempt_id");
+        if (logical == null) {
+          ValidatedReceipt correlated = correlatedApp(r);
+          if (correlated != null) {
+            logical = correlated.field("logical_request_id");
+            attempt = correlated.field("provider_attempt_id");
+          }
+        }
         if (attempt != null) resolvedAttempts.add(attempt);
         ValidatedReceipt anchor = logical == null ? null : anchors.get(logical);
         if (logical != null && anchor == null) {
@@ -125,6 +132,12 @@ public final class CandidateEvaluator {
         }
         Instant effective = anchor == null ? at(r, "occurred_at") : at(anchor, "occurred_at");
         if (!inPeriod(effective, cfg)) continue;
+        if (logical == null) {
+          JsonNode meta = cfg.meta(r.sourceReceiptId());
+          unresolved.add("UNLINKED_PROVIDER_EVIDENCE: provider " + meta.path("provider_id").asText()
+              + ", account " + meta.path("provider_account_ref").asText()
+              + ", generation " + r.field("provider_generation_id"));
+        }
         if ("PROVIDER_CONFIRMED_BILLED".equals(r.field("outcome"))) {
           BigDecimal amount = new BigDecimal(r.field("known_provider_cost_usd"));
           spend = spend.add(amount);
@@ -132,6 +145,20 @@ public final class CandidateEvaluator {
           if (logical == null) unattributed = unattributed.add(amount);
         }
       }
+    }
+
+    private ValidatedReceipt correlatedApp(ValidatedReceipt provider) {
+      JsonNode binding = cfg.meta(provider.sourceReceiptId());
+      for (ValidatedReceipt app : unique.values()) {
+        if (!"APP".equals(app.field("source_kind"))
+            || !Objects.equals(provider.field("provider_generation_id"), app.field("provider_generation_id")))
+          continue;
+        JsonNode appBinding = cfg.meta(app.sourceReceiptId());
+        if (binding.path("provider_id").equals(appBinding.path("provider_id"))
+            && binding.path("provider_account_ref").equals(appBinding.path("provider_account_ref")))
+          return app;
+      }
+      return null;
     }
 
     void appAndInvoice() {
@@ -143,7 +170,11 @@ public final class CandidateEvaluator {
             successes.add(r.field("logical_request_id"));
           if ("UNKNOWN_PROVIDER_OUTCOME".equals(r.field("outcome"))
               && !resolvedAttempts.contains(r.field("provider_attempt_id")))
-            unresolved.add("unknown_provider_outcome:" + r.field("provider_attempt_id"));
+            unresolved.add(r.field("provider_attempt_id") + ": UNKNOWN_PROVIDER_OUTCOME "
+                + (r.field("provider_generation_id") == null
+                    ? "with no linked provider receipt"
+                    : "with provider_generation_id " + r.field("provider_generation_id")
+                        + " but no linked provider receipt; cost is not inferred"));
         }
         if ("INVOICE".equals(r.field("source_kind")) && inPeriod(at(r, "occurred_at"), cfg)) {
           invoice = invoice.add(new BigDecimal(r.field("invoice_amount_usd")));
