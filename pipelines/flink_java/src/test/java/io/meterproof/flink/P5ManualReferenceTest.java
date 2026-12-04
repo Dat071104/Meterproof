@@ -34,6 +34,22 @@ class P5ManualReferenceTest {
         ObjectNode metadata = (ObjectNode) sidecar.path("receipt_metadata");
         metadata.removeAll();
         ((ObjectNode) sidecar.path("candidate_source_exclusions")).removeAll().putArray(id);
+        ObjectNode extScope = sidecar.putObject("external_provider_scope");
+        var unknownIds = extScope.putArray("unknown_attempt_ids");
+        var provIds = extScope.putArray("provider_receipt_ids");
+        String price = item.path("unit_price_usd").asText();
+        for (JsonNode peer : reference.path("cases")) {
+          if (!price.equals(peer.path("unit_price_usd").asText())) continue;
+          for (JsonNode r : peer.path("receipts")) {
+            JsonNode body = r.path("body");
+            if ("PROVIDER".equals(body.path("source_kind").asText())) {
+              provIds.add(body.path("source_receipt_id").asText());
+            } else if ("UNKNOWN_PROVIDER_OUTCOME".equals(body.path("outcome").asText())
+                && body.hasNonNull("provider_attempt_id")) {
+              unknownIds.add(body.path("provider_attempt_id").asText());
+            }
+          }
+        }
         List<ValidatedReceipt> receipts = new ArrayList<>();
         int offset = 0;
         for (JsonNode raw : item.path("receipts")) {

@@ -21,7 +21,7 @@ amount/delta are NULL; this is not invoice-coverage or publication acceptance.
 | timeout | Only UNKNOWN APP with no generation → D7 unresolved item, known subtotal 0, provider spend UNDETERMINED. |
 | two-attempts | Two successful attempts for one logical request; costs .012 and .009 → two generations, one charge unit → spend .021, charge .05. |
 | admission-after-cut | APP first observed in November, admitted December 4 after knowledge cut but present in seal → Amendment 2 inclusion → unit 1, charge .05. |
-| half-even | One successful request, price .025 → single final half-even rounding to cents → .02. |
+| half-even | One successful request, price .025, with empty declared `external_provider_scope` and no in-cut PROVIDER receipt → single final half-even rounding to cents → .02; `known_provider_spend_usd` is `null` and `unattributed_known_spend_usd` / `provider_generation_ids_counted` are absent per `DOMAIN_SPEC_v1:71` and D-A3.7/D-A3.8 (unknown spend, never emitted as zero). |
 | unlinked | Uncorrelated November provider .004 → known spend .004, unattributed .004, exact UNLINKED_PROVIDER_EVIDENCE item, no request assignment. |
 
 Expected fact arrays and exact diagnostic strings are explicit in the JSON and

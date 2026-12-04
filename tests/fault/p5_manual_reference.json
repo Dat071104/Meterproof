@@ -946,9 +946,7 @@
       "expected_facts": {
         "billable_units": 1,
         "customer_charge_usd": "0.02",
-        "known_provider_spend_usd": "0.000000000000",
-        "unattributed_known_spend_usd": "0.000000000000",
-        "provider_generation_ids_counted": [],
+        "known_provider_spend_usd": null,
         "invoice_amount_usd": null,
         "invoice_delta": null,
         "counted_invoice_source_event_ids": [],

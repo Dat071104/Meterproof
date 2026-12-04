@@ -77,3 +77,9 @@ observation does not move a later successful APP observation into another charge
 period. The strengthened manual cross-period case therefore has November spend
 0 but November unit 1 and charge .05. The initial strengthened-case answer of
 unit 0 was incorrect; it and the failing P3 regression remain recorded externally.
+
+## Presentation profiles
+
+- The unpinned legacy branch of `independent_oracle` survives only for offline P1-fixture replay (`tests/unit/test_oracle_replay.py` and P1 contract fixtures).
+- The pinned profile is canonical for P4+.
+- Business values are identical across the two profiles; only diagnostic presentation formatting differs (`counted_invoice_source_event_ids` present as `[]` when invoice scope is excluded, and P5 diagnostic wording versus legacy P1 timeout wording).
