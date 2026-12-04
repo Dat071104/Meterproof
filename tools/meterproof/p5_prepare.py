@@ -22,7 +22,12 @@ from services.ingestion_api.contracts import canonical_payload_sha256
 from services.ingestion_api.invoice_imports import persist_invoice_import
 from services.ingestion_api.storage import ingest_receipt
 from tools.meterproof.freeze_manifest import freeze_manifest
-from tools.meterproof.p4_candidate_lab import COMPOSE, DSN, command
+from tools.meterproof.p4_candidate_lab import COMPOSE, command
+from tools.meterproof.p4_candidate_lab import DSN as DEFAULT_DSN
+
+DSN = os.environ.get("METERPROOF_P5_DATABASE_URL", DEFAULT_DSN)
+CONNECTOR = os.environ.get("METERPROOF_P5_CONNECTOR", "meterproof-wave07-connector")
+SLOT = os.environ.get("METERPROOF_P5_SLOT", "meterproof_outbox_slot")
 
 ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
 from tools.meterproof.p4_cdc import consume_topic_records
@@ -91,7 +96,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
             time.sleep(2)
     else:
         raise RuntimeError("Connect readiness timeout")
-    ensure_p4_database_setup(DSN, connector_name="meterproof-wave07-connector")
+    ensure_p4_database_setup(DSN, connector_name=CONNECTOR, slot_name=SLOT)
     # The standalone P5 runner cannot rely on preceding P4 integration fixtures.
     ensure_p4_kafka_topics(COMPOSE)
     from tools.meterproof.p4_cdc import CONNECTOR_TEMPLATE, deploy_connector_config
@@ -101,10 +106,11 @@ def prepare(*, jar_path: Path | None = None) -> Path:
         {
             "database.user": "meterproof_cdc_reader",
             "database.password": os.environ["METERPROOF_CDC_PG_PASSWORD"],
-            "database.dbname": "meterproof",
+            "database.dbname": DSN.rsplit("/", 1)[1],
+            "slot.name": SLOT,
         }
     )
-    deploy_connector_config("meterproof-wave07-connector", config)
+    deploy_connector_config(CONNECTOR, config)
     label = "p44-" + uuid4().hex[:10]
     directory = ARTIFACTS / label
     directory.mkdir()
@@ -374,7 +380,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
             "postgres_snapshot": manifest["app_source_cut"]["postgres_snapshot_cut"],
             "postgres_lsn": manifest["app_source_cut"]["postgres_lsn"],
             "cdc_handoff": {
-                "connector": "meterproof-wave07-connector",
+                "connector": CONNECTOR,
                 "identity_sha256": reconciliation["identity_sha256"],
                 "capture_provenance": sorted({r["value"]["debezium"]["op"] for r in captures}),
             },

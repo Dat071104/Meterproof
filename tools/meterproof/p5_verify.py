@@ -10,6 +10,38 @@ from independent_oracle import replay_fixture
 from tools.meterproof.p5_proof import validate_p5_proof
 
 
+def oracle_rows_for_snapshot(snapshot: dict) -> list[dict]:
+    manifest = snapshot["source_manifest"]
+    rows = []
+    for scope, members in sorted(manifest["candidate_receipt_ids"].items()):
+        ids = set(members)
+        cut = dict(snapshot["oracle_export"]["pinned_cut"])
+        cut["receipt_ids"] = sorted(set(cut["receipt_ids"]) & ids)
+        rows.extend(
+            replay_fixture(
+                {
+                    "fixture_id": scope,
+                    "origin": manifest["origin"],
+                    "billing_period": manifest["billing_period"],
+                    "price_policy": manifest["price_policy"],
+                    "source_cut": {
+                        "rule": "include source receipts with first_observed_at <= as_known_at",
+                        "as_known_at": manifest["as_known_at"],
+                    },
+                    "provider_scope": manifest["external_provider_scope"],
+                    "pinned_cut": cut,
+                    "receipts": [
+                        r
+                        for rid, r in snapshot["oracle_export"]["receipts_by_id"].items()
+                        if rid in ids
+                    ],
+                },
+                case_id=scope,
+            )
+        )
+    return rows
+
+
 def verify_execution(
     *,
     directory: Path,
@@ -24,24 +56,7 @@ def verify_execution(
     manifest = snapshot["source_manifest"]
     descriptor = json.loads((directory / "descriptor.json").read_text())
     ids = set(manifest["candidate_receipt_ids"][scope])
-    oracle = replay_fixture(
-        {
-            "fixture_id": scope,
-            "origin": manifest["origin"],
-            "billing_period": manifest["billing_period"],
-            "price_policy": manifest["price_policy"],
-            "source_cut": {
-                "rule": "include source receipts with first_observed_at <= as_known_at",
-                "as_known_at": manifest["as_known_at"],
-            },
-            "provider_scope": manifest["external_provider_scope"],
-            "pinned_cut": snapshot["oracle_export"]["pinned_cut"],
-            "receipts": [
-                r for rid, r in snapshot["oracle_export"]["receipts_by_id"].items() if rid in ids
-            ],
-        },
-        case_id=scope,
-    )
+    oracle = oracle_rows_for_snapshot(snapshot)
     candidate = dict(
         candidate,
         p5_scope={
