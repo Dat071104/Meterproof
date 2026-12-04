@@ -122,3 +122,8 @@ RESUME_POINT: advisor answers whether a receipt with first_observed_at <= as_kno
 
 ## WAVE-07A Amendment 2 seal-time scope
 Receipts in flight at as_known_at count when admitted before the seal and first_observed_at <= as_known_at. Seal time is part of cut identity through the bundle digest. Reproducibility holds per sealed bundle, not knowledge timestamp alone. Java admission-time cutoff correction and new-JAR regressions pending. Previous admission-time STOP resolved by Amendment 2.
+
+
+## WAVE-07A Phase 4 P2 E2E compatibility and local hygiene artifacts (2026-12-04)
+- Risk: Phase 2 dbt alignment (642244c) unconditionally changed counted_invoice_source_event_ids emission and no-generation timeout wording, breaking P2 E2E (tests/e2e/test_p2_vertical_slice.py) which compares unpinned oracle output and SHA-pinned expected_P1.3_F2-S.json. Strict repo hygiene also fails on gitignored local artifacts (pipelines/dbt/logs/dbt.log and .venv/).
+- Mitigation / Owner: STOP before WAVE-07A closeout; advisor decides between legacy unpinned dbt branch (+ Phase 3 SQL mutation re-verification) or P2 E2E/fixture revision, and authorizes local gitignored cleanup.
