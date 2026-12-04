@@ -12,7 +12,7 @@ amount/delta are NULL; this is not invoice-coverage or publication acceptance.
 |---|---|
 | revision-supersede | One successful request; provider revisions .012 then .020 → latest revision before attribution → spend .020, charge 1×.05=.05. |
 | equal-time-tie | Equal first-observed timestamps; revision 2 is .030 → larger revision number wins → spend .030, charge .05. |
-| cross-period-anchor | APP anchors October 31 and November 15 for the same logical request; provider observation November 15 → spend follows earliest APP anchor → November units/spend 0. |
+| cross-period-anchor | APP anchors October 31 and November 15 for the same logical request; provider observation November 15 → spend follows earliest APP anchor → November spend 0; the November success contributes one unit and charge .05. |
 | half-open-end | APP at December 1 exactly → half-open end excluded → units/spend 0, no incompleteness exclusion. |
 | truth-a | UNKNOWN November APP, explicitly linked billed revision occurred December 2 → D5(a) anchors cost in November → units 0, spend .012, no unresolved item. |
 | truth-b | UNKNOWN APP and unlinked provider share account-qualified generation → D5(b) resolves and attributes through APP anchor → spend .012, unattributed 0, no unresolved item. |

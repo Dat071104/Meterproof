@@ -66,3 +66,14 @@ The unlinked item names a known source and account-qualified generation; it does
 not assign it to a logical request. Both billed and explicitly not-billed
 uncorrelated evidence stay unlinked. Superseded records contribute neither these
 items nor resolved-attempt identities. Compare full facts without translation.
+
+## Customer-success period versus provider-anchor period
+
+DOMAIN_SPEC D3/D6 and the existing P3 exact-boundary regression distinguish the
+two quantities. Provider spend uses the admitted APP anchor. Customer units use
+APP_OBSERVED_SUCCESS receipts whose own occurred_at lies in the money period,
+counting each logical request at most once in that period. An earlier intent or
+observation does not move a later successful APP observation into another charge
+period. The strengthened manual cross-period case therefore has November spend
+0 but November unit 1 and charge .05. The initial strengthened-case answer of
+unit 0 was incorrect; it and the failing P3 regression remain recorded externally.

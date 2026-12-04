@@ -164,8 +164,7 @@ public final class CandidateEvaluator {
     void appAndInvoice() {
       for (ValidatedReceipt r : unique.values()) {
         if ("APP".equals(r.field("source_kind"))) {
-          ValidatedReceipt anchor = anchors.get(r.field("logical_request_id"));
-          if (!inPeriod(at(anchor, "occurred_at"), cfg)) continue;
+          if (!inPeriod(at(r, "occurred_at"), cfg)) continue;
           if ("APP_OBSERVED_SUCCESS".equals(r.field("outcome")))
             successes.add(r.field("logical_request_id"));
           if ("UNKNOWN_PROVIDER_OUTCOME".equals(r.field("outcome"))

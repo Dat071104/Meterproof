@@ -292,8 +292,8 @@
         }
       ],
       "expected_facts": {
-        "billable_units": 0,
-        "customer_charge_usd": "0.00",
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
         "known_provider_spend_usd": "0.000000000000",
         "unattributed_known_spend_usd": "0.000000000000",
         "provider_generation_ids_counted": [],
