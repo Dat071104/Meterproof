@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`eae4119`
+`0e4d74a`
 
 ## Indexed Source Fingerprint
 
-`sha256:223:c3834c7adc913f28f5e29a6dfc67ac738e1f3f18325bf5120f4f13e2cca6fdda`
+`sha256:224:e188c3fae75089cba3c56f487d5aaa1d51e997b7dd47449c1f86f94d43346635`
 
 ## Snapshot
 
 - Branch: `p5/wave-07-p5`
 - Generated: `2026-12-05`
-- Code files indexed: 223
+- Code files indexed: 224
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 125 | - |
-| `services` | 26 | 91 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 19 | 128 | - |
+| `services` | 26 | 92 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 40 | 47 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 94 | 1 | - |
+| `tests` | 95 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 11 | 0 | - |
 
@@ -43,24 +43,24 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | File | Imported by | Imports |
 | --- | --- | --- |
 | `core/comparator/__init__.py` | 30 | 0 |
-| `tests/integration/conftest.py` | 23 | 2 |
-| `services/durable_worker/worker.py` | 20 | 1 |
-| `core/replay/isolated.py` | 19 | 4 |
+| `tests/integration/conftest.py` | 24 | 2 |
+| `services/durable_worker/worker.py` | 21 | 1 |
+| `core/replay/isolated.py` | 20 | 4 |
 | `services/ingestion_api/contracts.py` | 19 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 19 | 5 |
+| `core/replay/sealed_bundle.py` | 18 | 1 |
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
-| `core/replay/sealed_bundle.py` | 17 | 1 |
-| `core/publication/publisher.py` | 14 | 0 |
+| `core/publication/publisher.py` | 15 | 0 |
 | `tools/meterproof/p4_setup.py` | 14 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 13 | 1 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
+| `tests/integration/p3_support.py` | 13 | 7 |
 | `core/publication/verification.py` | 12 | 4 |
 | `services/spike_app/client_support.py` | 12 | 0 |
-| `tests/integration/p3_support.py` | 12 | 7 |
 
 ## Symbol Graph
 
-1204 symbols, 3596 edges (exact 749, heuristic 1769, ambiguous 644, weak 434).
+1205 symbols, 3610 edges (exact 749, heuristic 1783, ambiguous 644, weak 434).
 
 ### Routes
 
@@ -76,14 +76,14 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 104 | `tests/unit/test_p4_resume_guard.py:69` |
 | `_DummyConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:140` |
 | `_VerdictConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:183` |
-| `APIHarness.post` | 47 | `tests/integration/conftest.py:144` |
+| `APIHarness.post` | 48 | `tests/integration/conftest.py:144` |
 | `run` | 44 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 38 | `tests/integration/conftest.py:67` |
 | `canonical_sha256` | 37 | `core/comparator/__init__.py:71` |
 | `Database.transaction` | 34 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:176` |
-| `CompletionFiles.validate` | 28 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
+| `process_event_once` | 29 | `services/durable_worker/worker.py:265` |
 
 Query it instead of grepping:
 

@@ -1,4 +1,4 @@
-with candidate_invoice_exclusions as (
+with candidate_late_exclusions as (
     select
         candidate.tenant_id,
         candidate.run_id,
@@ -10,8 +10,7 @@ with candidate_invoice_exclusions as (
             to_char(candidate.as_known_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
         ) as source_exclusion
     from {{ ref('int_candidate_receipts') }} as candidate
-    where candidate.source_kind = 'INVOICE'
-      and not candidate.is_in_source_cut
+    where not candidate.is_in_source_cut
       and candidate.first_observed_at > candidate.as_known_at
 ),
 declared_scope_exclusions as (
@@ -26,8 +25,8 @@ declared_scope_exclusions as (
     ) as exclusion(value)
 ),
 all_exclusions as (
-    select * from candidate_invoice_exclusions
-    union all
+    select * from candidate_late_exclusions
+    union
     select * from declared_scope_exclusions
 )
 select
