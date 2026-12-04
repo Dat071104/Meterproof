@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`642244c`
+`8a39138`
 
 ## Indexed Source Fingerprint
 
-`sha256:202:b91ce6fddcea3ba353a372b58b717fa7667f1bdecfff2ebbf2d6e40a4f3abbbd`
+`sha256:203:8a61212a92e730e2487ff9a7f92c66798aa59d5345f235fc8e81d4f33ad2392a`
 
 ## Snapshot
 
 - Branch: `p5/wave-07-p5`
 - Generated: `2026-12-04`
-- Code files indexed: 202
+- Code files indexed: 203
 - Stack: Python
 
 ## Modules
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 19 | 97 | - |
 | `services` | 26 | 78 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 31 | 33 | - |
+| `tools` | 32 | 33 | - |
 | `independent_oracle` | 3 | 8 | - |
 | `tests` | 82 | 0 | - |
 | `pipelines` | 30 | 0 | - |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1083 symbols, 3570 edges (exact 683, heuristic 1466, ambiguous 976, weak 445).
+1084 symbols, 3570 edges (exact 683, heuristic 1466, ambiguous 976, weak 445).
 
 ### Routes
 
@@ -121,7 +121,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-59 file(s) have no resolved local imports in either direction.
+60 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

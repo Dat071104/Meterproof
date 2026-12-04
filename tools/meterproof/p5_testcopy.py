@@ -1,0 +1,41 @@
+"""Copy existing test harnesses with artifact paths redirected into wave07 only."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+
+def copy_integration_tests(destination: Path) -> list[Path]:
+    root = Path(__file__).resolve().parents[2]
+    destination.mkdir(parents=True, exist_ok=False)
+    records = []
+    tests = []
+    for source in sorted((root / "tests/integration").glob("*.py")):
+        original = source.read_text(encoding="utf-8")
+        text = original.replace("Path(__file__).resolve().parents[2]", repr(root.as_posix()))
+        # Preserve Path type where the original expression yielded a Path.
+        text = text.replace(repr(root.as_posix()), "Path(" + repr(root.as_posix()) + ")")
+        for wave in ("wave04", "wave05", "wave06"):
+            text = text.replace(".meterproof/" + wave, ".meterproof/wave07/regression/" + wave)
+        target = destination / source.name
+        target.write_text(text, encoding="utf-8")
+        records.append(
+            {
+                "source": str(source),
+                "target": str(target),
+                "source_sha256": hashlib.sha256(original.encode()).hexdigest(),
+                "executed_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            }
+        )
+        if (
+            source.name.startswith("test_")
+            and not source.name.startswith("test_p4")
+            and source.name != "test_p5_proof.py"
+        ):
+            tests.append(target)
+    (destination / "path-redirection.json").write_text(
+        json.dumps(records, indent=2), encoding="utf-8"
+    )
+    return tests
