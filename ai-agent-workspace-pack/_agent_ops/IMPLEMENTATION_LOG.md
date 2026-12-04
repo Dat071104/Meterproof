@@ -1397,3 +1397,7 @@ Current code `7dba90840a9126118ba2683b0d68fe8dc3188c37`; scope H1 only. Explicit
 Receipt and full evidence crosswalk: `docs/gates/G4/WAVE-06_FIX3_receipt.md`. External commands/hashes/cuts: `wave06/fix3-commands.json`, `fix3-source-hashes.json`, `fix3-regression/commands.json`, `stream-binding.json`, `retirement-after-teardown.json`. FIX2 history preserved. 101 bounded resource samples, sampled aggregate maximum 2.2919 GiB including unrelated containers (not a continuous peak); project OOM flags false. Project-only teardown complete, dataforge unchanged, external evidence retained. USD 0; no provider/key/cloud/push/merge/signoff. G4 IN_PROGRESS, owner blank/release boxes unchecked. All earlier FIX3-pending or historical readiness entries are superseded only for this executor evidence; advisor verdict/signoff is not inferred.
 
 RESUME_POINT: advisor review WAVE-06 FIX3; owner alone decides G4. No next milestone work authorized.
+
+
+## WAVE-07A Phase 0 (2026-12-04)
+G4 signed PASS by Dat: docs/gates/G4/G4_GATE_RECEIPT.md. P5 IN_PROGRESS on p5/wave-07-p5; order fb24888. P5 acceptance NOT_RUN. USD 0 local Docker; no host JDK, provider/key/cloud, push/merge or gate signoff. Preserve wave06 and ledger. RESUME_POINT: finish Phase 0 records, then Phase 1 failing-first verifier and admission controls.
