@@ -32,7 +32,11 @@ from tools.meterproof.p4_identities import (
     capture_kafka_offset_bounds,
     validate_transport_and_receipt,
 )
-from tools.meterproof.p4_setup import BUSINESS_TOPICS, ensure_p4_database_setup
+from tools.meterproof.p4_setup import (
+    BUSINESS_TOPICS,
+    ensure_p4_database_setup,
+    ensure_p4_kafka_topics,
+)
 
 
 def write(path: Path, value: object) -> None:
@@ -88,6 +92,8 @@ def prepare() -> Path:
     else:
         raise RuntimeError("Connect readiness timeout")
     ensure_p4_database_setup(DSN, connector_name="meterproof-wave07-connector")
+    # The standalone P5 runner cannot rely on preceding P4 integration fixtures.
+    ensure_p4_kafka_topics(COMPOSE)
     from tools.meterproof.p4_cdc import CONNECTOR_TEMPLATE, deploy_connector_config
 
     config = json.loads(CONNECTOR_TEMPLATE.read_text())["config"]
