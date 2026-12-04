@@ -1,0 +1,269 @@
+{
+  "schema": "meterproof.p5.mp004-fixture.v1",
+  "origin": "SYNTHETIC",
+  "billing_period": {
+    "billing_period_id": "2026-11-01_UTC",
+    "start": "2026-11-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z",
+    "time_zone": "UTC"
+  },
+  "price_policy": {
+    "price_policy_version": "mp004-v1",
+    "currency": "USD",
+    "unit_price_usd": "0.05",
+    "rounding_mode": "ROUND_HALF_EVEN",
+    "effective_from": "2026-11-01T00:00:00Z"
+  },
+  "covered_billed": {
+    "tenant_id": "mp004-covered-synthetic",
+    "case_id": "MP004-BILLED",
+    "provider_binding": {
+      "provider_id": "openrouter",
+      "provider_account_ref": "mp004-sandbox-account-01"
+    },
+    "v0_as_known_at": "2026-12-01T00:00:00Z",
+    "v1_as_known_at": "2026-12-03T00:00:00Z",
+    "logical_request_id": "mp004-req-001",
+    "stub_ignored_header_generation_id": "stub-ignored-header-a",
+    "duplicate_source_event_id": "mp004-evt-app-a",
+    "mutant_spec_name": "mp004-sql-pricing",
+    "receipts_v0": [
+      {
+        "role": "request_intent",
+        "token_role": "app",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-rcpt-intent-1",
+          "source_event_id": "mp004-evt-intent-1",
+          "origin": "SYNTHETIC",
+          "source_kind": "APP",
+          "tenant_id": "mp004-covered-synthetic",
+          "logical_request_id": "mp004-req-001",
+          "occurred_at": "2026-11-15T10:00:00Z",
+          "first_observed_at": "2026-11-15T10:00:01Z",
+          "outcome": "REQUEST_INTENT",
+          "redaction_status": "SANITIZED"
+        }
+      },
+      {
+        "role": "attempt_a_dropped_response",
+        "token_role": "app",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-rcpt-app-a",
+          "source_event_id": "mp004-evt-app-a",
+          "origin": "SYNTHETIC",
+          "source_kind": "APP",
+          "tenant_id": "mp004-covered-synthetic",
+          "logical_request_id": "mp004-req-001",
+          "provider_attempt_id": "mp004-att-a",
+          "provider_generation_id": null,
+          "occurred_at": "2026-11-15T10:00:02Z",
+          "first_observed_at": "2026-11-15T10:00:03Z",
+          "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+          "redaction_status": "SANITIZED"
+        }
+      },
+      {
+        "role": "attempt_a_provider_billed",
+        "token_role": "provider",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-rcpt-prov-a",
+          "source_event_id": "mp004-evt-prov-a",
+          "origin": "SYNTHETIC",
+          "source_kind": "PROVIDER",
+          "tenant_id": "mp004-covered-synthetic",
+          "logical_request_id": "mp004-req-001",
+          "provider_attempt_id": "mp004-att-a",
+          "provider_generation_id": "mp004-gen-a",
+          "occurred_at": "2026-11-15T10:00:04Z",
+          "first_observed_at": "2026-11-15T10:00:05Z",
+          "outcome": "PROVIDER_CONFIRMED_BILLED",
+          "known_provider_cost_usd": "0.012000000000",
+          "provider_amount_evidence_id": "mp004-amt-a",
+          "redaction_status": "SANITIZED"
+        }
+      },
+      {
+        "role": "attempt_b_retry_success",
+        "token_role": "app",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-rcpt-app-b",
+          "source_event_id": "mp004-evt-app-b",
+          "origin": "SYNTHETIC",
+          "source_kind": "APP",
+          "tenant_id": "mp004-covered-synthetic",
+          "logical_request_id": "mp004-req-001",
+          "provider_attempt_id": "mp004-att-b",
+          "provider_generation_id": "mp004-gen-b",
+          "occurred_at": "2026-11-15T10:00:06Z",
+          "first_observed_at": "2026-11-15T10:00:07Z",
+          "outcome": "APP_OBSERVED_SUCCESS",
+          "redaction_status": "SANITIZED"
+        }
+      },
+      {
+        "role": "attempt_b_provider_billed_v0",
+        "token_role": "provider",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-rcpt-prov-b-v1",
+          "source_event_id": "mp004-evt-prov-b-v1",
+          "origin": "SYNTHETIC",
+          "source_kind": "PROVIDER",
+          "tenant_id": "mp004-covered-synthetic",
+          "logical_request_id": "mp004-req-001",
+          "provider_attempt_id": "mp004-att-b",
+          "provider_generation_id": "mp004-gen-b",
+          "occurred_at": "2026-11-15T10:00:08Z",
+          "first_observed_at": "2026-11-15T10:00:09Z",
+          "outcome": "PROVIDER_CONFIRMED_BILLED",
+          "known_provider_cost_usd": "0.008000000000",
+          "provider_amount_evidence_id": "mp004-amt-b-v1",
+          "redaction_status": "SANITIZED"
+        }
+      }
+    ],
+    "invoice": {
+      "invoice_import_id": "mp004-inv-imp-1",
+      "expected_segments": ["mp004-seg-1"],
+      "import_first_observed_at": "2026-11-15T10:00:11Z",
+      "rows": [
+        {
+          "invoice_line_id": "mp004-line-1",
+          "segment_id": "mp004-seg-1",
+          "billing_period_id": "2026-11-01_UTC",
+          "source_reference": "mp004-ref-1",
+          "invoice_amount_usd": "0.05",
+          "occurred_at": "2026-11-15T10:00:10Z",
+          "first_observed_at": "2026-11-15T10:00:11Z"
+        }
+      ]
+    },
+    "late_correction": {
+      "role": "attempt_b_provider_late_correction_v1",
+      "token_role": "provider",
+      "body": {
+        "schema_version": "1",
+        "source_receipt_id": "mp004-rcpt-prov-b-v2",
+        "source_event_id": "mp004-evt-prov-b-v2",
+        "origin": "SYNTHETIC",
+        "source_kind": "PROVIDER",
+        "tenant_id": "mp004-covered-synthetic",
+        "logical_request_id": "mp004-req-001",
+        "provider_attempt_id": "mp004-att-b",
+        "provider_generation_id": "mp004-gen-b",
+        "occurred_at": "2026-11-15T10:00:08Z",
+        "first_observed_at": "2026-12-02T00:00:00Z",
+        "outcome": "PROVIDER_CONFIRMED_BILLED",
+        "known_provider_cost_usd": "0.009000000000",
+        "provider_amount_evidence_id": "mp004-amt-b-v2",
+        "redaction_status": "SANITIZED"
+      }
+    },
+    "expected_v0_facts": {
+      "billable_units": 1,
+      "counted_invoice_source_event_ids": ["invoice-event-mp004-line-1"],
+      "customer_charge_usd": "0.05",
+      "invoice_amount_usd": "0.050000000000",
+      "invoice_delta": "0.000000000000",
+      "known_provider_spend_usd": "0.020000000000",
+      "provider_generation_ids_counted": ["mp004-gen-a", "mp004-gen-b"],
+      "source_exclusions": [],
+      "unattributed_known_spend_usd": "0.000000000000",
+      "unresolved_items": []
+    },
+    "expected_v1_facts": {
+      "billable_units": 1,
+      "counted_invoice_source_event_ids": ["invoice-event-mp004-line-1"],
+      "customer_charge_usd": "0.05",
+      "invoice_amount_usd": "0.050000000000",
+      "invoice_delta": "0.000000000000",
+      "known_provider_spend_usd": "0.021000000000",
+      "provider_generation_ids_counted": ["mp004-gen-a", "mp004-gen-b"],
+      "source_exclusions": [],
+      "unattributed_known_spend_usd": "0.000000000000",
+      "unresolved_items": []
+    }
+  },
+  "genuine_timeout": {
+    "tenant_id": "mp004-timeout-synthetic",
+    "case_id": "MP004-TIMEOUT",
+    "provider_binding": {
+      "provider_id": "openrouter",
+      "provider_account_ref": "mp004-timeout-sandbox-01"
+    },
+    "as_known_at": "2026-12-01T00:00:00Z",
+    "logical_request_id": "mp004-timeout-req-1",
+    "receipts": [
+      {
+        "role": "timeout_request_intent",
+        "token_role": "app",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-timeout-rcpt-intent-1",
+          "source_event_id": "mp004-timeout-evt-intent-1",
+          "origin": "SYNTHETIC",
+          "source_kind": "APP",
+          "tenant_id": "mp004-timeout-synthetic",
+          "logical_request_id": "mp004-timeout-req-1",
+          "occurred_at": "2026-11-15T11:00:00Z",
+          "first_observed_at": "2026-11-15T11:00:01Z",
+          "outcome": "REQUEST_INTENT",
+          "redaction_status": "SANITIZED"
+        }
+      },
+      {
+        "role": "timeout_unknown_outcome",
+        "token_role": "app",
+        "body": {
+          "schema_version": "1",
+          "source_receipt_id": "mp004-timeout-rcpt-app-1",
+          "source_event_id": "mp004-timeout-evt-app-1",
+          "origin": "SYNTHETIC",
+          "source_kind": "APP",
+          "tenant_id": "mp004-timeout-synthetic",
+          "logical_request_id": "mp004-timeout-req-1",
+          "provider_attempt_id": "mp004-timeout-att-1",
+          "provider_generation_id": null,
+          "occurred_at": "2026-11-15T11:00:02Z",
+          "first_observed_at": "2026-11-15T11:00:03Z",
+          "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+          "redaction_status": "SANITIZED"
+        }
+      }
+    ],
+    "invoice": {
+      "invoice_import_id": "mp004-timeout-inv-imp-1",
+      "expected_segments": ["mp004-timeout-seg-1"],
+      "import_first_observed_at": "2026-11-15T11:00:05Z",
+      "rows": [
+        {
+          "invoice_line_id": "mp004-timeout-line-1",
+          "segment_id": "mp004-timeout-seg-1",
+          "billing_period_id": "2026-11-01_UTC",
+          "source_reference": "mp004-timeout-ref-1",
+          "invoice_amount_usd": "0.00",
+          "occurred_at": "2026-11-15T11:00:04Z",
+          "first_observed_at": "2026-11-15T11:00:05Z"
+        }
+      ]
+    },
+    "expected_facts": {
+      "billable_units": 0,
+      "counted_invoice_source_event_ids": ["invoice-event-mp004-timeout-line-1"],
+      "customer_charge_usd": "0.00",
+      "invoice_amount_usd": "0.000000000000",
+      "invoice_delta": "0.000000000000",
+      "known_provider_spend_usd": "0.000000000000",
+      "provider_generation_ids_counted": [],
+      "source_exclusions": [],
+      "unattributed_known_spend_usd": "0.000000000000",
+      "unresolved_items": [
+        "mp004-timeout-att-1: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+      ]
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "diff": {
+    "aggregates": {
+      "flink": {
+        "status": "ADDITIVE",
+        "totals": {
+          "customer_charge_usd": "0.05",
+          "invoice_amount_usd": "0.050000000000",
+          "invoice_delta": "0E-12",
+          "known_provider_spend_usd": "0.021000000000",
+          "unattributed_known_spend_usd": "0E-12"
+        }
+      },
+      "oracle": {
+        "status": "ADDITIVE",
+        "totals": {
+          "customer_charge_usd": "0.05",
+          "invoice_amount_usd": "0.050000000000",
+          "invoice_delta": "0E-12",
+          "known_provider_spend_usd": "0.021000000000",
+          "unattributed_known_spend_usd": "0E-12"
+        }
+      },
+      "sql": {
+        "status": "ADDITIVE",
+        "totals": {
+          "customer_charge_usd": "0.10",
+          "invoice_amount_usd": "0.050000000000",
+          "invoice_delta": "-0.050000000000",
+          "known_provider_spend_usd": "0.021000000000",
+          "unattributed_known_spend_usd": "0E-12"
+        }
+      }
+    },
+    "business_diff_sha256": "96150727782b15c55a4355ae704e1c7c0391470cf24d1b74db235df493568517",
+    "business_verdict": "UNDETERMINED",
+    "comparison_status": "DIFFERENT",
+    "published_eligible": false,
+    "reason": null,
+    "row_diffs": {
+      "flink_oracle": [],
+      "sql_flink": [
+        {
+          "case_id": "MP004-BILLED",
+          "field": "customer_charge_usd",
+          "left": {
+            "present": true,
+            "value": "0.10"
+          },
+          "origin": "SYNTHETIC",
+          "right": {
+            "present": true,
+            "value": "0.05"
+          }
+        },
+        {
+          "case_id": "MP004-BILLED",
+          "field": "invoice_delta",
+          "left": {
+            "present": true,
+            "value": "-0.050000000000"
+          },
+          "origin": "SYNTHETIC",
+          "right": {
+            "present": true,
+            "value": "0.000000000000"
+          }
+        }
+      ],
+      "sql_oracle": [
+        {
+          "case_id": "MP004-BILLED",
+          "field": "customer_charge_usd",
+          "left": {
+            "present": true,
+            "value": "0.10"
+          },
+          "origin": "SYNTHETIC",
+          "right": {
+            "present": true,
+            "value": "0.05"
+          }
+        },
+        {
+          "case_id": "MP004-BILLED",
+          "field": "invoice_delta",
+          "left": {
+            "present": true,
+            "value": "-0.050000000000"
+          },
+          "origin": "SYNTHETIC",
+          "right": {
+            "present": true,
+            "value": "0.000000000000"
+          }
+        }
+      ]
+    },
+    "schema_version": "1",
+    "source_coverage": {
+      "extra": [],
+      "missing": [],
+      "present": [
+        [
+          "mp004-covered-synthetic",
+          "APP",
+          "mp004-evt-app-a",
+          "mp004-rcpt-app-a",
+          "888a4969c66cd182047fd87f352846ae915e7728e6043fafc0098b20384cf10e"
+        ],
+        [
+          "mp004-covered-synthetic",
+          "APP",
+          "mp004-evt-app-b",
+          "mp004-rcpt-app-b",
+          "fdc547527777557cfb47efcd4d2fcb6e1968bd1b543d334cd55a61f922edfa18"
+        ],
+        [
+          "mp004-covered-synthetic",
+          "APP",
+          "mp004-evt-intent-1",
+          "mp004-rcpt-intent-1",
+          "af7eca9267094f0bcc5efa076db43bd7e8e340d0ef40dcc9c2a1c04f930807de"
+        ],
+        [
+          "mp004-covered-synthetic",
+          "INVOICE",
+          "invoice-event-mp004-line-1",
+          "invoice-11a146e10e7b8ca033008eebae4dce83160b07e7720888f7b03c604cf40516bb",
+          "f21ce5840e66185249fcfc157c9bdd60abe55a3b9553069deace36c4c22f8af6"
+        ],
+        [
+          "mp004-covered-synthetic",
+          "PROVIDER",
+          "mp004-evt-prov-a",
+          "mp004-rcpt-prov-a",
+          "450c1b0810ef6765fce36f0b53b1681a97395383cdf8d026d9db4a90097187f4"
+        ],
+        [
+          "mp004-covered-synthetic",
+          "PROVIDER",
+          "mp004-evt-prov-b-v1",
+          "mp004-rcpt-prov-b-v1",
+          "0dbf6586b7dd9b5bf622ebd17bb3090e91441910d22068094dd4c49f60dd13dc"
+        ],
+        [
+          "mp004-covered-synthetic",
+          "PROVIDER",
+          "mp004-evt-prov-b-v2",
+          "mp004-rcpt-prov-b-v2",
+          "b96d936adccd77401fda3cb1dc3b719c2063aa312e9bf1b274945eb8e71940e8"
+        ]
+      ]
+    }
+  },
+  "failure_slice": {
+    "as_known_at": "2026-12-03T00:00:00Z",
+    "case_receipt_ids": [
+      "invoice-11a146e10e7b8ca033008eebae4dce83160b07e7720888f7b03c604cf40516bb",
+      "mp004-rcpt-app-a",
+      "mp004-rcpt-app-b",
+      "mp004-rcpt-intent-1",
+      "mp004-rcpt-prov-a",
+      "mp004-rcpt-prov-b-v1",
+      "mp004-rcpt-prov-b-v2"
+    ],
+    "differing_keys": [
+      "MP004-BILLED.customer_charge_usd",
+      "MP004-BILLED.invoice_delta"
+    ],
+    "manifest_sha256": "6fdf30214e14f94ff40f0f9eb347d69d4179987ee0b8ddf305e9038a24e58ece",
+    "price_policy_version": "mp004-v1",
+    "scope": "MP004-BILLED",
+    "source_receipts": [
+      {
+        "first_observed_at": "2026-11-15T10:00:11+00:00",
+        "invoice_amount_usd": "0.050000000000",
+        "known_provider_cost_usd": null,
+        "logical_request_id": null,
+        "outcome": "INVOICE_OBSERVED",
+        "payload_sha256": "f21ce5840e66185249fcfc157c9bdd60abe55a3b9553069deace36c4c22f8af6",
+        "provider_attempt_id": null,
+        "provider_generation_id": null,
+        "source_kind": "INVOICE",
+        "source_receipt_id": "invoice-11a146e10e7b8ca033008eebae4dce83160b07e7720888f7b03c604cf40516bb"
+      },
+      {
+        "first_observed_at": "2026-11-15T10:00:01+00:00",
+        "invoice_amount_usd": null,
+        "known_provider_cost_usd": null,
+        "logical_request_id": "mp004-req-001",
+        "outcome": "REQUEST_INTENT",
+        "payload_sha256": "af7eca9267094f0bcc5efa076db43bd7e8e340d0ef40dcc9c2a1c04f930807de",
+        "provider_attempt_id": null,
+        "provider_generation_id": null,
+        "source_kind": "APP",
+        "source_receipt_id": "mp004-rcpt-intent-1"
+      },
+      {
+        "first_observed_at": "2026-11-15T10:00:03+00:00",
+        "invoice_amount_usd": null,
+        "known_provider_cost_usd": null,
+        "logical_request_id": "mp004-req-001",
+        "outcome": "UNKNOWN_PROVIDER_OUTCOME",
+        "payload_sha256": "888a4969c66cd182047fd87f352846ae915e7728e6043fafc0098b20384cf10e",
+        "provider_attempt_id": "mp004-att-a",
+        "provider_generation_id": null,
+        "source_kind": "APP",
+        "source_receipt_id": "mp004-rcpt-app-a"
+      },
+      {
+        "first_observed_at": "2026-11-15T10:00:05+00:00",
+        "invoice_amount_usd": null,
+        "known_provider_cost_usd": "0.012000000000",
+        "logical_request_id": "mp004-req-001",
+        "outcome": "PROVIDER_CONFIRMED_BILLED",
+        "payload_sha256": "450c1b0810ef6765fce36f0b53b1681a97395383cdf8d026d9db4a90097187f4",
+        "provider_attempt_id": "mp004-att-a",
+        "provider_generation_id": "mp004-gen-a",
+        "source_kind": "PROVIDER",
+        "source_receipt_id": "mp004-rcpt-prov-a"
+      },
+      {
+        "first_observed_at": "2026-11-15T10:00:07+00:00",
+        "invoice_amount_usd": null,
+        "known_provider_cost_usd": null,
+        "logical_request_id": "mp004-req-001",
+        "outcome": "APP_OBSERVED_SUCCESS",
+        "payload_sha256": "fdc547527777557cfb47efcd4d2fcb6e1968bd1b543d334cd55a61f922edfa18",
+        "provider_attempt_id": "mp004-att-b",
+        "provider_generation_id": "mp004-gen-b",
+        "source_kind": "APP",
+        "source_receipt_id": "mp004-rcpt-app-b"
+      },
+      {
+        "first_observed_at": "2026-11-15T10:00:09+00:00",
+        "invoice_amount_usd": null,
+        "known_provider_cost_usd": "0.008000000000",
+        "logical_request_id": "mp004-req-001",
+        "outcome": "PROVIDER_CONFIRMED_BILLED",
+        "payload_sha256": "0dbf6586b7dd9b5bf622ebd17bb3090e91441910d22068094dd4c49f60dd13dc",
+        "provider_attempt_id": "mp004-att-b",
+        "provider_generation_id": "mp004-gen-b",
+        "source_kind": "PROVIDER",
+        "source_receipt_id": "mp004-rcpt-prov-b-v1"
+      },
+      {
+        "first_observed_at": "2026-12-02T00:00:00+00:00",
+        "invoice_amount_usd": null,
+        "known_provider_cost_usd": "0.009000000000",
+        "logical_request_id": "mp004-req-001",
+        "outcome": "PROVIDER_CONFIRMED_BILLED",
+        "payload_sha256": "b96d936adccd77401fda3cb1dc3b719c2063aa312e9bf1b274945eb8e71940e8",
+        "provider_attempt_id": "mp004-att-b",
+        "provider_generation_id": "mp004-gen-b",
+        "source_kind": "PROVIDER",
+        "source_receipt_id": "mp004-rcpt-prov-b-v2"
+      }
+    ]
+  }
+}

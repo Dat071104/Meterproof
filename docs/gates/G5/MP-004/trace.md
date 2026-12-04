@@ -1,0 +1,9 @@
+# MP-004 End-to-End Trace Table (SYNTHETIC)
+
+| Stage | Scope | Claim / Input | Receipt / Evidence | Manifest / Bundle | Outcome / Diff | Publication / Pointer |
+|---|---|---|---|---|---|---|
+| 0 | `MP004-TIMEOUT` | Genuine timeout without generation ID | `mp004-timeout-rcpt-app-1` (`UNKNOWN_PROVIDER_OUTCOME`) + `$0.00` invoice | `f9174359bd07...` | `EQUAL` / `UNDETERMINED` (`known_provider_spend_usd=0.000000000000`) | `PublicationDenied`; `reports=0`, `pointer=0` |
+| 1 | `MP004-BILLED` V0 | Attempt A dropped app response + confirmed provider (`$0.012`), duplicate delivery retained, Attempt B retry (`$0.008`), invoice `$0.05` | `mp004-rcpt-app-a`, `mp004-rcpt-prov-a`, `mp004-rcpt-app-b`, `mp004-rcpt-prov-b-v1`, `mp004-inv-imp-1` | `f59c7c6fd112...` / `ddf1e5c5d128...` | `EQUAL` / `VERIFIED` (`spend=0.020`, `units=1`, `charge=0.05`, `delta=0`) | Published V0 (`pointer_version=1`), bytes captured |
+| 2 | `MP004-BILLED` late correction | Appended provider metadata revision (`$0.009`) after V0 cut; V0 cut digest unchanged | `mp004-rcpt-prov-b-v2` (`first_observed_at=2026-12-02T00:00:00Z`) | Child `6fdf30214e14...` (parent `ddf1e5c5d128...`) | Both mutant & V1 trials capture fence `1` | V0 remains active at `pointer_version=1` |
+| 3 | `MP004-BILLED` SQL mutant | Single-path `mp004-sql-pricing` pricing mutant double-charges retried request (`$0.10` vs `$0.05`) | Materialized external copy (`patch 16fb3363b553...`) | Same V1 cut (`6fdf30214e14...`) | `DIFFERENT` (`MP004-BILLED.customer_charge_usd, MP004-BILLED.invoice_delta`) / `UNDETERMINED` | `PublicationDenied`; V0 untouched, `reports=1`, `pointer=1` |
+| 4 | `MP004-BILLED` V1 restore & CAS | Canonical SQL restored + healthy Flink + Oracle; stale republish check | Same V1 cut + fence `1` | `6fdf30214e14...` | `EQUAL` / `VERIFIED` (`spend=0.021`, `units=1`, `charge=0.05`, `delta=0`) | Published V1 (`pointer_version=2`, `reports=2`); stale republish raises `StalePublication`; V0 bytes unchanged |

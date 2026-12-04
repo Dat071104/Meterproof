@@ -40,7 +40,9 @@ from tools.meterproof.p4_setup import (
 )
 from tools.meterproof.p4_wave_lab import live_topology, write
 
-ROOT = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
+ROOT = Path(
+    os.environ.get("METERPROOF_P5_ARTIFACTS", "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
+)
 
 
 def namespace_cases(cases: list[dict], namespace: str) -> list[dict]:
@@ -65,18 +67,31 @@ def namespace_cases(cases: list[dict], namespace: str) -> list[dict]:
     return json.loads(pattern.sub(lambda m: namespace + "-" + m.group(), json.dumps(cases)))
 
 
-def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, list[dict]]:
+def prepare_manual(
+    *,
+    reference: Path,
+    price: str,
+    jar: Path,
+    artifact_root: Path | None = None,
+    dsn: str | None = None,
+    connector_name: str | None = None,
+    slot_name: str | None = None,
+) -> tuple[Path, list[dict]]:
+    root = artifact_root or Path(os.environ.get("METERPROOF_P5_ARTIFACTS", str(ROOT)))
+    db_dsn = dsn or os.environ.get("METERPROOF_P5_DATABASE_URL", DSN)
+    connector = connector_name or os.environ.get("METERPROOF_P5_CONNECTOR", CONNECTOR)
+    slot = slot_name or os.environ.get("METERPROOF_P5_SLOT", SLOT)
     specification = json.loads(reference.read_text())
     label = "manual-" + uuid4().hex[:10]
     cases = namespace_cases(
         [c for c in specification["cases"] if c["unit_price_usd"] == price], label
     )
-    directory = ROOT / label
+    directory = root / label
     directory.mkdir()
     os.environ["METERPROOF_SINK_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_CDC_PG_PASSWORD"] = secrets.token_hex(24)
-    os.environ["METERPROOF_CONNECT_PLUGINS_DIR"] = str(ROOT / "connect-plugins")
-    os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(ROOT / "flink-checkpoints")
+    os.environ["METERPROOF_CONNECT_PLUGINS_DIR"] = str(root / "connect-plugins")
+    os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(root / "flink-checkpoints")
     command(["docker", "compose", "-f", COMPOSE, "--profile", "cdc", "up", "-d", "connect"])
     deadline = time.monotonic() + 90
     while True:
@@ -87,18 +102,18 @@ def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, lis
             if time.monotonic() > deadline:
                 raise
             time.sleep(2)
-    ensure_p4_database_setup(DSN, connector_name=CONNECTOR, slot_name=SLOT)
+    ensure_p4_database_setup(db_dsn, connector_name=connector, slot_name=slot)
     ensure_p4_kafka_topics(COMPOSE)
     config = json.loads(CONNECTOR_TEMPLATE.read_text())["config"]
     config.update(
         {
             "database.user": "meterproof_cdc_reader",
             "database.password": os.environ["METERPROOF_CDC_PG_PASSWORD"],
-            "database.dbname": DSN.rsplit("/", 1)[1],
-            "slot.name": SLOT,
+            "database.dbname": db_dsn.rsplit("/", 1)[1],
+            "slot.name": slot,
         }
     )
-    deploy_connector_config(CONNECTOR, config)
+    deploy_connector_config(connector, config)
     client = APIClient(label, ProviderBinding("openrouter", label + "-manual-account"))
     memberships: dict[str, list[str]] = {}
     for case in cases:
@@ -113,7 +128,7 @@ def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, lis
                 worker_id="p5-manual",
             )
             memberships[case["case_id"]].append(body["source_receipt_id"])
-    with psycopg.connect(DSN) as db:
+    with psycopg.connect(db_dsn) as db:
         db.execute(
             "INSERT INTO meterproof.price_policies VALUES (%s,'p5-manual-v1','USD',%s,'ROUND_HALF_EVEN','2026-11-01T00:00:00Z')",
             (label, price),
@@ -135,7 +150,7 @@ def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, lis
         )
     bundle = seal_frozen(frozen, directory / "sealed", Path.cwd())
     snapshot = json.loads((directory / "sealed/snapshot.json").read_text())
-    _seal_transport(directory, snapshot, bundle, jar)
+    _seal_transport(directory, snapshot, bundle, jar, connector_name=connector)
     expected = [
         {"case_id": c["case_id"], "origin": "SYNTHETIC", "facts": c["expected_facts"]}
         for c in cases
@@ -144,7 +159,10 @@ def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, lis
     return directory, expected
 
 
-def _seal_transport(directory: Path, snapshot: dict, bundle: str, jar: Path) -> None:
+def _seal_transport(
+    directory: Path, snapshot: dict, bundle: str, jar: Path, *, connector_name: str | None = None
+) -> None:
+    connector = connector_name or os.environ.get("METERPROOF_P5_CONNECTOR", CONNECTOR)
     source = snapshot["source_manifest"]
     tables = snapshot["tables"]
     wanted = {r["source_receipt_id"]: r for r in tables["source_receipts"]}
@@ -256,7 +274,7 @@ def _seal_transport(directory: Path, snapshot: dict, bundle: str, jar: Path) -> 
             "postgres_snapshot": source["app_source_cut"]["postgres_snapshot_cut"],
             "postgres_lsn": source["app_source_cut"]["postgres_lsn"],
             "cdc_handoff": {
-                "connector": CONNECTOR,
+                "connector": connector,
                 "identity_sha256": reconciliation["identity_sha256"],
                 "capture_provenance": sorted({r["value"]["debezium"]["op"] for r in captures}),
             },

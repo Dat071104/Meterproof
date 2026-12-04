@@ -1,0 +1,43 @@
+{
+  "code_sha": "229f132b93165a0d9497de1b027def2abc10106f",
+  "external_artifacts": {
+    "run1_summary": {
+      "path": "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/mp004-run1/mp004-summary.json",
+      "sha256": "43cdbcfab5d7ad279f4316a6e8675fb747a24befed427b450b36fcc42e45d6a9"
+    },
+    "run2_summary": {
+      "path": "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/mp004-run2/mp004-summary.json",
+      "sha256": "0e8b12d342c9250b53a97fdbc8422917220f504860c7abd7bb00b3d796f82445"
+    }
+  },
+  "jar_sha256": "aec260b5fcc216af54177fd0a1f3d23f1bd316f433d35d1fd45121c4cced6117",
+  "origin": "SYNTHETIC",
+  "scope_a_mutant": {
+    "diff_business_digest": "96150727782b15c55a4355ae704e1c7c0391470cf24d1b74db235df493568517",
+    "executed_file_sha256": "a8c65a2d5c792d8711007a35ca447a66b6574961e795018d72172d3f3a987c10",
+    "executed_tree_sha256": "281f4dfd6fc97b4a1fbff3249f60f824b16df9722a32263ac961e3f4113fc74b",
+    "name": "mp004-sql-pricing",
+    "patch_sha256": "16fb3363b5533cabb8ef43ddf0a9f658e6c9122f54dd7e06ef9c558a2ce697df"
+  },
+  "scope_a_v0": {
+    "bundle_digest": "ddf1e5c5d128f482fec8b36666b6030b731c52402005eaa5d9b821bf025e87e2",
+    "business_digest": "a57381af5616e56a02be58d2152b8fdb3dff9c3f1c6e2b95936171c0c67bcbb1",
+    "descriptor_sha256": "b9f9b4e4d80ef3002a8242bf42b780a0961907419ab9ae5b7bd78a9c885a9f21",
+    "manifest_sha256": "f59c7c6fd112c1bdc46300fdcf786d8ad861fac25ddd8228af27c40657658f1b",
+    "report_business_digest": "f4f555654c565eb4f3bd30f47b5f31181b22b38ce4ce9f70cb1ce2161495af55"
+  },
+  "scope_a_v1": {
+    "bundle_digest": "5ea0a9a9abd16115285fc53824012f3c7d8773cb9d760786db65d4dae48862cb",
+    "business_digest": "29e9556626ff04f6dfe1264a7e684f27d7254545ec595af6aad93bb7553256c8",
+    "descriptor_sha256": "30216276e7aec8011844b2fa0583cfc423998a74a4e7ab4ae09364fe7270f882",
+    "manifest_sha256": "6fdf30214e14f94ff40f0f9eb347d69d4179987ee0b8ddf305e9038a24e58ece",
+    "parent_bundle_digest": "ddf1e5c5d128f482fec8b36666b6030b731c52402005eaa5d9b821bf025e87e2",
+    "report_business_digest": "47f231add8acc1e15e9f02c141d92cf0179daf5398d8ce6533472fe9418a5ad5"
+  },
+  "scope_b_timeout": {
+    "bundle_digest": "5dd1d2a29ff88192b88c06a1811bd8dcbaac402610a3414bb8c5bdbd57bbfcd6",
+    "business_digest": "c220984e64cbe17d9ec50687e56b22b3909b4a0d0b24f9688adba0a30e83e54a",
+    "descriptor_sha256": "34aa8c8cf3b92b9cd68e3560dd94a88b77cacb50ba1171a4586e81d96d07d4f0",
+    "manifest_sha256": "f9174359bd0718461537211ac1321cb46d77869fd6d74ba7efed862c5beafc8b"
+  }
+}

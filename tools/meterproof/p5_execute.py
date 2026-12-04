@@ -24,7 +24,9 @@ DSN = os.environ.get("METERPROOF_P5_DATABASE_URL", DEFAULT_DSN)
 CONNECTOR = os.environ.get("METERPROOF_P5_CONNECTOR", "meterproof-wave07-connector")
 SLOT = os.environ.get("METERPROOF_P5_SLOT", "meterproof_outbox_slot")
 
-ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
+ARTIFACTS = Path(
+    os.environ.get("METERPROOF_P5_ARTIFACTS", "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
+)
 from tools.meterproof.p4_d11_verify import request_json
 from tools.meterproof.p4_handshake import (
     reconcile_identities,
@@ -44,7 +46,15 @@ def run_one(
     order: str = "",
     terminal_fault: str = "",
     jar_path: Path | None = None,
+    artifact_root: Path | None = None,
+    dsn: str | None = None,
+    connector_name: str | None = None,
+    slot_name: str | None = None,
 ) -> dict:
+    root = artifact_root or Path(os.environ.get("METERPROOF_P5_ARTIFACTS", str(ARTIFACTS)))
+    db_dsn = dsn or os.environ.get("METERPROOF_P5_DATABASE_URL", DSN)
+    connector = connector_name or os.environ.get("METERPROOF_P5_CONNECTOR", CONNECTOR)
+    slot = slot_name or os.environ.get("METERPROOF_P5_SLOT", SLOT)
     descriptor = json.loads((directory / "descriptor.json").read_text())
     verify_descriptor(descriptor)
     verified = verify_bundle(directory / "sealed")
@@ -163,17 +173,17 @@ def run_one(
             raise ValueError("invoice coverage not closed")
     if canonical_sha256(metadata) != descriptor["metadata_sha256"]:
         raise ValueError("raw metadata binding differs")
-    jar = jar_path or ARTIFACTS / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
+    jar = jar_path or root / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
     if hashlib.sha256(jar.read_bytes()).hexdigest() != descriptor["jar_sha256"]:
         raise ValueError("JAR binding differs before execution")
     topology = live_topology([r["topic"] for r in descriptor["topics"]])
     validate_topology(descriptor, topology)
     if batch is None:
-        batch = replay_bundle(directory / "sealed", Path.cwd(), DSN, directory / "sql-replay")
+        batch = replay_bundle(directory / "sealed", Path.cwd(), db_dsn, directory / "sql-replay")
         write(directory / "batch.json", batch)
     os.environ["METERPROOF_SINK_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_CDC_PG_PASSWORD"] = secrets.token_hex(24)
-    os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(ARTIFACTS / "flink-checkpoints")
+    os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(root / "flink-checkpoints")
     captures = json.loads((directory / "captures.json").read_text())
     held = next((r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER"), None)
     if crash and held is None:
@@ -183,9 +193,9 @@ def run_one(
     )
     os.environ["METERPROOF_P4_CONSUME_ORDER"] = order
     os.environ["METERPROOF_P4_TERMINAL_FAULT"] = terminal_fault
-    ensure_p4_database_setup(DSN, connector_name=CONNECTOR, slot_name=SLOT)
+    ensure_p4_database_setup(db_dsn, connector_name=connector, slot_name=slot)
     execution = "p44-run-" + uuid4().hex[:12]
-    inputs = ARTIFACTS / "flink-checkpoints/inputs" / execution
+    inputs = root / "flink-checkpoints/inputs" / execution
     inputs.mkdir(parents=True)
     sidecar = {
         **metadata,
@@ -243,7 +253,7 @@ def run_one(
     (run / "submit.log").write_text(output)
     url = "http://localhost:8081/jobs/" + job
     if crash:
-        evidence = ARTIFACTS / "flink-checkpoints/candidate-evidence" / execution
+        evidence = root / "flink-checkpoints/candidate-evidence" / execution
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
             if (evidence / "COMMIT.json").is_file():
@@ -308,12 +318,10 @@ def run_one(
     if status["state"] != "FINISHED":
         raise RuntimeError("candidate failed; see " + str(run / "exceptions.json"))
     completion = json.loads(
-        (
-            ARTIFACTS / "flink-checkpoints/candidate-evidence" / execution / "completion.json"
-        ).read_text()
+        (root / "flink-checkpoints/candidate-evidence" / execution / "completion.json").read_text()
     )
     write(run / "completion.json", completion)
-    with psycopg.connect(DSN, row_factory=dict_row) as db:
+    with psycopg.connect(db_dsn, row_factory=dict_row) as db:
         sink = db.execute(
             "SELECT * FROM meterproof_stream.sink_commit_receipts WHERE execution_id=%s AND commit_seq=%s",
             (execution, completion["sink_commit_seq"]),

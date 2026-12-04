@@ -1,0 +1,15 @@
+{
+  "mutants": [
+    {
+      "name": "mp004-sql-pricing",
+      "kind": "sql",
+      "target": "pipelines/dbt/models/facts/fct_customer_charge.sql",
+      "rationale": "Single-path SQL pricing regression double-charges a retried logical request without dropping provider coverage",
+      "expected_detection": "MP004-BILLED.customer_charge_usd",
+      "population": "mp004",
+      "patch_sha256": "16fb3363b5533cabb8ef43ddf0a9f658e6c9122f54dd7e06ef9c558a2ce697df",
+      "parent_file_sha256": "a40e95349060ca575432697e21dcbb85daae7cd00b88642b2a5313b80fd166ef",
+      "replacement_count": 2
+    }
+  ]
+}

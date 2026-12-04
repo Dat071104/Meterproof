@@ -29,7 +29,9 @@ DSN = os.environ.get("METERPROOF_P5_DATABASE_URL", DEFAULT_DSN)
 CONNECTOR = os.environ.get("METERPROOF_P5_CONNECTOR", "meterproof-wave07-connector")
 SLOT = os.environ.get("METERPROOF_P5_SLOT", "meterproof_outbox_slot")
 
-ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
+ARTIFACTS = Path(
+    os.environ.get("METERPROOF_P5_ARTIFACTS", "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
+)
 from tools.meterproof.p4_cdc import consume_topic_records
 from tools.meterproof.p4_d11_verify import request_json
 from tools.meterproof.p4_handshake import reconcile_identities, seal_descriptor, validate_topology
@@ -81,11 +83,22 @@ def live_topology(topics: list[str]) -> list[dict]:
     return out
 
 
-def prepare(*, jar_path: Path | None = None) -> Path:
+def prepare(
+    *,
+    jar_path: Path | None = None,
+    artifact_root: Path | None = None,
+    dsn: str | None = None,
+    connector_name: str | None = None,
+    slot_name: str | None = None,
+) -> Path:
+    root = artifact_root or Path(os.environ.get("METERPROOF_P5_ARTIFACTS", str(ARTIFACTS)))
+    db_dsn = dsn or os.environ.get("METERPROOF_P5_DATABASE_URL", DSN)
+    connector = connector_name or os.environ.get("METERPROOF_P5_CONNECTOR", CONNECTOR)
+    slot = slot_name or os.environ.get("METERPROOF_P5_SLOT", SLOT)
     os.environ["METERPROOF_SINK_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_CDC_PG_PASSWORD"] = secrets.token_hex(24)
-    os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(ARTIFACTS / "flink-checkpoints")
-    os.environ["METERPROOF_CONNECT_PLUGINS_DIR"] = str(ARTIFACTS / "connect-plugins")
+    os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(root / "flink-checkpoints")
+    os.environ["METERPROOF_CONNECT_PLUGINS_DIR"] = str(root / "connect-plugins")
     command(["docker", "compose", "-f", COMPOSE, "--profile", "cdc", "up", "-d", "connect"])
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
@@ -96,7 +109,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
             time.sleep(2)
     else:
         raise RuntimeError("Connect readiness timeout")
-    ensure_p4_database_setup(DSN, connector_name=CONNECTOR, slot_name=SLOT)
+    ensure_p4_database_setup(db_dsn, connector_name=connector, slot_name=slot)
     # The standalone P5 runner cannot rely on preceding P4 integration fixtures.
     ensure_p4_kafka_topics(COMPOSE)
     from tools.meterproof.p4_cdc import CONNECTOR_TEMPLATE, deploy_connector_config
@@ -106,13 +119,13 @@ def prepare(*, jar_path: Path | None = None) -> Path:
         {
             "database.user": "meterproof_cdc_reader",
             "database.password": os.environ["METERPROOF_CDC_PG_PASSWORD"],
-            "database.dbname": DSN.rsplit("/", 1)[1],
-            "slot.name": SLOT,
+            "database.dbname": db_dsn.rsplit("/", 1)[1],
+            "slot.name": slot,
         }
     )
-    deploy_connector_config(CONNECTOR, config)
+    deploy_connector_config(connector, config)
     label = "p44-" + uuid4().hex[:10]
-    directory = ARTIFACTS / label
+    directory = root / label
     directory.mkdir()
     tenant = label
     client = APIClient(tenant, ProviderBinding("openrouter", label + "-account"))
@@ -207,7 +220,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
         expected_segments=("segment-1",),
         coverage_path=directory / "invoice-coverage.json",
     )
-    with psycopg.connect(DSN) as db:
+    with psycopg.connect(db_dsn) as db:
         persist_invoice_import(
             db,
             tenant_id=tenant,
@@ -235,7 +248,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
         "time_zone": "UTC",
     }
     code = command(["git", "rev-parse", "HEAD"]).strip()
-    with psycopg.connect(DSN) as db:
+    with psycopg.connect(db_dsn) as db:
         frozen = freeze_manifest(
             db,
             tenant_id=tenant,
@@ -365,7 +378,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
         "invoice_imports": imports,
         "source_manifest_sha256": manifest["manifest_sha256"],
     }
-    jar = jar_path or ARTIFACTS / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
+    jar = jar_path or root / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
     descriptor = seal_descriptor(
         {
             "schema": "meterproof.p4.input.v1",
@@ -381,7 +394,7 @@ def prepare(*, jar_path: Path | None = None) -> Path:
             "postgres_snapshot": manifest["app_source_cut"]["postgres_snapshot_cut"],
             "postgres_lsn": manifest["app_source_cut"]["postgres_lsn"],
             "cdc_handoff": {
-                "connector": CONNECTOR,
+                "connector": connector,
                 "identity_sha256": reconciliation["identity_sha256"],
                 "capture_provenance": sorted({r["value"]["debezium"]["op"] for r in captures}),
             },
