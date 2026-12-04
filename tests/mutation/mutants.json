@@ -1,5 +1,5 @@
 {
-  "parent_code_sha": "48da118cac4143d8a4ab4d1a7780ec7f13075917",
+  "parent_code_sha": "7d3467220fea76b85c6b47379dbd2fd400ad1f31",
   "mutants": [
     {
       "name": "sql-bill-attempt",
@@ -53,7 +53,7 @@
       "expected_detection": "revision-supersede.known_provider_spend_usd",
       "population": "0.05",
       "patch_sha256": "bfe6fe2a53b15e8e988b144c6f4c82753929cebfe03fad65cff4a6381d94d50f",
-      "parent_file_sha256": "e0765a06a379c2a0436ba7bdb61e67f9b6408b0408557b6c01159744e2b3f161",
+      "parent_file_sha256": "f7005ab42610ef6dc69d6e6d990ec368b79a6c7db10146e57b446798bb45a1d3",
       "replacement_count": 1
     },
     {
@@ -64,7 +64,7 @@
       "expected_detection": "cross-period-anchor.known_provider_spend_usd",
       "population": "0.05",
       "patch_sha256": "8d9eb8e3c243346fe714fe70fcd274319fe86d75ae75bb75e259983247242575",
-      "parent_file_sha256": "e0765a06a379c2a0436ba7bdb61e67f9b6408b0408557b6c01159744e2b3f161",
+      "parent_file_sha256": "f7005ab42610ef6dc69d6e6d990ec368b79a6c7db10146e57b446798bb45a1d3",
       "replacement_count": 1
     },
     {
@@ -75,7 +75,7 @@
       "expected_detection": "admission-after-cut.billable_units",
       "population": "0.05",
       "patch_sha256": "1b14603b0da70af3db18653f41c92e1f6d69bbbd491af7f87ffc8e4b893a5c6f",
-      "parent_file_sha256": "e0765a06a379c2a0436ba7bdb61e67f9b6408b0408557b6c01159744e2b3f161",
+      "parent_file_sha256": "f7005ab42610ef6dc69d6e6d990ec368b79a6c7db10146e57b446798bb45a1d3",
       "replacement_count": 1
     },
     {
@@ -108,7 +108,7 @@
       "expected_detection": "half-even manual assertion",
       "population": "meta",
       "patch_sha256": "2267d2385991d9aca61eae6b9dbed28a604fb68d45214f3e8f2076e7ad67e0a9",
-      "parent_file_sha256": "f28a531ff53b4c0b8770ead1cdd3162bb858d4072b100d1f45e09987fa54bd36",
+      "parent_file_sha256": "4f580f8f4d2c60d31d13c5c117e6922c3b6e5f7fab16086c6acfb9c3dc131baf",
       "replacement_count": 2
     },
     {
@@ -119,7 +119,7 @@
       "expected_detection": "manual period assertions",
       "population": "meta",
       "patch_sha256": "1ad6a37a9d21a6251a87d19776ce1a8ebd04592360e181d13d401c6d5af55410",
-      "parent_file_sha256": "f28a531ff53b4c0b8770ead1cdd3162bb858d4072b100d1f45e09987fa54bd36",
+      "parent_file_sha256": "4f580f8f4d2c60d31d13c5c117e6922c3b6e5f7fab16086c6acfb9c3dc131baf",
       "replacement_count": 1
     }
   ]
