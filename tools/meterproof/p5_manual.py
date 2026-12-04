@@ -19,7 +19,11 @@ from services.durable_worker.worker import process_event_once
 from services.ingestion_api.auth import APIClient, ProviderBinding
 from services.ingestion_api.storage import ingest_receipt
 from tools.meterproof.freeze_manifest import freeze_manifest
-from tools.meterproof.p4_candidate_lab import COMPOSE, DSN, command
+from tools.meterproof.p4_candidate_lab import COMPOSE, command
+from tools.meterproof.p4_candidate_lab import DSN as DEFAULT_DSN
+
+DSN = os.environ.get("METERPROOF_P5_DATABASE_URL", DEFAULT_DSN)
+CONNECTOR = os.environ.get("METERPROOF_P5_CONNECTOR", "meterproof-wave07-connector")
 from tools.meterproof.p4_cdc import (
     CONNECTOR_TEMPLATE,
     consume_topic_records,
@@ -82,17 +86,17 @@ def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, lis
             if time.monotonic() > deadline:
                 raise
             time.sleep(2)
-    ensure_p4_database_setup(DSN, connector_name="meterproof-wave07-connector")
+    ensure_p4_database_setup(DSN, connector_name=CONNECTOR)
     ensure_p4_kafka_topics(COMPOSE)
     config = json.loads(CONNECTOR_TEMPLATE.read_text())["config"]
     config.update(
         {
             "database.user": "meterproof_cdc_reader",
             "database.password": os.environ["METERPROOF_CDC_PG_PASSWORD"],
-            "database.dbname": "meterproof",
+            "database.dbname": DSN.rsplit("/", 1)[1],
         }
     )
-    deploy_connector_config("meterproof-wave07-connector", config)
+    deploy_connector_config(CONNECTOR, config)
     client = APIClient(label, ProviderBinding("openrouter", label + "-manual-account"))
     memberships: dict[str, list[str]] = {}
     for case in cases:
@@ -249,7 +253,7 @@ def _seal_transport(directory: Path, snapshot: dict, bundle: str, jar: Path) -> 
             "postgres_snapshot": source["app_source_cut"]["postgres_snapshot_cut"],
             "postgres_lsn": source["app_source_cut"]["postgres_lsn"],
             "cdc_handoff": {
-                "connector": "meterproof-wave07-connector",
+                "connector": CONNECTOR,
                 "identity_sha256": reconciliation["identity_sha256"],
                 "capture_provenance": sorted({r["value"]["debezium"]["op"] for r in captures}),
             },

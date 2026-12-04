@@ -17,7 +17,11 @@ from psycopg.rows import dict_row
 from core.comparator import canonical_sha256
 from core.replay.isolated import replay_bundle
 from core.replay.sealed_bundle import verify_bundle
-from tools.meterproof.p4_candidate_lab import COMPOSE, DSN, command
+from tools.meterproof.p4_candidate_lab import COMPOSE, command
+from tools.meterproof.p4_candidate_lab import DSN as DEFAULT_DSN
+
+DSN = os.environ.get("METERPROOF_P5_DATABASE_URL", DEFAULT_DSN)
+CONNECTOR = os.environ.get("METERPROOF_P5_CONNECTOR", "meterproof-wave07-connector")
 
 ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
 from tools.meterproof.p4_d11_verify import request_json
@@ -177,7 +181,7 @@ def run_one(
     )
     os.environ["METERPROOF_P4_CONSUME_ORDER"] = order
     os.environ["METERPROOF_P4_TERMINAL_FAULT"] = terminal_fault
-    ensure_p4_database_setup(DSN, connector_name="meterproof-wave07-connector")
+    ensure_p4_database_setup(DSN, connector_name=CONNECTOR)
     execution = "p44-run-" + uuid4().hex[:12]
     inputs = ARTIFACTS / "flink-checkpoints/inputs" / execution
     inputs.mkdir(parents=True)
