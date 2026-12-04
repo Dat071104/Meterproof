@@ -387,3 +387,8 @@ RESUME_POINT: advisor review WAVE-06 FIX3; owner alone decides G4. No next miles
 
 ## WAVE-07A Phase 0 (2026-12-04)
 G4 signed PASS by Dat: docs/gates/G4/G4_GATE_RECEIPT.md. P5 IN_PROGRESS on p5/wave-07-p5; order fb24888. P5 acceptance NOT_RUN. USD 0 local Docker; no host JDK, provider/key/cloud, push/merge or gate signoff. Preserve wave06 and ledger. RESUME_POINT: finish Phase 0 records, then Phase 1 failing-first verifier and admission controls.
+
+
+## WAVE-07A D3 boundary clarification STOP (2026-12-04)
+Phase 0 records committed at 4b0ca82 and 2a341b8. P5 implementation NOT_RUN. D3 says Core never imports tools; existing core/replay/isolated.py:25-26 and seal_snapshot.py:15 import tools.meterproof. D10 names the narrower comparator/publication boundary. Replay behavior is frozen and replay writes are outside ALLOWED WRITES. The order expressly requires STOP for a decision conflicting with existing code. No import was changed. Evidence: external wave07/phase0-d3-boundary-stop.json. This is an order clarification, not a hard-bug attempt or claimed runtime failure.
+RESUME_POINT: advisor clarifies that D3/D10 prohibit tools/oracle imports in the new comparator/publication modules while grandfathering existing frozen replay imports, or explicitly amends scope for a separate boundary refactor. After clarification, reverify git/resources, complete Phase 1 intake and implement failing-first verifier/proof/DB publication controls. No branch recreation or Phase 0 repeat. USD 0; all protected artifacts/resources retained and untouched.
