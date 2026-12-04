@@ -132,3 +132,8 @@ Receipts in flight at as_known_at count when admitted before the seal and first_
 ## WAVE-07A Phase 4d F3 zero-provider-spend regression in dbt 642244c (2026-12-04)
 - Risk: fct_provider_spend.sql:8 (642244c) marks provider_spend_in_scope=true whenever any APP receipt exists, emitting known_provider_spend_usd="0.000000000000" on invoice-only F3 (no PROVIDER receipts, no UNKNOWN_PROVIDER_OUTCOME), contradicting expected_P1.3_F3.json ("no provider amount or zero-cost claim is made"). Additionally, passing pinned_cut to oracle.py filters out post-cut receipts in select_history() before late source_exclusions are emitted.
 - Mitigation / Owner: Business-code change is out of bounds during Phase 4 takeover; diagnostic edit to test_p2_vertical_slice.py reverted cleanly, STOP recorded for advisor resolution.
+
+
+## WAVE-07A Amendment 3 Java unconditional provider-spend and half-even scope gap (2026-12-04)
+- Risk: CandidateEvaluator.java:194-195,203 emits known_provider_spend_usd="0.000000000000", unattributed_known_spend_usd="0.000000000000", and provider_generation_ids_counted=[] unconditionally. Accepted Flink population wave07/manual-e7e7de3cc6 (half-even, APP-only) has all-empty external_provider_scope arrays identical to F3, so dbt cannot distinguish them without a FROZEN freeze_manifest/schema change or a half-even/Java expectation update.
+- Mitigation / Owner: STOPPED per D-A3.1 and D-A3.4 before modifying dbt/oracle/E2E; awaiting advisor decision.
