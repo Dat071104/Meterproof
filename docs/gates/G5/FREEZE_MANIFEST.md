@@ -1,13 +1,10 @@
 # P5.3 Freeze Manifest (WAVE-07B E6 / R6)
 
-- **Prior freezes preserved:** `eae41194a4366f0841081946a6024766e3ab48cc` (`eae4119`), `0e4d74a3395c04d96c5e5f5320ff89a24400382e` (`0e4d74a`)
-- **Successor pre-freeze commit:** `a15c7748db532d914c01ebc83b7ef1a501a4e081`
-- **Executable/fixture/patch tree SHA-256:** `706616a31325a2b961710ee244f850fd0143040b57a52686721114d4171aea8e`
+- **Prior freezes preserved:** `eae41194a4366f0841081946a6024766e3ab48cc` (`eae4119`), `0e4d74a3395c04d96c5e5f5320ff89a24400382e` (`0e4d74a`), `8804c7479b9f0942af14fe14843b17aa06ff0b75` (`8804c74`)
+- **Successor pre-freeze commit:** `39d0a6002667173596f8f6c789834d00a04808ac`
+- **Executable/fixture/patch tree SHA-256:** `f6b3cf4edaa2b4bea4eccfa0dde2a49e9302f74465687ce6b4d9ce4c79fe7029`
 - **Pinned healthy Flink JAR SHA-256:** `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` (`D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/java-postcut-after/meterproof-flink-candidate-0.1.0.jar`)
-- **Changes since `0e4d74a`:**
-  - `f9d5b33`: `pipelines/dbt/models/intermediate/int_candidate_source_exclusions.sql` + `tests/integration/test_p5_postcut_exclusions.py` (emit post-cut exclusions for all candidate receipt kinds)
-  - `1da96fc`: `pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java` + `TemporalAndMoneyEvaluatorTest.java` (emit canonical post-cut exclusions for all candidate receipts + rebuild healthy JAR `cbafb8fa...`)
-  - `a15c774`: `tests/mutation/p5_mutants.json`, `tools/meterproof/p5_tmatrix_mutants.py`, `p5_mp004.py`, `p5_mp004_capsule.py` (new healthy JAR binding and post-fix P5 Java mutant parent hashes)
+- **Change since `8804c74`:** `tools/meterproof/p5_tmatrix_live.py` (`run_t01` sealed bundle copy via `verify_bundle` + temporal `business_verdict` alignment; `run_t02`, `run_t04`, `run_t10` unchanged and passed at `8804c74`; `T08`, `T09`, `T11`, `T12` unchanged and passed at `eae4119`).
 - **Tracked files hashed:** 286
 
 ## Key Artifact & Patch Hashes
@@ -89,6 +86,6 @@
 | tools/meterproof/p5_proof.py | `9c26466405b5c01045633a7e194b528dc26cfe9e0754c283e02a23e9b910e541` |
 | tools/meterproof/p5_testcopy.py | `425bb1e56385b8ab48a7fe6521275f2f73c4736678e8c6b42446b4e3e0253f02` |
 | tools/meterproof/p5_tmatrix.py | `e18286d4ac42bc6cdf40cdf7e952a1ada6db1266590d42a917b1852a0b974627` |
-| tools/meterproof/p5_tmatrix_live.py | `22df85356eec9a3a2121f0e0d18e1912ef1c8ecf17b89dbe234d5b5dd8a74afe` |
+| tools/meterproof/p5_tmatrix_live.py | `93fc2170bb228215c53597bc4a6407960431b4b0d1c9fdd1fd401696d6cdaf8b` |
 | tools/meterproof/p5_tmatrix_mutants.py | `89f4ec2adb7f13a8afba046aa6fd31216b32ed493be35bd58ad2aaa4ab008474` |
 | tools/meterproof/p5_verify.py | `464236ac5197328972af5486dcdc99326b649bb7b4a4dbf4a17910ce97183d79` |
