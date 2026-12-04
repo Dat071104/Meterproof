@@ -5,24 +5,155 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+import jsonschema  # type: ignore[import-untyped]
 from psycopg.rows import dict_row
 
-from core.comparator import canonical_sha256
+from core.comparator import canonical_sha256, compare_candidates
 from core.replay.isolated import load_verified_snapshot
 from core.replay.sealed_bundle import BundleError, verify_bundle
 from tools.meterproof.freeze_manifest import verify_manifest_sha256
 from tools.meterproof.p4_cut_registry import RetiredCutError
 from tools.meterproof.p4_handshake import (
+    FACT_FIELDS,
     CutBlocked,
-    compare_completed,
     reconcile_identities,
+    require,
     validate_topology,
     verify_descriptor,
 )
 from tools.meterproof.p4_wave_lab import live_topology
+
+_REQUIRED_WITHOUT_PROVIDER_SCOPE = FACT_FIELDS - {
+    "unattributed_known_spend_usd",
+    "provider_generation_ids_counted",
+}
+
+
+def validate_p5_rows(rows: Any, descriptor: Mapping[str, Any]) -> None:
+    """Validate P5 candidate row schema including D-A3.7/D-A3.8 conditional provider-spend keys."""
+    require(isinstance(rows, list), "candidate rows must be an array")
+    cases = []
+    for row in rows:
+        require(set(row) == {"case_id", "origin", "facts"}, "candidate row fields differ")
+        require(row["origin"] == descriptor["origin"], "candidate origin differs")
+        facts = row["facts"]
+        require(isinstance(facts, dict), "candidate fact fields differ")
+        keys = set(facts)
+        if keys != FACT_FIELDS:
+            require(
+                keys == _REQUIRED_WITHOUT_PROVIDER_SCOPE
+                and facts.get("known_provider_spend_usd") is None,
+                "candidate fact fields differ",
+            )
+        require(
+            type(facts["billable_units"]) is int and facts["billable_units"] >= 0,
+            "billable units type differs",
+        )
+        cases.append(row["case_id"])
+    require(
+        cases == descriptor["case_ids"] and len(set(cases)) == len(cases),
+        "unique exact sorted case membership required",
+    )
+    try:
+        canonical_sha256(rows)
+    except (ValueError, TypeError, ArithmeticError) as error:
+        raise CutBlocked("invalid canonical facts") from error
+
+
+def compare_p5_completed(
+    descriptor: Mapping[str, Any],
+    batch: Mapping[str, Any],
+    completion: Mapping[str, Any],
+    job: Mapping[str, Any],
+    checkpoints: Mapping[str, Any],
+    sink: Mapping[str, Any],
+) -> tuple[str, list[str]]:
+    """Validate P5 completed stream/batch alignment without mutating frozen P4 handshake."""
+    verify_descriptor(descriptor)
+    completion_schema = json.loads(
+        (
+            Path(__file__).resolve().parents[2]
+            / "pipelines/flink_java/contracts/completion_receipt.v1.schema.json"
+        ).read_text()
+    )
+    try:
+        jsonschema.Draft202012Validator(completion_schema).validate(dict(completion))
+    except jsonschema.ValidationError as failure:
+        raise CutBlocked("P4 completion schema rejected") from failure
+
+    require(
+        batch.get("manifest_sha256") == descriptor["source_manifest_sha256"],
+        "batch manifest binding differs",
+    )
+    require(
+        batch.get("bundle_digest") == descriptor["bundle_digest"], "batch bundle binding differs"
+    )
+    require(
+        completion.get("descriptor_sha256") == descriptor["descriptor_sha256"],
+        "completion descriptor binding differs",
+    )
+    require(
+        completion.get("source_manifest_sha256") == descriptor["source_manifest_sha256"],
+        "completion manifest differs",
+    )
+    require(
+        job.get("jid") == completion.get("job_id") and job.get("state") == "FINISHED",
+        "matching finished job required",
+    )
+    covering = completion.get("covering_checkpoint_id")
+    completed = completion.get("checkpoint_id")
+    require(
+        type(covering) is int and type(completed) is int and 0 < covering <= completed,
+        "completed checkpoint does not cover finalized state",
+    )
+    require(
+        completion.get("covering_snapshot_finalized") is True
+        and completion.get("finalized") is True,
+        "terminal closure absent",
+    )
+    require(
+        completion.get("final_watermark_ms") == 9223372036854775807, "terminal watermark absent"
+    )
+    history = [*checkpoints.get("history", []), checkpoints.get("latest", {}).get("completed")]
+    require(
+        any(
+            row and row.get("id") == completed and row.get("status") == "COMPLETED"
+            for row in history
+        ),
+        "receipt checkpoint not completed",
+    )
+    require(completion.get("endpoints") == descriptor["offsets"], "source endpoint vector differs")
+    left = batch.get("rows")
+    right = completion.get("candidates")
+    if not isinstance(left, list) or not isinstance(right, list):
+        raise CutBlocked("candidate rows must be arrays")
+    validate_p5_rows(left, descriptor)
+    validate_p5_rows(right, descriptor)
+    digest = canonical_sha256(right)
+    require(completion.get("canonical_digest") == digest, "stream digest differs from rows")
+    if "candidate_digest" in batch:
+        require(
+            batch["candidate_digest"] == canonical_sha256(left), "batch digest differs from rows"
+        )
+    for key, expected in {
+        "execution_id": completion["execution_id"],
+        "tenant_id": descriptor["tenant_id"],
+        "last_committed_offset_vector": descriptor["offsets"],
+        "commit_seq": completion["sink_commit_seq"],
+        "descriptor_sha256": descriptor["descriptor_sha256"],
+        "source_manifest_sha256": descriptor["source_manifest_sha256"],
+        "canonical_digest": digest,
+        "case_count": len(right),
+        "finalized_watermark_ms": completion["final_watermark_ms"],
+    }.items():
+        require(sink.get(key) == expected, "sink commit binding differs: " + key)
+    return compare_candidates(
+        left, right, descriptor["source_manifest_sha256"], descriptor["source_manifest_sha256"]
+    )
 
 
 def load_proof_snapshot(bundle: Path, *, mutation_parent_root: Path | None = None) -> dict:
@@ -199,7 +330,7 @@ def _validate(
         rows = cursor.fetchall()
     if canonical_sha256(rows) != sink["canonical_digest"]:
         raise CutBlocked("persisted JDBC candidate differs")
-    compare_completed(
+    compare_p5_completed(
         descriptor,
         batch,
         completion,

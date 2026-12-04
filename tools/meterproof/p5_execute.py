@@ -27,11 +27,11 @@ SLOT = os.environ.get("METERPROOF_P5_SLOT", "meterproof_outbox_slot")
 ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
 from tools.meterproof.p4_d11_verify import request_json
 from tools.meterproof.p4_handshake import (
-    compare_completed,
     reconcile_identities,
     validate_topology,
     verify_descriptor,
 )
+from tools.meterproof.p5_proof import compare_p5_completed
 from tools.meterproof.p4_setup import ensure_p4_database_setup
 from tools.meterproof.p4_wave_lab import live_topology, write
 
@@ -338,7 +338,7 @@ def run_one(
             write(run / "restored-checkpoints.json", request_json(url + "/checkpoints"))
         write(run / "sink.json", sink)
         write(run / "sink-candidates.json", actual)
-    result = compare_completed(
+    result = compare_p5_completed(
         descriptor, batch, completion, status, request_json(url + "/checkpoints"), sink
     )
     write(

@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`3b57014`
+`7668244`
 
 ## Indexed Source Fingerprint
 
-`sha256:210:2995afff4aeda18f1c407ea0e4e4a4ad97968482d0ea93ab14c174933646fb63`
+`sha256:210:bbd2c2021a1585bebd7845407b49c69914860b179eccc56dac6aabe19918386b`
 
 ## Snapshot
 
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 19 | 101 | - |
 | `services` | 26 | 80 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 34 | 37 | - |
+| `tools` | 34 | 38 | - |
 | `independent_oracle` | 3 | 8 | - |
 | `tests` | 87 | 0 | - |
 | `pipelines` | 30 | 0 | - |
@@ -50,17 +50,17 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `core/replay/isolated.py` | 15 | 4 |
 | `core/replay/sealed_bundle.py` | 14 | 1 |
 | `services/spike_app/client_support.py` | 12 | 0 |
+| `tools/meterproof/p4_handshake.py` | 12 | 2 |
 | `tools/meterproof/p4_setup.py` | 12 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 11 | 1 |
 | `services/ingestion_api/auth.py` | 11 | 0 |
-| `tools/meterproof/p4_handshake.py` | 11 | 2 |
 | `core/publication/verification.py` | 10 | 4 |
 | `services/ingestion_api/storage.py` | 10 | 3 |
 | `services/spike_app/openrouter_client.py` | 10 | 5 |
 
 ## Symbol Graph
 
-1116 symbols, 3658 edges (exact 696, heuristic 1514, ambiguous 994, weak 454).
+1119 symbols, 3672 edges (exact 698, heuristic 1524, ambiguous 996, weak 454).
 
 ### Routes
 
@@ -82,8 +82,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `run` | 38 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.receipt` | 34 | `tests/integration/conftest.py:67` |
 | `Database.transaction` | 34 | `tests/unit/test_p4_resume_guard.py:25` |
-| `CompletionFiles.validate` | 25 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
-| `process_event_once` | 25 | `services/durable_worker/worker.py:265` |
+| `CompletionFiles.validate` | 26 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
+| `canonical_sha256` | 25 | `core/comparator/__init__.py:71` |
 
 Query it instead of grepping:
 
