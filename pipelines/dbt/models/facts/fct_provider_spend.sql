@@ -5,8 +5,7 @@ with provider_scope as (
         candidate.case_id,
         coalesce(
             bool_or(
-                receipt.source_kind = 'PROVIDER'
-                or (receipt.source_kind = 'APP' and receipt.outcome = 'UNKNOWN_PROVIDER_OUTCOME')
+                receipt.source_kind in ('APP','PROVIDER')
             ),
             false
         ) as is_in_scope
@@ -27,7 +26,7 @@ billed_generations as (
         observation.provider_account_ref,
         observation.provider_generation_id,
         receipt.known_provider_cost_usd,
-        receipt.provider_attempt_id is null as is_unattributed
+        receipt.resolved_provider_attempt_id is null as is_unattributed
     from {{ ref('int_candidate_receipts') }} as receipt
     inner join {{ ref('stg_provider_observations') }} as observation
         on receipt.tenant_id = observation.tenant_id
@@ -47,7 +46,7 @@ billed_generations as (
         observation.provider_account_ref,
         observation.provider_generation_id,
         receipt.known_provider_cost_usd,
-        receipt.provider_attempt_id
+        receipt.resolved_provider_attempt_id
 ),
 billed_totals as (
     select
@@ -70,12 +69,12 @@ unresolved as (
             case
                 when attempt.provider_generation_id is null then
                     format(
-                        'attempt %s: UNKNOWN_PROVIDER_OUTCOME with no provider_generation_id; cost is not inferred',
+                        '%s: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt',
                         attempt.provider_attempt_id
                     )
                 else
                     format(
-                        'attempt %s: UNKNOWN_PROVIDER_OUTCOME with provider_generation_id %s but no linked provider receipt; cost is not inferred',
+                        '%s: UNKNOWN_PROVIDER_OUTCOME with provider_generation_id %s but no linked provider receipt; cost is not inferred',
                         attempt.provider_attempt_id,
                         attempt.provider_generation_id
                     )
@@ -119,7 +118,10 @@ unresolved as (
     group by attempt.tenant_id, attempt.run_id, attempt.case_id
 ), attribution_unknowns as (
     select tenant_id, run_id, case_id,
-        array_agg(source_receipt_id || ': ' || attribution_unresolved order by source_receipt_id) as items,
+        array_agg(case when attribution_unresolved='UNLINKED_PROVIDER_EVIDENCE' then
+            format('UNLINKED_PROVIDER_EVIDENCE: provider %s, account %s, generation %s',
+                   provider_id, provider_account_ref, provider_generation_id)
+            else source_receipt_id || ': ' || attribution_unresolved end order by source_receipt_id) as items,
         bool_or(attribution_unresolved='MISSING_ADMITTED_APP_ANCHOR') as missing_anchor
     from {{ ref('int_candidate_receipts') }}
     where source_kind='PROVIDER' and is_in_source_cut and is_latest_revision

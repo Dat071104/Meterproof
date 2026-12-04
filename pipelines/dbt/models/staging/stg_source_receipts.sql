@@ -63,16 +63,32 @@ where receipt.payload_sha256 = manifest.payload_sha256_by_receipt_id ->> receipt
         order by first_observed_at desc, revision_number desc
     ) as revision_rank
     from history
+), correlated as (
+    select receipt.*,
+        coalesce(receipt.logical_request_id, owner.logical_request_id) as resolved_logical_request_id,
+        coalesce(receipt.provider_attempt_id, owner.provider_attempt_id) as resolved_provider_attempt_id
+    from ranked receipt
+    left join lateral (
+        select app.logical_request_id, app.provider_attempt_id
+        from history app
+        where receipt.source_kind='PROVIDER' and receipt.provider_attempt_id is null
+          and app.source_kind='APP' and app.is_in_source_cut
+          and app.tenant_id=receipt.tenant_id and app.run_id=receipt.run_id
+          and app.provider_id=receipt.provider_id and app.provider_account_ref=receipt.provider_account_ref
+          and app.provider_generation_id=receipt.provider_generation_id
+        order by app.occurred_at, app.first_observed_at, app.source_receipt_id limit 1
+    ) owner on true
 ), attributed as (
     select receipt.*, anchor.source_receipt_id as anchor_receipt_id,
-        case when receipt.source_kind = 'PROVIDER' and receipt.provider_attempt_id is not null
+        case when receipt.source_kind='APP'
+                   or (receipt.source_kind='PROVIDER' and receipt.resolved_provider_attempt_id is not null)
              then anchor.occurred_at else receipt.occurred_at end as period_effective_at
-    from ranked receipt
+    from correlated receipt
     left join lateral (
         select app.source_receipt_id, app.occurred_at from history app
         where app.tenant_id=receipt.tenant_id and app.run_id=receipt.run_id
           and app.origin=receipt.origin and app.source_kind='APP' and app.is_in_source_cut
-          and app.provider_attempt_id=receipt.provider_attempt_id
+          and app.logical_request_id=receipt.resolved_logical_request_id
         order by app.occurred_at, app.first_observed_at, app.source_receipt_id limit 1
     ) anchor on true
 )
@@ -82,7 +98,7 @@ select *,
         period_effective_at >= period_start::timestamptz
         and period_effective_at < period_end::timestamptz
     ) as is_effective_for_period,
-    case when source_kind='PROVIDER' and provider_attempt_id is null
+    case when source_kind='PROVIDER' and resolved_provider_attempt_id is null
               then 'UNLINKED_PROVIDER_EVIDENCE'
          when source_kind='PROVIDER' and anchor_receipt_id is null
               then 'MISSING_ADMITTED_APP_ANCHOR' else null end as attribution_unresolved

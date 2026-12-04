@@ -36,6 +36,8 @@ select
     receipt.source_kind,
     receipt.logical_request_id,
     receipt.provider_attempt_id,
+    receipt.resolved_provider_attempt_id,
+    receipt.resolved_logical_request_id,
     receipt.provider_generation_id,
     receipt.provider_id,
     receipt.provider_account_ref,

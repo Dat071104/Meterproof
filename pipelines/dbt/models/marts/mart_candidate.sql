@@ -41,7 +41,8 @@ select
         'invoice_delta', to_char(metrics.invoice_delta, 'FM999999999990.000000000000'),
         'known_provider_spend_usd', to_char(metrics.known_provider_spend_usd, 'FM999999999990.000000000000'),
         'source_exclusions', to_jsonb(coalesce(exclusions.source_exclusions, array[]::text[])),
-        'unresolved_items', to_jsonb(metrics.unresolved_items)
+        'unresolved_items', to_jsonb(metrics.unresolved_items),
+        'counted_invoice_source_event_ids', to_jsonb(coalesce(metrics.counted_invoice_source_event_ids, array[]::text[]))
     )
     || case
         when metrics.provider_spend_in_scope then
@@ -52,11 +53,7 @@ select
             )
         else '{}'::jsonb
     end
-    || case
-        when metrics.invoice_in_scope then
-            jsonb_build_object('counted_invoice_source_event_ids', to_jsonb(metrics.counted_invoice_source_event_ids))
-        else '{}'::jsonb
-    end as facts
+    as facts
 from metrics
 left join exclusions
     on metrics.tenant_id = exclusions.tenant_id
