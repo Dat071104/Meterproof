@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`1da96fc`
+`8804c74`
 
 ## Indexed Source Fingerprint
 
-`sha256:224:eb92dda927447fc9a03888b5969c5462dfd5977d0f1978298adff7988fa5f0b2`
+`sha256:224:0d720b233b50aef52dd82ecb24aa53d46330ecabf020ccde1ae77c4b6c5b02f3`
 
 ## Snapshot
 
@@ -28,7 +28,7 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 128 | - |
+| `core` | 19 | 129 | - |
 | `services` | 26 | 92 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 40 | 47 | - |
 | `independent_oracle` | 3 | 8 | - |
@@ -46,9 +46,9 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tests/integration/conftest.py` | 24 | 2 |
 | `services/durable_worker/worker.py` | 21 | 1 |
 | `core/replay/isolated.py` | 20 | 4 |
+| `core/replay/sealed_bundle.py` | 19 | 1 |
 | `services/ingestion_api/contracts.py` | 19 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 19 | 5 |
-| `core/replay/sealed_bundle.py` | 18 | 1 |
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
 | `core/publication/publisher.py` | 15 | 0 |
 | `tools/meterproof/p4_setup.py` | 14 | 2 |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1206 symbols, 3621 edges (exact 749, heuristic 1783, ambiguous 644, weak 445).
+1206 symbols, 3623 edges (exact 749, heuristic 1785, ambiguous 644, weak 445).
 
 ### Routes
 
@@ -110,7 +110,7 @@ boundary before adding to one of these.
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1110 |
 | `tools/meterproof/p4_cdc.py` | 923 |
-| `tools/meterproof/p5_tmatrix_live.py` | 858 |
+| `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p5_mp004.py` | 702 |
 | `tests/integration/test_db_contract.py` | 693 |

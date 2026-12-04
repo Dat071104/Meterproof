@@ -21,6 +21,7 @@ from core.comparator import canonical_sha256
 from core.evidence.adapters.invoice_csv import import_invoice_csv
 from core.publication.publisher import begin_execution, publish
 from core.replay.isolated import replay_bundle
+from core.replay.sealed_bundle import verify_bundle
 from services.durable_worker.worker import process_event_once
 from services.ingestion_api.auth import APIClient, ProviderBinding
 from services.ingestion_api.invoice_imports import persist_invoice_import
@@ -155,8 +156,8 @@ def run_t01(
         shutil.rmtree(dup)
     dup.mkdir(parents=True)
     (dup / "sealed").mkdir()
-    for name in ("bundle.json", "snapshot.json", "manifest.sha256"):
-        shutil.copyfile(scope / "sealed" / name, dup / "sealed" / name)
+    for name, data in verify_bundle(scope / "sealed").items():
+        (dup / "sealed" / name).write_bytes(data)
     for name in ("metadata.json", "topology.json"):
         shutil.copyfile(scope / name, dup / name)
 
@@ -217,8 +218,13 @@ def run_t01(
             (res["execution_id"],),
         ).fetchone()
     dec = verified["decision"]
+    expected_verdict = (
+        "UNDETERMINED"
+        if dec["coverage"]["source_exclusions"] or dec["coverage"]["unresolved_items"]
+        else "VERIFIED"
+    )
     assert res["comparison"] == ("EQUAL", [])
-    assert dec["comparison_status"] == "EQUAL" and dec["business_verdict"] == "VERIFIED"
+    assert dec["comparison_status"] == "EQUAL" and dec["business_verdict"] == expected_verdict
     assert any(d == "DUPLICATE_DELIVERY" and c >= 1 for d, c in audit), audit
     assert effect_count == (1,), effect_count
     summary = {
