@@ -763,7 +763,7 @@ def run_t04(
             0 <= x["occurred_at_ms"] - x["watermark_before_ms"] < 5000
             for x in obs["within_five_second_frontier"]
         )
-        assert obs["beyond_five_second_frontier"]
+        assert obs["beyond_observed_watermark"]
         verified = _verify_live_run(
             scope=scope, execution_id=res["execution_id"], batch=batch, jar_path=jar_path, dsn=dsn
         )
