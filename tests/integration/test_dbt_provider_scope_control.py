@@ -37,9 +37,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_dbt_app_success_empty_provider_scope_emits_null_spend(
-    api_harness, tmp_path: Path
-) -> None:
+def test_dbt_app_success_empty_provider_scope_emits_null_spend(api_harness, tmp_path: Path) -> None:
     receipt = api_harness.receipt(
         origin="SYNTHETIC",
         outcome="APP_OBSERVED_SUCCESS",
@@ -107,7 +105,7 @@ def test_dbt_app_unknown_with_empty_declared_provider_scope_emits_null_spend(
         source_event_id=receipt["source_event_id"],
     )
     run_id = uuid4().hex
-    empty_provider_scope = {
+    empty_provider_scope: dict[str, list[object]] = {
         "expected_generation_ids": [],
         "retrieved_generation_ids": [],
         "missing_generation_ids": [],
@@ -115,7 +113,7 @@ def test_dbt_app_unknown_with_empty_declared_provider_scope_emits_null_spend(
         "unlinked_provider_generation_ids": [],
         "provider_account_bindings": [],
     }
-    empty_invoice_scope = {
+    empty_invoice_scope: dict[str, object] = {
         "import_ids": [],
         "period_import_ids": [],
         "event_ids_by_import_id": {},

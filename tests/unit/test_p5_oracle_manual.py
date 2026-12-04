@@ -41,7 +41,9 @@ def _group_provider_scope(unit_price_usd: str) -> dict[str, list[str]]:
                 scope["provider_receipt_ids"].append(body["source_receipt_id"])
                 if body.get("provider_generation_id"):
                     scope["expected_generation_ids"].append(body["provider_generation_id"])
-            elif body.get("outcome") == "UNKNOWN_PROVIDER_OUTCOME" and body.get("provider_attempt_id"):
+            elif body.get("outcome") == "UNKNOWN_PROVIDER_OUTCOME" and body.get(
+                "provider_attempt_id"
+            ):
                 scope["unknown_attempt_ids"].append(body["provider_attempt_id"])
     return scope
 

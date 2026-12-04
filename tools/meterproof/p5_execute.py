@@ -31,9 +31,9 @@ from tools.meterproof.p4_handshake import (
     validate_topology,
     verify_descriptor,
 )
-from tools.meterproof.p5_proof import compare_p5_completed
 from tools.meterproof.p4_setup import ensure_p4_database_setup
 from tools.meterproof.p4_wave_lab import live_topology, write
+from tools.meterproof.p5_proof import compare_p5_completed
 
 
 def run_one(

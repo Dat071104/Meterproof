@@ -41,7 +41,11 @@ def test_validate_p5_rows_allows_null_provider_spend_without_provider_keys():
         "unresolved_items": [],
         "source_exclusions": [],
     }
-    validate_p5_rows([{"case_id": "half-even", "origin": "SYNTHETIC", "facts": base_facts}], descriptor)
+    validate_p5_rows(
+        [{"case_id": "half-even", "origin": "SYNTHETIC", "facts": base_facts}], descriptor
+    )
     bad = dict(base_facts, known_provider_spend_usd="0.000000000000")
     with pytest.raises(CutBlocked, match="candidate fact fields differ"):
-        validate_p5_rows([{"case_id": "half-even", "origin": "SYNTHETIC", "facts": bad}], descriptor)
+        validate_p5_rows(
+            [{"case_id": "half-even", "origin": "SYNTHETIC", "facts": bad}], descriptor
+        )

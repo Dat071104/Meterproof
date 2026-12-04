@@ -679,7 +679,9 @@ def _assert_expected_facts(
                 )
         unexpected_keys = set(facts) - (set(expected_facts) - {"known_provider_spend_basis"})
         if unexpected_keys:
-            raise AssertionError(f"{case_id} emitted unexpected fact keys {sorted(unexpected_keys)}")
+            raise AssertionError(
+                f"{case_id} emitted unexpected fact keys {sorted(unexpected_keys)}"
+            )
 
 
 def _expected_business_verdict(detail: dict[str, Any]) -> str:
