@@ -27,6 +27,7 @@ from tools.meterproof.p5_tmatrix_live import COMPOSE, MAVEN_IMAGE, ROOT
 from tools.meterproof.p5_verify import verify_execution
 
 MUTANTS_PATH = ROOT / "tests/mutation/mutants.json"
+P5_MUTANTS_PATH = ROOT / "tests/mutation/p5_mutants.json"
 MANUAL_REF = ROOT / "tests/fault/p5_manual_reference.json"
 
 
@@ -89,16 +90,17 @@ def _run_engine_mutants(
     os.environ["METERPROOF_MUTATION_SMOKE"] = "1"
     output_dir.mkdir(parents=True, exist_ok=True)
     parents = _ensure_manual_parents(
-        parents_dir=wave_root / "tmatrix/parents",
+        parents_dir=output_dir / "parents",
         wave_root=wave_root,
         jar_path=jar_path,
         dsn=dsn,
         connector=connector,
         slot=slot,
     )
+    catalog_path = P5_MUTANTS_PATH if kind == "java" else MUTANTS_PATH
     specs = [
         s
-        for s in json.loads(MUTANTS_PATH.read_text(encoding="utf-8"))["mutants"]
+        for s in json.loads(catalog_path.read_text(encoding="utf-8"))["mutants"]
         if s["kind"] == kind
     ]
     code_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()

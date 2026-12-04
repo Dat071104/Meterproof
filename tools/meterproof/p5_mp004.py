@@ -44,7 +44,7 @@ FIXTURE_PATH = ROOT / "tests/fixtures/p5_mp004/mp004_incident.json"
 MUTANTS_CATALOG = ROOT / "tests/mutation/mutants.json"
 P5_MUTANTS_CATALOG = ROOT / "tests/mutation/p5_mutants.json"
 DEFAULT_JAR = Path(
-    "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07/java-a3-after/meterproof-flink-candidate-0.1.0.jar"
+    "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/java-postcut-after/meterproof-flink-candidate-0.1.0.jar"
 )
 DEFAULT_WAVE_ROOT = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b")
 

@@ -10,6 +10,39 @@
       "patch_sha256": "16fb3363b5533cabb8ef43ddf0a9f658e6c9122f54dd7e06ef9c558a2ce697df",
       "parent_file_sha256": "a40e95349060ca575432697e21dcbb85daae7cd00b88642b2a5313b80fd166ef",
       "replacement_count": 2
+    },
+    {
+      "name": "flink-skip-supersede",
+      "kind": "java",
+      "target": "pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java",
+      "rationale": "Retains first encountered provider revision",
+      "expected_detection": "revision-supersede.known_provider_spend_usd",
+      "population": "0.05",
+      "patch_sha256": "bfe6fe2a53b15e8e988b144c6f4c82753929cebfe03fad65cff4a6381d94d50f",
+      "parent_file_sha256": "6b2439f6b71000f29ddd3f421071bdaac48cbefa6df253097f0714e86b675dab",
+      "replacement_count": 1
+    },
+    {
+      "name": "flink-reverse-anchor",
+      "kind": "java",
+      "target": "pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java",
+      "rationale": "Selects latest instead of earliest admitted APP anchor",
+      "expected_detection": "cross-period-anchor.known_provider_spend_usd",
+      "population": "0.05",
+      "patch_sha256": "8d9eb8e3c243346fe714fe70fcd274319fe86d75ae75bb75e259983247242575",
+      "parent_file_sha256": "6b2439f6b71000f29ddd3f421071bdaac48cbefa6df253097f0714e86b675dab",
+      "replacement_count": 1
+    },
+    {
+      "name": "flink-drop-late-admitted",
+      "kind": "java",
+      "target": "pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java",
+      "rationale": "Drops valid sealed evidence admitted after knowledge instant",
+      "expected_detection": "admission-after-cut.billable_units",
+      "population": "0.05",
+      "patch_sha256": "1b14603b0da70af3db18653f41c92e1f6d69bbbd491af7f87ffc8e4b893a5c6f",
+      "parent_file_sha256": "6b2439f6b71000f29ddd3f421071bdaac48cbefa6df253097f0714e86b675dab",
+      "replacement_count": 1
     }
   ]
 }

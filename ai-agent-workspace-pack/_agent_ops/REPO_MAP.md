@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`f9d5b33`
+`1da96fc`
 
 ## Indexed Source Fingerprint
 
-`sha256:224:223775f5e1aee67ad74e64c93f02ab9159427873a58d79d2f68f0a41e34d4c00`
+`sha256:224:eb92dda927447fc9a03888b5969c5462dfd5977d0f1978298adff7988fa5f0b2`
 
 ## Snapshot
 
