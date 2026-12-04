@@ -112,6 +112,7 @@ def prepare_manual(*, reference: Path, price: str, jar: Path) -> tuple[Path, lis
             "INSERT INTO meterproof.price_policies VALUES (%s,'p5-manual-v1','USD',%s,'ROUND_HALF_EVEN','2026-11-01T00:00:00Z')",
             (label, price),
         )
+        db.commit()  # The freezer must establish repeatable-read before its first query.
         frozen = freeze_manifest(
             db,
             tenant_id=label,
