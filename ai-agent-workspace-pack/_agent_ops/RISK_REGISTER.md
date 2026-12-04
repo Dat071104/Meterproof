@@ -127,3 +127,8 @@ Receipts in flight at as_known_at count when admitted before the seal and first_
 ## WAVE-07A Phase 4 P2 E2E compatibility and local hygiene artifacts (2026-12-04)
 - Risk: Phase 2 dbt alignment (642244c) unconditionally changed counted_invoice_source_event_ids emission and no-generation timeout wording, breaking P2 E2E (tests/e2e/test_p2_vertical_slice.py) which compares unpinned oracle output and SHA-pinned expected_P1.3_F2-S.json. Strict repo hygiene also fails on gitignored local artifacts (pipelines/dbt/logs/dbt.log and .venv/).
 - Mitigation / Owner: STOP before WAVE-07A closeout; advisor decides between legacy unpinned dbt branch (+ Phase 3 SQL mutation re-verification) or P2 E2E/fixture revision, and authorizes local gitignored cleanup.
+
+
+## WAVE-07A Phase 4d F3 zero-provider-spend regression in dbt 642244c (2026-12-04)
+- Risk: fct_provider_spend.sql:8 (642244c) marks provider_spend_in_scope=true whenever any APP receipt exists, emitting known_provider_spend_usd="0.000000000000" on invoice-only F3 (no PROVIDER receipts, no UNKNOWN_PROVIDER_OUTCOME), contradicting expected_P1.3_F3.json ("no provider amount or zero-cost claim is made"). Additionally, passing pinned_cut to oracle.py filters out post-cut receipts in select_history() before late source_exclusions are emitted.
+- Mitigation / Owner: Business-code change is out of bounds during Phase 4 takeover; diagnostic edit to test_p2_vertical_slice.py reverted cleanly, STOP recorded for advisor resolution.
