@@ -386,5 +386,14 @@ class TemporalAndMoneyEvaluatorTest {
     assertTrue(unknownResult.facts().get("known_provider_spend_usd").isNull());
     assertFalse(unknownResult.facts().has("unattributed_known_spend_usd"));
     assertFalse(unknownResult.facts().has("provider_generation_ids_counted"));
+
+    ObjectNode binding = emptyScope.putArray("provider_account_bindings").addObject();
+    binding.put("provider_id", "openrouter");
+    binding.put("provider_account_ref", "acct-1");
+    CandidateResult scopedResult = CandidateEvaluator.evaluateCase("APP-ONLY-SCOPE",
+        List.of(app), SidecarConfig.fromJson(signSidecar(sidecar)));
+    assertEquals("0.000000000000", scopedResult.facts().get("known_provider_spend_usd").asText());
+    assertEquals("0.000000000000", scopedResult.facts().get("unattributed_known_spend_usd").asText());
+    assertEquals(0, scopedResult.facts().get("provider_generation_ids_counted").size());
   }
 }

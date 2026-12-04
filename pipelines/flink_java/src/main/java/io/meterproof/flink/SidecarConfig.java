@@ -97,9 +97,9 @@ public record SidecarConfig(JsonNode root) implements java.io.Serializable {
                     .getValue()
                     .forEach(
                         item -> {
-                          if (!item.isTextual()) {
+                          if (!item.isTextual() && !item.isObject()) {
                             throw new SidecarValidationException(
-                                "external_provider_scope items must be strings");
+                                "external_provider_scope items must be strings or objects");
                           }
                         });
               });
