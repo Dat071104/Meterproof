@@ -257,14 +257,23 @@ def _replay_case(
 
     provider_costs: dict[tuple[str, str, str], tuple[Decimal, bool]] = {}
     for receipt in providers:
-        if receipt["outcome"] != "PROVIDER_CONFIRMED_BILLED":
-            continue
         generation_id = _required_text(receipt, "provider_generation_id")
         binding = (
             cut["metadata_by_receipt_id"][receipt["source_receipt_id"]]
             if cut is not None
             else receipt.get("provider_binding", {})
         )
+        if cut is not None and receipt.get("provider_attempt_id") is None:
+            unresolved.add(
+                "UNLINKED_PROVIDER_EVIDENCE: provider "
+                + binding["provider_id"]
+                + ", account "
+                + binding["provider_account_ref"]
+                + ", generation "
+                + generation_id
+            )
+        if receipt["outcome"] != "PROVIDER_CONFIRMED_BILLED":
+            continue
         generation_key = (
             binding.get("provider_id", "legacy"),
             binding.get("provider_account_ref", "legacy"),
@@ -278,15 +287,6 @@ def _replay_case(
                 "provider attempt and logical request must both be linked or both null"
             )
         unattributed = provider_attempt_id is None
-        if cut is not None and unattributed:
-            unresolved.add(
-                "UNLINKED_PROVIDER_EVIDENCE: provider "
-                + binding["provider_id"]
-                + ", account "
-                + binding["provider_account_ref"]
-                + ", generation "
-                + generation_id
-            )
         previous = provider_costs.get(generation_key)
         if previous is not None and previous != (cost, unattributed):
             raise ValueError(f"conflicting billed evidence for provider generation {generation_id}")

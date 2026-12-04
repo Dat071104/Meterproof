@@ -56,11 +56,8 @@ def select_history(
             old["source_receipt_id"],
         ):
             anchors[logical] = app
-    effective: dict[str, str | None] = {
-        app["source_receipt_id"]: anchors[app["logical_request_id"]]["occurred_at"]
-        for app in admitted
-        if app["source_kind"] == "APP"
-    }
+    # Only provider spend inherits an APP anchor; APP successes retain their own event time.
+    effective: dict[str, str | None] = {}
     unresolved: list[str] = []
     winners = []
     for raw in latest.values():
