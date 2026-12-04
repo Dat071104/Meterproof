@@ -61,7 +61,10 @@ def materialize_mutant(*, repository: Path, trial: Path, spec: dict) -> dict:
             source / folder,
             ignore=shutil.ignore_patterns("target", "logs", "__pycache__", ".user.yml"),
         )
-    for arguments in (["git", "apply", "--check", str(patch)], ["git", "apply", str(patch)]):
+    for arguments in (
+        ["git", "apply", "--ignore-space-change", "--ignore-whitespace", "--check", str(patch)],
+        ["git", "apply", "--ignore-space-change", "--ignore-whitespace", str(patch)],
+    ):
         process = subprocess.run(
             arguments,
             cwd=source,

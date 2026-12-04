@@ -1,0 +1,126 @@
+{
+  "parent_code_sha": "48da118cac4143d8a4ab4d1a7780ec7f13075917",
+  "mutants": [
+    {
+      "name": "sql-bill-attempt",
+      "kind": "sql",
+      "target": "pipelines/dbt/models/facts/fct_billable_units.sql",
+      "rationale": "Bills each successful attempt instead of one logical request",
+      "expected_detection": "two-attempts.billable_units",
+      "population": "0.05",
+      "patch_sha256": "44ef01411fe2c0fb804a98489f27a14b1958fa6053d88dd2e2c0f98d2eb3ee17",
+      "parent_file_sha256": "654c9594743aca25efed238765a1c47769dfef9f034ad89db629a15e9e1bf2e4",
+      "replacement_count": 1
+    },
+    {
+      "name": "sql-round-half-up",
+      "kind": "sql",
+      "target": "pipelines/dbt/models/facts/fct_customer_charge.sql",
+      "rationale": "Postgres half-up at the final charge tie",
+      "expected_detection": "half-even.customer_charge_usd",
+      "population": "0.025",
+      "patch_sha256": "30c0458f02abcc4cfa4878e8945e24c26358a28e662a532a638d0154a5f66937",
+      "parent_file_sha256": "a40e95349060ca575432697e21dcbb85daae7cd00b88642b2a5313b80fd166ef",
+      "replacement_count": 2
+    },
+    {
+      "name": "sql-closed-end",
+      "kind": "sql",
+      "target": "pipelines/dbt/models/staging/stg_source_receipts.sql",
+      "rationale": "Includes exact excluded period end",
+      "expected_detection": "half-open-end.billable_units",
+      "population": "0.05",
+      "patch_sha256": "a9541f88cee35ae43639049fc6bbb82aee3fe12ff3f5d07b9087add3085e78f7",
+      "parent_file_sha256": "0ca7659784e5b8054eba2cb1b5ff778718288c32f4c25fe4f3e317cec65183bb",
+      "replacement_count": 1
+    },
+    {
+      "name": "sql-wrong-revision-key",
+      "kind": "sql",
+      "target": "pipelines/dbt/models/staging/stg_source_receipts.sql",
+      "rationale": "Drops generation from independent revision selection key",
+      "expected_detection": "revision-supersede.known_provider_spend_usd",
+      "population": "0.05",
+      "patch_sha256": "c9aa6cd48a6da6a7dce0c93c26f1c46449296c437d8fc4c216bd101afa52d4a3",
+      "parent_file_sha256": "0ca7659784e5b8054eba2cb1b5ff778718288c32f4c25fe4f3e317cec65183bb",
+      "replacement_count": 1
+    },
+    {
+      "name": "flink-skip-supersede",
+      "kind": "java",
+      "target": "pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java",
+      "rationale": "Retains first encountered provider revision",
+      "expected_detection": "revision-supersede.known_provider_spend_usd",
+      "population": "0.05",
+      "patch_sha256": "bfe6fe2a53b15e8e988b144c6f4c82753929cebfe03fad65cff4a6381d94d50f",
+      "parent_file_sha256": "e0765a06a379c2a0436ba7bdb61e67f9b6408b0408557b6c01159744e2b3f161",
+      "replacement_count": 1
+    },
+    {
+      "name": "flink-reverse-anchor",
+      "kind": "java",
+      "target": "pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java",
+      "rationale": "Selects latest instead of earliest admitted APP anchor",
+      "expected_detection": "cross-period-anchor.known_provider_spend_usd",
+      "population": "0.05",
+      "patch_sha256": "8d9eb8e3c243346fe714fe70fcd274319fe86d75ae75bb75e259983247242575",
+      "parent_file_sha256": "e0765a06a379c2a0436ba7bdb61e67f9b6408b0408557b6c01159744e2b3f161",
+      "replacement_count": 1
+    },
+    {
+      "name": "flink-drop-late-admitted",
+      "kind": "java",
+      "target": "pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java",
+      "rationale": "Drops valid sealed evidence admitted after knowledge instant",
+      "expected_detection": "admission-after-cut.billable_units",
+      "population": "0.05",
+      "patch_sha256": "1b14603b0da70af3db18653f41c92e1f6d69bbbd491af7f87ffc8e4b893a5c6f",
+      "parent_file_sha256": "e0765a06a379c2a0436ba7bdb61e67f9b6408b0408557b6c01159744e2b3f161",
+      "replacement_count": 1
+    },
+    {
+      "name": "comparator-ignore-money",
+      "kind": "comparator",
+      "target": "core/comparator/p5_diff.py",
+      "rationale": "Silences known provider-spend disagreement",
+      "expected_detection": "money localization assertion",
+      "population": "meta",
+      "patch_sha256": "13e1daa251635cc15f5d37f534fdf77815b8ead178e28c5466f31cfcc1417822",
+      "parent_file_sha256": "5ea727fdcf0d9133481167abd13bc98d05fab6dd9bdb0e6b5ced2cb803445506",
+      "replacement_count": 1
+    },
+    {
+      "name": "comparator-always-equal",
+      "kind": "comparator",
+      "target": "core/comparator/p5_result.py",
+      "rationale": "Rubber-stamps nonempty row differences",
+      "expected_detection": "three-way status assertion",
+      "population": "meta",
+      "patch_sha256": "fbb29cb755e71aed57f235c36aeda06fb4dc57445cdd227ee217c2d29b26594c",
+      "parent_file_sha256": "0a87330c331db98fb21a31ac754bcd5a730be2b86d200498d20ea88780e72348",
+      "replacement_count": 1
+    },
+    {
+      "name": "oracle-wrong-rounding",
+      "kind": "oracle",
+      "target": "independent_oracle/oracle.py",
+      "rationale": "Rounds half-up rather than half-even",
+      "expected_detection": "half-even manual assertion",
+      "population": "meta",
+      "patch_sha256": "2267d2385991d9aca61eae6b9dbed28a604fb68d45214f3e8f2076e7ad67e0a9",
+      "parent_file_sha256": "f28a531ff53b4c0b8770ead1cdd3162bb858d4072b100d1f45e09987fa54bd36",
+      "replacement_count": 2
+    },
+    {
+      "name": "oracle-inverted-period",
+      "kind": "oracle",
+      "target": "independent_oracle/oracle.py",
+      "rationale": "Excludes in-period observations",
+      "expected_detection": "manual period assertions",
+      "population": "meta",
+      "patch_sha256": "1ad6a37a9d21a6251a87d19776ce1a8ebd04592360e181d13d401c6d5af55410",
+      "parent_file_sha256": "f28a531ff53b4c0b8770ead1cdd3162bb858d4072b100d1f45e09987fa54bd36",
+      "replacement_count": 1
+    }
+  ]
+}

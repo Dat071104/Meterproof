@@ -1,0 +1,11 @@
+--- a/pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java
++++ b/pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java
+@@ -69,7 +69,7 @@
+     for (ValidatedReceipt r : unique.values()) {
+       if ("APP".equals(r.field("source_kind")))
+         anchors.merge(
+-            r.field("logical_request_id"), r, (a, b) -> anchorOrder.compare(a, b) <= 0 ? a : b);
++            r.field("logical_request_id"), r, (a, b) -> anchorOrder.compare(a, b) >= 0 ? a : b);
+       if ("PROVIDER".equals(r.field("source_kind"))) {
+         JsonNode meta = cfg.meta(r.sourceReceiptId());
+         JsonSupport.require(

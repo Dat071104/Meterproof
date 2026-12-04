@@ -1,0 +1,11 @@
+--- a/pipelines/dbt/models/staging/stg_source_receipts.sql
++++ b/pipelines/dbt/models/staging/stg_source_receipts.sql
+@@ -95,7 +95,7 @@
+     source_kind <> 'PROVIDER' or revision_rank=1 as is_latest_revision,
+     period_start is null or (
+         period_effective_at >= period_start::timestamptz
+-        and period_effective_at < period_end::timestamptz
++        and period_effective_at <= period_end::timestamptz
+     ) as is_effective_for_period,
+     case when source_kind='PROVIDER' and resolved_provider_attempt_id is null
+               then 'UNLINKED_PROVIDER_EVIDENCE'

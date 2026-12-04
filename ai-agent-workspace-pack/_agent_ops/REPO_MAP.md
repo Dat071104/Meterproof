@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`da57d35`
+`48da118`
 
 ## Indexed Source Fingerprint
 
-`sha256:208:e6adca642dda55fcf3013eaba0d583b354ea4512c73f401ad5a0fd55f031a0bd`
+`sha256:209:eec13a4f470f67f99ceace75b19f5b37f0a47e1f0cb13ec5feca27b3f0b1c8e1`
 
 ## Snapshot
 
 - Branch: `p5/wave-07-p5`
 - Generated: `2026-12-04`
-- Code files indexed: 208
+- Code files indexed: 209
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 100 | - |
+| `core` | 19 | 99 | - |
 | `services` | 26 | 79 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 34 | 35 | - |
+| `tools` | 34 | 36 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 85 | 0 | - |
+| `tests` | 86 | 0 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 11 | 0 | - |
 
@@ -47,7 +47,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/durable_worker/worker.py` | 17 | 1 |
 | `services/ingestion_api/contracts.py` | 17 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 17 | 5 |
-| `core/replay/isolated.py` | 15 | 4 |
+| `core/replay/isolated.py` | 14 | 4 |
 | `core/replay/sealed_bundle.py` | 14 | 1 |
 | `services/spike_app/client_support.py` | 12 | 0 |
 | `tools/meterproof/p4_setup.py` | 12 | 2 |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1101 symbols, 3610 edges (exact 690, heuristic 1492, ambiguous 984, weak 444).
+1106 symbols, 3616 edges (exact 692, heuristic 1496, ambiguous 984, weak 444).
 
 ### Routes
 

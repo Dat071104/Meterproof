@@ -5,9 +5,8 @@ from pathlib import Path
 from typing import Any
 
 from core.publication.verification import finalize_p5_execution
-from core.replay.isolated import load_verified_snapshot
 from independent_oracle import replay_fixture
-from tools.meterproof.p5_proof import validate_p5_proof
+from tools.meterproof.p5_proof import load_proof_snapshot, validate_p5_proof
 
 
 def oracle_rows_for_snapshot(snapshot: dict) -> list[dict]:
@@ -51,8 +50,9 @@ def verify_execution(
     candidate: dict,
     run_id: str,
     scope: str,
+    mutation_parent_root: Path | None = None,
 ) -> dict:
-    snapshot = load_verified_snapshot(directory / "sealed", Path.cwd())
+    snapshot = load_proof_snapshot(directory / "sealed", mutation_parent_root=mutation_parent_root)
     manifest = snapshot["source_manifest"]
     descriptor = json.loads((directory / "descriptor.json").read_text())
     ids = set(manifest["candidate_receipt_ids"][scope])
@@ -75,6 +75,7 @@ def verify_execution(
         batch=candidate,
         oracle_rows=oracle,
         run_id=run_id,
+        mutation_parent_root=mutation_parent_root,
     )
     stream = json.loads((run / "completion.json").read_text())["candidates"]
     result = finalize_p5_execution(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,16 @@ from tools.meterproof.p4_handshake import (
 from tools.meterproof.p4_wave_lab import live_topology
 
 
+def load_proof_snapshot(bundle: Path, *, mutation_parent_root: Path | None = None) -> dict:
+    if mutation_parent_root is None:
+        return load_verified_snapshot(bundle, Path.cwd())
+    if os.environ.get("METERPROOF_MUTATION_SMOKE") != "1":
+        raise ValueError("test-only mutation proof requires explicit local opt-in")
+    from tools.meterproof.p5_mutation_adapter import load_mutation_snapshot
+
+    return load_mutation_snapshot(bundle, mutation_parent_root)
+
+
 def _validate(
     directory: Path,
     run: Path,
@@ -32,6 +43,7 @@ def _validate(
     batch: dict,
     oracle_rows: list[dict],
     run_id: str,
+    mutation_parent_root: Path | None = None,
 ) -> dict:
     descriptor = json.loads((directory / "descriptor.json").read_text())
     verify_descriptor(descriptor)
@@ -162,7 +174,7 @@ def _validate(
         raise CutBlocked("raw metadata binding differs")
     verify_manifest_sha256(source)
     # Reuse the frozen HEAD/clean-source, receipt hash, admission and runtime guards.
-    load_verified_snapshot(directory / "sealed", Path.cwd())
+    load_proof_snapshot(directory / "sealed", mutation_parent_root=mutation_parent_root)
     if source["correction_window_policy"] != "first-observed-at-as-known-at-cut-v1":
         raise CutBlocked("correction window differs")
     if source["price_policy_version"] != metadata["price_policy"]["price_policy_version"]:
@@ -223,9 +235,12 @@ def validate_p5_proof(
     batch: dict,
     oracle_rows: list[dict],
     run_id: str,
+    mutation_parent_root: Path | None = None,
 ) -> dict:
     try:
-        return _validate(directory, run, jar, connection, batch, oracle_rows, run_id)
+        return _validate(
+            directory, run, jar, connection, batch, oracle_rows, run_id, mutation_parent_root
+        )
     except (CutBlocked, RetiredCutError, BundleError) as error:
         return {
             "status": "NOT_COMPARABLE",

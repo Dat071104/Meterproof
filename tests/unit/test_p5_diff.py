@@ -44,8 +44,14 @@ def test_origins_are_separate():
 def test_repeated_serialization_is_identical():
     from core.comparator.p5_result import three_way_diff
 
-    args = dict(
-        sql_rows=[row()], flink_rows=[row("0.10")], oracle_rows=[row()], memberships={"case": ["r"]}
-    )
-    first = canonical_json_bytes(three_way_diff(**args))
-    assert first == canonical_json_bytes(three_way_diff(**args))
+    def serialize():
+        return canonical_json_bytes(
+            three_way_diff(
+                sql_rows=[row()],
+                flink_rows=[row("0.10")],
+                oracle_rows=[row()],
+                memberships={"case": ["r"]},
+            )
+        )
+
+    assert serialize() == serialize()
