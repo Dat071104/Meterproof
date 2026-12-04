@@ -72,3 +72,33 @@ database and schema on every check, and `assert_current` (`:155-156`) accepts a 
 A lost ledger or a different `METERPROOF_P4_CUT_REGISTRY` path therefore re-admits a retired descriptor (fail-open).
 R1 has had two executor attempts (FIX1 F1, FIX2); per the workflow the fix goes to the co-advisor:
 `docs/ops/prompts/WAVE-06_FIX3_CODEX.md`. Not ready for `gate G4`.
+
+## Re-review of FIX3 (2026-12-04) — APPROVE
+
+Reviewed `43dff3e..46c93ff` (order `28d497e`, code `7dba908`; fixer: Sol xhigh as hard-bug fixer, session 2c37d025).
+Co-advisor (Sol xhigh, a different fresh read-only session 1624315a):
+`D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-06_FIX3_COADVISOR_REVIEW.md` — R1 RESOLVED across the full
+FIX1 F1 / FIX2 G1 / FIX3 H1 chain, G4 review readiness YES, 0 BLOCKER / 0 MAJOR / 0 MINOR. It reproduced 35
+loss/empty/override/uninitialized/unreadable/copied/unrelated-ledger combinations through the public entry points
+(all refused, none EQUAL/DIFFERENT, no storage created), restored the inherited fail-open registry (12 failures
+re-appear), and re-evaluated the nine saved final-JAR scenarios and three fresh stream executions (all EQUAL).
+
+Advisor overall check at `46c93ff` (git archive, CI commands): ruff 0, format 0, mypy 0 (151 files), pytest 237
+passed, overlay 0, ADR 0, hygiene 0. Frozen paths vs main `4f5b8a8` (0001-0008, core/, independent_oracle/, v1
+contracts) unchanged; FIX3 changed nothing under `pipelines/` or `infra/db/versions/`. Code read:
+`tools/meterproof/p4_cut_registry.py` validation opens storage read-write-existing only, explicit bootstrap records
+identity, path and legacy eligibility under immutable triggers.
+
+| Subphase | Final verdict | Basis |
+|---|---|---|
+| P4.1 | APPROVE | R1 resolved (FIX1 F1 + FIX2 + FIX3) |
+| P4.2 | APPROVE | original review |
+| P4.3 | APPROVE | R2 resolved (FIX1 F2) |
+| P4.4 | APPROVE | R3, R4 resolved (FIX1 F3, F4) |
+| Phase 5 | APPROVE | FIX1/FIX2/FIX3 clean-stack regressions (127 integration, P2 E2E, offline, Maven 11, security, claims, teardown) |
+
+Carried MINOR (no G4 impact, to P5): `tools/meterproof/p4_cdc.py` is 923 lines (split along the setup/resume vs
+scratch-drill boundary); 5 Java lines over 200 characters; space-stripped prose in parts of the G4 packet, receipts
+and execution report (content verified, readability only); the packet crosswalk still shows historical T04 counts
+7/3/1 and 7/4/1 next to the final FIX1 counts 7/2/1 (APP-first) and 7/3/1 (provider-first) — the final counts govern.
+Next: `docs/ops/reviews/G4_GATE_REVIEW.md`.

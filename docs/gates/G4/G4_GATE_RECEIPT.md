@@ -1,8 +1,8 @@
 # G4 real CDC/Flink candidate evidence packet
 
-Status: IN_PROGRESS
+Status: PASS (owner signed: Dat, 2026-12-04, source 46c93ff / recovery code 7dba908 / final JAR d2e05ee6)
 
-Unsigned draft. This packet is evidence for owner/advisor review, not gate approval. All release boxes remain unchecked. Current recovery/preflight code commit: `7dba908` (FIX3 H1). Accepted Java/JAR source remains the FIX1 artifact below. Original packet baseline was `6827949`; original P4.3/P4.4 commits and their evidence below are historical where superseded by the FIX1 crosswalk.
+Advisor gate review: READY_FOR_OWNER_SIGNOFF, docs/ops/reviews/G4_GATE_REVIEW.md (P4.1-P4.4 APPROVE after FIX1-FIX3). Drafted unsigned by the executor; the owner decision below is the gate approval. Sections further down that say "IN_PROGRESS", "owner blank" or "boxes unchecked" are historical snapshots from before signoff. Current recovery/preflight code commit: `7dba908` (FIX3 H1). Accepted Java/JAR source remains the FIX1 artifact below. Original packet baseline was `6827949`; original P4.3/P4.4 commits and their evidence below are historical where superseded by the FIX1 crosswalk.
 
 ## Declared scope and artifact binding
 
@@ -63,20 +63,24 @@ Final Maven/security/claims and teardown records are appended below after their 
 
 ## Release checklist (owner-only closure)
 
-- [ ] All subphases reviewed/accepted with real source/artifact-bound evidence.
-- [ ] Negative/failure paths and scientific limitations reviewed.
-- [ ] Security, cost and scope check accepted by reviewer/owner.
-- [ ] G4 owner decision/signature granted.
+- [x] All subphases reviewed/accepted with real source/artifact-bound evidence (WAVE-06_REVIEW.md, FIX1-FIX3 re-reviews).
+- [x] Negative/failure paths and scientific limitations reviewed (G4_GATE_REVIEW.md known limits).
+- [x] Security, cost and scope check accepted by reviewer/owner (USD 0; gitleaks/claims/hygiene evidence).
+- [x] G4 owner decision/signature granted (Dat, 2026-12-04).
 
-## Owner block -- leave blank
+## Owner block
 
-Decision:
+Decision: PASS
 
-Owner:
+Owner: Dat (Đạt Nguyễn)
 
-Signature:
+Signature: recorded by the advisor (Claude Code) on Dat's explicit instruction "g4 ký, cho merge, chạy CI, cho executor làm như flow cũ" (2026-12-04)
 
-Date:
+Date: 2026-12-04
+
+Source SHA: 46c93ff (recovery code 7dba908; Java/JAR source tree 5105481e, final JAR d2e05ee6), branch p4/wave-06-p4.1-p4.4
+
+Conditions: none. Signed with the known limits in docs/ops/reviews/G4_GATE_REVIEW.md (finite SYNTHETIC local lab; no exactly-once, unbounded TTL or cross-version recovery claim; local single-writer cut-retirement ledger must be retained; remote CI runs on push; MINOR carry-overs to P5).
 
 RESUME_POINT: complete Phase5 and present READY_FOR_REVIEW; owner/advisor review only, no agent gate signoff.
 
