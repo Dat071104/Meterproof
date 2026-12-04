@@ -1,8 +1,10 @@
-# P5.3 Freeze Manifest (WAVE-07B E6)
+# P5.3 Freeze Manifest (WAVE-07B E6 / R6)
 
-- **Pre-freeze selector commit:** 94e669f
-- **Executable/fixture/patch tree SHA-256:** d8dac77d322287b901190384a3d5c3852bc52e7fc7e3bf5722649f08c1ef870b
+- **Prior freeze SHA (preserved):** eae41194a4366f0841081946a6024766e3ab48cc (	ree d8dac77d322287b901190384a3d5c3852bc52e7fc7e3bf5722649f08c1ef870b)
+- **Successor pre-freeze commit:** $fixsha
+- **Executable/fixture/patch tree SHA-256:** 119889197717014d095d124063c119a525675bd8c719b977cb36df14afcda0bf
 - **Pinned healthy Flink JAR SHA-256:** aec260b5fcc216af54177fd0a1f3d23f1bd316f433d35d1fd45121c4cced6117 (D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07/java-a3-after/meterproof-flink-candidate-0.1.0.jar)
+- **Changed file since prior freeze:** 	ools/meterproof/p5_tmatrix_live.py (eyond_observed_watermark key fix; affected rows T01, T02, T03, T04, T10 rerun at successor freeze; unaffected rows T05, T08, T09, T11, T12 retain eae4119 binding with byte-identical dependency proof).
 - **Tracked files hashed:** 374
 
 ## Key Artifact & Patch Hashes
@@ -81,6 +83,6 @@
 | tools/meterproof/p5_proof.py | 9c26466405b5c01045633a7e194b528dc26cfe9e0754c283e02a23e9b910e541 |
 | tools/meterproof/p5_testcopy.py | 425bb1e56385b8ab48a7fe6521275f2f73c4736678e8c6b42446b4e3e0253f02 |
 | tools/meterproof/p5_tmatrix.py | e18286d4ac42bc6cdf40cdf7e952a1ada6db1266590d42a917b1852a0b974627 |
-| tools/meterproof/p5_tmatrix_live.py | 351494a38b9de034bc48924f383dab8786cf3d4384abaf1599e3ba5418007ef0 |
+| tools/meterproof/p5_tmatrix_live.py | 22df85356eec9a3a2121f0e0d18e1912ef1c8ecf17b89dbe234d5b5dd8a74afe |
 | tools/meterproof/p5_tmatrix_mutants.py | 23da116776e2402eb68d91d7280b8bcfd0594fe7c30a5c7d23ca7488e82e6eab |
 | tools/meterproof/p5_verify.py | 464236ac5197328972af5486dcdc99326b649bb7b4a4dbf4a17910ce97183d79 |
