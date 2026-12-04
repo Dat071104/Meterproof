@@ -76,7 +76,7 @@ def live_topology(topics: list[str]) -> list[dict]:
     return out
 
 
-def prepare() -> Path:
+def prepare(*, jar_path: Path | None = None) -> Path:
     os.environ["METERPROOF_SINK_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_CDC_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(ARTIFACTS / "flink-checkpoints")
@@ -358,7 +358,7 @@ def prepare() -> Path:
         "invoice_imports": imports,
         "source_manifest_sha256": manifest["manifest_sha256"],
     }
-    jar = ARTIFACTS / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
+    jar = jar_path or ARTIFACTS / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
     descriptor = seal_descriptor(
         {
             "schema": "meterproof.p4.input.v1",

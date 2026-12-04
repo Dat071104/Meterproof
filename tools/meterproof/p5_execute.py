@@ -38,6 +38,7 @@ def run_one(
     crash: bool = False,
     order: str = "",
     terminal_fault: str = "",
+    jar_path: Path | None = None,
 ) -> dict:
     descriptor = json.loads((directory / "descriptor.json").read_text())
     verify_descriptor(descriptor)
@@ -156,7 +157,7 @@ def run_one(
             raise ValueError("invoice coverage not closed")
     if canonical_sha256(metadata) != descriptor["metadata_sha256"]:
         raise ValueError("raw metadata binding differs")
-    jar = ARTIFACTS / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
+    jar = jar_path or ARTIFACTS / "flink-jars/p43-business/meterproof-flink-candidate-0.1.0.jar"
     if hashlib.sha256(jar.read_bytes()).hexdigest() != descriptor["jar_sha256"]:
         raise ValueError("JAR binding differs before execution")
     topology = live_topology([r["topic"] for r in descriptor["topics"]])
