@@ -396,4 +396,23 @@ class TemporalAndMoneyEvaluatorTest {
     assertEquals("0.000000000000", scopedResult.facts().get("unattributed_known_spend_usd").asText());
     assertEquals(0, scopedResult.facts().get("provider_generation_ids_counted").size());
   }
+
+  @Test
+  void postCutAppReceiptEmitsCanonicalSourceExclusion() throws Exception {
+    ObjectNode sidecar = validSidecarNode();
+    ObjectNode cases = (ObjectNode) sidecar.get("candidate_receipt_ids");
+    cases.removeAll();
+    cases.putArray("POSTCUT-APP").add("app-postcut-1");
+    ((ObjectNode) sidecar.get("candidate_source_exclusions")).putArray("POSTCUT-APP");
+    addMeta(sidecar, "app-postcut-1", "openrouter", "acct-1",
+        "2026-12-03T00:00:01Z", null, null);
+    ValidatedReceipt postcutApp = makeReceipt("app-postcut-1", "ev-app-postcut-1", "APP",
+        "req-postcut", "att-postcut", null, "2026-11-20T00:00:00Z",
+        "2026-12-03T00:00:00Z", "APP_OBSERVED_SUCCESS", null, null, 1);
+    CandidateResult result = CandidateEvaluator.evaluateCase("POSTCUT-APP", List.of(postcutApp),
+        SidecarConfig.fromJson(signSidecar(sidecar)));
+    assertEquals(
+        List.of("ev-app-postcut-1: first_observed_at 2026-12-03T00:00:00Z is after source cut 2026-12-01T00:00:00Z"),
+        result.sourceExclusions());
+  }
 }

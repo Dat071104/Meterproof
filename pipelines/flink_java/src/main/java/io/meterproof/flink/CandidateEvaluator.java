@@ -31,7 +31,7 @@ public final class CandidateEvaluator {
       String caseId, List<ValidatedReceipt> raw, SidecarConfig cfg) {
     var unique = admitted(caseId, raw, cfg);
     var selected = select(unique, cfg);
-    var evaluation = new Evaluation(caseId, cfg, unique, selected);
+    var evaluation = new Evaluation(caseId, cfg, raw, unique, selected);
     evaluation.providers();
     evaluation.appAndInvoice();
     return evaluation.finish();
@@ -93,6 +93,7 @@ public final class CandidateEvaluator {
   private static final class Evaluation {
     private final String caseId;
     private final SidecarConfig cfg;
+    private final List<ValidatedReceipt> raw;
     private final Map<String, ValidatedReceipt> unique, anchors, providers;
     Set<String> successes = new TreeSet<>(),
         resolvedAttempts = new HashSet<>(),
@@ -105,10 +106,12 @@ public final class CandidateEvaluator {
     Evaluation(
         String caseId,
         SidecarConfig cfg,
+        List<ValidatedReceipt> raw,
         Map<String, ValidatedReceipt> unique,
         Selection selection) {
       this.caseId = caseId;
       this.cfg = cfg;
+      this.raw = raw;
       this.unique = unique;
       this.anchors = selection.anchors();
       this.providers = selection.providers();
@@ -211,9 +214,21 @@ public final class CandidateEvaluator {
       }
       facts.set("unresolved_items", JsonSupport.JSON.valueToTree(unresolved));
       facts.set("counted_invoice_source_event_ids", JsonSupport.JSON.valueToTree(invoiceIds));
-      facts.set(
-          "source_exclusions",
-          cfg.root().path("candidate_source_exclusions").path(caseId).deepCopy());
+      Set<String> exclusions = new TreeSet<>();
+      cfg.root().path("candidate_source_exclusions").path(caseId)
+          .forEach(item -> exclusions.add(item.asText()));
+      Set<String> members = new HashSet<>();
+      cfg.root().path("candidate_receipt_ids").path(caseId)
+          .forEach(id -> members.add(id.asText()));
+      Instant cut = Instant.parse(cfg.root().path("as_known_at").asText());
+      String cutText = cut.toString();
+      for (ValidatedReceipt r : raw) {
+        if (members.contains(r.sourceReceiptId()) && at(r, "first_observed_at").isAfter(cut)) {
+          exclusions.add(r.field("source_event_id") + ": first_observed_at "
+              + r.field("first_observed_at") + " is after source cut " + cutText);
+        }
+      }
+      facts.set("source_exclusions", JsonSupport.JSON.valueToTree(exclusions));
       return new CandidateResult(facts, unique.size());
     }
   }
