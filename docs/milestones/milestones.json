@@ -74,7 +74,7 @@
       "requires": [
         "G3"
       ],
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "subphases": [
         "P4.1",
         "P4.2",
@@ -90,7 +90,7 @@
       "requires": [
         "G4"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "subphases": [
         "P5.1",
         "P5.2",
