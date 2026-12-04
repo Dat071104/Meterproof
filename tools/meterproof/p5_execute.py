@@ -22,6 +22,7 @@ from tools.meterproof.p4_candidate_lab import DSN as DEFAULT_DSN
 
 DSN = os.environ.get("METERPROOF_P5_DATABASE_URL", DEFAULT_DSN)
 CONNECTOR = os.environ.get("METERPROOF_P5_CONNECTOR", "meterproof-wave07-connector")
+SLOT = os.environ.get("METERPROOF_P5_SLOT", "meterproof_outbox_slot")
 
 ARTIFACTS = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07")
 from tools.meterproof.p4_d11_verify import request_json
@@ -181,7 +182,7 @@ def run_one(
     )
     os.environ["METERPROOF_P4_CONSUME_ORDER"] = order
     os.environ["METERPROOF_P4_TERMINAL_FAULT"] = terminal_fault
-    ensure_p4_database_setup(DSN, connector_name=CONNECTOR)
+    ensure_p4_database_setup(DSN, connector_name=CONNECTOR, slot_name=SLOT)
     execution = "p44-run-" + uuid4().hex[:12]
     inputs = ARTIFACTS / "flink-checkpoints/inputs" / execution
     inputs.mkdir(parents=True)
