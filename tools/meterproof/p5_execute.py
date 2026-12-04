@@ -169,9 +169,11 @@ def run_one(
     os.environ["METERPROOF_CDC_PG_PASSWORD"] = secrets.token_hex(24)
     os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"] = str(ARTIFACTS / "flink-checkpoints")
     captures = json.loads((directory / "captures.json").read_text())
-    held = next(r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER")
+    held = next((r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER"), None)
+    if crash and held is None:
+        raise ValueError("the provider commit-barrier drill requires a provider event")
     os.environ["METERPROOF_P4_HOLD_EVENT"] = (
-        held["value"]["payload"]["source_event_id"] if crash else ""
+        held["value"]["payload"]["source_event_id"] if crash and held else ""
     )
     os.environ["METERPROOF_P4_CONSUME_ORDER"] = order
     os.environ["METERPROOF_P4_TERMINAL_FAULT"] = terminal_fault

@@ -242,6 +242,32 @@
           "body": {
             "schema_version": "1",
             "tenant_id": "manual-tenant",
+            "source_receipt_id": "cross-period-anchor-second-app",
+            "source_event_id": "event-cross-period-anchor-second-app",
+            "source_kind": "APP",
+            "origin": "SYNTHETIC",
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "logical_request_id": "cross-period-anchor-request",
+            "provider_attempt_id": "cross-period-anchor-attempt",
+            "provider_generation_id": null,
+            "occurred_at": "2026-11-15T10:00:00Z",
+            "first_observed_at": "2026-11-16T10:00:00Z",
+            "redaction_status": "SANITIZED",
+            "known_provider_cost_usd": null,
+            "provider_amount_evidence_id": null
+          },
+          "metadata": {
+            "provider_id": "openrouter",
+            "provider_account_ref": "manual-account",
+            "admitted_at": "2026-12-04T03:39:32Z",
+            "revision_number": null,
+            "invoice_import_id": null
+          }
+        },
+        {
+          "body": {
+            "schema_version": "1",
+            "tenant_id": "manual-tenant",
             "source_receipt_id": "cross-period-anchor-p1",
             "source_event_id": "event-cross-period-anchor-p1",
             "source_kind": "PROVIDER",
