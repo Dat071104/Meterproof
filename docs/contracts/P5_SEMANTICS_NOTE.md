@@ -1,4 +1,4 @@
-# P5 semantics note — partial, blocked on admission-time clarification
+# P5 semantics note — in progress, admission rule clarified
 
 Authority: DOMAIN_SPEC_v1.md, P4_STREAM_ADDENDUM.md, WAVE-07A D5 and
 Amendment 1. This note does not introduce a new business rule. P5.2 has not
@@ -33,37 +33,21 @@ and latest provider revision R outside that period remains authoritative:
 | No correlation | X stays UNKNOWN; R stays unlinked in R's own period; R cannot clear X. |
 | Superseded revision | Cannot resolve X or count as spend; use only the latest admitted revision. |
 
-## Unsettled admission-time edge — D5 STOP
+## Admission-time rule ? Amendment 2 (INCLUSION)
 
-The new local source population has historical first-observed times in November,
-but was actually admitted by the server on December 4 after the declared
-`as_known_at = 2026-12-04T00:00:00Z`. The sealed snapshot explicitly contains
-these admissions. SQL and oracle include all three receipts; the accepted G4
-Java artifact excludes them because it checks both first-observed and admitted
-timestamps against `as_known_at`.
+Sealed-manifest membership and `first_observed_at <= as_known_at` define
+membership. Admission means admitted in the sealed snapshot, not admitted before
+the historical knowledge instant. `admitted_at` is retained as required provenance
+but is not another cutoff. An admission-time cutoff would require a new v2 rule,
+ADR and owner authorization; it is outside this wave.
 
-DOMAIN_SPEC_v1 §D3 explicitly constrains first-observed time. The P4 addendum
-requires admitted receipts/revisions but does not specify whether admission is
-evaluated at the sealed database snapshot or at the historical knowledge instant.
-The D5 cross-period truth table presupposes admitted evidence and does not settle
-this question. No new admission cutoff is selected here.
+Thus `first_observed_at <= as_known_at < admitted_at` belongs in the computation
+when the receipt is admitted in the sealed snapshot. The seal time and bundle
+digest are part of the source-cut identity. Reproducibility is per sealed bundle,
+not `as_known_at` alone.
 
-Advisor must clarify whether a receipt present/admitted in the sealed snapshot,
-with `first_observed_at <= as_known_at < admitted_at`, belongs in the computation.
-If exclusion is intended and requires a frozen replay change, amend the work
-order before changing it. If inclusion is intended, authorize the written
-clarification before Java correction and its mandatory regressions. Merely moving
-the fixture cut forward would avoid this case without resolving the observed
-disagreement.
-
-Executed evidence: external `wave07/p51-admission-time-semantic-stop.json`,
-`wave07/p44-d85d05072a/p44-run-9556723aac71/p5-verification.json` and its complete
-failure slice. Code `0cc7863299b9533882e8cc0a8c041d56d272cb36`; JAR remains
-`d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`.
-Observed `DIFFERENT/UNDETERMINED`, validated transport proof, completed checkpoint
-2, actual publisher refusal, zero report versions and unchanged pointer 0.
-
-RESUME_POINT: advisor settles this admission-time edge, executor rechecks live
-Git/resources, then completes P5.1 acceptance and P5.2 manual parity before
-mutations. No Java behavior correction, parity acceptance or gate approval is
-claimed by this partial note.
+Historical failing-before evidence stays external:
+`wave07/p51-admission-time-semantic-stop.json`, tested code `0cc7863`, unchanged
+G4 JAR `d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88`.
+The original live cut must not be moved to hide this case. New healthy P5 Java
+runs and mandatory D5 regressions remain required.

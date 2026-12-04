@@ -48,8 +48,8 @@ public final class CandidateEvaluator {
       JsonSupport.require(cfg.tenantId().equals(r.field("tenant_id")), "tenant differs");
       JsonNode meta = cfg.meta(r.sourceReceiptId());
       JsonSupport.require(meta.hasNonNull("admitted_at"), "missing metadata");
-      if (at(r, "first_observed_at").isAfter(cut)
-          || Instant.parse(meta.path("admitted_at").asText()).isAfter(cut)) continue;
+      // The seal proves admission; v1 knowledge membership uses first_observed_at only.
+      if (at(r, "first_observed_at").isAfter(cut)) continue;
       ValidatedReceipt previous = unique.putIfAbsent(r.identity(), r);
       if (previous != null)
         JsonSupport.require(previous.payload().equals(r.payload()), "payload conflict");

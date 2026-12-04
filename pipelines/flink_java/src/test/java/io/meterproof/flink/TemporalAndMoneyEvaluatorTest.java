@@ -122,6 +122,24 @@ class TemporalAndMoneyEvaluatorTest {
   }
 
   @Test
+  void sealedMemberObservedBeforeCutCountsDespiteLaterAdmission() throws Exception {
+    ObjectNode sidecar = validSidecarNode();
+    ObjectNode cases = (ObjectNode) sidecar.get("candidate_receipt_ids");
+    cases.removeAll();
+    cases.putArray("ADMISSION-EDGE").add("app-before-cut");
+    ((ObjectNode) sidecar.get("candidate_source_exclusions")).putArray("ADMISSION-EDGE");
+    addMeta(sidecar, "app-before-cut", "openrouter", "acct-1",
+        "2026-12-04T03:39:32Z", null, null);
+    ValidatedReceipt app = makeReceipt("app-before-cut", "app-event-before-cut", "APP",
+        "request-1", "attempt-1", null, "2026-11-15T10:00:00Z",
+        "2026-11-15T10:00:01Z", "APP_OBSERVED_SUCCESS", null, null, 1);
+    CandidateResult result = CandidateEvaluator.evaluateCase("ADMISSION-EDGE", List.of(app),
+        SidecarConfig.fromJson(signSidecar(sidecar)));
+    assertEquals(1, result.facts().path("billable_units").asInt());
+    assertEquals("0.05", result.facts().path("customer_charge_usd").asText());
+  }
+
+  @Test
   void equalTimeProviderRevisionsAndCrossPeriodAnchorAndHalfOpenAndUnresolved() throws Exception {
     ObjectNode sidecar = validSidecarNode();
     ObjectNode cases = (ObjectNode) sidecar.get("candidate_receipt_ids");
