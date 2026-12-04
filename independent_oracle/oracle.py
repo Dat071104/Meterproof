@@ -79,10 +79,7 @@ def replay_fixture(fixture: dict[str, Any], *, case_id: str | None = None) -> li
                     unit_price,
                     invoice_in_scope=True,
                     invoice_exclusion=None,
-                    provider_in_scope=(
-                        "provider_scope" in fixture
-                        or any(r.get("source_kind") == "PROVIDER" for r in item_receipts)
-                    ),
+                    provider_in_scope=_has_declared_provider_scope(fixture.get("provider_scope")),
                 )
             )
         return sorted(outputs, key=lambda item: item["case_id"])
@@ -96,9 +93,7 @@ def replay_fixture(fixture: dict[str, Any], *, case_id: str | None = None) -> li
         raise ValueError("scope.invoice_exclusion must be text")
     fixture_case_id = case_id or _required_text(fixture, "fixture_id")
     receipts = _require_list(fixture, "receipts")
-    provider_in_scope = "provider_scope" in fixture or any(
-        receipt.get("source_kind") == "PROVIDER" for receipt in receipts
-    )
+    provider_in_scope = _has_declared_provider_scope(fixture.get("provider_scope"))
     return [
         _replay_case(
             fixture,
@@ -136,8 +131,20 @@ def _replay_case(
     temporal_unresolved: list[str] = []
     cut = fixture.get("pinned_cut")
     if cut is not None:
+        for receipt in receipts:
+            if not isinstance(receipt, dict):
+                raise TypeError("each receipt must be an object")
+            source_event_id = _required_text(receipt, "source_event_id")
+            first_observed_text = _required_text(receipt, "first_observed_at")
+            first_observed = _parse_timestamp(first_observed_text, "first_observed_at")
+            if first_observed > as_known_at:
+                exclusions.add(
+                    f"{source_event_id}: first_observed_at {first_observed_text} "
+                    f"is after source cut {_format_timestamp(as_known_at)}"
+                )
         receipts, effective, temporal_unresolved = select_history(receipts, cut)
     has_in_cut_invoice = False
+    has_in_cut_provider = False
     for receipt in receipts:
         if not isinstance(receipt, dict):
             raise TypeError("each receipt must be an object")
@@ -150,6 +157,9 @@ def _replay_case(
                 f"is after source cut {_format_timestamp(as_known_at)}"
             )
             continue
+
+        if receipt.get("source_kind") == "PROVIDER":
+            has_in_cut_provider = True
 
         receipt_period = receipt.get("billing_period_id")
         if (
@@ -310,12 +320,13 @@ def _replay_case(
             Decimal(0),
         )
 
+    effective_provider_in_scope = provider_in_scope or has_in_cut_provider
     facts: dict[str, Any] = {
         "billable_units": billable_units,
         "customer_charge_usd": _format_money(customer_charge, 2),
         "known_provider_spend_usd": (
             _format_money(sum((item[0] for item in provider_costs.values()), Decimal(0)), 12)
-            if provider_in_scope
+            if effective_provider_in_scope
             and not any(item.endswith("MISSING_ADMITTED_APP_ANCHOR") for item in unresolved)
             else None
         ),
@@ -331,7 +342,7 @@ def _replay_case(
         "source_exclusions": sorted(exclusions),
     }
 
-    if provider_in_scope:
+    if effective_provider_in_scope:
         facts["provider_generation_ids_counted"] = sorted(key[2] for key in provider_costs)
         facts["unattributed_known_spend_usd"] = _format_money(
             sum(
@@ -436,6 +447,18 @@ def _load_json(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise TypeError(f"{path} must contain a JSON object")
     return value
+
+
+def _has_declared_provider_scope(provider_scope: Any) -> bool:
+    """Return True if P1 fixture provider_scope or run-level external_provider_scope is non-empty."""
+    if not isinstance(provider_scope, dict):
+        return False
+    if any(
+        key in provider_scope
+        for key in ("coverage_note", "declared_scope", "complete_within_fixture")
+    ):
+        return True
+    return any(isinstance(value, list) and len(value) > 0 for value in provider_scope.values())
 
 
 def _verify_pin(root: Path, entry: dict[str, Any], path_field: str, digest_field: str) -> Path:

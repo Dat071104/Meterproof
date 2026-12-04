@@ -226,3 +226,99 @@ def test_oracle_all_out_of_period_and_late_only_invoice_scope() -> None:
     assert late_facts["invoice_amount_usd"] is None
     assert late_facts["invoice_delta"] is None
     assert "counted_invoice_source_event_ids" not in late_facts
+
+
+def test_oracle_pinned_cut_reports_post_cut_exclusions() -> None:
+    fixture_path = ROOT / "tests/fixtures/contracts/F3_invoice_late_duplicate_wrong.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    late_case = next(
+        case for case in fixture["cases"] if case["case_id"] == "F3_LATE_LINE_EXCLUDED"
+    )
+    fixture["cases"] = [late_case]
+    pinned_ids = [
+        r["source_receipt_id"]
+        for r in late_case["receipts"]
+        if r["first_observed_at"] <= fixture["source_cut"]["as_known_at"]
+    ]
+    assert len(pinned_ids) < len(late_case["receipts"])
+    fixture["pinned_cut"] = {
+        "as_known_at": fixture["source_cut"]["as_known_at"],
+        "receipt_ids": pinned_ids,
+        "attribution_policy": "earliest-admitted-app-receipt-v1",
+        "tenant_id": "demo-tenant",
+        "origin": "SYNTHETIC",
+        "metadata_by_receipt_id": {},
+    }
+
+    rows = replay_fixture(fixture)
+    assert len(rows) == 1
+    assert any("is after source cut" in item for item in rows[0]["facts"]["source_exclusions"])
+
+
+@pytest.mark.parametrize("outcome", ["APP_OBSERVED_SUCCESS", "UNKNOWN_PROVIDER_OUTCOME"])
+def test_oracle_empty_declared_provider_scope_emits_null_spend(outcome: str) -> None:
+    fixture: dict[str, Any] = {
+        "origin": "SYNTHETIC",
+        "fixture_id": f"D-A3-7-{outcome}",
+        "billing_period": {
+            "billing_period_id": "2026-11-01_UTC",
+            "start": "2026-11-01T00:00:00Z",
+            "end": "2026-12-01T00:00:00Z",
+            "time_zone": "UTC",
+        },
+        "price_policy": {
+            "price_policy_version": "demo-v1",
+            "unit_price_usd": "0.05",
+            "currency": "USD",
+            "rounding_mode": "ROUND_HALF_EVEN",
+        },
+        "source_cut": {
+            "as_known_at": "2026-12-01T00:00:00Z",
+            "rule": "include source receipts with first_observed_at <= as_known_at",
+        },
+        "provider_scope": {
+            "expected_generation_ids": [],
+            "expected_attempt_ids": [],
+            "unknown_attempt_ids": [],
+            "expected_logical_ids": [],
+            "provider_receipt_ids": [],
+            "expected_receipt_ids": [],
+        },
+        "receipts": [
+            {
+                "schema_version": "1",
+                "source_receipt_id": "r-app",
+                "source_event_id": "e-app",
+                "origin": "SYNTHETIC",
+                "source_kind": "APP",
+                "tenant_id": "t1",
+                "logical_request_id": "l1",
+                "provider_attempt_id": "a1",
+                "provider_generation_id": None,
+                "occurred_at": "2026-11-15T10:00:00Z",
+                "first_observed_at": "2026-11-15T10:00:01Z",
+                "outcome": outcome,
+                "known_provider_cost_usd": None,
+                "provider_amount_evidence_id": None,
+                "billing_period_id": "2026-11-01_UTC",
+                "source_reference": None,
+                "redaction_status": "SANITIZED",
+            }
+        ],
+    }
+    facts = replay_fixture(fixture)[0]["facts"]
+    assert facts["known_provider_spend_usd"] is None
+    assert "unattributed_known_spend_usd" not in facts
+    assert "provider_generation_ids_counted" not in facts
+    fixture["pinned_cut"] = {
+        "as_known_at": "2026-12-01T00:00:00Z",
+        "receipt_ids": ["r-app"],
+        "attribution_policy": "earliest-admitted-app-receipt-v1",
+        "tenant_id": "t1",
+        "origin": "SYNTHETIC",
+        "metadata_by_receipt_id": {},
+    }
+    pinned_facts = replay_fixture(fixture)[0]["facts"]
+    assert pinned_facts["known_provider_spend_usd"] is None
+    assert "unattributed_known_spend_usd" not in pinned_facts
+    assert "provider_generation_ids_counted" not in pinned_facts

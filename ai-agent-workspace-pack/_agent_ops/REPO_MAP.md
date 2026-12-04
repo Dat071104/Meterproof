@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`c4ae5b5`
+`ce914c6`
 
 ## Indexed Source Fingerprint
 
-`sha256:210:c2e4f3906ce01471153f4116390f4ffd7de94e59cc835f7062624fc13f46b9fb`
+`sha256:210:973fee07f109f099b335929e41290a648ee4bfde059ef556f9b8fac2e16d4cf7`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1108 symbols, 3642 edges (exact 692, heuristic 1512, ambiguous 994, weak 444).
+1111 symbols, 3645 edges (exact 693, heuristic 1514, ambiguous 994, weak 444).
 
 ### Routes
 
@@ -116,7 +116,7 @@ boundary before adding to one of these.
 | `tests/integration/test_p4_cdc.py` | 545 |
 | `services/spike_app/live_lookup.py` | 529 |
 | `tools/meterproof/freeze_manifest.py` | 525 |
-| `independent_oracle/oracle.py` | 489 |
+| `independent_oracle/oracle.py` | 512 |
 | `infra/db/versions/0002_core_schema.py` | 468 |
 
 ## Isolated Files
