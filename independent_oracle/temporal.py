@@ -38,31 +38,59 @@ def select_history(
             metadata[previous["source_receipt_id"]]["revision_number"],
         ):
             latest[key] = receipt
-    effective: dict[str, str | None] = {}
+    # Admission belongs to the seal. Correlation derives only from raw bindings.
+    anchors: dict[str, dict[str, Any]] = {}
+    for app in admitted:
+        if app["source_kind"] != "APP":
+            continue
+        logical = app["logical_request_id"]
+        anchor_rank = (
+            _time(app["occurred_at"]),
+            _time(app["first_observed_at"]),
+            app["source_receipt_id"],
+        )
+        old = anchors.get(logical)
+        if old is None or anchor_rank < (
+            _time(old["occurred_at"]),
+            _time(old["first_observed_at"]),
+            old["source_receipt_id"],
+        ):
+            anchors[logical] = app
+    effective: dict[str, str | None] = {
+        app["source_receipt_id"]: anchors[app["logical_request_id"]]["occurred_at"]
+        for app in admitted
+        if app["source_kind"] == "APP"
+    }
     unresolved: list[str] = []
-    for receipt in latest.values():
+    winners = []
+    for raw in latest.values():
+        receipt = dict(raw)
         rid = receipt["source_receipt_id"]
         if receipt.get("provider_attempt_id") is None:
+            binding = metadata[rid]
+            matches = [
+                app
+                for app in admitted
+                if app["source_kind"] == "APP"
+                and app.get("provider_generation_id") == receipt["provider_generation_id"]
+                and metadata[app["source_receipt_id"]]["provider_id"] == binding["provider_id"]
+                and metadata[app["source_receipt_id"]]["provider_account_ref"]
+                == binding["provider_account_ref"]
+            ]
+            if matches:
+                # The source identity contract admits at most one owner attempt.
+                owners = {(a["logical_request_id"], a.get("provider_attempt_id")) for a in matches}
+                if len(owners) != 1:
+                    raise ValueError("ambiguous account-qualified generation owner")
+                receipt["logical_request_id"], receipt["provider_attempt_id"] = next(iter(owners))
+        logical = receipt.get("logical_request_id")
+        if logical is None:
             effective[rid] = receipt["occurred_at"]
-            unresolved.append(f"{rid}: UNLINKED_PROVIDER_EVIDENCE")
-            continue
-        anchors = [
-            a
-            for a in admitted
-            if a["source_kind"] == "APP"
-            and a.get("provider_attempt_id") == receipt["provider_attempt_id"]
-        ]
-        anchor = min(
-            anchors,
-            key=lambda a: (
-                _time(a["occurred_at"]),
-                _time(a["first_observed_at"]),
-                a["source_receipt_id"],
-            ),
-            default=None,
-        )
-        effective[rid] = None if anchor is None else anchor["occurred_at"]
-        if anchor is None:
-            unresolved.append(f"{rid}: MISSING_ADMITTED_APP_ANCHOR")
-    selected = [r for r in admitted if r["source_kind"] != "PROVIDER"] + list(latest.values())
+        else:
+            anchor = anchors.get(logical)
+            effective[rid] = None if anchor is None else anchor["occurred_at"]
+            if anchor is None:
+                unresolved.append(f"{rid}: MISSING_ADMITTED_APP_ANCHOR")
+        winners.append(receipt)
+    selected = [r for r in admitted if r["source_kind"] != "PROVIDER"] + winners
     return sorted(selected, key=lambda r: r["source_receipt_id"]), effective, sorted(unresolved)

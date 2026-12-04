@@ -1,0 +1,43 @@
+"""Independent oracle must reproduce the handwritten reference, every fact field."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from independent_oracle import replay_fixture
+
+REFERENCE = json.loads(Path("tests/fault/p5_manual_reference.json").read_text())
+
+
+@pytest.mark.parametrize("case", REFERENCE["cases"], ids=lambda case: case["case_id"])
+def test_oracle_matches_manual_reference(case):
+    receipts = [row["body"] for row in case["receipts"]]
+    result = replay_fixture(
+        {
+            "fixture_id": case["case_id"],
+            "origin": "SYNTHETIC",
+            "billing_period": REFERENCE["billing_period"],
+            "price_policy": {
+                "unit_price_usd": case["unit_price_usd"],
+                "rounding_mode": "ROUND_HALF_EVEN",
+            },
+            "source_cut": {
+                "rule": "include source receipts with first_observed_at <= as_known_at",
+                "as_known_at": REFERENCE["as_known_at"],
+            },
+            "provider_scope": {},
+            "receipts": receipts,
+            "pinned_cut": {
+                "tenant_id": "manual-tenant",
+                "origin": "SYNTHETIC",
+                "attribution_policy": "earliest-admitted-app-receipt-v1",
+                "receipt_ids": [r["source_receipt_id"] for r in receipts],
+                "metadata_by_receipt_id": {
+                    r["body"]["source_receipt_id"]: r["metadata"] for r in case["receipts"]
+                },
+            },
+        },
+        case_id=case["case_id"],
+    )
+    assert result[0]["facts"] == case["expected_facts"]

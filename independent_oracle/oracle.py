@@ -201,9 +201,19 @@ def _replay_case(
     )
 
     providers = [receipt for receipt in included if receipt["source_kind"] == "PROVIDER"]
+    resolution_providers = (
+        [
+            r
+            for r in receipts
+            if r["source_kind"] == "PROVIDER"
+            and _parse_timestamp(r["first_observed_at"], "first_observed_at") <= as_known_at
+        ]
+        if cut is not None
+        else providers
+    )
     linked_attempts = {
         receipt.get("provider_attempt_id")
-        for receipt in providers
+        for receipt in resolution_providers
         if receipt.get("provider_attempt_id") is not None
     }
     linked_generations = {
@@ -222,7 +232,7 @@ def _replay_case(
             receipt["source_kind"] != "APP"
             or receipt["outcome"] != "UNKNOWN_PROVIDER_OUTCOME"
             or receipt.get("provider_attempt_id") in linked_attempts
-            or receipt.get("provider_generation_id") in linked_generations
+            or (cut is None and receipt.get("provider_generation_id") in linked_generations)
         ):
             continue
         attempt_id = _required_text(receipt, "provider_attempt_id")
@@ -233,9 +243,17 @@ def _replay_case(
             else "with provider_generation_id "
             f"{unknown_generation_id} but no linked provider receipt"
         )
-        unresolved.add(
-            f"attempt {attempt_id}: UNKNOWN_PROVIDER_OUTCOME {reason}; cost is not inferred"
-        )
+        if cut is not None:
+            text = (
+                "with no linked provider receipt"
+                if unknown_generation_id is None
+                else f"with provider_generation_id {unknown_generation_id} but no linked provider receipt; cost is not inferred"
+            )
+            unresolved.add(f"{attempt_id}: UNKNOWN_PROVIDER_OUTCOME {text}")
+        else:
+            unresolved.add(
+                f"attempt {attempt_id}: UNKNOWN_PROVIDER_OUTCOME {reason}; cost is not inferred"
+            )
 
     provider_costs: dict[tuple[str, str, str], tuple[Decimal, bool]] = {}
     for receipt in providers:
@@ -260,6 +278,15 @@ def _replay_case(
                 "provider attempt and logical request must both be linked or both null"
             )
         unattributed = provider_attempt_id is None
+        if cut is not None and unattributed:
+            unresolved.add(
+                "UNLINKED_PROVIDER_EVIDENCE: provider "
+                + binding["provider_id"]
+                + ", account "
+                + binding["provider_account_ref"]
+                + ", generation "
+                + generation_id
+            )
         previous = provider_costs.get(generation_key)
         if previous is not None and previous != (cost, unattributed):
             raise ValueError(f"conflicting billed evidence for provider generation {generation_id}")
@@ -313,6 +340,8 @@ def _replay_case(
             ),
             12,
         )
+    if cut is not None:
+        facts["counted_invoice_source_event_ids"] = []
     if effective_invoice_in_scope:
         facts["counted_invoice_source_event_ids"] = sorted(
             {_required_text(receipt, "source_event_id") for receipt in invoice_receipts}
