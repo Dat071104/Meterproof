@@ -21,6 +21,7 @@ def _sample_snapshot() -> dict[str, Any]:
             "origin": "SYNTHETIC",
             "manifest_sha256": "a" * 64,
             "price_policy_version": "p3-v1",
+            "sql_git_sha": "d" * 40,
             "correction_window_policy": "first-observed-at-as-known-at-cut-v1",
             "app_source_cut": {"postgres_lsn": "0/1"},
             "candidate_receipt_ids": {"c1": ["r1"]},
@@ -150,3 +151,160 @@ def test_finalizer_requires_rows_unless_proof_blocked(proof):
         finalize_p5_execution(
             conn, snap, cand, "run-1", "c1", oracle_rows=[], flink_rows=None, proof=proof
         )
+
+
+def _complete_facts(*, unresolved: list[str] | None = None) -> dict[str, Any]:
+    return {
+        "billable_units": 1,
+        "customer_charge_usd": "0.05",
+        "known_provider_spend_usd": "0.010000000000",
+        "unattributed_known_spend_usd": "0.000000000000",
+        "provider_generation_ids_counted": ["g1"],
+        "invoice_amount_usd": "0.050000000000",
+        "invoice_delta": "0.000000000000",
+        "counted_invoice_source_event_ids": ["e-inv"],
+        "unresolved_items": unresolved or [],
+        "source_exclusions": [],
+    }
+
+
+class _VerdictConn:
+    def __init__(self, manifest_sha256: str) -> None:
+        self._manifest = manifest_sha256
+        self.executed: list[tuple[str, Any]] = []
+
+    def transaction(self):
+        return _DummyTx()
+
+    def execute(self, query: str, params: Any = None):
+        self.executed.append((query, params))
+        return self
+
+    def fetchone(self):
+        return (self._manifest, "RUNNING")
+
+
+def _r1_snapshot(
+    *, evidence_state: str, missing: list[str], unknown_attempts: list[str]
+) -> dict[str, Any]:
+    cov = {
+        "schema": "meterproof.source-coverage.v1",
+        "source_kind": "INVOICE",
+        "origin": "SYNTHETIC",
+        "evidence_state": evidence_state,
+        "segments": {
+            "expected": ["seg-1", *missing],
+            "received": ["seg-1"],
+            "missing": missing,
+        },
+        "exclusions": [
+            {
+                "segment_id": seg,
+                "exception_code": "MISSING_EXPECTED_SEGMENT",
+                "reason": "Expected source segment was not received.",
+            }
+            for seg in missing
+        ],
+        "source_timestamps": [
+            {
+                "source_event_id": "e-inv",
+                "occurred_at": "2026-11-15T00:00:00Z",
+                "first_observed_at": "2026-11-15T00:00:01Z",
+            }
+        ],
+        "file_sha256": "c" * 64,
+    }
+    return {
+        "source_manifest": {
+            "tenant_id": "t1",
+            "origin": "SYNTHETIC",
+            "manifest_sha256": "a" * 64,
+            "price_policy_version": "p3-v1",
+            "sql_git_sha": "d" * 40,
+            "correction_window_policy": "first-observed-at-as-known-at-cut-v1",
+            "app_source_cut": {"postgres_lsn": "0/1"},
+            "receipt_ids": ["r-app", "r-inv"],
+            "candidate_receipt_ids": {"c1": ["r-app", "r-inv"]},
+            "source_exclusions": [],
+            "external_provider_scope": {
+                "missing_generation_ids": [],
+                "unknown_attempt_ids": unknown_attempts,
+                "unlinked_provider_generation_ids": [],
+            },
+            "invoice_scope": {
+                "import_ids": ["imp-1"],
+                "period_import_ids": ["imp-1"],
+                "export_sha256_by_import_id": {"imp-1": "c" * 64},
+                "event_ids_by_import_id": {"imp-1": ["e-inv"]},
+                "coverage_by_import_id": {"imp-1": cov},
+            },
+        },
+        "tables": {
+            "source_receipts": [
+                {"source_receipt_id": "r-app"},
+                {"source_receipt_id": "r-inv"},
+            ],
+            "outbox_events": [
+                {
+                    "invoice_import_id": "imp-1",
+                    "source_event_id": "e-inv",
+                    "payload": {"source_receipt_id": "r-inv"},
+                }
+            ],
+            "invoice_imports": [
+                {
+                    "invoice_import_id": "imp-1",
+                    "export_sha256": "c" * 64,
+                    "coverage_evidence": cov,
+                }
+            ],
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    ("evidence_state", "missing", "unknown_attempts", "expected_verdict"),
+    [
+        ("INCOMPLETE", ["seg-missing"], [], "INCOMPLETE"),
+        ("PENDING", [], [], "INCOMPLETE"),
+        ("COMPLETE", [], ["att-timeout"], "UNDETERMINED"),
+    ],
+)
+def test_finalizer_classifies_known_missing_or_pending_segment_as_incomplete(
+    evidence_state, missing, unknown_attempts, expected_verdict
+):
+    snap = _r1_snapshot(
+        evidence_state=evidence_state, missing=missing, unknown_attempts=unknown_attempts
+    )
+    rows = [
+        {
+            "case_id": "c1",
+            "origin": "SYNTHETIC",
+            "facts": _complete_facts(
+                unresolved=[
+                    f"{a}: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+                    for a in unknown_attempts
+                ]
+            ),
+        }
+    ]
+    cand = {
+        "rows": rows,
+        "run_id": "run-1",
+        "manifest_sha256": "a" * 64,
+        "candidate_digest": canonical_sha256(rows),
+    }
+    proof = {
+        "status": "VALIDATED",
+        "run_id": "run-1",
+        "manifest_sha256": "a" * 64,
+        "rows_sha256": {role: canonical_sha256(rows) for role in ("sql", "flink", "oracle")},
+    }
+    conn = _VerdictConn("a" * 64)
+    res = finalize_p5_execution(
+        conn, snap, cand, "run-1", "c1", oracle_rows=rows, flink_rows=rows, proof=proof
+    )
+    assert res["comparison_status"] == "EQUAL"
+    assert res["published_eligible"] is False
+    assert res["business_verdict"] == expected_verdict
+    assert res["diff"]["business_verdict"] == expected_verdict

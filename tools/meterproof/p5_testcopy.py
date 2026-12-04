@@ -19,7 +19,12 @@ def copy_integration_tests(destination: Path, *, target_wave: str | None = None)
         text = original.replace("Path(__file__).resolve().parents[2]", repr(root.as_posix()))
         # Preserve Path type where the original expression yielded a Path.
         text = text.replace(repr(root.as_posix()), "Path(" + repr(root.as_posix()) + ")")
-        for wave in ("wave04", "wave05", "wave06"):
+        waves = (
+            ("wave04", "wave05", "wave06")
+            if wave_dir == "wave07"
+            else ("wave04", "wave05", "wave06", "wave07")
+        )
+        for wave in waves:
             text = text.replace(".meterproof/" + wave, f".meterproof/{wave_dir}/regression/" + wave)
         target = destination / source.name
         target.write_text(text, encoding="utf-8")

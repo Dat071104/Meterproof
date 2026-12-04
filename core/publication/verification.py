@@ -30,6 +30,36 @@ def _has_in_cut_invoice_receipt(snapshot: dict[str, Any], scope: str) -> bool:
     )
 
 
+def _has_known_missing_or_pending_segment(snapshot: dict[str, Any]) -> bool:
+    manifest = snapshot.get("source_manifest", {})
+    invoice_scope = manifest.get("invoice_scope", {})
+    persisted = [
+        row.get("coverage_evidence")
+        for row in snapshot.get("tables", {}).get("invoice_imports", [])
+        if isinstance(row, dict)
+    ]
+    declared = list((invoice_scope.get("coverage_by_import_id") or {}).values())
+    for evidence in (*persisted, *declared):
+        if not isinstance(evidence, dict):
+            continue
+        if evidence.get("evidence_state") in {"INCOMPLETE", "PENDING"}:
+            return True
+        segments = evidence.get("segments")
+        if (
+            isinstance(segments, dict)
+            and isinstance(segments.get("missing"), list)
+            and segments["missing"]
+        ):
+            return True
+        exclusions = evidence.get("exclusions")
+        if isinstance(exclusions, list) and any(
+            isinstance(item, dict) and item.get("exception_code") == "MISSING_EXPECTED_SEGMENT"
+            for item in exclusions
+        ):
+            return True
+    return False
+
+
 def invoice_matches(
     rows: list[dict[str, Any]],
     scope: str,
@@ -97,7 +127,13 @@ def finalize_execution(
             candidate["rows"], scope, manifest["origin"], invoice_in_scope=in_scope
         )
         verdict = (
-            "VERIFIED" if eligible and balanced else "MISMATCH" if eligible else "UNDETERMINED"
+            "VERIFIED"
+            if eligible and balanced
+            else "MISMATCH"
+            if eligible
+            else "INCOMPLETE"
+            if _has_known_missing_or_pending_segment(snapshot)
+            else "UNDETERMINED"
         )
         eligible = verdict == "VERIFIED"
         connection.execute(
@@ -254,7 +290,13 @@ def finalize_p5_execution(
             candidate["rows"], scope, manifest["origin"], invoice_in_scope=in_scope
         )
         verdict = (
-            "VERIFIED" if eligible and balanced else "MISMATCH" if eligible else "UNDETERMINED"
+            "VERIFIED"
+            if eligible and balanced
+            else "MISMATCH"
+            if eligible
+            else "INCOMPLETE"
+            if _has_known_missing_or_pending_segment(snapshot)
+            else "UNDETERMINED"
         )
         eligible = verdict == "VERIFIED"
         diff.update(

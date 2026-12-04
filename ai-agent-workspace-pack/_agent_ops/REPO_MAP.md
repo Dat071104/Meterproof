@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`229f132`
+`381af38`
 
 ## Indexed Source Fingerprint
 
-`sha256:217:c072c05f237083c67e2f1d87b010d1505ab516a803c23f623f685e14165c2964`
+`sha256:218:ee4f0add9f53c1cdb9f92f429da30ee3c3ce045e1cc55c5e8ad5b9de4c7fc4fe`
 
 ## Snapshot
 
 - Branch: `p5/wave-07-p5`
 - Generated: `2026-12-05`
-- Code files indexed: 217
+- Code files indexed: 218
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 114 | - |
+| `core` | 19 | 119 | - |
 | `services` | 26 | 85 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 37 | 46 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 91 | 1 | - |
+| `tests` | 92 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 11 | 0 | - |
 
@@ -42,25 +42,25 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | File | Imported by | Imports |
 | --- | --- | --- |
-| `core/comparator/__init__.py` | 28 | 0 |
-| `tests/integration/conftest.py` | 21 | 2 |
+| `core/comparator/__init__.py` | 29 | 0 |
+| `tests/integration/conftest.py` | 22 | 2 |
 | `services/durable_worker/worker.py` | 19 | 1 |
 | `services/ingestion_api/contracts.py` | 19 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 19 | 5 |
-| `core/replay/isolated.py` | 16 | 4 |
-| `core/replay/sealed_bundle.py` | 16 | 1 |
+| `core/replay/isolated.py` | 17 | 4 |
+| `core/replay/sealed_bundle.py` | 17 | 1 |
 | `tools/meterproof/p4_handshake.py` | 16 | 2 |
 | `tools/meterproof/p4_setup.py` | 14 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 12 | 1 |
+| `core/publication/publisher.py` | 12 | 0 |
+| `core/publication/verification.py` | 12 | 4 |
 | `services/spike_app/client_support.py` | 12 | 0 |
-| `core/publication/publisher.py` | 11 | 0 |
-| `core/publication/verification.py` | 11 | 4 |
+| `tests/integration/p3_support.py` | 12 | 7 |
 | `services/ingestion_api/auth.py` | 11 | 0 |
-| `tests/integration/p3_support.py` | 11 | 7 |
 
 ## Symbol Graph
 
-1164 symbols, 3275 edges (exact 720, heuristic 1627, ambiguous 494, weak 434).
+1174 symbols, 3437 edges (exact 726, heuristic 1645, ambiguous 632, weak 434).
 
 ### Routes
 
@@ -72,18 +72,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `Database.fetchone` | 100 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 100 | `tests/unit/test_p4_resume_guard.py:69` |
-| `_DummyConn.fetchone` | 100 | `tests/unit/test_p5_verify_boundary.py:139` |
+| `Database.fetchone` | 101 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 101 | `tests/unit/test_p4_resume_guard.py:69` |
+| `_DummyConn.fetchone` | 101 | `tests/unit/test_p5_verify_boundary.py:140` |
+| `_VerdictConn.fetchone` | 101 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `APIHarness.post` | 45 | `tests/integration/conftest.py:144` |
 | `run` | 40 | `services/spike_app/g1c_paid.py:86` |
-| `canonical_sha256` | 34 | `core/comparator/__init__.py:71` |
+| `canonical_sha256` | 36 | `core/comparator/__init__.py:71` |
 | `APIHarness.receipt` | 34 | `tests/integration/conftest.py:67` |
 | `Database.transaction` | 34 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:133` |
+| `_DummyConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `CompletionFiles.validate` | 28 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
-| `CoverageClosure.validate` | 27 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CoverageClosure.java:8` |
-| `process_event_once` | 27 | `services/durable_worker/worker.py:265` |
 
 Query it instead of grepping:
 
