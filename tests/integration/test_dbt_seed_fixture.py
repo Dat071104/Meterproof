@@ -161,12 +161,21 @@ def seed_dbt_cut_fixture(
 
     admitted_ids = [receipt_ids[name] for name in ("app_cut", "provider_cut", "invoice_cut")]
     candidate_ids = [row["source_receipt_id"] for row in receipt_rows]
-    late_invoice = next(row for row in receipt_rows if row["suffix"] == "invoice_late")
-    late_exclusion = (
-        f"{late_invoice['source_event_id']}: first_observed_at 2026-12-03T00:00:00Z "
-        "is after source cut 2026-12-01T00:00:00Z"
-    )
+
+    def _late_item(suffix: str) -> str:
+        row = next(item for item in receipt_rows if item["suffix"] == suffix)
+        return (
+            f"{row['source_event_id']}: first_observed_at 2026-12-03T00:00:00Z "
+            "is after source cut 2026-12-01T00:00:00Z"
+        )
+
+    app_late_exclusion = _late_item("app_late")
+    provider_late_exclusion = _late_item("provider_late")
+    late_exclusion = _late_item("invoice_late")
     scope_exclusion = f"declared source scope exclusion for {case_id}"
+    expected_source_exclusions = sorted(
+        [app_late_exclusion, provider_late_exclusion, late_exclusion, scope_exclusion]
+    )
     external_provider_scope = {
         "retrieved_generation_ids": [generation_ids[0]],
         "unknown_attempt_ids": [],
@@ -196,7 +205,7 @@ def seed_dbt_cut_fixture(
         "candidate_source_exclusions": {case_id: [scope_exclusion]},
         "external_provider_scope": external_provider_scope,
         "invoice_scope": invoice_scope,
-        "source_exclusions": sorted([late_exclusion, scope_exclusion]),
+        "source_exclusions": expected_source_exclusions,
     }
     if omit_price_policy:
         del manifest["price_policy"]
@@ -382,7 +391,7 @@ def seed_dbt_cut_fixture(
             "app_source_cut": json.dumps(app_source_cut, sort_keys=True),
             "provider_scope": json.dumps(external_provider_scope, sort_keys=True),
             "invoice_scope": json.dumps(invoice_scope, sort_keys=True),
-            "source_exclusions": json.dumps(sorted([late_exclusion, scope_exclusion])),
+            "source_exclusions": json.dumps(expected_source_exclusions),
             "policy_version": policy_version,
             "sql_git_sha": "0" * 40,
             "correction_policy": row_correction_policy,
@@ -392,6 +401,8 @@ def seed_dbt_cut_fixture(
     return {
         "case_id": case_id,
         "late_exclusion": late_exclusion,
+        "app_late_exclusion": app_late_exclusion,
+        "provider_late_exclusion": provider_late_exclusion,
         "scope_exclusion": scope_exclusion,
         "generation_id": generation_ids[0],
         "invoice_event_id": next(

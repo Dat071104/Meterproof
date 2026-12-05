@@ -111,6 +111,8 @@ def test_dbt_candidate_applies_as_known_at_to_every_source_kind() -> None:
         assert actual_facts["counted_invoice_source_event_ids"] == [fixture["invoice_event_id"]]
         assert set(actual_facts["source_exclusions"]) == {
             fixture["late_exclusion"],
+            fixture["app_late_exclusion"],
+            fixture["provider_late_exclusion"],
             fixture["scope_exclusion"],
         }
         assert actual_facts["unresolved_items"] == []
