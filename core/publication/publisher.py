@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 from uuid import uuid4
 
@@ -106,19 +107,12 @@ def publish(connection: Any, *, tenant_id: str, run_id: str, scope: str) -> dict
         return read_report(connection, tenant_id, version)
 
 
-def read_report(connection: Any, tenant_id: str, version: str) -> dict[str, Any]:
-    with connection.cursor(row_factory=dict_row) as cursor:
-        cursor.execute(
-            "SELECT * FROM meterproof.report_versions WHERE tenant_id=%s AND report_version_id=%s",
-            (tenant_id, version),
-        )
-        row = cursor.fetchone()
-    if row is None:
-        raise PublicationDenied("report not found")
+def serialize_published_report(row: Mapping[str, Any]) -> dict[str, Any]:
+    """Project a published report row into the frozen v1 wire dictionary."""
     return {
         "schema_version": "1",
-        "report_version_id": version,
-        "tenant_id": tenant_id,
+        "report_version_id": row["report_version_id"],
+        "tenant_id": row["tenant_id"],
         "origin": row["origin"],
         "source_manifest_sha256": row["source_manifest_sha256"],
         "published_at": row["published_at"].isoformat(),
@@ -133,6 +127,18 @@ def read_report(connection: Any, tenant_id: str, version: str) -> dict[str, Any]
         if row["invoice_amount_usd"] is None
         else format(row["invoice_amount_usd"], ".12f"),
     }
+
+
+def read_report(connection: Any, tenant_id: str, version: str) -> dict[str, Any]:
+    with connection.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            "SELECT * FROM meterproof.report_versions WHERE tenant_id=%s AND report_version_id=%s",
+            (tenant_id, version),
+        )
+        row = cursor.fetchone()
+    if row is None:
+        raise PublicationDenied("report not found")
+    return serialize_published_report(row)
 
 
 def rollback_report(

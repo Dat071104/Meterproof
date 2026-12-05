@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`b2f9961`
+`e986a6a`
 
 ## Indexed Source Fingerprint
 
-`sha256:224:9297ca99d5cf1f56f260e2ce3692d93a1edddc935d1249880e6af7c667849a49`
+`sha256:238:bade466ec533be25d6e1097117cf51fe92b63d868a8ade15acba793a58ef47fa`
 
 ## Snapshot
 
-- Branch: `p5/wave-07-p5`
+- Branch: `p6/wave-08-p6`
 - Generated: `2026-12-05`
-- Code files indexed: 224
+- Code files indexed: 238
 - Stack: Python
 
 ## Modules
@@ -28,13 +28,13 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 129 | - |
-| `services` | 26 | 92 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 40 | 47 | - |
+| `core` | 19 | 137 | - |
+| `services` | 34 | 98 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 41 | 49 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 95 | 1 | - |
+| `tests` | 99 | 1 | - |
 | `pipelines` | 30 | 0 | - |
-| `infra` | 11 | 0 | - |
+| `infra` | 12 | 0 | - |
 
 ## Hot Files (widest blast radius)
 
@@ -43,47 +43,60 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | File | Imported by | Imports |
 | --- | --- | --- |
 | `core/comparator/__init__.py` | 30 | 0 |
-| `tests/integration/conftest.py` | 24 | 2 |
+| `tests/integration/conftest.py` | 26 | 3 |
+| `core/replay/isolated.py` | 22 | 4 |
 | `services/durable_worker/worker.py` | 21 | 1 |
-| `core/replay/isolated.py` | 20 | 4 |
+| `core/publication/publisher.py` | 19 | 0 |
 | `core/replay/sealed_bundle.py` | 19 | 1 |
 | `services/ingestion_api/contracts.py` | 19 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 19 | 5 |
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
-| `core/publication/publisher.py` | 15 | 0 |
+| `tests/integration/p3_support.py` | 15 | 7 |
+| `core/publication/verification.py` | 14 | 4 |
 | `tools/meterproof/p4_setup.py` | 14 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 13 | 1 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
-| `tests/integration/p3_support.py` | 13 | 7 |
-| `core/publication/verification.py` | 12 | 4 |
 | `services/spike_app/client_support.py` | 12 | 0 |
 
 ## Symbol Graph
 
-1209 symbols, 3632 edges (exact 755, heuristic 1788, ambiguous 644, weak 445).
+1309 symbols, 3902 edges (exact 827, heuristic 1877, ambiguous 728, weak 470).
 
 ### Routes
 
+- `GET /` -> `services/verification_api/app.py:521` create_app.root_redirect
 - `GET /healthz` -> `services/ingestion_api/app.py:77` create_app.healthz
-- `GET /v1/source-receipts/{source_receipt_id}` -> `services/ingestion_api/app.py:169` create_app.read_source_receipt
-- `POST /v1/source-receipts` -> `services/ingestion_api/app.py:93` create_app.create_source_receipt
+- `GET /healthz` -> `services/verification_api/app.py:263` create_app.healthz
+- `GET /readyz` -> `services/verification_api/app.py:276` create_app.readyz
+- `GET /ui` -> `services/verification_api/app.py:525` create_app.ui_reports
+- `GET /ui/coverage` -> `services/verification_api/app.py:597` create_app.ui_coverage
+- `GET /ui/incidents` -> `services/verification_api/app.py:564` create_app.ui_incidents
+- `GET /ui/incidents/{incident_id}` -> `services/verification_api/app.py:577` create_app.ui_incident_detail
+- `GET /ui/reports/{report_version_id}` -> `services/verification_api/app.py:542` create_app.ui_report_detail
+- `GET /v1/coverage-and-limits` -> `services/verification_api/app.py:501` create_app.coverage_and_limits
+- `GET /v1/incidents` -> `services/verification_api/app.py:453` create_app.list_incidents
+- `GET /v1/incidents/{incident_id}` -> `services/verification_api/app.py:481` create_app.read_incident
+- `GET /v1/reports` -> `services/verification_api/app.py:302` create_app.list_reports
+- `GET /v1/reports/current` -> `services/verification_api/app.py:337` create_app.read_current_report
+- `GET /v1/reports/{report_version_id}` -> `services/verification_api/app.py:369` create_app.read_report_version
+- _... 5 more_
 
 ### Most-called symbols
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `Database.fetchone` | 104 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 104 | `tests/unit/test_p4_resume_guard.py:69` |
-| `_DummyConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:140` |
-| `_VerdictConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:183` |
+| `Database.fetchone` | 116 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 116 | `tests/unit/test_p4_resume_guard.py:69` |
+| `_DummyConn.fetchone` | 116 | `tests/unit/test_p5_verify_boundary.py:140` |
+| `_VerdictConn.fetchone` | 116 | `tests/unit/test_p5_verify_boundary.py:183` |
+| `run` | 51 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.post` | 49 | `tests/integration/conftest.py:144` |
-| `run` | 44 | `services/spike_app/g1c_paid.py:86` |
+| `Database.transaction` | 41 | `tests/unit/test_p4_resume_guard.py:25` |
+| `_DummyConn.transaction` | 41 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 41 | `tests/unit/test_p5_verify_boundary.py:176` |
+| `APIHarness.receipt` | 39 | `tests/integration/conftest.py:67` |
 | `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
-| `APIHarness.receipt` | 38 | `tests/integration/conftest.py:67` |
-| `Database.transaction` | 34 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:134` |
-| `_VerdictConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:176` |
-| `process_event_once` | 29 | `services/durable_worker/worker.py:265` |
+| `CompletionFiles.validate` | 29 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
 
 Query it instead of grepping:
 
@@ -99,6 +112,8 @@ python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --path <a> <
 - `services/ingestion_api/app.py`
 - `services/spike_app/app.py`
 - `services/spike_app/server.py`
+- `services/verification_api/__main__.py`
+- `services/verification_api/app.py`
 
 ## Oversized Files
 
@@ -108,20 +123,20 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tests/e2e/test_p2_vertical_slice.py` | 1110 |
+| `tests/e2e/test_p2_vertical_slice.py` | 1111 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p5_mp004.py` | 702 |
 | `tests/integration/test_db_contract.py` | 693 |
+| `services/verification_api/app.py` | 617 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `tests/integration/test_p4_cdc.py` | 545 |
 | `services/spike_app/live_lookup.py` | 529 |
-| `tools/meterproof/freeze_manifest.py` | 525 |
 
 ## Isolated Files
 
-58 file(s) have no resolved local imports in either direction.
+59 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

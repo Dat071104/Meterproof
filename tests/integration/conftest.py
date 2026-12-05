@@ -310,3 +310,54 @@ def isolate_p4_transport_population(request, monkeypatch):
         monkeypatch.setattr(module, "DATABASE_URL", url)
     for helper in ("p4_candidate_lab", "p4_wave_lab", "p4_compare_lab"):
         monkeypatch.setattr(importlib.import_module("tools.meterproof." + helper), "DSN", url)
+
+
+@pytest.fixture(autouse=True)
+def p6_artifact_root_routing(request, monkeypatch):
+    """Redirect writable legacy wave05/07 artifact paths into wave08 when requested for P6 regressions."""
+    redirect_root = os.getenv("METERPROOF_P6_ARTIFACT_ROOT")
+    if not redirect_root:
+        return
+    target_root = Path(redirect_root)
+    target_root.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("METERPROOF_WAVE06_ARTIFACTS", str(target_root / "p4-transport"))
+    if os.getenv("METERPROOF_P6_REDIRECT_WRITES") != "1":
+        return
+
+    legacy_markers = ("/.meterproof/wave05/", "/.meterproof/wave07/", "/.meterproof/wave07b/")
+    original_mkdir = Path.mkdir
+
+    def _safe_mkdir(self: Path, mode: int = 0o777, parents: bool = False, exist_ok: bool = False):
+        norm = str(self).replace("\\", "/")
+        if any(marker in norm for marker in legacy_markers):
+            raise AssertionError(
+                f"blocked write to protected historical artifact directory: {self}"
+            )
+        return original_mkdir(self, mode=mode, parents=parents, exist_ok=exist_ok)
+
+    if not request.module.__name__.endswith("test_p6_guard_check"):
+        monkeypatch.setattr(Path, "mkdir", _safe_mkdir)
+
+
+@pytest.fixture
+def p6_read_dsn(monkeypatch: pytest.MonkeyPatch) -> str:
+    """Ensure migrations are at head and provision an ephemeral meterproof_read login DSN."""
+    import subprocess
+    import sys
+
+    from tools.meterproof.p6_read_model import provision_ephemeral_read_login
+
+    root = Path(__file__).resolve().parents[2]
+    alembic_res = subprocess.run(
+        [sys.executable, "-m", "alembic", "-c", "infra/db/alembic.ini", "upgrade", "head"],
+        cwd=root,
+        env={**os.environ, "METERPROOF_DATABASE_URL": DATABASE_URL},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert alembic_res.returncode == 0, alembic_res.stderr
+    ephemeral_pw = f"p6-read-{secrets.token_urlsafe(18)}"
+    read_dsn = provision_ephemeral_read_login(DATABASE_URL, password=ephemeral_pw)
+    monkeypatch.setenv("METERPROOF_VERIFICATION_DATABASE_URL", read_dsn)
+    return read_dsn

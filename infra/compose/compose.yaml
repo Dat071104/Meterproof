@@ -169,6 +169,30 @@ services:
       retries: 20
       start_period: 25s
 
+  verify-api:
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile.verify_api
+      args:
+        METERPROOF_SERVICE_VERSION: ${METERPROOF_SERVICE_VERSION:-0.1.0}
+    profiles: [verify-api]
+    mem_limit: 256m
+    environment:
+      METERPROOF_VERIFICATION_API_HOST: 0.0.0.0
+      METERPROOF_VERIFICATION_API_PORT: "8001"
+      METERPROOF_VERIFICATION_DATABASE_URL: ${METERPROOF_VERIFICATION_DATABASE_URL:-}
+      METERPROOF_VERIFICATION_API_CLIENTS_FILE: /run/meterproof/verification-clients.json
+      METERPROOF_PUBLIC_DEMO_TENANT: ${METERPROOF_PUBLIC_DEMO_TENANT:-}
+      METERPROOF_SERVICE_VERSION: ${METERPROOF_SERVICE_VERSION:-0.1.0}
+    ports:
+      - 127.0.0.1:${METERPROOF_VERIFICATION_API_PORT:-8001}:8001
+    healthcheck:
+      test: [CMD-SHELL, "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=2)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 volumes:
   postgres_data:
   kafka_data:

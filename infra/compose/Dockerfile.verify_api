@@ -1,0 +1,24 @@
+FROM python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+
+ARG METERPROOF_SERVICE_VERSION=0.1.0
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    METERPROOF_SERVICE_VERSION=${METERPROOF_SERVICE_VERSION}
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    "fastapi>=0.165.0" \
+    "uvicorn>=0.55.0" \
+    "psycopg[binary]>=3,<4" \
+    "httpx>=0.29.0"
+
+COPY core/__init__.py /app/core/__init__.py
+COPY core/publication /app/core/publication
+COPY services/verification_api /app/services/verification_api
+
+RUN addgroup --system meterproof && adduser --system --ingroup meterproof meterproof
+USER meterproof
+
+EXPOSE 8001
+CMD ["python", "-m", "services.verification_api"]
