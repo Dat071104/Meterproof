@@ -1630,3 +1630,39 @@ WAVE-08A READY_FOR_REVIEW; `INTEGRITY_MATCH=1` across protected artifacts; clean
 ### Push Result
 
 Not pushed (local-only per constraints).
+
+### Date
+
+`2026-12-05`
+
+### Task ID
+
+`WAVE-08A-FIX1`
+
+### Phase / Task
+
+`P6.1 + non-obs P6.3 remediation (F01-F09)`
+
+### Files Touched
+
+- `docs/ops/prompts/WAVE-08A_FIX1.md`
+- `services/verification_api/{app.py,limits.py,sanitize.py,storage.py}`
+- `tools/meterproof/{p6_read_model.py,p6_backup_restore.py}`
+- `infra/db/versions/0011_read_model_and_least_privilege.py`
+- `services/ingestion_api/{app.py,auth.py,hardening.py,invoice_imports.py}`
+- `tests/unit/test_p6_sanitization.py`
+- `tests/integration/{test_p6_migration_0011.py,test_p6_verification_api.py,test_p6_backup_restore.py}`
+- `tests/security/test_p6_hardening.py`
+- `docs/gates/G6/{P6.1_receipt.md,P6.3_receipt.md}`, `docs/security/SECURITY_MATRIX.md`, `docs/milestones/core/P6.md`, `docs/ops/PROJECT_STATUS.md`, `_agent_ops/{HANDOFF.md,IMPLEMENTATION_LOG.md,REPO_MAP.md}`
+
+### Summary
+
+Remediated co-advisor review findings F01-F09 on `p6/wave-08-p6` (`e0492db..b901db1`) with failing-before and passing-after controls for each finding (`wave08/fix1/f01..f06-{before,after}.log`), full protected `cdc`+`stream` integration+security regression (`191 passed, 0 failed, 0 skipped`, `wave08/fix1/f07-full-regression.log`), offline contracts/unit (`327 passed`) & security (`332 passed`), CI lint/format/mypy/overlay/ADR/hygiene/Gitleaks checks, F09 per-file SHA-256 baseline (`0` diffs across `wave06`/`wave07`/`wave07b` + ledger), and clean project-only teardown (`dataforge-postgres` untouched, USD 0).
+
+### Git Commit
+
+`e0492db`, `a628502`, `5153c6f`, `173c08f`, `4852b44`, `b901db1` + FIX1 docs commit on `p6/wave-08-p6`
+
+### Push Result
+
+Not pushed (local-only per constraints).
