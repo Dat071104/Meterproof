@@ -835,74 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 CI-FIX
-Owner-authorized config-only fix from f60b806. Baseline six missing sibling imports reproduced. Added integration mypy_path and only stub_openrouter exclusion (duplicate module discovery); seed helper needs no exclusion. Expanded CI Ruff/type scopes. Fresh external locked venv, no MYPYPATH: Ruff/format exit0 (102 files), final mypy exit0 (84 files), contracts/unit 142 passed, overlay/hygiene/ADR exit0. Hygiene warns about ignored bytecode directories. No source/deps/gates/Docker/push/merge. External report CI_FIX_REPORT.md.
-
-
-## Live-state reconciliation at closeout
-
-During final recordkeeping, HEAD advanced externally to f54cb32 (unsigned Phase5
-packet); this continuation did not issue that commit. Its intended packet paths
-are preserved. The protected fixture working bytes also changed externally from
-the tested CRLF SHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e
-to LF SHA703a67d33e18881a08d06ef8a86054d7db83faf61f8ac5e57ff1c647a86eedc9.
-No source or fixture bytes were changed by this closeout in response. The final
-153/94/1 test results apply to source5c5cd2b with the historical pinned CRLF fixture.
-They do not certify the currently normalized LF fixture against the old pin.
-Owner/advisor confirmation of that external normalization was requested; no
-approval or answer is inferred. The G1C merge/attribute repair remains owner work.
-
-## Final claims audit and closure evidence
-
-Claims scan:13changed documentation paths,25qualified matches; external
-wave05/delivery-claims-hits.log. Matches are bounded VERIFIED-scope statements,
-explicit completeness/exactly-once limitations, historical results or review
-criteria; no unqualified product accuracy/savings claim found. External planted
-negative control matched exit0 and was removed; delivery-claims-negative.log.
-
-Closure Receipt:
-- CURRENT_TASK: completed executor scope,final source/tests,next advisor command,
-  teardown and external packet/fixture-state distinction recorded.
-- SESSION_BRIEF: same final state and tested-source SHA; owner-only gate next.
-- IMPLEMENTATION_LOG: appended executed final evidence; rotated three old entries
-  to archive/IMPLEMENTATION_LOG_2026-12.md,retaining history and newest10entries.
-- PROJECT_CONTEXT_CARD: checkpoint/final state,limits and live-state difference.
-- DECISION_LOG: Recovery01/A authority and platform refinement; no policy waiver.
-- RISK_REGISTER: RISK-0021 retained,legacy collector/platform/fixture limits recorded.
-- REPO_MAP: refreshed with every source commit; final source5c5cd2b map verified
-  unchanged for documentation-only closeout.
-G3 remains unsigned,owner block blank,release boxes unchecked; G1 condition OPEN.
-
-
-## Phase 5 local-main integration (2026-12-02; authoritative current state)
-
-Owner explicitly authorized this records closeout and local main merge. Packet
-f54cb32 and merge 1817047 incorporate main 21f2ed1. Source conflict: none;
-pyproject.toml retains main's config-relative mypy_path/stub exclusion and the
-branch's frozen-0005 override. Both implementation-log histories are retained.
-G1 non-zero-cost condition is CLOSED by Dat: see G1_GATE_RECEIPT.md Owner decision
-and G1C_receipt.md (SANDBOX provider total USD 0.00000099; bounded spike evidence).
-G1 retains CONDITIONAL_GO. G3 remains IN_PROGRESS / UNSIGNED; owner decision blank,
-release checklist unchecked. No P4 authorization, push or new provider call.
-Main's -text fixture rule restores the historical committed CRLF bytes; earlier
-closeout warnings about external normalization are superseded by this authorized
-merge and post-merge offline checks. Historical OPEN/no-merge notes describe the
-prior execution, not current condition state. WAVE-05 itself incurred USD 0.
-RESUME_POINT: /meterproof-advisor review WAVE-05; Dat alone may sign G3.
-
-
-### Post-merge verification at 1817047
-All process exits are 0; logs and .exit files: external wave05/postmerge-*. Offline
-contracts/unit: 164 passed, one existing Starlette warning. Ruff check/format
-(project + independent_oracle + pipelines): green. Mypy: 112 files, no issues;
-no MYPYPATH. Overlay (structural only), hygiene (zero artifacts), six ADRs: green.
-Commands match merged .github/workflows/meterproof-ci.yml Python-check scopes.
-DB/integration/E2E not rerun: no source conflict; final 94/1 evidence stays pinned
-to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
-
-
-Historical closeout entry (superseded by current integration above):
-
 ## 2026-12-02  WAVE-05 Recovery01/A final verification
 
 Completed authorized recovery through P3.1-P3.4 and Phase5. AddendumA committed
@@ -1498,6 +1430,51 @@ None; no deletion bypass attempted.
 
 ### Git Commit
 To be recorded with the documentation closeout status.
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 — FIX2 autonomous hygiene retry blocked
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2_HYGIENE_RETRY`
+
+### Phase / Task
+`Strict repository hygiene after explicit owner authorization`
+
+### Files Touched
+- External `.meterproof/wave08/fix2/hygiene-strict-final.log`
+- External WAVE-08A FIX2 execution report
+
+### What Changed / Evidence Produced
+- The owner explicitly approved autonomous cleanup of only four verified generated cache directories. The exact PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` command was rejected again by the command runner (`blocked by policy`). No directory was deleted, and no alternative deletion method was attempted.
+- Strict hygiene rerun with `PYTHONDONTWRITEBYTECODE=1` and `python -B` reports only the same four `__pycache__` directories (exit 1).
+
+### Why
+The strict hygiene acceptance check cannot pass while those generated artifacts remain; the execution policy prevents the authorized cleanup.
+
+### Tests Run
+```text
+python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .
+```
+
+### Results
+Strict hygiene exit 1; no forbidden tracked files or tracked session-scoped ops files. Four generated cache directories remain. External report ends `Result: STOPPED`.
+
+### Bugs Found
+None. This is a tooling policy blocker, not a product defect.
+
+### Root Cause
+The Windows command runner blocks recursive deletion even after explicit owner authorization.
+
+### Fix Applied
+None; no alternate route used.
+
+### Git Commit
+Pending local documentation commit.
 
 ### Push Result
 Not pushed. No merge, gate PASS, or owner signoff.
