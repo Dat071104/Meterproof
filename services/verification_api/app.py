@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from typing import Annotated, Any
 
 import psycopg
@@ -13,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.base import RequestResponseEndpoint
 
+from core.observability.logging import configure_json_logging
 from services.verification_api.auth import (
     AuthenticationError,
     ReadClientRegistryError,
@@ -33,6 +35,10 @@ from services.verification_api.limits import (
     RequestTooLargeError,
     SlidingWindowRateLimiter,
     read_bounded_body,
+)
+from services.verification_api.metrics import (
+    create_verification_metrics,
+    maybe_persist_verification_metrics,
 )
 from services.verification_api.storage import (
     ReadDatabaseConfigError,
@@ -160,6 +166,8 @@ def _wants_html(request: Request) -> bool:
 
 
 def create_app() -> FastAPI:
+    if os.getenv("METERPROOF_JSON_LOGS") == "1":
+        configure_json_logging(logger, service="verification_api")
     app = FastAPI(title="METERPROOF read-only verification API", version="1.0.0")
     max_requests = _int_env("METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS", 120)
     window_seconds = _float_env("METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS", 60.0)
@@ -173,50 +181,83 @@ def create_app() -> FastAPI:
         window_seconds=window_seconds,
         max_buckets=_int_env("METERPROOF_VERIFICATION_UNAUTH_RATE_LIMIT_MAX_BUCKETS", 1024),
     )
+    metrics = create_verification_metrics()
     app.state.auth_limiter = auth_limiter
     app.state.unauth_limiter = unauth_limiter
+    app.state.metrics = metrics
     max_request_bytes = _int_env("METERPROOF_VERIFICATION_MAX_REQUEST_BYTES", 16384)
+
+    def _observe_and_headers(request: Request, response: Response, started: float) -> Response:
+        elapsed = time.monotonic() - started
+        route = request.url.path
+        metrics.observe(
+            method=request.method,
+            route=route,
+            status_code=response.status_code,
+            duration_seconds=elapsed,
+        )
+        maybe_persist_verification_metrics(metrics)
+        logger.info(
+            "verification_request_completed",
+            extra={
+                "event": "http_request",
+                "method": request.method,
+                "path": route,
+                "status_code": response.status_code,
+                "duration_ms": round(elapsed * 1000.0, 3),
+            },
+        )
+        return _security_headers(response)
 
     @app.middleware("http")
     async def read_only_and_guards_middleware(
         request: Request,
         call_next: RequestResponseEndpoint,
     ) -> Response:
+        started = time.monotonic()
         if request.method != "GET":
-            return _security_headers(
+            return _observe_and_headers(
+                request,
                 JSONResponse(
                     status_code=405,
                     content={"detail": {"code": "method_not_allowed"}},
                     headers={"Allow": "GET"},
-                )
+                ),
+                started,
             )
 
         raw_target_len = len(request.url.path.encode("utf-8")) + len(
             request.url.query.encode("utf-8")
         )
         if raw_target_len > max_request_bytes:
-            return _security_headers(
+            return _observe_and_headers(
+                request,
                 JSONResponse(
                     status_code=413,
                     content={"detail": {"code": "request_too_large"}},
-                )
+                ),
+                started,
             )
 
         try:
             await read_bounded_body(request, max_bytes=max_request_bytes)
         except RequestTooLargeError:
-            return _security_headers(
+            return _observe_and_headers(
+                request,
                 JSONResponse(
                     status_code=413,
                     content={"detail": {"code": "request_too_large"}},
-                )
+                ),
+                started,
             )
         except InvalidContentLengthError:
-            return _security_headers(
+            return _observe_and_headers(
+                request,
                 JSONResponse(
                     status_code=400,
                     content={"detail": {"code": "invalid_content_length"}},
-                )
+                ),
+                started,
             )
 
         if request.url.path not in {"/healthz", "/readyz"}:
@@ -226,12 +267,14 @@ def create_app() -> FastAPI:
             else:
                 allowed, retry_after = unauth_limiter.allow(f"ip:{_client_host(request)}")
             if not allowed:
-                return _security_headers(
+                return _observe_and_headers(
+                    request,
                     JSONResponse(
                         status_code=429,
                         content={"detail": {"code": "rate_limit_exceeded"}},
                         headers={"Retry-After": str(retry_after)},
-                    )
+                    ),
+                    started,
                 )
 
         try:
@@ -239,19 +282,23 @@ def create_app() -> FastAPI:
         except Exception as exc:  # noqa: BLE001 - top-level sanitized error boundary
             logger.error("verification_unhandled_error error_class=%s", type(exc).__name__)
             if _wants_html(request):
-                return _security_headers(
+                return _observe_and_headers(
+                    request,
                     HTMLResponse(
                         status_code=500,
                         content=render_error_page(status_code=500, code="internal_error"),
-                    )
+                    ),
+                    started,
                 )
-            return _security_headers(
+            return _observe_and_headers(
+                request,
                 JSONResponse(
                     status_code=500,
                     content={"detail": {"code": "internal_error"}},
-                )
+                ),
+                started,
             )
-        return _security_headers(response)
+        return _observe_and_headers(request, response, started)
 
     @app.exception_handler(HTTPException)
     async def sanitized_http_exception(request: Request, exc: HTTPException) -> Response:

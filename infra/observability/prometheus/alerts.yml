@@ -1,0 +1,92 @@
+groups:
+  - name: meterproof_p6_operational_alerts
+    rules:
+      - alert: MeterproofExporterDown
+        expr: up{job="meterproof-operator-exporter"} == 0
+        for: 6s
+        labels:
+          severity: critical
+          component: exporter
+        annotations:
+          summary: Operator metrics exporter scrape is down
+          description: Exporter disappearance is tracked separately and never implies workload recovery.
+
+      - alert: MeterproofSlotWalPressure
+        expr: meterproof_pg_replication_slot_retained_wal_bytes > 16777216
+        for: 4s
+        labels:
+          severity: warning
+          component: postgres_wal
+        annotations:
+          summary: PostgreSQL replication slot retained WAL exceeded 16 MiB
+          description: Retained WAL bytes exceeded 16 MiB (half of 32 MiB drill cap).
+
+      - alert: MeterproofConnectUnavailable
+        expr: meterproof_connect_available == 0 or meterproof_connect_task_running == 0
+        for: 4s
+        labels:
+          severity: critical
+          component: debezium_connect
+        annotations:
+          summary: Debezium outbox connector or task is not RUNNING
+          description: Debezium connector or task stopped/paused; WAL retention may rise.
+
+      - alert: MeterproofKafkaConsumerLag
+        expr: meterproof_kafka_consumer_group_lag > 0
+        for: 4s
+        labels:
+          severity: warning
+          component: kafka
+        annotations:
+          summary: Kafka consumer group partition lag is non-zero
+          description: One or more partitions in a monitored Kafka consumer group are lagging.
+
+      - alert: MeterproofFlinkCheckpointAgeHigh
+        expr: meterproof_flink_last_checkpoint_age_seconds > 15
+        for: 4s
+        labels:
+          severity: warning
+          component: flink
+        annotations:
+          summary: Flink last completed checkpoint age exceeded 15s
+          description: Running Flink job has not completed a checkpoint within 15s.
+
+      - alert: MeterproofDlqArrivalRate
+        expr: increase(meterproof_dlq_events_total{reason_code!="NONE"}[1m]) > 0
+        for: 0s
+        labels:
+          severity: warning
+          component: stream_dlq
+        annotations:
+          summary: New stream dead-letter rows arrived in the last 1m window
+          description: Bounded-window increase over append-only stream_dead_letters counter.
+
+      - alert: MeterproofReportVersionConflicts
+        expr: increase(meterproof_report_version_conflicts_total[1m]) > 0
+        for: 0s
+        labels:
+          severity: warning
+          component: publication_cas
+        annotations:
+          summary: StalePublication report version conflicts observed in the last 1m window
+          description: Bounded-window increase over StalePublication exception counter.
+
+      - alert: MeterproofApi5xxRate
+        expr: increase(meterproof_api_5xx_total[1m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+          component: api
+        annotations:
+          summary: API 5xx responses observed in the last 1m window
+          description: Bounded-window increase of HTTP 5xx responses on verification_api or ingestion_api.
+
+      - alert: MeterproofApi429Rate
+        expr: increase(meterproof_api_429_total[1m]) > 0
+        for: 0s
+        labels:
+          severity: warning
+          component: api
+        annotations:
+          summary: API 429 rate-limit responses observed in the last 1m window
+          description: Bounded-window increase of HTTP 429 responses on verification_api or ingestion_api.

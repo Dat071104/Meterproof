@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: meterproof-p6
+    orgId: 1
+    folder: METERPROOF
+    type: file
+    disableDeletion: false
+    editable: false
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

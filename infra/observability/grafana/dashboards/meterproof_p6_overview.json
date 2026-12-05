@@ -1,0 +1,113 @@
+{
+  "uid": "meterproof-p6-overview",
+  "title": "METERPROOF P6 Local Operational Overview (SYNTHETIC Lab)",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "tags": ["meterproof", "p6", "synthetic"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Replication Slot Retained WAL Bytes",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_pg_replication_slot_retained_wal_bytes",
+          "legendFormat": "{{slot_name}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Kafka Consumer Lag & Debezium LSN Lag",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_kafka_consumer_group_lag",
+          "legendFormat": "kafka {{group}} {{topic}}:{{partition}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_connect_connector_lsn_lag_bytes",
+          "legendFormat": "lsn_lag {{connector}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Flink Checkpoint Age (s) & Duration (ms)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_last_checkpoint_age_seconds",
+          "legendFormat": "age_s {{job_id}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_last_checkpoint_duration_ms",
+          "legendFormat": "duration_ms {{job_id}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "DLQ Arrivals & Report Version Conflicts (1m increase)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "increase(meterproof_dlq_events_total{reason_code!=\"NONE\"}[1m])",
+          "legendFormat": "dlq {{reason_code}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "increase(meterproof_report_version_conflicts_total[1m])",
+          "legendFormat": "stale_conflicts"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "API 5xx & 429 Rates (1m increase)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "increase(meterproof_api_5xx_total[1m])",
+          "legendFormat": "5xx {{service}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "increase(meterproof_api_429_total[1m])",
+          "legendFormat": "429 {{service}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Outbox Backlog & Sink Commits",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_pg_outbox_events",
+          "legendFormat": "outbox {{status}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_sink_commit_receipts_total",
+          "legendFormat": "sink_commits"
+        }
+      ]
+    }
+  ]
+}
