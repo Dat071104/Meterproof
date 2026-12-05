@@ -936,6 +936,9 @@ def test_guarded_csv_two_writer_collision_preserves_winner_and_rolls_back_loser(
     def record_staged_bytes(*args: Any, **kwargs: Any) -> Any:
         result = original_import(*args, **kwargs)
         staged_bytes_by_label[worker_context.label] = Path(kwargs["coverage_path"]).read_bytes()
+        if hasattr(invoice_imports_module, "_coverage_reservation"):
+            # Both claimants are ready before either takes the destination reservation.
+            barrier.wait(timeout=30)
         return result
 
     monkeypatch.setattr(invoice_imports_module, "import_invoice_csv", record_staged_bytes)
@@ -958,7 +961,7 @@ def test_guarded_csv_two_writer_collision_preserves_winner_and_rolls_back_loser(
 
         monkeypatch.setattr(invoice_imports_module, "persist_invoice_import", mark_persisted)
         monkeypatch.setattr(Path, "exists", synchronized_exists)
-    else:
+    elif not hasattr(invoice_imports_module, "_coverage_reservation"):
         # FIX2 path: exercise the same collision at the atomic no-clobber install point.
         def synchronized_publish(
             staged_path: Path, destination: Path

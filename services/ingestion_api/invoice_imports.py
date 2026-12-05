@@ -7,7 +7,9 @@ import io
 import os
 import re
 import tempfile
-from collections.abc import Iterable
+import time
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -326,6 +328,32 @@ def _remove_coverage_if_owned(coverage_path: Path, file_identity: tuple[int, int
         pass
 
 
+@contextmanager
+def _coverage_reservation(coverage_path: Path) -> Iterator[None]:
+    """Serialize all destination claimants until commit or rollback cleanup completes."""
+    lock_path = coverage_path.with_name(f".{coverage_path.name}.claim")
+    deadline = time.monotonic() + 30
+    while True:
+        try:
+            descriptor = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            break
+        except FileExistsError as exc:
+            # Never steal a reservation: a crashed owner requires operator recovery.
+            if time.monotonic() >= deadline:
+                raise CsvGuardError("COVERAGE_DESTINATION_BUSY") from exc
+            time.sleep(0.05)
+    owned_identity: tuple[int, int] | None = None
+    try:
+        owned = os.fstat(descriptor)
+        owned_identity = (owned.st_dev, owned.st_ino)
+        yield
+    finally:
+        # Windows requires closing our handle before unlinking our reservation.
+        os.close(descriptor)
+        if owned_identity is not None:
+            _remove_coverage_if_owned(lock_path, owned_identity)
+
+
 def guarded_import_local_invoice_csv(
     connection: psycopg.Connection[Any],
     *,
@@ -383,37 +411,32 @@ def guarded_import_local_invoice_csv(
         except AdapterError as exc:
             raise CsvGuardError(exc.code.value) from exc
 
-        staged_bytes = staged_path.read_bytes()
-        if coverage_path.is_symlink():
-            raise CsvGuardError("SYMLINK_PATH_REJECTED")
-        if coverage_path.exists() and coverage_path.read_bytes() != staged_bytes:
-            raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
+        with _coverage_reservation(coverage_path):
+            staged_bytes = staged_path.read_bytes()
+            if coverage_path.is_symlink():
+                raise CsvGuardError("SYMLINK_PATH_REJECTED")
+            if coverage_path.exists() and coverage_path.read_bytes() != staged_bytes:
+                raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
 
-        installed_identity: tuple[int, int] | None = None
-        try:
-            with connection.transaction():
-                persisted = persist_invoice_import(
-                    connection,
-                    tenant_id=tenant_id,
-                    invoice_import_id=invoice_import_id,
-                    billing_period_id=billing_period_id,
-                    first_observed_at=first_observed_at,
-                    import_result=import_result,
-                )
-                if coverage_path.is_symlink():
-                    raise CsvGuardError("SYMLINK_PATH_REJECTED")
-                if coverage_path.exists():
-                    if coverage_path.read_bytes() != staged_bytes:
-                        raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
-                else:
+            installed_identity: tuple[int, int] | None = None
+            try:
+                with connection.transaction():
+                    persisted = persist_invoice_import(
+                        connection,
+                        tenant_id=tenant_id,
+                        invoice_import_id=invoice_import_id,
+                        billing_period_id=billing_period_id,
+                        first_observed_at=first_observed_at,
+                        import_result=import_result,
+                    )
                     _created, installed_identity = _publish_coverage_no_clobber(
                         staged_path, coverage_path
                     )
-            return persisted
-        except BaseException:
-            if installed_identity is not None:
-                _remove_coverage_if_owned(coverage_path, installed_identity)
-            raise
+                return persisted
+            except BaseException:
+                if installed_identity is not None:
+                    _remove_coverage_if_owned(coverage_path, installed_identity)
+                raise
     finally:
         if staged_path.exists():
             staged_path.unlink()
