@@ -1,6 +1,9 @@
 # Handoff
 ## Status
-consumed
+open
+
+## Date
+2026-12-06
 FIX3 S1-S3 complete; code SHA `4a12ac223613a88893266e0ee270e351b87a0149`. Receipt `docs/gates/G3/WAVE-05_FIX3_receipt.md`. Fresh DB 117 integration (0 skipped, incl. SQL rounding + T05/T06/T09/T10), 166 offline, 1 P2 E2E; CI checks/security passed; Meterproof Docker resources removed; USD 0; G3 unsigned. RESUME_POINT: /meterproof-advisor review WAVE-05 FIX3.
 
 ## WAVE-06 takeover D11 STOP — 2026-12-03
@@ -202,3 +205,40 @@ RESUME_POINT: Advisor reviews WAVE-07B FIX1 (`64e9cdd` + docs commit) and unsign
 - **Remediated (F01-F09):** Approved incident allowlist sanitization (`sanitize.py`, `p6_read_model.py`, `storage.py`); `0011` role provenance comments & full ACL/membership/default-ACL/ownership collision checks + disposable-cluster & mid-0011 rollback tests; `verification_api` streaming bounded GET (`413` early abort); canonical auth rate-limit buckets + LRU/TTL IP limiter on both APIs; staged/rejection-only CSV coverage preservation; complete restore verification across two populated tenants + disabled-trigger & extra-grant controls; fresh full `cdc`+`stream` regression (**191 passed, 0 failed, 0 skipped** at `b901db1`); regenerated 64-hex receipt hashes; per-file SHA-256 baseline (`F09_SHA256_INTEGRITY_MATCH=1`, `0` diffs across `169,604` historical files + SQLite ledger).
 - **PENDING (WAVE-08B):** `SEC-13` live `obs` alerts/WAL drill, `P6.2`, `P6.4`, `G6_GATE_RECEIPT.md`.
 - **RESUME_POINT:** Stop with `Result: READY_FOR_REVIEW`; await Advisor re-review and WAVE-08B authorization.
+
+## WAVE-08A FIX2 executor handoff (2026-12-06)
+
+Project:
+METERPROOF (`p6/wave-08-p6`).
+
+Current state:
+Source fixes R01-R04 are committed through `0119bbaf97343e1c8f507ba78eb7829185c1b0db`; the documentation closeout is separate. The fresh full-profile P6 integration/security suite passed 27 tests; offline contracts/unit passed 333; F09 per-file manifests match with zero diffs across wave06/wave07/wave07b and the ledger. P6/G6 remain IN_PROGRESS; no gate PASS or owner signoff.
+
+Read first:
+- `AGENTS.md`
+- `_agent_ops/INDEX.md`
+- `_agent_ops/REPO_MAP.md` before code search
+- `_agent_ops/PROJECT_CONTEXT_CARD.md`
+- `_agent_ops/LOG_SUMMARY.md`, then `IMPLEMENTATION_LOG.md` if needed
+- `docs/ops/PROJECT_STATUS.md` and `docs/gates/G6/P6.1_receipt.md`, `P6.3_receipt.md`
+
+Already ruled out (do not retry):
+- FIX1 accepted root-path/free-text incident metadata, had a coverage destination overwrite race, missed restored column ACLs, and used the checkout-byte OpenAPI hash. The exact FIX2 before/after controls and logs are under `.meterproof/wave08/fix2/`.
+- No `openrouter.env` filename exists under the protected wave folders; the final per-file scan skips that basename. Do not read any key file.
+- Do not touch `dataforge-postgres`; wave06/wave07/wave07b and the ledger are read-only.
+- The full 191+ writer regression was not required because FIX2 changed only authorized P6/API/restore modules and P6 tests.
+
+Open questions awaiting the user:
+- Strict hygiene found four generated `__pycache__` folders. The repo-hygiene skill requires confirmation before deleting them; strict hygiene remains pending until the user answers.
+
+Last completed:
+WAVE-08A FIX2 source commits: R01 `e3a4f91`, R02 `71e0516`, R03 `0119bba`; FIX2 order committed with R01. No push, merge, gate PASS, or signoff.
+
+Next task:
+Resolve the cache-cleanup confirmation, complete strict hygiene and the FIX2 execution report, then stop for Advisor re-review. Do not begin WAVE-08B without separate owner authorization.
+
+Known risks:
+`SEC-13` obs/WAL drills, P6.2, P6.4, and the G6 packet remain pending. No release or global verification claim is made.
+
+Suggested next prompt:
+`Review WAVE-08A FIX2 on p6/wave-08-p6; do not start WAVE-08B unless separately authorized.`

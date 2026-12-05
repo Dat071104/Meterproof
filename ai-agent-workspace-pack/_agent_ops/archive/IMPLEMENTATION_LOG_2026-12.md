@@ -501,3 +501,29 @@ Final read-only /root/fix2_verifier Phase5 V2 PASS; no blocker, actual revision 
 historical manifest SQL label separated. Final claims rerun includes new audit
 metadata:41hits/58paths, all qualified/process/history; negative control0/removed.
 Packet assertions0,validator-close0,diff0,frozen-scope0. G2 unsigned/ownerblank.
+
+## 2026-12-02 — WAVE-04 FIX3 Phase 1/2
+
+Session start OWNED; branch/start state matched bc31858; advisor files unchanged
+committed b21a370. E1 populated-0003 test failed unfixed (0004 accepted A1
+conflict), then passed with exact message and preserved links; clean migration
+upgrade/down/up passed. E2 list/dict IDs failed with raw TypeError on both sides;
+after validation the full offline suite passed 131. E3 trigger-drop and force-DEAD
+mutation controls both failed as intended; normal DB tests passed 2. E4 absent-row
+dbt guard changed from silent PASS=131 to stg_price_policies division-by-zero;
+six policy guard tests passed. E5 historical SHA contract failed before; final
+committed-code E2E passed with every manifest naming HEAD f2d6832. Scoped Tester
+V2 PASS by read-only code/log review; no independent DB execution.
+
+Phase 1 code/repo-map/receipt commit f2d6832. Phase 2 clean DB: 131 offline,
+68 ordered integration including SQL rounding DSN, E2E 1 with two fresh baselines
+per origin plus MP-004; five positive dbt builds, 16 models/115 tests each.
+Repeated baseline candidate digests matched; MP-004 DIFFERENT on exact F1-S
+billable_units/customer_charge_usd keys, not publishable. Ruff/format94,
+independent Ruff, Mypy81, validator, ADR6, hygiene537 tracked/0 artifacts passed.
+Pinned Gitleaks history93/tree exit0; claims audit20 changed paths/22 qualified
+hits, planted control detected and removed. G2 remains unsigned IN_PROGRESS;
+release boxes and owner block unchanged. Code commit f2d6832, packet commit
+e075561. Meterproof container/volume lists empty; no provider/key/cloud use;
+USD0. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/
+WAVE-04_FIX3_EXECUTION_REPORT.md. Resume: advisor FIX3 review, then G2 gate review.

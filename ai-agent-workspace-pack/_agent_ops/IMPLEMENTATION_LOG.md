@@ -835,32 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 — WAVE-04 FIX3 Phase 1/2
-
-Session start OWNED; branch/start state matched bc31858; advisor files unchanged
-committed b21a370. E1 populated-0003 test failed unfixed (0004 accepted A1
-conflict), then passed with exact message and preserved links; clean migration
-upgrade/down/up passed. E2 list/dict IDs failed with raw TypeError on both sides;
-after validation the full offline suite passed 131. E3 trigger-drop and force-DEAD
-mutation controls both failed as intended; normal DB tests passed 2. E4 absent-row
-dbt guard changed from silent PASS=131 to stg_price_policies division-by-zero;
-six policy guard tests passed. E5 historical SHA contract failed before; final
-committed-code E2E passed with every manifest naming HEAD f2d6832. Scoped Tester
-V2 PASS by read-only code/log review; no independent DB execution.
-
-Phase 1 code/repo-map/receipt commit f2d6832. Phase 2 clean DB: 131 offline,
-68 ordered integration including SQL rounding DSN, E2E 1 with two fresh baselines
-per origin plus MP-004; five positive dbt builds, 16 models/115 tests each.
-Repeated baseline candidate digests matched; MP-004 DIFFERENT on exact F1-S
-billable_units/customer_charge_usd keys, not publishable. Ruff/format94,
-independent Ruff, Mypy81, validator, ADR6, hygiene537 tracked/0 artifacts passed.
-Pinned Gitleaks history93/tree exit0; claims audit20 changed paths/22 qualified
-hits, planted control detected and removed. G2 remains unsigned IN_PROGRESS;
-release boxes and owner block unchanged. Code commit f2d6832, packet commit
-e075561. Meterproof container/volume lists empty; no provider/key/cloud use;
-USD0. External report: D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/
-WAVE-04_FIX3_EXECUTION_REPORT.md. Resume: advisor FIX3 review, then G2 gate review.
-
 ## 2026-12-02 — WAVE-05 Phase 0
 
 Session start reported OWNED; `main` at signed G2 PASS `686fd44`, exact order-only untracked state, Docker 29.9.3 reachable, and no Meterproof containers/volumes. Created `p3/wave-05-p3.1-p3.4` and committed the order unchanged at `18c0d53`. Reconciled project records: P2/G2 PASS; P3/G3 IN_PROGRESS; DEC-0019 moves the non-zero provider-cost condition to before G3 signoff (still OPEN); DEC-0020 records D2-D10. G1 receipt retains the owner decision with a history note. No provider/key/cloud calls, USD 0. Phase 0 records commit follows.
@@ -1653,3 +1627,61 @@ Not pushed (local-only per constraints).
 - Gitleaks final history/tree scans exit 0; synthetic PAT negative control detects one finding and exits 1 as expected. An absolute-root tree invocation hit the configured `PACK_MANIFEST.json` path allowlist false positive; rerunning from the repo working directory was clean. Logs: `gitleaks-git-verified.log`, `gitleaks-dir-final.log`, `gitleaks-neg-verified.log`.
 - F07: 191 passed, 0 failed, 0 skipped at the tested SHA; both Connect-dependent P4 tests passed. F09: manifests match with zero per-file diffs; prior Phase 2 `INTEGRITY_MATCH=1` was only a metadata match and is now labeled accordingly.
 - Project-only `docker compose ... down -v --remove-orphans` exit 0; no `meterproof` containers or volumes remain; `dataforge-postgres` remains healthy. USD 0; no provider/key/cloud calls, host JDK, push, merge, PASS, or signoff.
+
+## 2026-12-06 — WAVE-08A FIX2 executor closeout
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2`
+
+### Phase / Task
+`P6.1 R01/R04; non-obs P6.3 R02/R03; documentation closeout`
+
+### Files Touched
+- `services/verification_api/sanitize.py`, `tools/meterproof/p6_read_model.py`, `services/ingestion_api/invoice_imports.py`, `tools/meterproof/p6_backup_restore.py`
+- P6 sanitization, verification API, hardening, RLS, and backup/restore tests
+- `docs/ops/prompts/WAVE-08A_FIX2.md`, P6.1/P6.3 receipts, P6 milestone/status, and project-owned `_agent_ops` records
+
+### What Changed / Evidence Produced
+- R01 accepts only allowlisted diagnostic reason codes with fixed rendered templates; the read boundary filters directly planted values across JSON/HTML. R02 hard-link no-clobber installation is coordinated with the database transaction. R03 compares normalized column, type, and default ACLs in addition to existing scoped maps. R04 binds OpenAPI bytes to the Git object and validates receipt artifacts with `git show <ref>:<path>`.
+- Source commits: R01 `e3a4f91` (includes the FIX2 order), R02 `71e0516`, R03 `0119bba`; tested source SHA `0119bbaf97343e1c8f507ba78eb7829185c1b0db`.
+
+### Why
+Close the four residual co-advisor findings R01-R04 and stop for advisor review without WAVE-08B, signoff, gate PASS, push, or merge.
+
+### Tests Run
+- FIX1 source replay: `r01-before-exact.log`; FIX2 sanitization: `r01-after-pinned.log`, `r01-api-after.log`.
+- R02 concurrency/F05: `r02-before.log`, `r02-after.log`.
+- R03 restored-only grant: `r03-before.log`, `r03-after.log`.
+- R04 receipt validator: `r04-before.log`, `r04-after.log` (`--ref 0119bbaf97343e1c8f507ba78eb7829185c1b0db`).
+- Offline tests: `offline-contracts-unit.log`; P6 full-profile integration/security: `p6-full-profile-integration-security.log`.
+- CI checks: `ruff-check.log`, `ruff-format.log`, `mypy-after.log`, `overlay-final.log`, `adr-final.log`, `hygiene-strict-final.log`.
+- Gitleaks: `gitleaks-git.log`, `gitleaks-dir-final.log`, `gitleaks-negative-control.log`.
+- Historical per-file manifests: `before-db-controls-manifest.json`, `after-full-profile-sha256-manifest.json`, `final-manifest-diff.json`.
+
+### Results
+- R01 before: 5 failed / 2 passed; after: 20 sanitization tests passed and 1 real API integration test passed.
+- R02 before: both concurrent imports succeeded; after: 2 controls passed, with one winner and one rejected loser, no loser rows, and no staging file.
+- R03 before: verifier accepted the restored-only column grant; after: real restore test passed, including fail-before-revoke and verify-after-revoke.
+- R04 before: one OpenAPI object hash mismatch; after: 0 receipt hash errors.
+- Offline contracts/unit: 333 passed (one Starlette deprecation warning). P6 full-profile integration/security: 27 passed. Ruff check/format and Mypy (213 files) passed; overlay and ADR checks passed.
+- F09 before/after: 0 diffs across 169,604 files plus the ledger. Pinned Gitleaks history/tree scans found no leaks; the synthetic negative control detected one expected finding. Full 191+ regression not rerun because changes stayed within the authorized FIX2 P6/API/restore/test scope.
+- USD 0; no provider/key/cloud calls or host JDK. Owned Compose project removed; `dataforge-postgres` remained healthy and untouched. Obs-dependent work remains pending.
+- Strict hygiene reports four session-generated `__pycache__` directories. Removal awaits the user confirmation required by the repo-hygiene skill; strict hygiene has not passed.
+
+### Bugs Found
+R01 metadata disclosure; R02 check-then-replace coverage race; R03 missing restored column ACL comparison; R04 CRLF-bound OpenAPI digest.
+
+### Root Cause
+Free-text incident metadata was not structured, coverage destination installation was an overwriting check-then-rename, restore snapshots omitted column/default ACLs, and receipt validation used checkout bytes for the OpenAPI digest.
+
+### Fix Applied
+Fixed-template diagnostic codes and read filtering; atomic no-clobber hard-link install inside the wrapper-owned transaction; normalized column/type/default ACL comparison; working-receipt validator using Git-object artifact bytes and external file bytes.
+
+### Git Commit
+R01 `e3a4f91`; R02 `71e0516`; R03 `0119bba`; documentation closeout commit pending.
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
