@@ -186,3 +186,12 @@ RESUME_POINT: Advisor reviews WAVE-07B FIX1 (`64e9cdd` + docs commit) and unsign
   2. tests/e2e/test_p2_vertical_slice.py:203-213 (_reset_disposable_e2e_database) has the same hardcoded schema list (meterproof_stream, meterproof, public.alembic_version) before alembic upgrade head.
 - **Evidence:** D:/DATA_ENGINEER/METERPROOF/.meterproof/wave08/phase0-allowed-writes-stop.json and D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-08A_EXECUTION_REPORT.md.
 - **RESUME_POINT:** Advisor issues narrow ALLOWED WRITES amendment for the two 1-line DROP SCHEMA IF EXISTS meterproof_read_model CASCADE updates (and confirms OpenAPI CHANGELOG path: contracts/openapi/CHANGELOG.md vs contracts/jsonschema/CHANGELOG.md), then resume Phase 1 (P6.1) on p6/wave-08-p6 without recreating the branch or repeating Phase 0.
+
+
+## WAVE-08A Closeout -- READY_FOR_REVIEW (2026-12-05)
+- **Branch / Code HEAD:** `p6/wave-08-p6` / `13305a9` (`5ffded9`, `8fabfdb`, `3c3dbab`, `e986a6a`, `d3a74b5`, `f577d4f`, `047a2a2`, `13305a9`, plus `docs(p6): WAVE-08A evidence`).
+- **Completed (WAVE-08A):**
+  - `P6.1` (`docs/gates/G6/P6.1_receipt.md`): versioned read-only `services/verification_api`, escaped `/ui` + CSP, `docs/contracts/openapi/verification_api.v1.json`, `ADR_007_READ_API_AND_OBSERVABILITY.md`, migration `0011_read_model_and_least_privilege.py`, `core/publication/publisher.py:serialize_published_report`.
+  - Non-`obs` `P6.3` (`docs/gates/G6/P6.3_receipt.md`): RLS fail-closed + pooled switch + disabled-policy causal drill, API rate/streamed-body/JSON depth/key-prohibition & guarded atomic CSV hardening, fresh-cluster `pg_dump`/restore parity (`compose.p6-drill.yaml`, `p6_backup_restore.py`), `THREAT_MODEL.md`, `SECURITY_MATRIX.md`, pinned Gitleaks & Trivy positive/negative scans, offline (`313`/`316`) & P6 DB/security (`23/23` + `18/18` clean `test_db_contract`) checks, `INTEGRITY_MATCH=1` across `wave06/`, `wave07/`, `wave07b/`, and `cdc-cut-registry.sqlite3`.
+- **PENDING (WAVE-08B):** `SEC-13` live Prometheus alert firing/resolution and `obs`-coupled WAL pressure alert drill; `P6.2`; `P6.4`; `docs/gates/G6/G6_GATE_RECEIPT.md`.
+- **RESUME_POINT:** Stop with `Result: READY_FOR_REVIEW`; wait for Advisor review and WAVE-08B authorization.

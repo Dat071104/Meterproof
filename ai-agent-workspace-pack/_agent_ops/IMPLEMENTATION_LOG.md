@@ -1562,3 +1562,71 @@ RESUME_POINT: Advisor reviews WAVE-07A FIX1 at 1e9c026 + docs commit; owner may 
   - Freeze v5 (`64e9cdd`) runs: `offline-contracts-unit` (`302 passed`), `dry-collect` (`12/12`), `T05` (`1 passed`), `T08` (`2 passed`), `T09` (`2 passed`), `T12` (`6 passed`), `f1-p5-controls` (`19 passed`), `f1-legacy-finalizer` (`21 passed`), `full-integration` (`165 passed, 0 failed, 0 skipped` with `METERPROOF_SQL_DSN`).
   - R6 provenance (`wave07b/r6-reuse-proof.json`), R9 receipts (`T05..T09, T11, T12`, `RUN_MATRIX.md`, `P5.3_receipt.md`, `p5-metrics.json`, `G5_GATE_RECEIPT.md`), CI/hygiene/Gitleaks/claims/teardown clean.
 - **Outcome:** `READY_FOR_REVIEW` (`PENDING_OWNER_SIGNOFF`).
+
+
+### Date
+
+`2026-12-05`
+
+### Task ID
+
+`WAVE-08A` (`P6.1` + non-`obs` `P6.3`)
+
+### Phase / Task
+
+`P6 / WAVE-08A (Phase 0 + Phase 1 P6.1 + Phase 2 non-obs P6.3)`
+
+### Files Touched
+
+- Phase 0–1 (`5ffded9`..`f577d4f`): `docs/ops/prompts/WAVE-08_P6.md`, `docs/ops/prompts/WAVE-08_AMENDMENT-1.md`, `docs/milestones/core/P6.md`, `docs/milestones/milestones.json`, `core/publication/publisher.py`, `infra/db/versions/0011_read_model_and_least_privilege.py`, `services/verification_api/*`, `tools/meterproof/p6_read_model.py`, `docs/contracts/openapi/verification_api.v1.json`, `docs/contracts/openapi/CHANGELOG.md`, `docs/adr/ADR_007_READ_API_AND_OBSERVABILITY.md`, `infra/compose/{compose.yaml,Dockerfile.verify_api,.dockerignore}`, `tests/integration/{test_migration_smoke.py,test_p6_migration_0011.py,test_p6_verification_api.py,conftest.py}`, `tests/e2e/test_p2_vertical_slice.py`, `tests/unit/{test_p6_verification_openapi.py,test_p6_verification_ui.py}`, `docs/gates/G6/P6.1_receipt.md`
+- Phase 2 (`047a2a2`, `13305a9`, plus docs commit): `services/ingestion_api/{app.py,hardening.py,invoice_imports.py}`, `tools/meterproof/p6_backup_restore.py`, `infra/compose/compose.p6-drill.yaml`, `docs/security/{THREAT_MODEL.md,SECURITY_MATRIX.md}`, `docs/architecture/TOOLCHAIN_PINS.md`, `tests/security/*`, `tests/integration/test_p6_backup_restore.py`, `docs/gates/G6/P6.3_receipt.md`, `docs/ops/PROJECT_STATUS.md`, `ai-agent-workspace-pack/_agent_ops/*`
+
+### What Changed / Evidence Produced
+
+- Built versioned read-only `verification_api` + escaped `/ui` + CSP + OpenAPI v1 + migration `0011` (`meterproof_read_model`, `meterproof_view_owner`, `meterproof_read`, SELECT RLS), preserving `0001..0010`, `core/replay/`, and `core/comparator/`.
+- Implemented non-`obs` `P6.3` controls: RLS cross-tenant + pooled switch + disabled-policy causal drill, API rate/body/JSON/key-prohibition & guarded CSV hardening, fresh-cluster `pg_dump`/restore parity, `THREAT_MODEL.md`, `SECURITY_MATRIX.md`, Gitleaks/Trivy positive & negative scans, receipts `P6.1_receipt.md` and `P6.3_receipt.md`.
+- Marked `SEC-13` (`obs`-coupled WAL pressure & Prometheus alerts), `P6.2`, `P6.4`, and `G6_GATE_RECEIPT.md` explicitly `PENDING`.
+
+### Why
+
+WAVE-08A dispatch (`WAVE-08_P6.md` Rev 2 + `WAVE-08_AMENDMENT-1.md`).
+
+### Tests Run
+
+```text
+uv run --locked pytest tests/contracts tests/unit -q  # -> 313 passed (exit 0)
+uv run --locked pytest tests/contracts tests/unit tests/security -m "not integration" -q  # -> 316 passed, 14 deselected (exit 0)
+uv run --locked pytest tests/integration/test_migration_smoke.py -v  # -> 4 passed at 0010 + 4 passed at 0011 (exit 0)
+uv run --locked pytest tests/integration/test_db_contract.py -v  # -> 18 passed on fresh DB (exit 0)
+uv run --locked pytest tests/integration/test_p6_backup_restore.py tests/integration/test_p6_migration_0011.py tests/integration/test_p6_verification_api.py tests/security -v  # -> 23 passed (exit 0)
+uv run --locked pytest tests/integration tests/security -v  # -> 167 passed, 17 skipped (no cdc/stream), 4 triaged/resolved
+gitleaks git/dir (exit 0) + synthetic neg (exit 1); Trivy neg (exit 1), reqs (exit 0, 1 MEDIUM dev pytest), images (upstream Debian/gosu CVEs recorded)
+ruff check, ruff format --check, mypy, validate_overlay, check_adr_scores, check_repo_hygiene, compose config  # -> exit 0
+```
+
+### Results
+
+WAVE-08A READY_FOR_REVIEW; `INTEGRITY_MATCH=1` across protected artifacts; clean Docker teardown; `dataforge-postgres` untouched; USD 0.
+
+### Bugs Found
+
+- CSV formula bypass with non-tab/space leading control character (`\x01+evil`) hit `CSV_CONTROL_CHARACTER_REJECTED` before `CSV_FORMULA_INJECTION_REJECTED`.
+- `Path.__new__` hook in fixture routing failed on Python 3.13 uninitialized `WindowsPath`; replaced with `Path.__init__` and moved above `isolate_p4_transport_population` after catching a 167-byte write to `wave06/transport-database.json` (cleaned back to exact `before` snapshot).
+- False-positive secret test literal in `test_p6_hardening.py` caught by Gitleaks and fixed by amending local unpushed Phase 2 commit.
+- `test_p6_backup_restore` needed isolated `corrupt_probe` DB and `--exclude-schema=dbt_* / r_*_in / r_*_out` when source DB held prior test scratch schemas.
+
+### Root Cause
+
+- CSV check stripped only specific whitespace chars before formula check; Python 3.13 initializes `_raw_paths` in `Path.__init__`; fixture ordering put `isolate_p4_transport_population` first; whole-DB `pg_dump` included test scratch schemas.
+
+### Fix Applied
+
+- Stripped all leading ASCII `<= 32` or `127` before formula prefix check; moved and switched routing hook to `Path.__init__`; amended test marker; added `--exclude-schema` and isolated `corrupt_probe` DB (`047a2a2`, `13305a9`).
+
+### Git Commit
+
+`13305a9` + docs closeout commit on `p6/wave-08-p6`
+
+### Push Result
+
+Not pushed (local-only per constraints).
