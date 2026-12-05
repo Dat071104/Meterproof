@@ -835,10 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 — WAVE-05 Phase 0
-
-Session start reported OWNED; `main` at signed G2 PASS `686fd44`, exact order-only untracked state, Docker 29.9.3 reachable, and no Meterproof containers/volumes. Created `p3/wave-05-p3.1-p3.4` and committed the order unchanged at `18c0d53`. Reconciled project records: P2/G2 PASS; P3/G3 IN_PROGRESS; DEC-0019 moves the non-zero provider-cost condition to before G3 signoff (still OPEN); DEC-0020 records D2-D10. G1 receipt retains the owner decision with a history note. No provider/key/cloud calls, USD 0. Phase 0 records commit follows.
-
 ## 2026-12-02 ? WAVE-05 Amendment 01 P3.1 partial implementation and STOP
 
 Exact amended start matched; OWNED; amendment unchanged commit 9ca02dc. Added
@@ -1682,6 +1678,51 @@ Fixed-template diagnostic codes and read filtering; atomic no-clobber hard-link 
 
 ### Git Commit
 R01 `e3a4f91`; R02 `71e0516`; R03 `0119bba`; documentation closeout commit pending.
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 — WAVE-08A FIX2 documentation closeout status
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2_CLOSEOUT`
+
+### Phase / Task
+`Documentation and external execution report closeout`
+
+### Files Touched
+- `docs/gates/G6/P6.1_receipt.md`, `docs/gates/G6/P6.3_receipt.md`, `docs/milestones/core/P6.md`, `docs/ops/PROJECT_STATUS.md`
+- Project-owned `_agent_ops` records and the external WAVE-08A execution report
+
+### What Changed / Evidence Produced
+- Local documentation commit `3da33e34c68e1ae5ac0fd5c5145c86b61c484327` records FIX2 evidence separately from tested source SHA `0119bbaf97343e1c8f507ba78eb7829185c1b0db`.
+- External report now has the FIX2 findings table and ends `Result: STOPPED` pending permission to remove four session-generated cache folders for strict hygiene.
+
+### Why
+Keep the closeout truthful while the repo-hygiene skill confirmation remains unanswered.
+
+### Tests Run
+```text
+No new tests; all FIX2 test and integrity evidence is in the preceding WAVE-08A FIX2 execution-log entry.
+```
+
+### Results
+Tracked docs and closeout report are complete; strict hygiene remains unpassed. No cache folder was removed without authorization.
+
+### Bugs Found
+None beyond the four already remediated FIX2 findings; hygiene stop is an approval dependency, not a product defect.
+
+### Root Cause
+Not applicable.
+
+### Fix Applied
+Documentation/status closeout only.
+
+### Git Commit
+`3da33e34c68e1ae5ac0fd5c5145c86b61c484327` (documentation closeout; local-only).
 
 ### Push Result
 Not pushed. No merge, gate PASS, or owner signoff.

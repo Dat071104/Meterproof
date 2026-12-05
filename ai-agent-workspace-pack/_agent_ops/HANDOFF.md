@@ -232,10 +232,10 @@ Open questions awaiting the user:
 - Strict hygiene found four generated `__pycache__` folders. The repo-hygiene skill requires confirmation before deleting them; strict hygiene remains pending until the user answers.
 
 Last completed:
-WAVE-08A FIX2 source commits: R01 `e3a4f91`, R02 `71e0516`, R03 `0119bba`; FIX2 order committed with R01. No push, merge, gate PASS, or signoff.
+WAVE-08A FIX2 source commits: R01 `e3a4f91`, R02 `71e0516`, R03 `0119bba`; documentation closeout `3da33e3`; FIX2 order committed with R01. The external execution report currently ends `Result: STOPPED` pending cache cleanup approval. No push, merge, gate PASS, or signoff.
 
 Next task:
-Resolve the cache-cleanup confirmation, complete strict hygiene and the FIX2 execution report, then stop for Advisor re-review. Do not begin WAVE-08B without separate owner authorization.
+Resolve the cache-cleanup confirmation. If approved, remove only the four generated cache directories, rerun strict hygiene, and update the report to `Result: READY_FOR_REVIEW`; if declined, retain `Result: STOPPED`. Then stop for Advisor re-review. Do not begin WAVE-08B without separate owner authorization.
 
 Known risks:
 `SEC-13` obs/WAL drills, P6.2, P6.4, and the G6 packet remain pending. No release or global verification claim is made.
