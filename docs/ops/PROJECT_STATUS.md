@@ -524,3 +524,8 @@ RESUME_POINT: Advisor reviews WAVE-07B FIX1 (`64e9cdd` + docs commit) and unsign
 
 ## G5 signed PASS (2026-12-05)
 G5 signed PASS by Dat (recorded by the advisor on Dat's explicit instruction): docs/gates/G5/G5_GATE_RECEIPT.md; advisor reviews docs/ops/reviews/WAVE-07A_REVIEW.md, WAVE-07B_REVIEW.md, G5_GATE_REVIEW.md; reviewer clean-env MP-004 replay docs/gates/G5/MP-004/REVIEWER_REPLAY.md. Signed source 97a2cc5 (Freeze v5 64e9cdd, executable v3 2a4a2c7, healthy JAR cbafb8fa). Merge of p5/wave-07-p5 into main, push and CI authorized by Dat. P5 = PASS. Next milestone requires a new owner-authorized order.
+
+## WAVE-08A started - P6.1 & non-obs P6.3 (p6/wave-08-p6) - 2026-12-05
+- **Branch / Base:** p6/wave-08-p6 from main @ a7ff5d5 (G5 PASS); order committed at 5ffded9 (docs/ops/prompts/WAVE-08_P6.md, Rev 2).
+- **Active Scope:** WAVE-08A (Phase 0 + Phase 1 P6.1 + Phase 2 non-obs P6.3), IN_PROGRESS (USD 0, local Docker only). Obs-dependent P6.3 items, P6.2, P6.4, and G6 packet are deferred to WAVE-08B after advisor review.
+- **RESUME_POINT:** Phase 0 complete; starting Phase 1 (P6.1) - pure serializer extraction in core/publication/publisher.py, migration 0011, services/verification_api, OpenAPI contract, and ADR_007.
