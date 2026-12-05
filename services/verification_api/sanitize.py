@@ -83,7 +83,7 @@ _FORBIDDEN_TEXT_PATTERNS = (
     ),
     re.compile(r"[{\}\[\]]"),
     re.compile(
-        r"\b(?:raw_payload|system_prompt|user_prompt|prompt_canary|prompt_text|prompt)\b",
+        r"(?:raw_payload|system_prompt|user_prompt|prompt_canary|prompt_text|\bprompt\b)",
         re.IGNORECASE,
     ),
 )
@@ -102,7 +102,7 @@ def check_safe_diagnostic_text(value: object, *, max_len: int = 200) -> str:
             raise ValueError("forbidden control character in diagnostic text")
     for pattern in _FORBIDDEN_TEXT_PATTERNS:
         if pattern.search(cleaned):
-            raise ValueError("forbidden secret, local path, URL credential, or payload pattern")
+            raise ValueError("forbidden secret or local path, URL credential, or payload pattern")
     return cleaned
 
 
