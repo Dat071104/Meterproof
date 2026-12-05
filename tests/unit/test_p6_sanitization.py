@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -178,6 +180,7 @@ def test_projection_writer_rejects_canaries_even_when_approved(
 @pytest.mark.parametrize(
     ("label", "metadata"),
     [
+        ("valid_baseline", {}),
         ("unix_root", {"coverage_reasons": ["/ROOT_PATH_CANARY_08A"]}),
         ("windows_forward", {"coverage_reasons": ["C:/WIN_ROOT_CANARY_08A"]}),
         ("windows_backslash", {"coverage_reasons": [r"C:\WIN_ROOT_CANARY_08A"]}),
@@ -205,17 +208,28 @@ def test_approved_projection_rejects_unstructured_metadata_canaries(
         "affected_business_keys": ["MP004-BILLED.customer_charge_usd"],
         "coverage_reasons": ["COMPARISON_MISMATCH"],
         "diff_digest": "b" * 64,
-        "summary_note": "UNDETERMINED",
+        "summary_note": "EVIDENCE_UNDETERMINED",
         "approved_for_explorer": True,
         "approved_by": "operator-local",
     }
     kwargs.update(metadata)
+    calls: list[tuple[Any, ...]] = []
+    persistence = SimpleNamespace(
+        transaction=nullcontext,
+        execute=lambda *args: calls.append(args),
+    )
     monkeypatch.setattr(
         "tools.meterproof.p6_read_model.psycopg.connect",
-        lambda *_args, **_kwargs: pytest.fail("unsafe metadata reached database persistence"),
+        lambda *_args, **_kwargs: nullcontext(persistence),
     )
-    with pytest.raises(ValueError):
+    if label == "valid_baseline":
         record_sanitized_incident_projection("postgresql://unused", **kwargs)
+        assert len(calls) == 1
+        assert "INSERT INTO meterproof_read_model.incident_summaries" in calls[0][0]
+    else:
+        with pytest.raises(ValueError):
+            record_sanitized_incident_projection("postgresql://unused", **kwargs)
+        assert calls == [], "unsafe metadata reached database persistence"
 
 
 def test_read_model_strips_canaries_from_approved_json_and_html(
