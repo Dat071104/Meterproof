@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`5153c6f`
+`173c08f`
 
 ## Indexed Source Fingerprint
 
-`sha256:247:4452de7c91a7dd27b9ab02cbd81e7829c53248d5df11740836437dda9882db7b`
+`sha256:247:d8888576486ecd62aed5c62605dd2d3976044190efd97e5d78e4785685c68aff`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1388 symbols, 4095 edges (exact 873, heuristic 1974, ambiguous 778, weak 470).
+1389 symbols, 4100 edges (exact 873, heuristic 1975, ambiguous 782, weak 470).
 
 ### Routes
 
@@ -85,10 +85,10 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `Database.fetchone` | 122 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 122 | `tests/unit/test_p4_resume_guard.py:69` |
-| `_DummyConn.fetchone` | 122 | `tests/unit/test_p5_verify_boundary.py:140` |
-| `_VerdictConn.fetchone` | 122 | `tests/unit/test_p5_verify_boundary.py:183` |
+| `Database.fetchone` | 123 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 123 | `tests/unit/test_p4_resume_guard.py:69` |
+| `_DummyConn.fetchone` | 123 | `tests/unit/test_p5_verify_boundary.py:140` |
+| `_VerdictConn.fetchone` | 123 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `run` | 62 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 44 | `tests/unit/test_p4_resume_guard.py:25` |
@@ -125,9 +125,9 @@ boundary before adding to one of these.
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1111 |
 | `tools/meterproof/p4_cdc.py` | 923 |
+| `tests/security/test_p6_hardening.py` | 899 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
-| `tests/security/test_p6_hardening.py` | 790 |
 | `tools/meterproof/p5_mp004.py` | 702 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `services/verification_api/app.py` | 630 |

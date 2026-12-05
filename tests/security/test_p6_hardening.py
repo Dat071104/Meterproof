@@ -20,7 +20,11 @@ import pytest
 
 from core.evidence.adapters.invoice_csv import CSV_COLUMNS
 from services.ingestion_api.app import create_app as create_ingestion_app
-from services.ingestion_api.invoice_imports import CsvGuardError, guarded_import_local_invoice_csv
+from services.ingestion_api.invoice_imports import (
+    CsvGuardError,
+    InvoiceImportConflict,
+    guarded_import_local_invoice_csv,
+)
 from services.verification_api.app import create_app as create_verification_app
 from tests.security.conftest import DATABASE_URL
 
@@ -788,3 +792,108 @@ def test_guarded_csv_bounds_and_unicode_positive_control(tmp_path: Path) -> None
         assert json.loads(cov_ok.read_text(encoding="utf-8"))["file_sha256"] == (
             hashlib.sha256(good_bytes).hexdigest()
         )
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(os.getenv("METERPROOF_DB_SMOKE") != "1", reason="local DB opt-in")
+def test_guarded_csv_preserves_prior_coverage_and_db_on_conflicting_import(tmp_path: Path) -> None:
+    in_root = tmp_path / "in"
+    out_root = tmp_path / "out"
+    in_root.mkdir()
+    out_root.mkdir()
+    tenant = f"csv-preserve-{uuid4().hex[:10]}"
+
+    prior_csv = in_root / "prior.csv"
+    prior_bytes = (
+        ",".join(CSV_COLUMNS)
+        + "\nline-prior,seg1,2026-11-01_UTC,ref-prior,0.0500,2026-11-30T14:00:00Z,2026-11-30T14:00:01Z\n"
+    ).encode("utf-8")
+    prior_csv.write_bytes(prior_bytes)
+    cov_path = out_root / "shared-coverage.json"
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        prior_res = guarded_import_local_invoice_csv(
+            conn,
+            csv_path=prior_csv,
+            allowed_input_root=in_root,
+            coverage_path=cov_path,
+            allowed_output_root=out_root,
+            tenant_id=tenant,
+            invoice_import_id="imp-prior-1",
+            billing_period_id="2026-11-01_UTC",
+            first_observed_at=FIRST_OBSERVED_AT,
+            expected_segments=("seg1",),
+        )
+        assert prior_res.new_receipt_count == 1
+        prior_cov_bytes = cov_path.read_bytes()
+
+        # Case A: Conflicting CSV with changed content targeting the SAME coverage_path.
+        conflict_csv = in_root / "conflict.csv"
+        conflict_csv.write_bytes(
+            (
+                ",".join(CSV_COLUMNS)
+                + "\nline-prior,seg1,2026-11-01_UTC,ref-conflict,0.0900,2026-11-30T14:00:00Z,2026-11-30T14:00:01Z\n"
+            ).encode("utf-8")
+        )
+        with pytest.raises((CsvGuardError, InvoiceImportConflict)):
+            guarded_import_local_invoice_csv(
+                conn,
+                csv_path=conflict_csv,
+                allowed_input_root=in_root,
+                coverage_path=cov_path,
+                allowed_output_root=out_root,
+                tenant_id=tenant,
+                invoice_import_id="imp-prior-1",
+                billing_period_id="2026-11-01_UTC",
+                first_observed_at=FIRST_OBSERVED_AT,
+                expected_segments=("seg1",),
+            )
+        assert cov_path.exists(), "prior coverage file was deleted on conflict"
+        assert cov_path.read_bytes() == prior_cov_bytes, "prior coverage bytes were overwritten"
+
+        # Case B: Identical CSV bytes with a conflicting invoice_import_id hitting DB conflict.
+        with pytest.raises(InvoiceImportConflict):
+            guarded_import_local_invoice_csv(
+                conn,
+                csv_path=prior_csv,
+                allowed_input_root=in_root,
+                coverage_path=cov_path,
+                allowed_output_root=out_root,
+                tenant_id=tenant,
+                invoice_import_id="imp-conflict-2",
+                billing_period_id="2026-11-01_UTC",
+                first_observed_at=FIRST_OBSERVED_AT,
+                expected_segments=("seg1",),
+            )
+        assert cov_path.exists(), "prior coverage file was deleted on DB conflict"
+        assert cov_path.read_bytes() == prior_cov_bytes
+
+        # DB rows remain strictly equal to prior import (1 import, 1 receipt, 1 outbox).
+        assert conn.execute(
+            "SELECT count(*) FROM meterproof.invoice_imports WHERE tenant_id=%s", (tenant,)
+        ).fetchone() == (1,)
+        assert conn.execute(
+            "SELECT count(*) FROM meterproof.source_receipts WHERE tenant_id=%s", (tenant,)
+        ).fetchone() == (1,)
+        assert conn.execute(
+            "SELECT count(*) FROM meterproof.outbox_events WHERE tenant_id=%s", (tenant,)
+        ).fetchone() == (1,)
+
+        # Case C: Fresh non-existent coverage path + DB conflict cleans up only its temp file.
+        missing_cov = out_root / "new-conflict-cov.json"
+        with pytest.raises(InvoiceImportConflict):
+            guarded_import_local_invoice_csv(
+                conn,
+                csv_path=conflict_csv,
+                allowed_input_root=in_root,
+                coverage_path=missing_cov,
+                allowed_output_root=out_root,
+                tenant_id=tenant,
+                invoice_import_id="imp-prior-1",
+                billing_period_id="2026-11-01_UTC",
+                first_observed_at=FIRST_OBSERVED_AT,
+                expected_segments=("seg1",),
+            )
+        assert not missing_cov.exists()
+        assert list(out_root.glob("*.tmp")) == []
+        assert cov_path.read_bytes() == prior_cov_bytes

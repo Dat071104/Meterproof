@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import re
+import tempfile
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
@@ -306,14 +307,16 @@ def guarded_import_local_invoice_csv(
     max_cell_chars: int = 512,
 ) -> PersistedInvoiceImport:
     """Private guarded local-CSV entry point: bounds paths/size/rows/formulas before frozen adapter."""
+    if "\x00" in str(csv_path) or "\x00" in str(coverage_path):
+        raise CsvGuardError("INVALID_PATH")
     if not _is_within_root(csv_path, allowed_input_root):
         raise CsvGuardError("CSV_PATH_OUTSIDE_ALLOWED_ROOT")
     if not _is_within_root(coverage_path, allowed_output_root):
         raise CsvGuardError("COVERAGE_PATH_OUTSIDE_ALLOWED_ROOT")
     if csv_path.is_symlink() or coverage_path.is_symlink():
         raise CsvGuardError("SYMLINK_PATH_REJECTED")
-    if "\x00" in str(csv_path) or "\x00" in str(coverage_path):
-        raise CsvGuardError("INVALID_PATH")
+    if coverage_path.exists() and coverage_path.is_dir():
+        raise CsvGuardError("COVERAGE_DESTINATION_INVALID")
 
     _validate_csv_pre_adapter(
         csv_path,
@@ -321,18 +324,34 @@ def guarded_import_local_invoice_csv(
         max_rows=max_rows,
         max_cell_chars=max_cell_chars,
     )
-    try:
-        import_result = import_invoice_csv(
-            csv_path,
-            tenant_id=tenant_id,
-            expected_segments=expected_segments,
-            coverage_path=coverage_path,
-        )
-    except AdapterError as exc:
-        raise CsvGuardError(exc.code.value) from exc
+
+    coverage_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        dir=coverage_path.parent,
+        prefix=f".{coverage_path.name}.",
+        suffix=".tmp",
+        delete=False,
+    ) as tmp_handle:
+        staged_path = Path(tmp_handle.name)
 
     try:
-        return persist_invoice_import(
+        try:
+            import_result = import_invoice_csv(
+                csv_path,
+                tenant_id=tenant_id,
+                expected_segments=expected_segments,
+                coverage_path=staged_path,
+            )
+        except AdapterError as exc:
+            raise CsvGuardError(exc.code.value) from exc
+
+        staged_bytes = staged_path.read_bytes()
+        if coverage_path.is_symlink():
+            raise CsvGuardError("SYMLINK_PATH_REJECTED")
+        if coverage_path.exists() and coverage_path.read_bytes() != staged_bytes:
+            raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
+
+        persisted = persist_invoice_import(
             connection,
             tenant_id=tenant_id,
             invoice_import_id=invoice_import_id,
@@ -340,7 +359,11 @@ def guarded_import_local_invoice_csv(
             first_observed_at=first_observed_at,
             import_result=import_result,
         )
-    except Exception:
-        if coverage_path.exists():
-            coverage_path.unlink()
-        raise
+        if not coverage_path.exists():
+            staged_path.replace(coverage_path)
+        elif coverage_path.read_bytes() != staged_bytes:
+            raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
+        return persisted
+    finally:
+        if staged_path.exists():
+            staged_path.unlink()
