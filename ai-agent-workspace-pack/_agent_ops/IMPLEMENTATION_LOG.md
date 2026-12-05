@@ -835,275 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 ? WAVE-05 Amendment 01 P3.1 partial implementation and STOP
-
-Exact amended start matched; OWNED; amendment unchanged commit 9ca02dc. Added
-partial receipt-revision/admission migration, SQL/dbt temporal selection, raw
-history oracle and provider-time checks. All changes remain uncommitted WIP.
-Negative-before command exited 1 (7 failed/1 passed); the passing backdating
-control is coverage only. Additional guards were implemented before their
-negative controls; mandatory checkpoint STOP, no waiver. Offline round 1:
-125 passed/8 failed; round 2:133 passed. Focused cut controls:14 passed. Broad
-integration:61 passed/12 failed before final alignment. Separate populated
-migration/dbt:2 passed. Stop-state support:145 passed. Ruff:15 findings.
-Frozen-items diff exit0; no source feature commit/V2 approval. P3 BLOCKED;
-Phases2?5 NOT_RUN. Source inventory SHA256
-100b79f9317be5f5e68ae9d4d51019cf15d0dcef70fc02125be85a1edd65f43b; full logs and
-WIP copies external under .meterproof/wave05/. Local lab teardown exit0; no
-Meterproof containers/volumes; USD0, no provider/key/cloud/push/merge access.
-Read P3.1 receipt for commands, byte-pin CRLF environment repair, remaining
-gaps and exact advisor recovery point.
-
-## Recovery 01 scope conflict — 2026-12-02 (current)
-
-Recovery start matched branch/HEAD 7830d47 and all 27 inventory hashes exactly;
-Docker reachable, no project resources. Recovery committed unchanged as 57f3600.
-R2 requires fixing all 15 Ruff findings; R4 forbids touching services/spike_app/**.
-Read-only Ruff confirms three findings in services/spike_app/provider_evidence.py:
-I001, TRY004, FURB162 (recovery-protected-path-ruff.log). That file remains at
-recorded SHA256 69ba8d86cb0f1a29e7adfad84f177c2ff0b7c3ebbd2c47e14f4ff5effa162195.
-No lint exclusions were added to conceal them. P3.1 checkpoint remains BLOCKED
-pending advisor resolution of R2/R4. No feature commit; Phases 2–5 NOT_RUN.
-Original WIP preserved. Recovery edits: strengthened backdating test to admit a
-forward revision first, then reject a backdated revision; Ruff corrections/format
-in nine permitted files. No mutation-control success is claimed.
-Fresh 0001->0005 succeeded. First unconfigured integration run:20 passed/60 skipped;
-enabled run:66 passed/13 failed/1 skipped (not accepted). Six failures lack explicit
-METERPROOF_DATABASE_URL; migration tests need clean ordering and current-head
-expectations; invoice-import failures remain untriaged. Do not count these as
-resolved. Supporting offline+P3 checks after edits:145 passed. Not full acceptance.
-Logs: D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/recovery-*.log.
-USD0; no provider/key/cloud/push/merge/extra branch/worktree. G1 condition OPEN.
-RESUME_POINT: advisor resolves R2/R4 for the three protected-path lint findings;
-then reverify live git/resources, complete R1 mutation table and R2 full ordered
-fresh-DB acceptance (enabled diagnostic run used round1/3; do not restart stale
-Recovery start assertion), checkpoint P3.1, continue P3.2–P3.4 and Phase5.
-
-## Recovery 01 + addendum A checkpoint evidence (2026-12-02)
-
-Current status: IN_PROGRESS; checkpoint close-out evidence collected, advisor review pending.
-The earlier scope conflict and chronological-control STOP are superseded by Recovery01/A.
-Addendum A committed unchanged at 5ffccc2. Source checkpoint SHA is the feature commit
-containing this section; source was WIP while the commands below ran.
-
-Commands use the four required external cache/env settings. Integration also uses
-METERPROOF_DB_SMOKE=1, METERPROOF_DATABASE_URL, METERPROOF_SQL_DSN,
-METERPROOF_POSTGRES_PASSWORD and external DBT_TARGET_PATH/DBT_LOG_PATH.
-Logs below are under D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/.
-
-- Fresh 0001->0005 upgrade: exit0. Full enabled integration: 80 passed,
-  exit0 persisted in addendum-integration-r3.exit; addendum-integration-r3.log.
-- Offline contracts/unit:133 passed, exit0; addendum-offline.log.
-- Supplemental raw-write/concurrency suite:11 passed, exit0;
-  addendum-direct-concurrent.log (five tests added after the 80-test run).
-- Ruff check core/services/tools/tests/independent_oracle/infra/db:exit0;
-  addendum-ruff.log. Format check104 files:exit0. Mypy43 production/tool/oracle
-  files:exit0; addendum-mypy.log; MYPYPATH=tests/integration, documented exclusion.
-- Migration harness updated head0005/evolution0006 and isolated each destructive
-  migration probe in its own disposable database; dump/restore and transactional
-  rollback evidence retained. Both invoice tests pass with explicit DSN.
-- dbt regression build:16 models+115 tests, PASS131, no errors in external dbt.log.
-
-Recovery-authorized mutation controls (each exit1 mutated, exit0 restored):
-
-| Guard | Covering test | Mutation | Failing / restored log |
-|---|---|---|---|
-| Latest SQL revision | latest_equal_timestamp_revision_before_outcome_filter_and_old_cut_unchanged | reverse revision ordering | mutation-sql-latest.log / restored-sql-latest.log |
-| Earliest APP anchor, half-open period | anchor_uses_earliest_intent_and_half_open_exact_boundaries | reverse anchor ordering | mutation-sql-anchor.log / restored-sql-anchor.log |
-| Independent oracle latest revision | latest_equal_timestamp_revision_before_outcome_filter_and_old_cut_unchanged | reverse oracle rank comparison | mutation-oracle-latest.log / restored-oracle-latest.log |
-| Reject revision backdating | new_revision_cannot_backdate_knowledge | replace DB backdating predicate with FALSE | mutation-backdating.log / restored-backdating.log |
-| Revision UPDATE guard | revisions_reject_mutation[UPDATE] | disable named trigger | mutation-revision-UPDATE.log / restored-revision-guards.log |
-| Revision DELETE guard | revisions_reject_mutation[DELETE] | disable named trigger | mutation-revision-DELETE.log / restored-revision-guards.log |
-| Revision TRUNCATE guard | revisions_reject_mutation[TRUNCATE] | disable named trigger | mutation-revision-TRUNCATE.log / restored-revision-guards.log |
-
-The strengthened backdating test first admits a forward correction (201), then
-requires a backdated new revision to fail409 with no receipt/outbox. The mutant
-returned201 instead of409. Mutated files/functions/triggers were restored.
-Historical initial controls for correction identity and provider time remain
-p31-before.log; they are not relabelled as mutation controls.
-
-Read-only tester /root/p31_review inspected guards, pinned cuts and oracle;
-no concrete blocker found, no tests run and no independent acceptance certification.
-No report publication or sealed bundle yet. Membership/anchor IDs are pinned in
-repeatable-read descriptors; live timestamp-only diagnostics are best effort.
-RISK-0021 stays OPEN. SQL spike retains legacy semantics. G1 cost condition OPEN.
-No frozen contracts/revisions touched; no provider/key/cloud/push/merge; USD0.
-# P3.2 sealed bundle and database immutability receipt
-
-Status: IN_PROGRESS  evidence complete; advisor review pending.
-Source SHA: feature commit containing this receipt. Working base8a9503a.
-USD0; no provider/key/cloud/push/merge. G3 unsigned; G1 condition OPEN.
-
-Commands use the four external environment/cache settings; DB acceptance enables
-METERPROOF_DB_SMOKE=1, DATABASE_URL and SQL_DSN plus local PostgreSQL password,
-external DBT_LOG_PATH/TARGET_PATH. All logs under external .meterproof/wave05/.
-
-| Check | Actual result | Evidence |
-|---|---|---|
-| Test before bundle implementation | module missing, exit2 | p32-before.log |
-| DB lifecycle before0006 | direct COMPLETED insert wrongly accepted, exit1 | p32-db-before.log |
-| Fresh0001->0006 and combined contracts/unit/integration |227passed,exit0,no skips|p32-fresh-acceptance.log/.exit|
-| Final focused integrity+DB tests |11passed,exit0|p32-restored.log|
-| Root junction guard before fix | wrongly accepted,exit1 |p32-root-link-before.log|
-| Ruff/format |exit0,111files|tool output|
-| Mypy production/tools/oracle |exit0,47files|tool output|
-| Structural validator |exit0; structural only|tool output|
-| Real CLI bundle verification |exit0|python -m tools.meterproof.verify_sealed_bundle external wave05/p32-sealed-evidence|
-
-Bundle digest2cef363533dff45ae14a2f713bbbb1a067ab2c16b855206a2d98323566e9eac1.
-Manifest c6e636517b760dc33a938cdaec88b1747405c9fda48fc60b9ec6325b18301e01.
-SANDBOX local test receipt, no provider call. Manifest sql_git_sha8a9503a is the
-committed P3.1 SQL version. Snapshot.json SHA ebbf700002b736c69abdfe995b5ee473ebb722f73f9e5c6121673a524654805e.
-Postgres18.7,Python3.13.2,dbt1.11.17; lock9bac1ddec52ca8f9e44d5a22c7dd4b54fca4229ae47c2a56bbfe3b768a2cc656.
-
-Negative controls: byte flip, missing file, extra file, descriptor digest corruption,
-traversal, child junction and root junction, overwrite refusal. All execute;
-no symlink privilege needed because Windows junctions are exercised. Each immutable
-fact trigger individually disabled -> covering test exit1 -> restored. Logs
-p32-mutation-trg_{source_manifests,batch_candidates,verification_decisions,report_versions}_immutable.log.
-The truncate trigger family disabled -> exit1 (p32-mutation-truncate-family.log),
-then restored11passed. Disabling only source_manifests truncate guard leaves the
-cascade's other guards effective; that exploratory control passed and is not
-claimed as a negative control. D6 direct SQL tests cover state insert, identity,
-terminal mutation/delete/truncate, plus UPDATE/DELETE/TRUNCATE of protected facts.
-
-0006 is additive;0001-0005 unchanged. Populated0004->head, compatible downgrade/
-re-upgrade and revision-history refusal run in disposable migration databases;
-all fresh/full regression migration tests green. P2 E2E lifecycle updated; its
-full regression execution remains Phase5. dbt regression16models/115tests passed.
-
-Sealing reads all raw snapshot rows inside the freezer repeatable-read transaction,
-including pinned admission/revision IDs, bindings, policies, registry period,
-exclusions and dbt vars. Descriptor hashes sorted unique paths, sizes and SHA256;
-write to temporary directory, verify, Windows rename refusing overwrite. Loader
-receives verified bytes. Schema includes typed P2 sidecar, not replay_manifest.v1.
-No stream SHA fabricated; stream status NOT_RUN. No object-store dependency.
-No claim that hashes/LSN establish provider completeness. Atomic no-overwrite
-publication currently targets Windows; other OSes fail closed.
-
-Read-only tester found no concrete blocker; no independent tests run. Derived
-ownership index is reconstructed from exported authoritative receipts/attempts;
-not separately exported. Full role-isolated replay is P3.3, not claimed here.
-
-RESUME_POINT: P3.3 isolated role replay, N=5, policy comparison and row diff.
-# P3.3 isolated deterministic replay receipt
-
-Status: IN_PROGRESS  evidence complete; advisor review pending.
-Tested source ae794e8 (source commits dae5104,89909ec,ae794e8). CLI wrapper
-added at checkpoint; its help command executed. No gate signoff.
-
-Final acceptance: pytest tests/integration/test_p3_isolated_replay.py -q,
-exit0,1passed in74.34s; round3/3. p33-r3.log/.exit external wave05/.
-Round1: five digests/role denials passed, then invalid live-mutation fixture
-(missing required attempt ID)422; fixture aligned. Round2: five+post-live-mutation
-passed, parent bundle link rejected as unsupported dbt var; moved parent to its
-own hashed manifest field. No bypass/waiver used.
-
-Artifacts external wave05/p33/f323b6d7f982422ea44abf9ef3cb6025/receipt.json:
-bundle3dfc42f3ed6828e583e9789386be69ce59158fe8065c03f51e5ffac0153f23a2;
-policy-v2 bundle0bdebfe8d1a5e24c9eebee0394b3466c6270c1c792c1abbae3414562194b273b.
-All five isolated digests (including a concurrent pair), plus the sixth after a
-real live APP append:0a0b5f815fefb8a0c9c544fe8286cbb9c4a5066850aeab56ae6e57998ff58a01.
-Five distinct execution/input/output namespaces and separate target/log/profile
-dirs; each role-denial.log records42501 on a live-table read. Ephemeral profiles
-are removed and schemas/roles dropped after each execution; logs remain external.
-Hand-computed facts:2 billed provider attempts0.01each => spend0.02; one logical
-request =>1unit,charge0.05; invoice0.05,delta0.00. Policy-v2 changes only charge0.06
-and delta-0.01. Row diff lists exactly customer_charge_usd and invoice_delta;
-comparison status NOT_COMPARABLE across policies, analytical diff separate.
-
-Integrity controls: resealed wrong code SHA, wrong lock hash and wrong dbt vars
-each rejected before DB execution. Read-only review found untracked SQL admission:
-p33-untracked-before.log shows an untracked model wrongly accepted; after fix,
-p33-untracked-after.log shows rejection. Version check now includes tracked,
-untracked and ignored dbt code/config paths. Verified descriptor bytes are reused
-rather than reopening them for the bundle digest. Runtime versions and raw
-receipt/outbox payload membership/digests are also checked. SQL sources all use
-an injected isolation schema; no live source table is exposed to dbt role.
-
-D9 same-generation/two-binding oracle fixture expects0.021 from0.012+0.009;
-p33-oracle-binding-mutant.log exit1 when keys ignore bindings, restored log exit0.
-Oracle remains stdlib-only; import guard passed in143-test offline support
-(p33-support.log). Subsequent14focused checks passed. SQL/Flink stream half of
-T10 NOT_RUN, remains P4. Source hashes prove sealed scope, never completeness.
-RISK-0021 unchanged; no attempt-row backfill. USD0,no provider/key/cloud/push/merge.
-
-RESUME_POINT: P3.4 publication fence, coverage evaluator and real T05/T06/T09.
-# P3.4 immutable publication and real fault receipt
-
-Status: IN_PROGRESS  evidence complete; advisor review pending. G3 unsigned.
-Tested source5389157; initial source1c94346. No owner signature inferred.
-
-Acceptance: fresh0001->0007; pytest tests/integration/test_p3_publication.py
-plus tests/unit/test_publication_scope.py:13passed,exit0,107.08s,round2/3;
-p34-r2.log/.exit external wave05/. Initial actual T05/T06/T09 round4passed
-(p34-r1.log). Final support22passed; full configured Mypy111files,Ruff/format128
-files pass. Typing/import-only alignment followed the actual fault run; Phase5
-will run the entire suite against committed source again.
-
-T05/T06 artifacts: external wave05/p34-final-receipt.json (copy of latest
-p34/*/receipt.json). Initial bundle ec81821290a901c432ff4f4ccbdf2a8cbc1d47d31971444be19cba2621a32344.
-v1 manifest1e931b843640320876b326c8f4443a31a4848b3124ae86ca1b7a7f9a503ff04b;
-v2 manifestbd3084d6fd39568339b58e772e2e1a6330d780b085a6c248193010c7fafacb48.
-All origins SYNTHETIC. Two confirmed0.01attempts,one logical unit,charge/invoice0.05.
-Later correction0.002replaces one0.01 => v2 spend0.012. v1 wire JSON remains
-byte-identical/addressable. Two real cuts/replays/verified publications, not
-fabricated reports. Fences captured PENDING before computation; an older run
-finishing after v1 loses with STALE_PUBLICATION and no new version.
-
-T06: explicitly sealed mp004_wrong_bill_per_attempt selector, same declared
-policy/source population. Actual dbt against isolated inputs produces DIFFERENT
-on exactly billable_units,customer_charge_usd,invoice_delta versus unchanged
-independent test oracle. Publisher refuses, pointer unchanged,report count2.
-Code/lock/var mismatch controls remain separate P3.3 integrity controls.
-
-T09: two READ COMMITTED connections capture the same initial fence0, two real
-replays finalized independently. Winner's CAS held uncommitted; pg_stat_activity
-records wait_event_type=Lock on the second connection. Winner commit -> stale
-loser; winner abort -> waiter wins. Both end with exactly1report,pointer_version1.
-Evidence p34-races/*/receipt.json. Independent-scope publication completes while
-another scope's pointer row is locked. Composite FK rejects wrong-scope targets;
-raw SQL rejects invented money and fresh-counter reuse of an old execution.
-Rollback to older v1 increments fence to3,appends audit,retains both reports;
-current/newer targets denied by Core and DB. Old fences stay stale afterwards.
-
-Coverage evaluator uses sealed source IDs/counts, provider unknown/missing/unlinked
-scope, invoice exports, unresolved attribution, exclusions and correction policy;
-never expected-fixture labels. Missing evidence denies. Money is loaded from the
-immutable canonical candidate,checked against its stored hash/policy and manifest.
-Production Core consumes trusted independently computed oracle rows; it does not
-import the test oracle. Atlas has no new writer surface.
-
-Mutation controls (each mutated test exit1, restored exit0):
-- Scope invoice selector,p34-scope-mutant/restored.log (two row orderings).
-- Coverage fail-closed evaluator,p34-coverage-mutant/restored.log (six defects).
-- DB report money,missing coverage,older-only rollback,captured publication fence,
-  pre-computation execution capture and candidate policy: p34-db-{report,coverage,
-  rollback,pointer-fence,execution,candidate}-{before,mutant,restored}.log.
-  Each probe is transactional; all functions restored and all counterfactual DDL/
-  writes rolled back. No evidence deletion committed.
-- Missing-execution control began before implementation (p34-before.log).
-
-Downgrade0007->0006 after publication refused before data change; six complete
-publication table snapshots identical, SHA33c05530bc2ee25072714bd4a80b1aa1d86b181f3219b5d5d4ef495ccc2b64ca;
-p34-downgrade-refusal.log. Revision0007 is now checkpoint-frozen. Earlier revisions
-remain byte-identical. Runbook docs/runbooks/REPORT_ROLLBACK.md.
-
-Read-only tester identified and rechecked fixes to scope invoice selection,
-older-target rollback and DB publication-fence audit integrity; no remaining
-issue in the bounded re-review. Root owns actual DB execution. Stream halfT10
-and CDC/Flink faults remain P4. No provider completeness/global accuracy claim.
-P1 snapshot adapter remains a legacy single-observation import; Core API revision
-workflow is what the temporal correction evidence covers. G1 cost condition OPEN.
-
-Full Mypy initially found duplicate conftest module names and one dynamic op
-assignment in checkpoint-frozen0005. Imports unified to documented integration
-MYPYPATH; tests annotated. Narrow module-only attr-defined override documents the
-runtime-tested dynamic Alembic op substitution without editing frozen0005.
-No dependency/lock or frozen-schema change. USD0,no provider/key/cloud/push/merge.
-
-RESUME_POINT: Phase5 fresh full regression/E2E,final checks,unsigned G3 packet.
-
 ## 2026-12-02 CI-FIX
 Owner-authorized config-only fix from f60b806. Baseline six missing sibling imports reproduced. Added integration mypy_path and only stub_openrouter exclusion (duplicate module discovery); seed helper needs no exclusion. Expanded CI Ruff/type scopes. Fresh external locked venv, no MYPYPATH: Ruff/format exit0 (102 files), final mypy exit0 (84 files), contracts/unit 142 passed, overlay/hygiene/ADR exit0. Hygiene warns about ignored bytecode directories. No source/deps/gates/Docker/push/merge. External report CI_FIX_REPORT.md.
 
@@ -1723,6 +1454,50 @@ Documentation/status closeout only.
 
 ### Git Commit
 `3da33e34c68e1ae5ac0fd5c5145c86b61c484327` (documentation closeout; local-only).
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 — Hygiene cleanup execution-policy stop
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2_HYGIENE`
+
+### Phase / Task
+`Strict repository hygiene closeout`
+
+### Files Touched
+- `.meterproof/wave08/fix2/hygiene-strict-final.log`
+- External `WAVE-08A_EXECUTION_REPORT.md`
+
+### What Changed / Evidence Produced
+- Owner confirmed autonomous mode after strict hygiene identified four generated `__pycache__` folders. The exact `Remove-Item -LiteralPath ... -Recurse -Force` command was rejected by the Windows command runner as blocked by policy. Path checks had verified all four targets are within the repository; no directory was removed and no alternate deletion method was tried.
+
+### Why
+The required strict hygiene check must exit 0 before READY_FOR_REVIEW; preserve the explicit stop rather than claim readiness.
+
+### Tests Run
+```text
+python ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .
+```
+
+### Results
+Exit 1: only `tools/meterproof/__pycache__/`, `tests/unit/__pycache__/`, `services/verification_api/__pycache__/`, and `core/publication/__pycache__/` were reported. External execution report ends `Result: STOPPED`.
+
+### Bugs Found
+None. This is an execution-policy blocker, not a product defect.
+
+### Root Cause
+The command runner blocks recursive removal despite owner-confirmed autonomous execution.
+
+### Fix Applied
+None; no deletion bypass attempted.
+
+### Git Commit
+To be recorded with the documentation closeout status.
 
 ### Push Result
 Not pushed. No merge, gate PASS, or owner signoff.
