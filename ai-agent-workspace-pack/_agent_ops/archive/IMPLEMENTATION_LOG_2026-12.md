@@ -478,3 +478,26 @@ records PASS. Initial encoding failure and V2 detection repaired with UTF8 and
 status-only registry diff; final assertions0/validator0, Ruff/format0,Mypy2files0.
 Phase4 round2/2. Receipt docs/gates/G2/WAVE-04_FIX2_PHASE4_receipt.md.
 G1 owner block preserved; G2 unsigned. USD0,no key/provider IO. Next Phase5.
+
+## 2026-12-02 — FIX2 Phase5 final checks
+Source ecd910b actual test execution; code24df7f3 and Phase32803b77. CleanDB
+ordered suite63passed1optionalDSNskip; supplemental SQL1passed resolves skip.
+Offline122passed,E2E1passed86.89s; two freshDB baseline digests repeated, MP004
+DIFFERENT exactly two F1-S keys,noVERIFIED/publication. dbt16models115tests per
+build; Ruff/format93files,Mypy80files,validator/6ADRs0. Gitleaks history91commits0.
+E2E manifest fixture still has historical a9fe257 SQL label, NOT current source pin;
+actual revision/compiled artifacts recorded separately. No forbidden scope edits.
+Docker down-v0; zero Meterproof containers/volumes; temporary profile removed.
+Packet G2 remains unsigned IN_PROGRESS, advisor FIX2 review pending. USD0,no
+provider/key calls. Request ledger unchanged47/150. Final hygiene/tree/claims and
+closure receipts follow; external master/report updated from actual evidence.
+
+Final closeout security/hygiene:534tracked0artifacts; pinned history91commits0.
+Tree absolute path false positive PACK_MANIFEST digest102; relative-wd retry0,
+allowlist unchanged. Claims40qualified hits/58paths; marker detected and removed.
+Closure checker0 advisory: ignored task/brief manually confirmed, decision log
+not needed (all choices preapproved); risk0023 added and source repo maps fresh.
+Final read-only /root/fix2_verifier Phase5 V2 PASS; no blocker, actual revision and
+historical manifest SQL label separated. Final claims rerun includes new audit
+metadata:41hits/58paths, all qualified/process/history; negative control0/removed.
+Packet assertions0,validator-close0,diff0,frozen-scope0. G2 unsigned/ownerblank.

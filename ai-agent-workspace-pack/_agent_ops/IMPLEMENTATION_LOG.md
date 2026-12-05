@@ -835,29 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02 — FIX2 Phase5 final checks
-Source ecd910b actual test execution; code24df7f3 and Phase32803b77. CleanDB
-ordered suite63passed1optionalDSNskip; supplemental SQL1passed resolves skip.
-Offline122passed,E2E1passed86.89s; two freshDB baseline digests repeated, MP004
-DIFFERENT exactly two F1-S keys,noVERIFIED/publication. dbt16models115tests per
-build; Ruff/format93files,Mypy80files,validator/6ADRs0. Gitleaks history91commits0.
-E2E manifest fixture still has historical a9fe257 SQL label, NOT current source pin;
-actual revision/compiled artifacts recorded separately. No forbidden scope edits.
-Docker down-v0; zero Meterproof containers/volumes; temporary profile removed.
-Packet G2 remains unsigned IN_PROGRESS, advisor FIX2 review pending. USD0,no
-provider/key calls. Request ledger unchanged47/150. Final hygiene/tree/claims and
-closure receipts follow; external master/report updated from actual evidence.
-
-Final closeout security/hygiene:534tracked0artifacts; pinned history91commits0.
-Tree absolute path false positive PACK_MANIFEST digest102; relative-wd retry0,
-allowlist unchanged. Claims40qualified hits/58paths; marker detected and removed.
-Closure checker0 advisory: ignored task/brief manually confirmed, decision log
-not needed (all choices preapproved); risk0023 added and source repo maps fresh.
-Final read-only /root/fix2_verifier Phase5 V2 PASS; no blocker, actual revision and
-historical manifest SQL label separated. Final claims rerun includes new audit
-metadata:41hits/58paths, all qualified/process/history; negative control0/removed.
-Packet assertions0,validator-close0,diff0,frozen-scope0. G2 unsigned/ownerblank.
-
 ## 2026-12-02 — WAVE-04 FIX3 Phase 1/2
 
 Session start OWNED; branch/start state matched bc31858; advisor files unchanged
@@ -1424,6 +1401,7 @@ RESUME_POINT: committed-source live wave07 baseline through verify_execution, th
 
 
 ## WAVE-07A admission-time semantics STOP (current authority)
+
 Date: 2026-12-04. Code 0cc7863299b9533882e8cc0a8c041d56d272cb36; Phase 1 is incomplete, no READY_FOR_REVIEW. Amendment 1 remains resolved.
 Real wave07 execution p44-run-9556723aac71 reached FINISHED, completed checkpoint 2, finalized JDBC receipt and VALIDATED P5 transport proof. SQL/oracle include three receipts; Flink returns zero facts. Source first-observed times precede cut 2026-12-04T00:00:00Z but server admissions are 2026-12-04T03:39:32Z. CandidateEvaluator.java:51-52 filters both timestamps; written DOMAIN_SPEC D3 defines first-observed cutoff, P4 addendum says admitted evidence but does not specify admission cutoff versus sealed snapshot membership. D5 truth table does not settle this edge. D5 says STOP on an unsettled rule; no behavior correction or cut shift attempted.
 Observed DIFFERENT/UNDETERMINED; actual publish() refused REPORT_ADMISSION_DENIED; report_count 0, pointer_version 0. Manifest 1e8266dd58c669456af18d88562ef5c9f9739272937ffe1ccd29afe168d55f2a; bundle 7ad4c9cdf60b1bfc5667f7683fa7382170d1665bd0cbbf201098278bf01e2647; descriptor af2ef3195a81c8ff551389db230b7cb1e84ba8ddf8dbe54c768f8ed63d0c7a9f; unchanged G4 JAR d2e05ee64e88af731d9585824a296fb7945fe10d634a71e3ba5b3b8f1c9e7d88.
@@ -1666,3 +1644,12 @@ Remediated co-advisor review findings F01-F09 on `p6/wave-08-p6` (`e0492db..b901
 ### Push Result
 
 Not pushed (local-only per constraints).
+
+## WAVE-08A FIX1 executor handoff verification (2026-12-05)
+
+- Tested source SHA: `b901db1ce807e5403c25a52b98c1667a8eba2a63`; local docs evidence commit `c8f0b9b` is present. FIX1 receipts keep this code SHA separate from later documentation commits.
+- F08 failing-first validation against the original `b901db1` receipts: exit 1, 19 invalid hash lengths/mismatches/abbreviated SHA-256 values (`wave08/fix1/f08-before.log`). Refreshed bindings: 29 artifact hashes are full 64-hex values and match the declared file objects; all pinned image/JAR digests are full; exit 0 (`wave08/fix1/f08-after.log`).
+- Final CI-equivalent checks: Ruff check/format, mypy (213 source files), overlay, ADR scores (ADR-007 Option A 4.90), and strict hygiene pass; logs under `wave08/fix1/{ruff-check,ruff-format,mypy,overlay,adr,hygiene-strict}.log`.
+- Gitleaks final history/tree scans exit 0; synthetic PAT negative control detects one finding and exits 1 as expected. An absolute-root tree invocation hit the configured `PACK_MANIFEST.json` path allowlist false positive; rerunning from the repo working directory was clean. Logs: `gitleaks-git-verified.log`, `gitleaks-dir-final.log`, `gitleaks-neg-verified.log`.
+- F07: 191 passed, 0 failed, 0 skipped at the tested SHA; both Connect-dependent P4 tests passed. F09: manifests match with zero per-file diffs; prior Phase 2 `INTEGRITY_MATCH=1` was only a metadata match and is now labeled accordingly.
+- Project-only `docker compose ... down -v --remove-orphans` exit 0; no `meterproof` containers or volumes remain; `dataforge-postgres` remains healthy. USD 0; no provider/key/cloud calls, host JDK, push, merge, PASS, or signoff.
