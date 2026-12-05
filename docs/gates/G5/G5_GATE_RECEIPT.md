@@ -80,7 +80,7 @@ External artifact root: `R = D:/DATA_ENGINEER/METERPROOF/.meterproof/`. Detailed
   - `ruff check`, `ruff format --check`, `mypy` -> all exit `0`.
   - `validate_overlay.py --target .`, `check_adr_scores.py --root .`, strict `check_repo_hygiene.py --root .` -> all exit `0` (`0` findings).
   - Pinned Gitleaks (`zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`): `history` exit `0`, `tree` exit `0`, negative synthetic-key control exit `1`.
-  - Claims audit: `0` violations across `G5/**/*.md`, `P5.md`, and `P5_SEMANTICS_NOTE.md`; negative control sample (`"100% global accuracy and money-saved guarantees with exactly-once delivery"`) detected (`negative_detected=true`).
+  - Claims audit: `0` violations across `G5/**/*.md`, `P5.md`, and `P5_SEMANTICS_NOTE.md`; synthetic prohibited-claim negative control detected by scanner (`negative_detected=true`, `wave07b/phase4-v4/final-closeout/security/claims-audit.json`).
   - Teardown & external resource integrity: `docker compose -f infra/compose/compose.yaml --profile full down -v --remove-orphans` exit `0`; `meterproof` containers `""`, `meterproof` volumes `""`, `dataforge-postgres` running and untouched, `wave06\cdc-cut-registry.sqlite3` SHA-256 unchanged (`d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3`).
 
 ## E9 Metrics & E11 Operational / Scientific Limits
