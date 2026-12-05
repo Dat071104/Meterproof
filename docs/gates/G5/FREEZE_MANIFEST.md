@@ -1,11 +1,17 @@
 # P5.3 Freeze Manifest (WAVE-07B E6 / R6)
 
-- **Prior freezes preserved:** `eae41194a4366f0841081946a6024766e3ab48cc` (`eae4119`), `0e4d74a3395c04d96c5e5f5320ff89a24400382e` (`0e4d74a`), `8804c7479b9f0942af14fe14843b17aa06ff0b75` (`8804c74`)
-- **Successor pre-freeze commit:** `39d0a6002667173596f8f6c789834d00a04808ac`
-- **Executable/fixture/patch tree SHA-256:** `f6b3cf4edaa2b4bea4eccfa0dde2a49e9302f74465687ce6b4d9ce4c79fe7029`
+- **Successor Freeze v4 Commit (Amendment 1, test-only):** `20c7ea0e4657bc96d88a81315d437c5c76a707bf` (`20c7ea0`; docs receipt commit `911da8c` retained ahead of `2a4a2c7`; `core/`, `services/`, `independent_oracle/`, `pipelines/`, `infra/`, `contracts/`, `tools/`, `tests/fixtures/`, `tests/mutation/`, `tests/fault/` 100% byte-identical to `2a4a2c7`)
+- **Freeze v4 Tree SHA-256:** `2ef12ac55ae1db6ab67fdf28931f0fd2a0d6402833589f73232db9829a4efb03` (`wave07b/freeze-hashes-v4.json`)
+- **Amendment 1 Test-Only Changes Since `2a4a2c7` (re-verified via affected full integration rerun: `165 passed, 0 failed, 0 skipped`):**
+  - `docs/ops/prompts/WAVE-07B_AMENDMENT-1.md`
+  - `tests/integration/test_dbt_reference_cut.py`: `1b39570878b41f09f0d2c26b4f27335594cec240de9c8c8a7c1dd5d7a34b5987`
+  - `tests/integration/test_dbt_seed_fixture.py`: `1df73ccc76414772c927190d646b1c30c6e7145a924bb2b33748fc292be35a9d`
+- **Prior freezes preserved:** `eae41194a4366f0841081946a6024766e3ab48cc` (`eae4119`), `0e4d74a3395c04d96c5e5f5320ff89a24400382e` (`0e4d74a`), `8804c7479b9f0942af14fe14843b17aa06ff0b75` (`8804c74`), `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` (`2a4a2c7`)
+- **Freeze v3 pre-freeze commit:** `39d0a6002667173596f8f6c789834d00a04808ac`
+- **Executable/fixture/patch tree SHA-256 (v3):** `f6b3cf4edaa2b4bea4eccfa0dde2a49e9302f74465687ce6b4d9ce4c79fe7029` (`wave07b/freeze-hashes-v3.json`)
 - **Pinned healthy Flink JAR SHA-256:** `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` (`D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/java-postcut-after/meterproof-flink-candidate-0.1.0.jar`)
-- **Change since `8804c74`:** `tools/meterproof/p5_tmatrix_live.py` (`run_t01` sealed bundle copy via `verify_bundle` + temporal `business_verdict` alignment; `run_t02`, `run_t04`, `run_t10` unchanged and passed at `8804c74`; `T08`, `T09`, `T11`, `T12` unchanged and passed at `eae4119`).
-- **Tracked files hashed:** 286
+- **Change from `8804c74` to `2a4a2c7`:** `tools/meterproof/p5_tmatrix_live.py` (`run_t01` sealed bundle copy via `verify_bundle` + temporal `business_verdict` alignment; `run_t02`, `run_t04`, `run_t10` unchanged and passed at `8804c74`; `T08`, `T09`, `T11`, `T12` unchanged and passed at `eae4119`).
+- **Tracked files hashed (v3 core inventory):** 286 (`+1` amendment file in `v4`)
 
 ## Key Artifact & Patch Hashes
 

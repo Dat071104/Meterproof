@@ -162,3 +162,12 @@ RESUME_POINT: STOP WAVE-07A execution. Advisor reviews P5.1/P5.2 receipts and fi
 - Re-verification (unchanged semantics/JAR aec260b5.../mutation evidence reused under D13): failing-first wrapper-before.log (exit 1, 5 failed at 3ddf936), external negative control against 3ddf936 wrapper (exit 1, 11 failed, 2 passed), offline 290 passed (exit 0), P5 integration 27 passed (exit 0), Ruff/format/Mypy/overlay/ADR/strict hygiene exit 0, live healthy P5 execution on JAR aec260b5... (p44-0895777cdf / p44-run-e37ebfb25d4e -> EQUAL / VALIDATED / VERIFIED).
 - Project containers torn down cleanly (exit 0); dataforge-postgres and wave06 ledger untouched; USD 0. P5/G5 remain IN_PROGRESS.
 RESUME_POINT: Advisor reviews WAVE-07A FIX1 at 1e9c026 + docs commit; owner may then authorize WAVE-07B.
+
+
+## WAVE-07B closeout -- READY_FOR_REVIEW (2026-12-05)
+
+- **Branch / Freeze SHA:** p5/wave-07-p5 / 20c7ea0e4657bc96d88a81315d437c5c76a707bf (Freeze v4, test-only Amendment 1; executable code/SQL/Java/tools byte-identical to Freeze v3 2a4a2c70586eb9c881dfd978f98e2f1d527647e3; healthy Flink JAR SHA256 cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f).
+- **P5.3 & P5.4 Summary:** T01..T07, T10, terminal boundaries (after-db/after-file), 13-case manual 3-way parity, and final MP-004 passed fresh at 2a4a2c7; T08, T09, T11, T12 bound via R6 compatibility proof (wave07b/r6-reuse-proof.json); Finding F-07B-1 fixed failing-first in dbt (f9d5b33) and Flink (1da96fc); Amendment 1 (20c7ea0) aligned test_dbt_seed_fixture.py / test_dbt_reference_cut.py against independent_oracle (oracle-crosscheck.json), passing 11/11 targeted and 165 passed (0 failed, 0 skipped with METERPROOF_SQL_DSN set) in Freeze v4 full-integration.
+- **Unsigned Gate Packet:** docs/gates/G5/G5_GATE_RECEIPT.md (Status: PENDING_OWNER_SIGNOFF). P5 and G5 stay IN_PROGRESS; P5.4 Verification (reviewer clean-env MP-004 replay) and all G5 release boxes stay PENDING/unchecked.
+- **Environment & Limits:** USD 0, local SYNTHETIC/SANDBOX only, project containers/volumes torn down cleanly, dataforge-postgres and wave06 ledger untouched. No exactly-once, provider-completeness, global-accuracy, or money-saved claim.
+RESUME_POINT: Advisor reviews WAVE-07B and unsigned docs/gates/G5/G5_GATE_RECEIPT.md; reviewer runs clean-env MP-004 replay; owner alone signs Gate G5.
