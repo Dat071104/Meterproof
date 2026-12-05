@@ -689,7 +689,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         alert_results["MeterproofKafkaConsumerLag"] = {"fired": b_fire, "resolved": b_res}
         print("ALERT_DRILL_DONE MeterproofKafkaConsumerLag", flush=True)
 
-        # Drill C: MeterproofFlinkCheckpointAgeHigh (held job + docker pause TM -> firing -> unpause -> resolved)
+        # Drill C: MeterproofFlinkCheckpointAgeHigh (held job barrier -> firing -> release file -> resolved)
         e2e_dir = out_dir / "p6-load-20261206/e2e-0"
         captures = json.loads((e2e_dir / "captures.json").read_text(encoding="utf-8"))
         held = next(r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER")
@@ -741,7 +741,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             log_path=out_dir / "flink-cp-submit.log",
         )
         cp_jid = submit_cp.stdout.strip().split("JobID ")[-1].strip()
-        # Wait for at least one completed checkpoint C0 before pausing TaskManager
+        # Wait for C0 completed checkpoint and COMMIT.json barrier (CandidateOperator blocks checkpoints up to 90s)
         ev_dir = wave_root / "flink-checkpoints/candidate-evidence" / exec_id
         for _ in range(60):
             if (ev_dir / "COMMIT.json").is_file():
@@ -749,26 +749,16 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 if isinstance(cp_info, dict) and (cp_info.get("latest") or {}).get("completed"):
                     break
             time.sleep(0.5)
-        _cmd(
-            ["docker", "pause", "meterproof-flink-taskmanager-1"],
-            log_path=out_dir / "flink-tm-pause.log",
-        )
+        assert (ev_dir / "COMMIT.json").is_file(), "testCommitBarrier COMMIT.json did not appear"
         c_fire = _poll_prometheus_alert(
             "MeterproofFlinkCheckpointAgeHigh", expect_firing=True, timeout_s=60.0
         )
         assert _prometheus_exporter_up()
-        _cmd(
-            ["docker", "unpause", "meterproof-flink-taskmanager-1"],
-            log_path=out_dir / "flink-tm-unpause.log",
-        )
-        # Wait for alert to resolve from resumed checkpointing before cancelling held job
+        # Release the hold barrier so checkpoints resume and the job finishes cleanly
+        (ev_dir / "release").write_text("release\n", encoding="utf-8")
         c_res = _poll_prometheus_alert(
             "MeterproofFlinkCheckpointAgeHigh", expect_firing=False, timeout_s=60.0
         )
-        _, jobs_resp = _http_json("GET", "http://127.0.0.1:8081/jobs/overview")
-        for j in (jobs_resp or {}).get("jobs", []):
-            if j.get("state") == "RUNNING":
-                _http_json("PATCH", f"http://127.0.0.1:8081/jobs/{j['jid']}?mode=cancel")
         alert_results["MeterproofFlinkCheckpointAgeHigh"] = {"fired": c_fire, "resolved": c_res}
         print("ALERT_DRILL_DONE MeterproofFlinkCheckpointAgeHigh", flush=True)
 
@@ -921,6 +911,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                         "INSERT INTO wal_pad(data) SELECT repeat('q', 900) FROM generate_series(1, 900)"
                     )
                     gen_bytes += 900 * 1024
+                    wconn.execute("SELECT pg_switch_wal()")
                     wconn.execute("CHECKPOINT")
                     st = wconn.execute(
                         "SELECT wal_status FROM pg_replication_slots WHERE slot_name=%s",

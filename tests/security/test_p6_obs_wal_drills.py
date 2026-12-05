@@ -152,6 +152,7 @@ def test_p6_bounded_wal_pressure_drill_and_slot_loss_refusal() -> None:
                     "INSERT INTO wal_drill_pad(payload) SELECT repeat('x', 900) FROM generate_series(1, 900)"
                 )
                 generated_estimate += 900 * 1024
+                conn.execute("SELECT pg_switch_wal()")
                 conn.execute("CHECKPOINT")
                 inv = _slot_stats(conn, slot_name)
                 assert inv is not None
