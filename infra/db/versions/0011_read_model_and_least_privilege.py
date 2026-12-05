@@ -33,75 +33,126 @@ def upgrade() -> None:
         """
 DO $$
 DECLARE
-    v_owner record;
-    v_reader record;
+    v_role_name text;
+    v_expected_comment text;
+    v_require_nologin boolean;
+    v_role record;
+    v_db_oid oid;
 BEGIN
-    SELECT rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolcanlogin, rolreplication, rolbypassrls
-      INTO v_owner
-      FROM pg_roles
-     WHERE rolname = 'meterproof_view_owner';
-    IF NOT FOUND THEN
-        CREATE ROLE meterproof_view_owner
-            NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
-    ELSE
-        IF v_owner.rolsuper OR v_owner.rolinherit OR v_owner.rolcreaterole
-           OR v_owner.rolcreatedb OR v_owner.rolcanlogin OR v_owner.rolreplication
-           OR v_owner.rolbypassrls THEN
-            RAISE EXCEPTION 'unsafe existing role attributes for meterproof_view_owner'
-                USING ERRCODE = '55000';
-        END IF;
-        IF EXISTS (
-            SELECT 1
-              FROM pg_auth_members m
-              JOIN pg_roles member ON member.oid = m.member
-             WHERE member.rolname = 'meterproof_view_owner'
-        ) THEN
-            RAISE EXCEPTION 'meterproof_view_owner must not hold role memberships'
-                USING ERRCODE = '55000';
-        END IF;
-        IF EXISTS (
-            SELECT 1
-              FROM pg_tables
-             WHERE schemaname IN ('meterproof', 'meterproof_stream', 'meterproof_read_model')
-               AND tableowner = 'meterproof_view_owner'
-        ) THEN
-            RAISE EXCEPTION 'meterproof_view_owner must not own base tables'
-                USING ERRCODE = '55000';
-        END IF;
-    END IF;
+    SELECT oid INTO v_db_oid FROM pg_database WHERE datname = current_database();
 
-    SELECT rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls
-      INTO v_reader
-      FROM pg_roles
-     WHERE rolname = 'meterproof_read';
-    IF NOT FOUND THEN
-        CREATE ROLE meterproof_read
-            NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
-    ELSE
-        IF v_reader.rolsuper OR v_reader.rolinherit OR v_reader.rolcreaterole
-           OR v_reader.rolcreatedb OR v_reader.rolreplication OR v_reader.rolbypassrls THEN
-            RAISE EXCEPTION 'unsafe existing role attributes for meterproof_read'
-                USING ERRCODE = '55000';
+    FOR v_role_name, v_expected_comment, v_require_nologin IN
+        VALUES
+            ('meterproof_view_owner', 'meterproof:managed_role:p6_view_owner:v1', true),
+            ('meterproof_read', 'meterproof:managed_role:p6_read:v1', false)
+    LOOP
+        SELECT oid, rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolcanlogin, rolreplication, rolbypassrls
+          INTO v_role
+          FROM pg_roles
+         WHERE rolname = v_role_name;
+
+        IF NOT FOUND THEN
+            EXECUTE format(
+                'CREATE ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS',
+                v_role_name
+            );
+            EXECUTE format(
+                'COMMENT ON ROLE %I IS %L',
+                v_role_name,
+                v_expected_comment
+            );
+        ELSE
+            IF shobj_description(v_role.oid, 'pg_authid') IS DISTINCT FROM v_expected_comment THEN
+                RAISE EXCEPTION 'refusing unowned or unmarked role collision for %', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
+
+            IF v_role.rolsuper OR v_role.rolinherit OR v_role.rolcreaterole
+               OR v_role.rolcreatedb OR v_role.rolreplication OR v_role.rolbypassrls
+               OR (v_require_nologin AND v_role.rolcanlogin) THEN
+                RAISE EXCEPTION 'unsafe existing role attributes for %', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
+
+            IF EXISTS (
+                SELECT 1
+                  FROM pg_auth_members m
+                 WHERE m.member = v_role.oid OR m.roleid = v_role.oid
+            ) THEN
+                RAISE EXCEPTION '% must not hold or grant role memberships', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
+
+            IF EXISTS (
+                SELECT 1
+                  FROM pg_db_role_setting s
+                 WHERE s.setrole = v_role.oid
+                   AND s.setdatabase IN (0, v_db_oid)
+            ) THEN
+                RAISE EXCEPTION '% must not have pre-existing role settings', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
+
+            IF EXISTS (SELECT 1 FROM pg_database d WHERE d.datdba = v_role.oid)
+               OR EXISTS (SELECT 1 FROM pg_namespace n WHERE n.nspowner = v_role.oid)
+               OR EXISTS (SELECT 1 FROM pg_class c WHERE c.relowner = v_role.oid)
+               OR EXISTS (SELECT 1 FROM pg_proc p WHERE p.proowner = v_role.oid)
+               OR EXISTS (SELECT 1 FROM pg_type t WHERE t.typowner = v_role.oid) THEN
+                RAISE EXCEPTION '% must not own existing database objects', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
+
+            IF EXISTS (
+                SELECT 1
+                  FROM pg_default_acl da
+                 WHERE da.defaclrole = v_role.oid
+                    OR EXISTS (
+                        SELECT 1
+                          FROM aclexplode(da.defaclacl) a
+                         WHERE a.grantee = v_role.oid
+                    )
+            ) THEN
+                RAISE EXCEPTION '% must not have pre-existing default privileges', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
+
+            IF EXISTS (
+                SELECT 1
+                  FROM pg_database d
+                 WHERE d.datname = current_database()
+                   AND d.datacl IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM aclexplode(d.datacl) a WHERE a.grantee = v_role.oid)
+            ) OR EXISTS (
+                SELECT 1
+                  FROM pg_namespace n
+                 WHERE n.nspacl IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM aclexplode(n.nspacl) a WHERE a.grantee = v_role.oid)
+            ) OR EXISTS (
+                SELECT 1
+                  FROM pg_class c
+                 WHERE c.relacl IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee = v_role.oid)
+            ) OR EXISTS (
+                SELECT 1
+                  FROM pg_attribute att
+                 WHERE att.attacl IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM aclexplode(att.attacl) a WHERE a.grantee = v_role.oid)
+            ) OR EXISTS (
+                SELECT 1
+                  FROM pg_proc p
+                 WHERE p.proacl IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = v_role.oid)
+            ) OR EXISTS (
+                SELECT 1
+                  FROM pg_type t
+                 WHERE t.typacl IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM aclexplode(t.typacl) a WHERE a.grantee = v_role.oid)
+            ) THEN
+                RAISE EXCEPTION '% has unexpected pre-existing privileges in current database', v_role_name
+                    USING ERRCODE = '55000';
+            END IF;
         END IF;
-        IF EXISTS (
-            SELECT 1
-              FROM pg_auth_members m
-              JOIN pg_roles member ON member.oid = m.member
-             WHERE member.rolname = 'meterproof_read'
-        ) THEN
-            RAISE EXCEPTION 'meterproof_read must not hold role memberships'
-                USING ERRCODE = '55000';
-        END IF;
-        IF EXISTS (
-            SELECT 1
-              FROM pg_tables
-             WHERE schemaname IN ('meterproof', 'meterproof_stream', 'meterproof_read_model')
-               AND tableowner = 'meterproof_read'
-        ) THEN
-            RAISE EXCEPTION 'meterproof_read must not own base tables'
-                USING ERRCODE = '55000';
-        END IF;
-    END IF;
+    END LOOP;
 END $$;
 
 CREATE SCHEMA meterproof_read_model;
