@@ -102,23 +102,31 @@ def _http_json(
 
 
 def capture_sha256_manifest(out_path: Path) -> dict[str, Any]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _hash_one(path: Path) -> dict[str, Any]:
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            while chunk := handle.read(1024 * 1024):
+                digest.update(chunk)
+        return {"sha256": digest.hexdigest(), "bytes": path.stat().st_size}
+
     manifest: dict[str, Any] = {}
-    for wave_name in ("wave06", "wave07", "wave07b"):
-        base = MP_ROOT / wave_name
-        files: dict[str, dict[str, Any]] = {}
-        for path in sorted(p for p in base.rglob("*") if p.is_file()):
-            rel = path.relative_to(base).as_posix()
-            digest = hashlib.sha256()
-            with path.open("rb") as handle:
-                while chunk := handle.read(1024 * 1024):
-                    digest.update(chunk)
-            files[rel] = {"sha256": digest.hexdigest(), "bytes": path.stat().st_size}
-        manifest[wave_name] = {"file_count": len(files), "files": files}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for wave_name in ("wave06", "wave07", "wave07b"):
+            base = MP_ROOT / wave_name
+            paths = sorted(
+                p for p in base.rglob("*") if p.is_file() and p.name.casefold() != "openrouter.env"
+            )
+            results = pool.map(_hash_one, paths)
+            files = {
+                path.relative_to(base).as_posix(): res
+                for path, res in zip(paths, results, strict=True)
+            }
+            manifest[wave_name] = {"file_count": len(files), "files": files}
+            print(f"MANIFEST_CAPTURED {wave_name} files={len(files)}", flush=True)
     ledger = MP_ROOT / "wave06/cdc-cut-registry.sqlite3"
-    manifest["cdc_cut_registry_sha256"] = {
-        "sha256": hashlib.sha256(ledger.read_bytes()).hexdigest(),
-        "bytes": ledger.stat().st_size,
-    }
+    manifest["cdc_cut_registry_sha256"] = _hash_one(ledger)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(manifest, sort_keys=True, indent=2), encoding="utf-8")
     return manifest
@@ -301,6 +309,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
     shutil.copytree(MP_ROOT / "wave07/connect-plugins", wave_root / "connect-plugins")
 
     before_manifest = capture_sha256_manifest(out_dir / "before-phase3-sha256-manifest.json")
+    print("STEP_1_PROMTOOL_CHECK", flush=True)
 
     # 1. promtool check config & rules
     _cmd(
@@ -395,6 +404,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         timeout=300,
         log_path=out_dir / "up-full-obs.log",
     )
+    print("STEP_2_STACK_UP_FULL_OBS", flush=True)
 
     stats_proc = _cmd(
         [
@@ -471,6 +481,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         assert _prometheus_exporter_up(), "Prometheus failed to scrape meterproof-operator-exporter"
 
         # 4. Run reproducible SYNTHETIC p6_load (n=24 API + 3 E2E + 3 T03 recovery trials)
+        print("STEP_3_P6_LOAD_START", flush=True)
         load_report = _run_seeded_e2e_and_recovery(
             run_root=out_dir / "p6-load-20261206",
             wave_root=wave_root,
@@ -510,6 +521,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         assert rc_trace == 0
 
         # 6. Causal control: mutated alerts.yml with wrong expressions fails expected-firing assertion
+        print("STEP_4_CAUSAL_CONTROL_START", flush=True)
         causal_override = _create_mutated_alerts_override(out_dir)
         _cmd(
             [
@@ -579,6 +591,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         alert_results: dict[str, Any] = {}
 
         # Drill A: MeterproofConnectUnavailable (pause -> firing -> resume -> resolved)
+        print("STEP_5_LIVE_ALERTS_START", flush=True)
         _http_json("PUT", "http://127.0.0.1:8083/connectors/meterproof-outbox-connector/pause")
         a_fire = _poll_prometheus_alert("MeterproofConnectUnavailable", expect_firing=True)
         assert _prometheus_exporter_up()
