@@ -151,3 +151,6 @@ Final risks: finite synthetic scope; one integration skip; P1 unpinned presentat
   - `RISK/MINOR`: Keep `independent_oracle`'s legacy unpinned profile unchanged for P1 offline compatibility (`expected_P1.3_*` preserved byte-identically).
 - Open gate conditions (`PENDING` for G5): reviewer clean-environment MP-004 replay (`P5.4 Verification`), human/advisor review, and owner signature (`PENDING_OWNER_SIGNOFF`).
 - Ongoing system limits: finite `SYNTHETIC`/`SANDBOX` scope; at-least-once transport (no exactly-once claim); local SQLite cut-retirement ledger (not a distributed fence); unbounded state TTL and cross-version Flink checkpoint migration remain unproven; USD 0.
+
+## FIX3 coverage reservation recovery limit (2026-12-06)
+An abruptly terminated importer can leave a `.claim` reservation and/or staging evidence. Later callers reject with COVERAGE_DESTINATION_BUSY after 30 seconds; the wrapper never guesses that an owner is dead or steals its reservation. Operator recovery must establish no live claimant and reconcile DB/file evidence before removing abandoned files. The executed deferred-FK commit-failure test covers known rollback, not host/process crash or an ambiguous network commit acknowledgement. No distributed crash-atomic DB/filesystem guarantee is claimed.

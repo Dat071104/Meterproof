@@ -868,3 +868,39 @@ to 5c5cd2b. Docker and full remote CI not run in this records-only continuation.
 
 
 Historical closeout entry (superseded by current integration above):
+
+## 2026-12-02  WAVE-05 Recovery01/A final verification
+
+Completed authorized recovery through P3.1-P3.4 and Phase5. AddendumA committed
+unchanged5ffccc2; WIP preserved; checkpoints8a9503a,aad1a49,3fa537c,ab16988.
+Finalsource5c5cd2bd430c7a3dcf5aee342976797bdccf58cc. Independent offline153passed;
+fresh enabled integration94passed; separate fresh P2E2E1passed. Windows sealing10
+controls and cached real Linux atomic no-overwrite controls passed. Ruff129,
+Mypy112,validator/6ADRs,hygiene green. Final Gitleaks and claims audit references
+inG3packet. Every pytest process exit separately persisted outside repository.
+All controls and before/after evidence are linked in the four G3subphase receipts.
+T05 retains v1bytes and replays old sealed cut after correction; T06realdbtmutant
+is denied; T09realconnectionsblock,commit/abort,independentscopes and rollback.
+BatchT10fiveequal+post-live-append;streamhalfNOT_RUN,P4. No gate approval inferred.
+Resources torn down;label-filtered projectcontainer/volumeinventoriesempty.
+ProtectedCRLFfixture unchangedSHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e,
+leftuncommittedforG1C. USD0,no provider/key/cloud/push/merge.
+NextadvisorreviewWAVE-05;G1costconditionOPEN;G3unsigned,ownerblockblank.
+
+## WAVE-05 FIX1 F1
+Baseline sealed missing segment erroneously eligible; fix persists coverage JSON bound to import hash/period/tenant and seals it. 10 scoped tests pass; positive publication regression in progress. No provider calls or spend.
+
+## FIX1 F2
+2 failing-before and 2 passing-after real sealed/publication controls; historical cuts stable. Latest revisions/anchors drive current coverage. Logs fix2-before/after.log. USD0.
+
+## FIX1 F3
+Pinned ordinary period filtering is not incompleteness. Real sealed full-field comparison failed both periods before, passes after across unlinked/linked cuts and old-cut replay (6 tests incl4 unit controls). No dbt code change required: its independent period filtering already implements selected policy.
+
+## FIX1 F4
+2 real migration controls failed before and passed after; attempt-only binding backfilled, raw/API competing admissions rejected atomically; contradictory upgrade rolled back with no DDL. Migration0008 only.
+
+## FIX1 F5
+Three original controls survived corresponding guard removal; corrected reason-specific controls kill each mutant. Restored sealed suite10passed.
+
+## FIX1 final acceptance harness compatibility
+Real P2 E2E failed at protected0008 downgrade when resetting populated evidence. Test-only local opt-in schema reset retains all production migration guards. Corrected E2E1passed113.38s. Ruff/format136/Mypy117 green after test edit. Full freshDBintegration still running.

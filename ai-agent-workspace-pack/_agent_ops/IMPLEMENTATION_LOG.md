@@ -835,42 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-02  WAVE-05 Recovery01/A final verification
-
-Completed authorized recovery through P3.1-P3.4 and Phase5. AddendumA committed
-unchanged5ffccc2; WIP preserved; checkpoints8a9503a,aad1a49,3fa537c,ab16988.
-Finalsource5c5cd2bd430c7a3dcf5aee342976797bdccf58cc. Independent offline153passed;
-fresh enabled integration94passed; separate fresh P2E2E1passed. Windows sealing10
-controls and cached real Linux atomic no-overwrite controls passed. Ruff129,
-Mypy112,validator/6ADRs,hygiene green. Final Gitleaks and claims audit references
-inG3packet. Every pytest process exit separately persisted outside repository.
-All controls and before/after evidence are linked in the four G3subphase receipts.
-T05 retains v1bytes and replays old sealed cut after correction; T06realdbtmutant
-is denied; T09realconnectionsblock,commit/abort,independentscopes and rollback.
-BatchT10fiveequal+post-live-append;streamhalfNOT_RUN,P4. No gate approval inferred.
-Resources torn down;label-filtered projectcontainer/volumeinventoriesempty.
-ProtectedCRLFfixture unchangedSHAcae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e,
-leftuncommittedforG1C. USD0,no provider/key/cloud/push/merge.
-NextadvisorreviewWAVE-05;G1costconditionOPEN;G3unsigned,ownerblockblank.
-
-## WAVE-05 FIX1 F1
-Baseline sealed missing segment erroneously eligible; fix persists coverage JSON bound to import hash/period/tenant and seals it. 10 scoped tests pass; positive publication regression in progress. No provider calls or spend.
-
-## FIX1 F2
-2 failing-before and 2 passing-after real sealed/publication controls; historical cuts stable. Latest revisions/anchors drive current coverage. Logs fix2-before/after.log. USD0.
-
-## FIX1 F3
-Pinned ordinary period filtering is not incompleteness. Real sealed full-field comparison failed both periods before, passes after across unlinked/linked cuts and old-cut replay (6 tests incl4 unit controls). No dbt code change required: its independent period filtering already implements selected policy.
-
-## FIX1 F4
-2 real migration controls failed before and passed after; attempt-only binding backfilled, raw/API competing admissions rejected atomically; contradictory upgrade rolled back with no DDL. Migration0008 only.
-
-## FIX1 F5
-Three original controls survived corresponding guard removal; corrected reason-specific controls kill each mutant. Restored sealed suite10passed.
-
-## FIX1 final acceptance harness compatibility
-Real P2 E2E failed at protected0008 downgrade when resetting populated evidence. Test-only local opt-in schema reset retains all production migration guards. Corrected E2E1passed113.38s. Ruff/format136/Mypy117 green after test edit. Full freshDBintegration still running.
-
 ## 2026-12-03 FIX1 final acceptance
 102 enabled integration tests passed in538.56s on a dedicated fresh database,
 including T05/T06/T09/T10 and8new FIX1 cases. Fresh0001->0008 passed.
@@ -1478,3 +1442,23 @@ Pending local documentation commit.
 
 ### Push Result
 Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 - WAVE-08A FIX3 executor closeout
+
+## WAVE-08A FIX3 evidence (2026-12-06)
+
+Tested source SHA: `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` on `p6/wave-08-p6`; documentation commit is separate. All logs below are external under `wave08/fix3/`. Origin: SYNTHETIC; USD 0.
+
+- R02 (`5451574`; deterministic schedule refinement `647bf93`): exclusive destination reservation is held through commit or rollback cleanup, including byte-identical adoption. Real PostgreSQL two-tenant identical-CSV control uses a deferred FK violation that fails A at COMMIT. Before (`r02-before-final-schedule.log`, exit 1), A had zero rows and B had one import/receipt/outbox row but no coverage. After (`r02-after-final.log`, exit 0, 3 passed), B retains exact coverage bytes, A has zero import/receipt/outbox rows, and no lock/staging files remain. Differing-bytes collision and F05 preservation controls also pass. The fresh full-profile suite repeats these assertions at the tested source SHA.
+- N01 (`98bbb99`): all six ACL helpers sort rendered grantee/privilege/grantability/grantor entries in Python. Equal-permuted controls fail before (6 failed/6 passed, `n01-before.log`, exit 1) and pass after (12 passed, `n01-after.log`, exit 0); changed privileges still compare unequal. Fresh real restore, disabled-trigger/extra-grant/column-grant and revoke controls pass in the P6 suite.
+- N02 (`f547f59`): baseline uses EVIDENCE_UNDETERMINED and reaches captured INSERT persistence. In-memory removal of ONLY reasons_clean validation escaped the old five path cases (`n02-before.log`, exit 0, 6 passed). The strengthened tests kill that mutant in all five path cases (`n02-mutation-after.log`, exit 1, 5 failed/2 passed); unmutated sanitization suite passes 21 tests (`n02-after.log`). No mutation was written to source. `n02-baseline-before.log` also demonstrates the old invalid note blocked the valid baseline.
+- N03: FIX2 tested SHA corrected to `0119bba`; advisor-completed cleanup at `28ab204` supersedes all old cache-block resume instructions. Receipt/status/handoff control changes from 6 errors (`n03-before.log`, exit 1) to 0 (`n03-after.log`, exit 0).
+- Regression: offline contracts/unit 346 passed (`offline-contracts-unit.log`); protected fresh full Compose-profile P6 integration/security 28 passed, 0 failed, 0 skipped (`p6-full-profile-integration-security.log`). CI-path Ruff/format and Mypy (215 files), overlay, ADR and strict hygiene exit 0. FULL 191+ is not required: every FIX3 code/test change is in the invoice-import wrapper, tools/meterproof/p6_* or P6 tests; historical FIX1 191/0/0 remains bound to b901db1.
+- Security evidence: pinned Gitleaks v8.30.1 with network disabled; final history/tree logs `gitleaks-git-final.log`, `gitleaks-dir-final.log` and synthetic token negative control `gitleaks-negative-control.log`. No dependency/image pins changed; historical advisory limitations remain pending for P6.4.
+- Before/after Compose per-file SHA-256 manifests contain 12,824 wave06, 76,157 wave07 and 80,623 wave07b files plus the ledger. `db-controls-manifest-diff.json` and `final-manifest-diff.json` both show 0 diffs. Final manifest SHA-256: `81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`. Ledger SHA-256: `d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3`.
+- Project-only teardown (`final-teardown.log`, exit 0) leaves zero project containers/volumes. dataforge-postgres is untouched. No provider/key/cloud calls, openrouter.env read, host JDK, push, merge, signoff or gate PASS. P6/G6 IN_PROGRESS; SEC-13/obs/WAL, P6.2, P6.4 and G6 packet remain pending for separately dispatched WAVE-08B.
+- Limitations: owned, cooperating wrapper callers and known transaction failure; a process crash can leave a reservation that rejects after a bounded 30-second wait. Never auto-steal it. Host crash, ambiguous commit acknowledgement and distributed DB/filesystem atomic recovery are not claimed. File/locking controls ran on Windows; Linux platform execution was not separately performed. Restore scope is logical DB/report recovery, not whole-system CDC/Flink recovery.
+
+FIX3 Git-object SHA-256 bindings: `services/ingestion_api/invoice_imports.py`: `775f90826c2a1c53d58b065f447e5caa8e03455a50377a2ab3a938adc7bb68a8`; `tests/security/test_p6_coverage_claims.py`: `fa2f7eaa9c4f5458c2738ba6f11a9c447e21e51450ffa53e4acc4d470b7768df`; `tests/security/test_p6_hardening.py`: `65916965442648f3491d0a3c8db6104045a8d1e365abec58e55d711d0fd60146`; `tests/unit/test_p6_acl_normalization.py`: `b92f1196d198f15eb27793c0033af214678cde1ec4eb97f1a213e1dc917264b8`; `tests/unit/test_p6_sanitization.py`: `652dd9f8df83d206ca7e924366a8fdfe097829f6b647eafe79a9815cc1097103`; `tools/meterproof/p6_backup_restore.py`: `094790909a013a1dc06b6192598d748d3877abcbf63f06c64b93422b43ce8f3b`
+
+RESUME_POINT: Advisor performs focused FIX3 re-review at `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` plus the separate docs closeout; owner alone may dispatch WAVE-08B. No cleanup retry is pending.

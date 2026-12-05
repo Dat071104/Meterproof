@@ -242,3 +242,19 @@ Known risks:
 
 Suggested next prompt:
 `Review WAVE-08A FIX2 on p6/wave-08-p6; do not start WAVE-08B unless separately authorized.`
+
+## WAVE-08A FIX3 takeover (2026-12-06; supersedes FIX2 cleanup resume instructions)
+Prior writers stopped; live branch verified at `28ab204`. Advisor already deleted the four cache directories and strict hygiene exited 0, as the external report's advisor closeout records. No cleanup approval is pending. FIX2 tested source is `0119bbaf97343e1c8f507ba78eb7829185c1b0db`.
+FIX3 source commits: R02 `5451574`, N01 `98bbb99`, N02 `f547f59`. Real-DB R02 before fails; after 3 pass. N01 before 6 fail/6 pass; after 12 pass. N02 mutated guard before 6 pass; after 5 intended path failures/2 pass.
+RESUME_POINT: Complete owned FIX3 regression and documentation; no WAVE-08B work without separate owner dispatch. This section supersedes all earlier FIX2 STOPPED/cleanup next-task text above.
+
+## WAVE-08A FIX3 completed handoff (supersedes all prior FIX2 cleanup instructions)
+
+## WAVE-08A FIX3 evidence complete (2026-12-06)
+
+Tested source `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85`; separate docs closeout. R02 `5451574` serializes identical/differing coverage claimants through commit/rollback; real PostgreSQL deferred-constraint commit failure now preserves B's exact coverage and leaves zero A rows/lock/staging files. N01 `98bbb99` normalizes all six ACL classes; N02 `f547f59` gives a valid persistence baseline and kills reasons_clean mutation in all five path cases. N03 reconciles advisor-completed cleanup at `28ab204` and correct FIX2 source `0119bba`; all old cache-cleanup STOP instructions are superseded.
+
+Offline 346 passed; fresh full-profile P6 28 passed/0 failed/0 skipped. CI Ruff/format/Mypy (215 files), overlay/ADR/strict hygiene exit 0. Protected historical per-file manifests have zero diffs; final manifest `81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`. Gitleaks evidence and complete controls/bindings: `docs/gates/G6/P6.1_receipt.md`, `P6.3_receipt.md`, external `wave08/fix3/` and FIX3 execution report. FULL 191+ not required by the scoped FIX3 exception. Project-only teardown done; dataforge-postgres untouched. Crash/ambiguous-commit atomic recovery is not claimed; abandoned reservations fail closed after 30 seconds.
+
+P6/G6 IN_PROGRESS; no PASS or signoff. USD 0; no provider/key/cloud calls, openrouter.env read, host JDK, push or merge. SEC-13/obs/WAL, P6.2, P6.4 and G6 packet remain pending.
+RESUME_POINT: Focused advisor FIX3 re-review, then separate owner dispatch for WAVE-08B. No cleanup retry is pending.

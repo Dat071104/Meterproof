@@ -452,3 +452,12 @@ Status: `READY_FOR_REVIEW` on `p6/wave-08-p6`; P6/G6 remain `IN_PROGRESS`, with 
 
 ## WAVE-08A FIX2 checkpoint (2026-12-06)
 P6.1 and non-observability P6.3 residual findings R01–R04 have executed fixes and failing-first controls on `p6/wave-08-p6`. Tested source SHA: `0119bbaf97343e1c8f507ba78eb7829185c1b0db`; source commits `e3a4f91`, `71e0516`, `0119bba`. Offline 333 and fresh full-profile P6 integration/security 27 passed; F09 per-file manifests match across wave06/wave07/wave07b plus the ledger. Full 191+ regression was not required because changes stayed in the FIX2 P6/API/restore/test scope. Receipts remain `IN_PROGRESS` pending advisor review; P6/G6 remain in progress and unsigned. `SEC-13`, P6.2, P6.4, and G6 packet remain pending for separate WAVE-08B authorization. USD 0; no provider/key/cloud calls or host JDK; only the owned Compose project was torn down and `dataforge-postgres` remained healthy.
+
+## WAVE-08A FIX3 evidence complete (2026-12-06)
+
+Tested source `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85`; separate docs closeout. R02 `5451574` serializes identical/differing coverage claimants through commit/rollback; real PostgreSQL deferred-constraint commit failure now preserves B's exact coverage and leaves zero A rows/lock/staging files. N01 `98bbb99` normalizes all six ACL classes; N02 `f547f59` gives a valid persistence baseline and kills reasons_clean mutation in all five path cases. N03 reconciles advisor-completed cleanup at `28ab204` and correct FIX2 source `0119bba`; all old cache-cleanup STOP instructions are superseded.
+
+Offline 346 passed; fresh full-profile P6 28 passed/0 failed/0 skipped. CI Ruff/format/Mypy (215 files), overlay/ADR/strict hygiene exit 0. Protected historical per-file manifests have zero diffs; final manifest `81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`. Gitleaks evidence and complete controls/bindings: `docs/gates/G6/P6.1_receipt.md`, `P6.3_receipt.md`, external `wave08/fix3/` and FIX3 execution report. FULL 191+ not required by the scoped FIX3 exception. Project-only teardown done; dataforge-postgres untouched. Crash/ambiguous-commit atomic recovery is not claimed; abandoned reservations fail closed after 30 seconds.
+
+P6/G6 IN_PROGRESS; no PASS or signoff. USD 0; no provider/key/cloud calls, openrouter.env read, host JDK, push or merge. SEC-13/obs/WAL, P6.2, P6.4 and G6 packet remain pending.
+RESUME_POINT: Focused advisor FIX3 re-review, then separate owner dispatch for WAVE-08B. No cleanup retry is pending.
