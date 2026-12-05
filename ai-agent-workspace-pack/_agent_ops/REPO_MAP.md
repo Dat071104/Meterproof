@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`e3a4f91`
+`71e0516`
 
 ## Indexed Source Fingerprint
 
-`sha256:247:a0565164c524482252cd8751be5aff99e8f024e8dc01ad6510bcfa0adbf5bc54`
+`sha256:247:169ff784d10e6c39c8da3bc4c16cbdd2c234a3116baf3a380689b80511dacc17`
 
 ## Snapshot
 
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 19 | 143 | - |
 | `services` | 36 | 110 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 42 | 53 | - |
+| `tools` | 42 | 54 | - |
 | `independent_oracle` | 3 | 8 | - |
 | `tests` | 105 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -53,14 +53,14 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
 | `core/publication/verification.py` | 15 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
+| `tools/meterproof/p4_setup.py` | 15 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 14 | 1 |
-| `tools/meterproof/p4_setup.py` | 14 | 2 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
 | `services/spike_app/client_support.py` | 12 | 0 |
 
 ## Symbol Graph
 
-1400 symbols, 4122 edges (exact 880, heuristic 1980, ambiguous 792, weak 470).
+1403 symbols, 4127 edges (exact 883, heuristic 1982, ambiguous 792, weak 470).
 
 ### Routes
 
@@ -128,9 +128,9 @@ boundary before adding to one of these.
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
+| `tools/meterproof/p6_backup_restore.py` | 774 |
 | `tools/meterproof/p5_mp004.py` | 702 |
 | `tests/integration/test_db_contract.py` | 693 |
-| `tools/meterproof/p6_backup_restore.py` | 693 |
 | `services/verification_api/app.py` | 630 |
 | `tests/integration/test_p6_verification_api.py` | 611 |
 

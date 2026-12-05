@@ -44,6 +44,14 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
     tmp_path: Path,
 ) -> None:
     del p6_read_dsn  # ensures 0011 + role exists on source DB
+    from tools.meterproof.p4_setup import ensure_p4_database_setup
+
+    ensure_p4_database_setup(
+        DATABASE_URL,
+        cdc_password=secrets.token_urlsafe(24),
+        sink_password=secrets.token_urlsafe(24),
+        create_cdc_slot=False,
+    )
     tenant_a, _v1, v2 = _seed_two_versions_for_tenant(api_harness, tmp_path / "seed")
     record_sanitized_incident_projection(
         DATABASE_URL,
@@ -244,11 +252,47 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
                 foreign_read_token=read_token_b,
             )
 
-        # Re-enable trigger and verify negative control 4: extra grant MUST FAIL verification.
+        # Re-enable trigger and verify a restored-only column grant is visible in the ACL map.
         with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
             r_admin.execute(
                 "ALTER TABLE meterproof.report_versions ENABLE TRIGGER trg_report_versions_immutable"
             )
+            r_admin.execute(
+                "GRANT SELECT(provider_account_ref) ON meterproof.source_receipts "
+                "TO meterproof_cdc_reader"
+            )
+        with pytest.raises(RestoreVerificationError, match="column ACL map"):
+            verify_restored_database(
+                source_admin_dsn=DATABASE_URL,
+                restored_admin_dsn=restored_admin_dsn,
+                restored_read_dsn=restored_read_dsn,
+                tenant_id=tenant_a,
+                foreign_tenant_id=tenant_b,
+                read_clients_file=clients_file,
+                read_token=read_token,
+                foreign_read_token=read_token_b,
+            )
+
+        # The grant is confined to the disposable restore; revocation restores parity.
+        with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
+            r_admin.execute(
+                "REVOKE SELECT(provider_account_ref) ON meterproof.source_receipts "
+                "FROM meterproof_cdc_reader"
+            )
+        post_column_revoke = verify_restored_database(
+            source_admin_dsn=DATABASE_URL,
+            restored_admin_dsn=restored_admin_dsn,
+            restored_read_dsn=restored_read_dsn,
+            tenant_id=tenant_a,
+            foreign_tenant_id=tenant_b,
+            read_clients_file=clients_file,
+            read_token=read_token,
+            foreign_read_token=read_token_b,
+        )
+        assert post_column_revoke["verified"] is True
+
+        # Negative control 5: extra table grant MUST FAIL verification.
+        with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
             r_admin.execute("GRANT SELECT ON meterproof.source_receipts TO meterproof_read")
         with pytest.raises(RestoreVerificationError, match="ACL map|meterproof_read"):
             verify_restored_database(

@@ -296,6 +296,81 @@ def _snapshot_relations(
     ]
 
 
+def _snapshot_column_acls(
+    conn: psycopg.Connection[Any],
+) -> list[tuple[str, str, str, tuple[str, ...]]]:
+    return [
+        (str(r[0]), str(r[1]), str(r[2]), tuple(r[3] or ()))
+        for r in conn.execute(
+            "SELECT n.nspname, c.relname, a.attname, "
+            "       COALESCE(("
+            "           SELECT array_agg(concat_ws(':', "
+            "               CASE WHEN acl.grantee = 0 THEN 'PUBLIC' "
+            "                    ELSE pg_get_userbyid(acl.grantee)::text END, "
+            "               acl.privilege_type, acl.is_grantable::text, "
+            "               pg_get_userbyid(acl.grantor)::text) ORDER BY 1) "
+            "           FROM aclexplode(a.attacl) acl"
+            "       ), ARRAY[]::text[]) "
+            "FROM pg_attribute a "
+            "JOIN pg_class c ON c.oid = a.attrelid "
+            "JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = ANY(%s) AND a.attnum > 0 AND NOT a.attisdropped "
+            "ORDER BY 1, 2, 3",
+            (list(_SCHEMAS),),
+        ).fetchall()
+    ]
+
+
+def _snapshot_types(
+    conn: psycopg.Connection[Any],
+) -> list[tuple[str, str, str, tuple[str, ...]]]:
+    return [
+        (str(r[0]), str(r[1]), str(r[2]), tuple(r[3] or ()))
+        for r in conn.execute(
+            "SELECT n.nspname, t.typname, pg_get_userbyid(t.typowner), "
+            "       COALESCE(("
+            "           SELECT array_agg(concat_ws(':', "
+            "               CASE WHEN acl.grantee = 0 THEN 'PUBLIC' "
+            "                    ELSE pg_get_userbyid(acl.grantee)::text END, "
+            "               acl.privilege_type, acl.is_grantable::text, "
+            "               pg_get_userbyid(acl.grantor)::text) ORDER BY 1) "
+            "           FROM aclexplode(COALESCE(t.typacl, "
+            "               acldefault('T'::\"char\", t.typowner))) acl"
+            "       ), ARRAY[]::text[]) "
+            "FROM pg_type t "
+            "JOIN pg_namespace n ON n.oid = t.typnamespace "
+            "WHERE n.nspname = ANY(%s) AND t.typisdefined "
+            "ORDER BY 1, 2",
+            (list(_SCHEMAS),),
+        ).fetchall()
+    ]
+
+
+def _snapshot_default_acls(
+    conn: psycopg.Connection[Any],
+) -> list[tuple[str, str, str, tuple[str, ...]]]:
+    return [
+        (str(r[0]), str(r[1]), str(r[2]), tuple(r[3] or ()))
+        for r in conn.execute(
+            "SELECT COALESCE(n.nspname, 'GLOBAL'), pg_get_userbyid(d.defaclrole), "
+            "       d.defaclobjtype::text, "
+            "       COALESCE(("
+            "           SELECT array_agg(concat_ws(':', "
+            "               CASE WHEN acl.grantee = 0 THEN 'PUBLIC' "
+            "                    ELSE pg_get_userbyid(acl.grantee)::text END, "
+            "               acl.privilege_type, acl.is_grantable::text, "
+            "               pg_get_userbyid(acl.grantor)::text) ORDER BY 1) "
+            "           FROM aclexplode(d.defaclacl) acl"
+            "       ), ARRAY[]::text[]) "
+            "FROM pg_default_acl d "
+            "LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace "
+            "WHERE d.defaclnamespace = 0 OR n.nspname = ANY(%s) "
+            "ORDER BY 1, 2, 3",
+            (list(_SCHEMAS),),
+        ).fetchall()
+    ]
+
+
 def _snapshot_policies(
     conn: psycopg.Connection[Any],
 ) -> list[tuple[str, str, str, str, tuple[str, ...], str, str | None, str | None]]:
@@ -387,6 +462,12 @@ def verify_restored_database(
             raise RestoreVerificationError(
                 "relation ownership, options, or ACL map differs after restore"
             )
+        if _snapshot_column_acls(src) != _snapshot_column_acls(dst):
+            raise RestoreVerificationError("column ACL map differs after restore")
+        if _snapshot_types(src) != _snapshot_types(dst):
+            raise RestoreVerificationError("type ownership or ACL map differs after restore")
+        if _snapshot_default_acls(src) != _snapshot_default_acls(dst):
+            raise RestoreVerificationError("default ACL map differs after restore")
         if _snapshot_policies(src) != _snapshot_policies(dst):
             raise RestoreVerificationError("RLS policy map differs after restore")
         if _snapshot_triggers(src) != _snapshot_triggers(dst):
