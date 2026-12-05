@@ -12,7 +12,7 @@ $env:PYTHONDONTWRITEBYTECODE='1'
 uv run --locked python -m tools.meterproof.p5_mp004 `
   --output-dir D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/mp004-reviewer-replay `
   --wave-root D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b `
-  --jar D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07/java-a3-after/meterproof-flink-candidate-0.1.0.jar
+  --jar D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/java-postcut-after/meterproof-flink-candidate-0.1.0.jar
 ```
 
 ## Offline Detached-Checkout Replay Procedure (WAVE-07B R4)
@@ -21,7 +21,7 @@ To replay any historical sealed bundle whose `sql_git_sha` precedes documentatio
 
 1. Create a temporary detached worktree/clone at `<sql_git_sha>` (no network fetch):
    `git worktree add --detach D:\DATA_ENGINEER\METERPROOF\.meterproof\wave07b\replay-checkout <sql_git_sha>`
-2. Run `replay_bundle(bundle, replay_checkout, dsn, artifact_root)` using the pinned `uv.lock` environment (`UV_PROJECT_ENVIRONMENT`), and pass the explicitly bound healthy JAR `--jar ...` (`aec260b5...`).
+2. Run `replay_bundle(bundle, replay_checkout, dsn, artifact_root)` using the pinned `uv.lock` environment (`UV_PROJECT_ENVIRONMENT`), and pass the explicitly bound healthy JAR `--jar ...` (`cbafb8fa...`).
 3. Remove the temporary detached checkout when done: `git worktree remove D:\DATA_ENGINEER\METERPROOF\.meterproof\wave07b\replay-checkout`.
 4. Never rewrite manifests, forge `HEAD`, weaken `load_verified_snapshot`, or use the mutation adapter for a healthy replay.
 
