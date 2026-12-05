@@ -2,18 +2,35 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import psycopg
 from psycopg.types.json import Jsonb
 
-from core.evidence.adapters.invoice_csv import InvoiceImportResult
+from core.evidence.adapters.common import AdapterError, ExceptionCode
+from core.evidence.adapters.invoice_csv import CSV_COLUMNS, InvoiceImportResult, import_invoice_csv
 from services.ingestion_api.contracts import canonical_payload_sha256, validate_source_receipt
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_FORMULA_PREFIX_CHARS = frozenset({"=", "+", "-", "@"})
+_TEXTUAL_CSV_COLUMNS = frozenset(
+    {"invoice_line_id", "segment_id", "billing_period_id", "source_reference"}
+)
+
+
+class CsvGuardError(ValueError):
+    """Guarded local CSV import rejected an unsafe path, size, encoding, or formula cell."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
 
 
 class InvoiceImportConflict(Exception):
@@ -199,3 +216,131 @@ def persist_invoice_import(
         duplicate_receipt_count=duplicate_count,
         payload_sha256_by_event=payload_sha256_by_event,
     )
+
+
+def _is_within_root(target: Path, root: Path) -> bool:
+    try:
+        target.resolve().relative_to(root.resolve())
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def _validate_csv_pre_adapter(
+    csv_path: Path,
+    *,
+    max_bytes: int,
+    max_rows: int,
+    max_cell_chars: int,
+) -> None:
+    try:
+        stat = csv_path.stat()
+    except OSError as exc:
+        raise CsvGuardError("CSV_NOT_READABLE") from exc
+    if stat.st_size > max_bytes:
+        raise CsvGuardError("CSV_TOO_LARGE")
+
+    raw_bytes = csv_path.read_bytes()
+    if len(raw_bytes) > max_bytes:
+        raise CsvGuardError("CSV_TOO_LARGE")
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        raise CsvGuardError(ExceptionCode.INVALID_CSV_ENCODING.value)
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise CsvGuardError(ExceptionCode.INVALID_CSV_ENCODING.value) from exc
+
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    try:
+        header = next(reader)
+    except (StopIteration, csv.Error) as exc:
+        raise CsvGuardError(ExceptionCode.INVALID_CSV_HEADER.value) from exc
+    if tuple(header) != CSV_COLUMNS:
+        raise CsvGuardError(ExceptionCode.INVALID_CSV_HEADER.value)
+
+    row_count = 0
+    try:
+        for values in reader:
+            if not values:
+                continue
+            row_count += 1
+            if row_count > max_rows:
+                raise CsvGuardError("CSV_TOO_MANY_ROWS")
+            if len(values) != len(CSV_COLUMNS):
+                raise CsvGuardError(ExceptionCode.INVALID_CSV_ROW.value)
+            for col_name, cell in zip(CSV_COLUMNS, values, strict=True):
+                if len(cell) > max_cell_chars:
+                    raise CsvGuardError("CSV_CELL_TOO_LARGE")
+                lead_idx = 0
+                while lead_idx < len(cell) and (
+                    ord(cell[lead_idx]) <= 32 or ord(cell[lead_idx]) == 127
+                ):
+                    lead_idx += 1
+                stripped_leading = cell[lead_idx:]
+                if col_name in _TEXTUAL_CSV_COLUMNS and (
+                    not stripped_leading or stripped_leading[0] in _FORMULA_PREFIX_CHARS
+                ):
+                    raise CsvGuardError("CSV_FORMULA_INJECTION_REJECTED")
+                if any(ord(ch) < 32 or ord(ch) == 127 for ch in cell):
+                    raise CsvGuardError("CSV_CONTROL_CHARACTER_REJECTED")
+    except csv.Error as exc:
+        raise CsvGuardError(ExceptionCode.INVALID_CSV_ROW.value) from exc
+    if row_count == 0:
+        raise CsvGuardError("CSV_EMPTY")
+
+
+def guarded_import_local_invoice_csv(
+    connection: psycopg.Connection[Any],
+    *,
+    csv_path: Path,
+    allowed_input_root: Path,
+    coverage_path: Path,
+    allowed_output_root: Path,
+    tenant_id: str,
+    invoice_import_id: str,
+    billing_period_id: str,
+    first_observed_at: datetime,
+    expected_segments: Iterable[str],
+    max_bytes: int = 1_048_576,
+    max_rows: int = 5_000,
+    max_cell_chars: int = 512,
+) -> PersistedInvoiceImport:
+    """Private guarded local-CSV entry point: bounds paths/size/rows/formulas before frozen adapter."""
+    if not _is_within_root(csv_path, allowed_input_root):
+        raise CsvGuardError("CSV_PATH_OUTSIDE_ALLOWED_ROOT")
+    if not _is_within_root(coverage_path, allowed_output_root):
+        raise CsvGuardError("COVERAGE_PATH_OUTSIDE_ALLOWED_ROOT")
+    if csv_path.is_symlink() or coverage_path.is_symlink():
+        raise CsvGuardError("SYMLINK_PATH_REJECTED")
+    if "\x00" in str(csv_path) or "\x00" in str(coverage_path):
+        raise CsvGuardError("INVALID_PATH")
+
+    _validate_csv_pre_adapter(
+        csv_path,
+        max_bytes=max_bytes,
+        max_rows=max_rows,
+        max_cell_chars=max_cell_chars,
+    )
+    try:
+        import_result = import_invoice_csv(
+            csv_path,
+            tenant_id=tenant_id,
+            expected_segments=expected_segments,
+            coverage_path=coverage_path,
+        )
+    except AdapterError as exc:
+        raise CsvGuardError(exc.code.value) from exc
+
+    try:
+        return persist_invoice_import(
+            connection,
+            tenant_id=tenant_id,
+            invoice_import_id=invoice_import_id,
+            billing_period_id=billing_period_id,
+            first_observed_at=first_observed_at,
+            import_result=import_result,
+        )
+    except Exception:
+        if coverage_path.exists():
+            coverage_path.unlink()
+        raise

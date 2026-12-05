@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi import Depends, FastAPI, HTTPException, Request, Security
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -23,6 +23,16 @@ from services.ingestion_api.auth import (
 )
 from services.ingestion_api.contracts import ReceiptValidationError, validate_source_receipt
 from services.ingestion_api.generation_guard import GenerationAttemptConflict
+from services.ingestion_api.hardening import (
+    IngestionRateLimiter,
+    InvalidContentLengthError,
+    InvalidControlCharactersError,
+    InvalidJsonPayloadError,
+    JsonDepthExceededError,
+    RequestTooLargeError,
+    parse_bounded_json,
+    read_bounded_body,
+)
 from services.ingestion_api.storage import (
     IngestResult,
     MissingProviderAttempt,
@@ -70,8 +80,85 @@ def current_client(
         ) from None
 
 
+def _int_env(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def _float_env(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
+
+
+def _rate_limit_key(request: Request) -> str:
+    auth = request.headers.get("authorization")
+    if auth:
+        return "auth:" + hashlib.sha256(auth.encode("utf-8")).hexdigest()[:16]
+    host = request.client.host if request.client is not None else "unknown"
+    return f"ip:{host}"
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="METERPROOF private ingestion API", version="1.0.0")
+    max_body_bytes = _int_env("METERPROOF_INGESTION_MAX_REQUEST_BYTES", 65536)
+    max_json_depth = _int_env("METERPROOF_INGESTION_MAX_JSON_DEPTH", 16)
+    limiter = IngestionRateLimiter(
+        max_requests=_int_env("METERPROOF_INGESTION_RATE_LIMIT_REQUESTS", 200),
+        window_seconds=_float_env("METERPROOF_INGESTION_RATE_LIMIT_WINDOW_SECONDS", 60.0),
+    )
+
+    @app.middleware("http")
+    async def hardening_guards_middleware(request: Request, call_next: Any) -> Any:
+        if request.url.path != "/healthz":
+            allowed, retry_after = limiter.allow(_rate_limit_key(request))
+            if not allowed:
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": {"code": "rate_limit_exceeded"}},
+                    headers={"Retry-After": str(retry_after)},
+                )
+        if request.method == "POST":
+            try:
+                raw_body = await read_bounded_body(request, max_bytes=max_body_bytes)
+                parse_bounded_json(raw_body, max_depth=max_json_depth)
+            except RequestTooLargeError:
+                return JSONResponse(
+                    status_code=413,
+                    content={"detail": {"code": "request_too_large"}},
+                )
+            except InvalidContentLengthError:
+                return JSONResponse(
+                    status_code=400,
+                    content={"detail": {"code": "invalid_content_length"}},
+                )
+            except JsonDepthExceededError:
+                return JSONResponse(
+                    status_code=422,
+                    content={"detail": {"code": "json_depth_exceeded"}},
+                )
+            except InvalidControlCharactersError:
+                return JSONResponse(
+                    status_code=422,
+                    content={"detail": {"code": "invalid_control_characters"}},
+                )
+            except InvalidJsonPayloadError:
+                return JSONResponse(
+                    status_code=422,
+                    content={"detail": {"code": "invalid_json_payload"}},
+                )
+            # Re-seed Starlette's cached body so downstream FastAPI route receives identical bytes.
+            request._body = raw_body
+        return await call_next(request)
 
     @app.get("/healthz", tags=["health"])
     def healthz() -> dict[str, str]:

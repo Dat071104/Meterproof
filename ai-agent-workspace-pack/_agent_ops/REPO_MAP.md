@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`e986a6a`
+`82795a6`
 
 ## Indexed Source Fingerprint
 
-`sha256:238:bade466ec533be25d6e1097117cf51fe92b63d868a8ade15acba793a58ef47fa`
+`sha256:245:5722880a0af3799d3ec47f6db92b39b37fe90ca10a027cfe99b832130759acfa`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-05`
-- Code files indexed: 238
+- Code files indexed: 245
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 19 | 137 | - |
-| `services` | 34 | 98 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 41 | 49 | - |
+| `core` | 19 | 143 | - |
+| `services` | 35 | 103 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 42 | 52 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 99 | 1 | - |
+| `tests` | 104 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -43,29 +43,29 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | File | Imported by | Imports |
 | --- | --- | --- |
 | `core/comparator/__init__.py` | 30 | 0 |
-| `tests/integration/conftest.py` | 26 | 3 |
-| `core/replay/isolated.py` | 22 | 4 |
+| `tests/integration/conftest.py` | 27 | 3 |
+| `core/replay/isolated.py` | 23 | 4 |
+| `core/publication/publisher.py` | 21 | 0 |
 | `services/durable_worker/worker.py` | 21 | 1 |
-| `core/publication/publisher.py` | 19 | 0 |
 | `core/replay/sealed_bundle.py` | 19 | 1 |
 | `services/ingestion_api/contracts.py` | 19 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 19 | 5 |
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
+| `core/publication/verification.py` | 15 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
-| `core/publication/verification.py` | 14 | 4 |
+| `core/evidence/adapters/invoice_csv.py` | 14 | 1 |
 | `tools/meterproof/p4_setup.py` | 14 | 2 |
-| `core/evidence/adapters/invoice_csv.py` | 13 | 1 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
 | `services/spike_app/client_support.py` | 12 | 0 |
 
 ## Symbol Graph
 
-1309 symbols, 3902 edges (exact 827, heuristic 1877, ambiguous 728, weak 470).
+1352 symbols, 4025 edges (exact 849, heuristic 1942, ambiguous 764, weak 470).
 
 ### Routes
 
 - `GET /` -> `services/verification_api/app.py:521` create_app.root_redirect
-- `GET /healthz` -> `services/ingestion_api/app.py:77` create_app.healthz
+- `GET /healthz` -> `services/ingestion_api/app.py:164` create_app.healthz
 - `GET /healthz` -> `services/verification_api/app.py:263` create_app.healthz
 - `GET /readyz` -> `services/verification_api/app.py:276` create_app.readyz
 - `GET /ui` -> `services/verification_api/app.py:525` create_app.ui_reports
@@ -85,16 +85,16 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `Database.fetchone` | 116 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 116 | `tests/unit/test_p4_resume_guard.py:69` |
-| `_DummyConn.fetchone` | 116 | `tests/unit/test_p5_verify_boundary.py:140` |
-| `_VerdictConn.fetchone` | 116 | `tests/unit/test_p5_verify_boundary.py:183` |
-| `run` | 51 | `services/spike_app/g1c_paid.py:86` |
-| `APIHarness.post` | 49 | `tests/integration/conftest.py:144` |
-| `Database.transaction` | 41 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 41 | `tests/unit/test_p5_verify_boundary.py:134` |
-| `_VerdictConn.transaction` | 41 | `tests/unit/test_p5_verify_boundary.py:176` |
-| `APIHarness.receipt` | 39 | `tests/integration/conftest.py:67` |
+| `Database.fetchone` | 121 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 121 | `tests/unit/test_p4_resume_guard.py:69` |
+| `_DummyConn.fetchone` | 121 | `tests/unit/test_p5_verify_boundary.py:140` |
+| `_VerdictConn.fetchone` | 121 | `tests/unit/test_p5_verify_boundary.py:183` |
+| `run` | 58 | `services/spike_app/g1c_paid.py:86` |
+| `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
+| `Database.transaction` | 44 | `tests/unit/test_p4_resume_guard.py:25` |
+| `_DummyConn.transaction` | 44 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 44 | `tests/unit/test_p5_verify_boundary.py:176` |
+| `APIHarness.receipt` | 40 | `tests/integration/conftest.py:67` |
 | `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
 | `CompletionFiles.validate` | 29 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
 

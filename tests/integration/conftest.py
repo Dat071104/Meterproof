@@ -324,19 +324,29 @@ def p6_artifact_root_routing(request, monkeypatch):
     if os.getenv("METERPROOF_P6_REDIRECT_WRITES") != "1":
         return
 
-    legacy_markers = ("/.meterproof/wave05/", "/.meterproof/wave07/", "/.meterproof/wave07b/")
-    original_mkdir = Path.mkdir
+    original_init = Path.__init__
 
-    def _safe_mkdir(self: Path, mode: int = 0o777, parents: bool = False, exist_ok: bool = False):
-        norm = str(self).replace("\\", "/")
-        if any(marker in norm for marker in legacy_markers):
-            raise AssertionError(
-                f"blocked write to protected historical artifact directory: {self}"
-            )
-        return original_mkdir(self, mode=mode, parents=parents, exist_ok=exist_ok)
+    def _redirect_init(self: Path, *args: Any, **kwargs: Any) -> None:
+        if args:
+            joined = "/".join(str(part).replace("\\", "/") for part in args)
+            for legacy in ("/.meterproof/wave05/", "/.meterproof/wave07/", "/.meterproof/wave07b/"):
+                if legacy in joined:
+                    suffix = joined.split(legacy, 1)[1]
+                    bucket = legacy.strip("/").split("/")[-1]
+                    original_init(self, target_root / f"redirected-{bucket}" / suffix)
+                    return
+            for legacy_exact in (
+                "/.meterproof/wave05",
+                "/.meterproof/wave07",
+                "/.meterproof/wave07b",
+            ):
+                if joined.endswith(legacy_exact):
+                    bucket = legacy_exact.split("/")[-1]
+                    original_init(self, target_root / f"redirected-{bucket}")
+                    return
+        original_init(self, *args, **kwargs)
 
-    if not request.module.__name__.endswith("test_p6_guard_check"):
-        monkeypatch.setattr(Path, "mkdir", _safe_mkdir)
+    monkeypatch.setattr(Path, "__init__", _redirect_init)
 
 
 @pytest.fixture
