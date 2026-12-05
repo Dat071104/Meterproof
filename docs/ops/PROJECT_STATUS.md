@@ -509,3 +509,15 @@ RESUME_POINT: Advisor reviews WAVE-07A FIX1 at 1e9c026 + docs commit; owner may 
 - **Unsigned Gate Packet:** docs/gates/G5/G5_GATE_RECEIPT.md (Status: PENDING_OWNER_SIGNOFF). P5 and G5 stay IN_PROGRESS; P5.4 Verification (reviewer clean-env MP-004 replay) and all G5 release boxes stay PENDING/unchecked.
 - **Environment & Limits:** USD 0, local SYNTHETIC/SANDBOX only, project containers/volumes torn down cleanly, dataforge-postgres and wave06 ledger untouched. No exactly-once, provider-completeness, global-accuracy, or money-saved claim.
 RESUME_POINT: Advisor reviews WAVE-07B and unsigned docs/gates/G5/G5_GATE_RECEIPT.md; reviewer runs clean-env MP-004 replay; owner alone signs Gate G5.
+
+
+## WAVE-07B FIX1 -- READY_FOR_REVIEW (2026-12-05)
+
+- **Branch / Freeze SHA:** `p5/wave-07-p5` / `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` (Freeze v5; F1 legacy `finalize_execution` restored byte-for-byte to `ca68f2d` in `b2f9961`; F4 strict `T12` causal control in `a0bda1e`; `finalize_p5_execution`, R1 coverage helpers, SQL, Java, contracts, fixtures, patches, and tools unchanged from Freeze v3 `2a4a2c7`; healthy Flink JAR SHA256 `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`).
+- **Re-Verification & Provenance (F1-F4):**
+  - **F1:** Failing-first unit regression (`f1-legacy-before.log` exit 1 -> `f1-legacy-after.log` exit 0, 11/11). At Freeze v5 `64e9cdd`: `offline-contracts-unit` (`302 passed`), `f1-p5-controls` (`19 passed`), `f1-legacy-finalizer` (`21 passed`), `T05`/`T08`/`T09` fresh, and `full-integration` (`165 passed, 0 failed, 0 skipped` with `METERPROOF_SQL_DSN`).
+  - **F2:** Regenerated `wave07b/r6-reuse-proof.json` keeping actual original tested SHAs (`eae4119` for `T11`, `2a4a2c7` for `T01..T04, T06, T07, T10, MP-004, p2-e2e, maven-unit-jdbc`) separate from hash-generation SHA `64e9cdd`, with per-assertion dependency inventories, `T11` `run_t11` AST proof, and `finalize_p5_execution` AST proof.
+  - **F3:** Reconciled `T05..T09, T11, T12`, `RUN_MATRIX.md`, `P5.3_receipt.md`, `p5-metrics.json`, and `G5_GATE_RECEIPT.md` (exact hashes/paths, `T05` V1 cut `2026-12-01T00:00:00Z`, `T06`/`T07` transport `VALIDATED` separated from `coverage.passed=false` vs `MP-004` `coverage.passed=true`, `T12` `dead_letters` removed).
+  - **F4:** Strict `T12` causal control (`a0bda1e`; 503 probe failing-first `f4-503-probe-before-fix.log` exit 0 -> `f4-503-probe-strict-fails.log` exit 1) rerun fresh at `64e9cdd` (`6 passed`).
+- **Unsigned Gate Packet:** `docs/gates/G5/G5_GATE_RECEIPT.md` (`Status: PENDING_OWNER_SIGNOFF`). `P5.4 Verification` and all 4 Release boxes remain `[ ]`. USD 0, clean Docker teardown verified, `dataforge-postgres` and `wave06` ledger untouched.
+RESUME_POINT: Advisor reviews WAVE-07B FIX1 (`64e9cdd` + docs commit) and unsigned `docs/gates/G5/G5_GATE_RECEIPT.md`; reviewer runs clean-env MP-004 replay; owner alone signs Gate G5.

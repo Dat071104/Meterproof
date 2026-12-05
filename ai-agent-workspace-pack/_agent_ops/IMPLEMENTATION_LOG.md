@@ -1551,3 +1551,14 @@ RESUME_POINT: STOP WAVE-07A execution. Advisor reviews P5.1/P5.2 receipts and fi
 - Re-verification (unchanged semantics/JAR aec260b5.../mutation evidence reused under D13): failing-first wrapper-before.log (exit 1, 5 failed at 3ddf936), external negative control against 3ddf936 wrapper (exit 1, 11 failed, 2 passed), offline 290 passed (exit 0), P5 integration 27 passed (exit 0), Ruff/format/Mypy/overlay/ADR/strict hygiene exit 0, live healthy P5 execution on JAR aec260b5... (p44-0895777cdf / p44-run-e37ebfb25d4e -> EQUAL / VALIDATED / VERIFIED).
 - Project containers torn down cleanly (exit 0); dataforge-postgres and wave06 ledger untouched; USD 0. P5/G5 remain IN_PROGRESS.
 RESUME_POINT: Advisor reviews WAVE-07A FIX1 at 1e9c026 + docs commit; owner may then authorize WAVE-07B.
+
+
+## WAVE-07B FIX1 (2026-12-05)
+- **Order:** `docs/ops/prompts/WAVE-07B_FIX1.md` (F1–F4).
+- **Commits:** `b2f9961` (`fix(p5.3): restore legacy finalizer verdict; R1 only on P5 path`), `a0bda1e` (`test(p5.3): strict T12 causal control`), `64e9cdd` (`chore(p5.3): successor freeze v5`), plus `docs(p5): WAVE-07B FIX1 evidence`.
+- **Evidence:**
+  - F1 failing-first: `wave07b/fix1/f1-legacy-before.log` (exit 1, 2 failed / 9 passed) -> `f1-legacy-after.log` (exit 0, 11 passed).
+  - F4 failing-first: `wave07b/fix1/f4-503-probe-before-fix.log` (old control exit 0 on 503) -> `f4-503-probe-strict-fails.log` (new control exit 1 on 503).
+  - Freeze v5 (`64e9cdd`) runs: `offline-contracts-unit` (`302 passed`), `dry-collect` (`12/12`), `T05` (`1 passed`), `T08` (`2 passed`), `T09` (`2 passed`), `T12` (`6 passed`), `f1-p5-controls` (`19 passed`), `f1-legacy-finalizer` (`21 passed`), `full-integration` (`165 passed, 0 failed, 0 skipped` with `METERPROOF_SQL_DSN`).
+  - R6 provenance (`wave07b/r6-reuse-proof.json`), R9 receipts (`T05..T09, T11, T12`, `RUN_MATRIX.md`, `P5.3_receipt.md`, `p5-metrics.json`, `G5_GATE_RECEIPT.md`), CI/hygiene/Gitleaks/claims/teardown clean.
+- **Outcome:** `READY_FOR_REVIEW` (`PENDING_OWNER_SIGNOFF`).

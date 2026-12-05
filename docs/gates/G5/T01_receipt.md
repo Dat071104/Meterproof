@@ -5,9 +5,9 @@ Status: IN_PROGRESS - evidence complete; advisor review pending
 | Field | Observed value |
 |---|---|
 | Row / Gate / Tier | `T01` / `G5 / P5.3` / `CDC+Flink` |
-| Fresh or reused | fresh at freeze `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` |
+| Fresh or reused | reused from Freeze v3 `2a4a2c70586eb9c881dfd978f98e2f1d527647e3`, R6 proof at Freeze v5 `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` in `wave07b/r6-reuse-proof.json` |
 | Origin | `SYNTHETIC` |
-| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; prior JAR `aec260b5...` superseded under `F-07B-1`; `run_t01` fixed at `39d0a60` |
+| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; prior JAR `aec260b5...` superseded under `F-07B-1`; `run_t01` fixed at `39d0a60`; `finalize_p5_execution` AST-identical at `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` |
 | Command & exit code | `uv run --locked python -m tools.meterproof.p5_tmatrix --row T01 --output-dir .../tmatrix-final --wave-root .../wave07b --jar .../java-postcut-after/meterproof-flink-candidate-0.1.0.jar` -> exit `0` (`105.809s`, 1 item(s), skips: `0`) |
 | Seed / input | Duplicated real PROVIDER Kafka record from sealed scope `tmatrix-final` into `duplicate-boundary` (`P44-SAME-CUT`) |
 | Manifest / Bundle / Descriptor hashes | manifest `e93f52b845a31bb6832344c1537d5ef3acece4a446bddfe691af73d96c801926`, bundle `149ebead21be1bcb5520a0768f3441f22eaa5c38802828d5f8597944eab31fd5`, descriptor `30e4e2c80af62536d915418c6cbe3cb1f9aa8993c3b995655821eefb09753312` |
@@ -23,6 +23,6 @@ Status: IN_PROGRESS - evidence complete; advisor review pending
 | Reviewer status | `PENDING` (advisor review and owner signoff pending) |
 | Exact next command | `uv run --locked python -m tools.meterproof.p5_tmatrix --row T01 --wave-root D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b` |
 
-## Finding / RCA Note (`F-07B-1`)
+## Finding / RCA Note (`F-07B-1` / `FIX1`)
 
 Includes `F-07B-1` (`f9d5b33` dbt + `1da96fc` Java JAR `cbafb8fa...`) plus `39d0a60` fixing `run_t01` sealed copy (`verify_bundle`) and temporal `business_verdict` alignment.

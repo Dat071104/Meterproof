@@ -1,6 +1,6 @@
 # P5.3 Freeze Manifest (WAVE-07B E6 / R6)
 
-- **Successor Freeze v5 Pre-Freeze Commit (WAVE-07B FIX1):** `a0bda1e2a2803e42f1f87fc16a9faff9c5ee8112`
+- **Successor Freeze v5 Commit (WAVE-07B FIX1):** `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` (`64e9cdd`; pre-freeze commit `a0bda1e2a2803e42f1f87fc16a9faff9c5ee8112`)
 - **Freeze v5 Executable/Fixture/Test Tree SHA-256:** `dc902a5fdf1a7dcf8ceda76b107ee07c2388ca2d393d5877bce95ac31f8b8485` (`wave07b/freeze-hashes-v5.json`)
 - **`uv.lock` SHA-256:** `9bac1ddec52ca8f9e44d5a22c7dd4b54fca4229ae47c2a56bbfe3b768a2cc656`
 - **Pinned healthy Flink JAR SHA-256:** `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` (`D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/java-postcut-after/meterproof-flink-candidate-0.1.0.jar`)

@@ -5,9 +5,9 @@ Status: IN_PROGRESS - evidence complete; advisor review pending
 | Field | Observed value |
 |---|---|
 | Row / Gate / Tier | `T03` / `G5 / P5.3` / `CDC+Flink+Crash+Causal` |
-| Fresh or reused | fresh at freeze `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` |
+| Fresh or reused | reused from Freeze v3 `2a4a2c70586eb9c881dfd978f98e2f1d527647e3`, R6 proof at Freeze v5 `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` in `wave07b/r6-reuse-proof.json` |
 | Origin | `SYNTHETIC` |
-| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; external R3 disabled-idempotency mutant JAR `ce0e9ae8a84c1fa7f4cfeba63dbce8e7567f58550da58f7db484859e368aba53` |
+| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; external R3 disabled-idempotency mutant JAR `ce0e9ae8a84c1fa7f4cfeba63dbce8e7567f58550da58f7db484859e368aba53`; `finalize_p5_execution` AST-identical at `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` |
 | Command & exit code | `uv run --locked python -m tools.meterproof.p5_tmatrix --row T03 --output-dir .../tmatrix-final --wave-root .../wave07b --jar .../java-postcut-after/meterproof-flink-candidate-0.1.0.jar` -> exit `0` (`310.96s`, 3 item(s), skips: `0`) |
 | Seed / input | Sealed scope `p44-ec3f12e9ea` under `crash=True` (SIGKILL TaskManager after `E-commit.json` before `C0`), plus `no-crash` & `crash` R3 causal control branches |
 | Manifest / Bundle / Descriptor hashes | manifest `e93f52b845a31bb6832344c1537d5ef3acece4a446bddfe691af73d96c801926`, bundle `149ebead21be1bcb5520a0768f3441f22eaa5c38802828d5f8597944eab31fd5`, descriptor `d4136c98584613e5e1362dfd42658a7a0b64de357e03b593dae7744a22287170` |

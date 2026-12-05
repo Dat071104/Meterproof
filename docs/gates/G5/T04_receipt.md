@@ -5,9 +5,9 @@ Status: IN_PROGRESS - evidence complete; advisor review pending
 | Field | Observed value |
 |---|---|
 | Row / Gate / Tier | `T04` / `G5 / P5.3` / `CDC+Flink+Watermark` |
-| Fresh or reused | fresh at freeze `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` |
+| Fresh or reused | reused from Freeze v3 `2a4a2c70586eb9c881dfd978f98e2f1d527647e3`, R6 proof at Freeze v5 `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` in `wave07b/r6-reuse-proof.json` |
 | Origin | `SYNTHETIC` |
-| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; prior JAR `aec260b5...` superseded after `F-07B-1` |
+| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; prior JAR `aec260b5...` superseded after `F-07B-1`; `finalize_p5_execution` AST-identical at `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` |
 | Command & exit code | `uv run --locked python -m tools.meterproof.p5_tmatrix --row T04 --output-dir .../tmatrix-final --wave-root .../wave07b --jar .../java-postcut-after/meterproof-flink-candidate-0.1.0.jar --scope-dir .../p44-7626336d32` -> exit `0` (`310.124s`, 2 item(s), skips: `0`) |
 | Seed / input | Sealed temporal scope `p44-7626336d32` under `app-first` (`p44-run-0d343bf97316`) and `provider-first` (`p44-run-8d5f8c6066fd`) |
 | Manifest / Bundle / Descriptor hashes | manifest `55d2121dfbfec57a6dfcc61135e9d18c5e4e537c839a3648d736cde076def45b`, bundle `9affcae04b4c77cf378852a6ad63f2090d2a1f2a2c92446265778024fac299d1`, descriptor `a530ebfc1caf66f6b4b56e665552d4cf094abb985dd5218ea1bb08a136256dee` |
@@ -23,6 +23,6 @@ Status: IN_PROGRESS - evidence complete; advisor review pending
 | Reviewer status | `PENDING` (advisor review and owner signoff pending) |
 | Exact next command | `uv run --locked python -m tools.meterproof.p5_tmatrix --row T04 --wave-root D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b` |
 
-## Finding / RCA Note (`F-07B-1`)
+## Finding / RCA Note (`F-07B-1` / `FIX1`)
 
 Exposed `F-07B-1`: `int_candidate_source_exclusions.sql` (`source_kind='INVOICE'` only) and `CandidateEvaluator.java` (did not compute post-cut exclusions) differed from `independent_oracle/oracle.py`. Fixed failing-first in `f9d5b33` and `1da96fc` per advisor ruling.

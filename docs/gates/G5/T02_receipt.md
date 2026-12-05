@@ -5,9 +5,9 @@ Status: IN_PROGRESS - evidence complete; advisor review pending
 | Field | Observed value |
 |---|---|
 | Row / Gate / Tier | `T02` / `G5 / P5.3` / `CDC+Flink+SQL+Oracle+DB` |
-| Fresh or reused | fresh at freeze `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` |
+| Fresh or reused | reused from Freeze v3 `2a4a2c70586eb9c881dfd978f98e2f1d527647e3`, R6 proof at Freeze v5 `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` in `wave07b/r6-reuse-proof.json` |
 | Origin | `SYNTHETIC` |
-| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` |
+| Freeze SHA & artifact hashes | `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` ; Healthy JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; `finalize_p5_execution` AST-identical at `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` |
 | Command & exit code | `uv run --locked python -m tools.meterproof.p5_tmatrix --row T02 --output-dir .../tmatrix-final --wave-root .../wave07b --jar .../java-postcut-after/meterproof-flink-candidate-0.1.0.jar` -> exit `0` (`196.231s`, 1 item(s), skips: `0`) |
 | Seed / input | Directory `D:\DATA_ENGINEER\METERPROOF\.meterproof\wave07b\tmatrix-final\t02-4d194750a3` (one logical request with retry Attempts 1+2, two billed generations `$0.012` + `$0.008`, invoice `$0.05`) |
 | Manifest / Bundle / Descriptor hashes | manifest `e17ef5a1aa70285824053eb1c16c420a9519ef48afb19706d4123177ecdf0cfe`, bundle `03552f5270868a00b3a413ffa424734b3c3223f1ddef2bcda18e3ca7286c0911`, descriptor `1525086db7af897c52eee5fbcc287e8a4479becf51cdb293df386f4b4765baea` |

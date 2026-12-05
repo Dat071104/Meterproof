@@ -171,3 +171,10 @@ RESUME_POINT: Advisor reviews WAVE-07A FIX1 at 1e9c026 + docs commit; owner may 
 - **Unsigned Gate Packet:** docs/gates/G5/G5_GATE_RECEIPT.md (Status: PENDING_OWNER_SIGNOFF). P5 and G5 stay IN_PROGRESS; P5.4 Verification (reviewer clean-env MP-004 replay) and all G5 release boxes stay PENDING/unchecked.
 - **Environment & Limits:** USD 0, local SYNTHETIC/SANDBOX only, project containers/volumes torn down cleanly, dataforge-postgres and wave06 ledger untouched. No exactly-once, provider-completeness, global-accuracy, or money-saved claim.
 RESUME_POINT: Advisor reviews WAVE-07B and unsigned docs/gates/G5/G5_GATE_RECEIPT.md; reviewer runs clean-env MP-004 replay; owner alone signs Gate G5.
+
+
+## WAVE-07B FIX1 -- READY_FOR_REVIEW (2026-12-05)
+- **Branch / Freeze SHA:** `p5/wave-07-p5` / `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` (Freeze v5; F1 `b2f9961` + F4 `a0bda1e`; `finalize_p5_execution` & SQL/Java/tools unchanged from `2a4a2c7`; JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`).
+- **Re-verification at `64e9cdd`:** `offline-contracts-unit` (`302 passed`), `dry-collect` (`12/12`), `T05` (`1 passed`), `T08` (`2 passed`), `T09` (`2 passed`), `T12` (`6 passed`), `f1-p5-controls` (`19 passed`), `f1-legacy-finalizer` (`21 passed`), `full-integration` (`165 passed, 0 failed, 0 skipped` with `METERPROOF_SQL_DSN`).
+- **F2/F3 reconciliation:** `wave07b/r6-reuse-proof.json`, `T05..T09, T11, T12` receipts, `RUN_MATRIX.md`, `P5.3_receipt.md`, `p5-metrics.json`, `G5_GATE_RECEIPT.md` (`PENDING_OWNER_SIGNOFF`, release boxes `[ ]`), `P5.md` (`P5.4 Verification` `[ ]`). Clean Docker teardown verified; `dataforge-postgres` and `wave06` ledger untouched; USD 0.
+RESUME_POINT: Advisor reviews WAVE-07B FIX1 (`64e9cdd` + docs commit) and unsigned `docs/gates/G5/G5_GATE_RECEIPT.md`; reviewer runs clean-env MP-004 replay (`P5.4 Verification`); owner alone signs Gate G5.
