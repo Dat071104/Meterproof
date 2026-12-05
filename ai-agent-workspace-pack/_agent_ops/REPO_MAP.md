@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`98bbb99`
+`f547f59`
 
 ## Indexed Source Fingerprint
 
-`sha256:249:7eccc9958240a6e7892a563ec71223329149034465c1f814f7e491fcd40d424a`
+`sha256:249:21c5d94dac0ba47e55ae6bc534f01790b32d58aae2b5bb9b7122989c628c7667`
 
 ## Snapshot
 
@@ -90,7 +90,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `_DummyConn.fetchone` | 125 | `tests/unit/test_p5_verify_boundary.py:140` |
 | `_VerdictConn.fetchone` | 125 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `run` | 62 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 61 | `tests/security/test_p6_coverage_claims.py:100` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 61 | `tests/security/test_p6_coverage_claims.py:109` |
 | `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
 | `CatalogRows.fetchall` | 50 | `tests/unit/test_p6_acl_normalization.py:22` |
 | `Database.transaction` | 46 | `tests/unit/test_p4_resume_guard.py:25` |

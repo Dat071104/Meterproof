@@ -35,6 +35,7 @@ def test_identical_claimant_survives_publishers_real_commit_failure(
     destination = tmp_path / "coverage.json"
     installed = threading.Event()
     claimant_attempted = threading.Event()
+    reservation_blocked = threading.Event()
     claimant_finished = threading.Event()
     context = threading.local()
     prefix = uuid4().hex
@@ -68,8 +69,11 @@ def test_identical_claimant_survives_publishers_real_commit_failure(
             expected.append(target.read_bytes())
             installed.set()
             assert claimant_attempted.wait(15), "B never attempted destination claim"
-            # Before FIX3 B commits here; after FIX3 it remains behind A's reservation.
-            claimant_finished.wait(0.5)
+            if reservation_blocked.is_set():
+                assert not claimant_finished.is_set(), "B finished while A owned the reservation"
+            else:
+                # Before FIX3, wait for the actual committed adoption, never a timed guess.
+                assert claimant_finished.wait(15), "unreserved B never completed adoption"
         return result
 
     def exists(path: Path) -> bool:
@@ -83,13 +87,18 @@ def test_identical_claimant_survives_publishers_real_commit_failure(
         return value
 
     def open_file(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
-        if (
+        claimant_lock = (
             getattr(context, "label", None) == "B"
             and Path(path) == destination.with_name(f".{destination.name}.claim")
             and flags & os.O_EXCL
-        ):
-            claimant_attempted.set()  # FIX3's exclusive reservation attempt.
-        return original_open(path, flags, *args, **kwargs)
+        )
+        try:
+            return original_open(path, flags, *args, **kwargs)
+        except FileExistsError:
+            if claimant_lock:
+                reservation_blocked.set()
+                claimant_attempted.set()  # B has actually been refused A's owned reservation.
+            raise
 
     monkeypatch.setattr(imports, "persist_invoice_import", persist)
     monkeypatch.setattr(imports, "import_invoice_csv", adapt)
