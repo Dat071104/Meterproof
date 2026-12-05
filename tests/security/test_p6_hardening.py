@@ -8,7 +8,9 @@ import hashlib
 import json
 import logging
 import os
+import threading
 from collections.abc import MutableMapping
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,11 +20,13 @@ import httpx
 import psycopg
 import pytest
 
+import services.ingestion_api.invoice_imports as invoice_imports_module
 from core.evidence.adapters.invoice_csv import CSV_COLUMNS
 from services.ingestion_api.app import create_app as create_ingestion_app
 from services.ingestion_api.invoice_imports import (
     CsvGuardError,
     InvoiceImportConflict,
+    PersistedInvoiceImport,
     guarded_import_local_invoice_csv,
 )
 from services.verification_api.app import create_app as create_verification_app
@@ -879,6 +883,9 @@ def test_guarded_csv_preserves_prior_coverage_and_db_on_conflicting_import(tmp_p
             "SELECT count(*) FROM meterproof.outbox_events WHERE tenant_id=%s", (tenant,)
         ).fetchone() == (1,)
 
+        # Let the guarded wrapper own the full persistence/install transaction.
+        conn.commit()
+
         # Case C: Fresh non-existent coverage path + DB conflict cleans up only its temp file.
         missing_cov = out_root / "new-conflict-cov.json"
         with pytest.raises(InvoiceImportConflict):
@@ -897,3 +904,123 @@ def test_guarded_csv_preserves_prior_coverage_and_db_on_conflicting_import(tmp_p
         assert not missing_cov.exists()
         assert list(out_root.glob("*.tmp")) == []
         assert cov_path.read_bytes() == prior_cov_bytes
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(os.getenv("METERPROOF_DB_SMOKE") != "1", reason="local DB opt-in")
+def test_guarded_csv_two_writer_collision_preserves_winner_and_rolls_back_loser(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    in_root = tmp_path / "in"
+    out_root = tmp_path / "out"
+    in_root.mkdir()
+    out_root.mkdir()
+    tenant = f"csv-race-{uuid4().hex[:10]}"
+    coverage_path = out_root / "shared-coverage.json"
+    sources: dict[str, Path] = {}
+    for label, amount in (("one", "0.05"), ("two", "0.09")):
+        source = in_root / f"{label}.csv"
+        source.write_bytes(
+            (
+                ",".join(CSV_COLUMNS) + f"\nline-{label},seg1,2026-11-01_UTC,ref-{label},{amount},"
+                "2026-11-30T14:00:00Z,2026-11-30T14:00:01Z\n"
+            ).encode("utf-8")
+        )
+        sources[label] = source
+
+    barrier = threading.Barrier(2)
+    staged_bytes_by_label: dict[str, bytes] = {}
+    worker_context = threading.local()
+    original_import = invoice_imports_module.import_invoice_csv
+
+    def record_staged_bytes(*args: Any, **kwargs: Any) -> Any:
+        result = original_import(*args, **kwargs)
+        staged_bytes_by_label[worker_context.label] = Path(kwargs["coverage_path"]).read_bytes()
+        return result
+
+    monkeypatch.setattr(invoice_imports_module, "import_invoice_csv", record_staged_bytes)
+    publish = getattr(invoice_imports_module, "_publish_coverage_no_clobber", None)
+    if publish is None:
+        # FIX1 path: synchronize the final absent-target check after both DB persists.
+        original_exists = Path.exists
+        original_persist = invoice_imports_module.persist_invoice_import
+
+        def mark_persisted(*args: Any, **kwargs: Any) -> Any:
+            result = original_persist(*args, **kwargs)
+            worker_context.persisted = True
+            return result
+
+        def synchronized_exists(path: Path) -> bool:
+            exists = original_exists(path)
+            if path == coverage_path and getattr(worker_context, "persisted", False) and not exists:
+                barrier.wait(timeout=30)
+            return exists
+
+        monkeypatch.setattr(invoice_imports_module, "persist_invoice_import", mark_persisted)
+        monkeypatch.setattr(Path, "exists", synchronized_exists)
+    else:
+        # FIX2 path: exercise the same collision at the atomic no-clobber install point.
+        def synchronized_publish(
+            staged_path: Path, destination: Path
+        ) -> tuple[bool, tuple[int, int] | None]:
+            barrier.wait(timeout=30)
+            return publish(staged_path, destination)
+
+        monkeypatch.setattr(
+            invoice_imports_module, "_publish_coverage_no_clobber", synchronized_publish
+        )
+
+    def import_one(label: str) -> tuple[str, PersistedInvoiceImport | CsvGuardError]:
+        worker_context.label = label
+        try:
+            with psycopg.connect(DATABASE_URL) as conn:
+                result = guarded_import_local_invoice_csv(
+                    conn,
+                    csv_path=sources[label],
+                    allowed_input_root=in_root,
+                    coverage_path=coverage_path,
+                    allowed_output_root=out_root,
+                    tenant_id=tenant,
+                    invoice_import_id=f"imp-race-{label}",
+                    billing_period_id="2026-11-01_UTC",
+                    first_observed_at=FIRST_OBSERVED_AT,
+                    expected_segments=("seg1",),
+                )
+            return label, result
+        except CsvGuardError as exc:
+            return label, exc
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [executor.submit(import_one, label) for label in ("one", "two")]
+        outcomes = [future.result(timeout=60) for future in as_completed(futures)]
+
+    winners = [
+        (label, value) for label, value in outcomes if isinstance(value, PersistedInvoiceImport)
+    ]
+    losers = [(label, value) for label, value in outcomes if isinstance(value, CsvGuardError)]
+    assert len(winners) == 1, outcomes
+    assert len(losers) == 1, outcomes
+    winner_label, _ = winners[0]
+    assert losers[0][1].code == "COVERAGE_DESTINATION_EXISTS"
+    assert coverage_path.read_bytes() == staged_bytes_by_label[winner_label]
+    assert list(out_root.glob(f".{coverage_path.name}.*.tmp")) == []
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        import_rows = conn.execute(
+            "SELECT invoice_import_id FROM meterproof.invoice_imports "
+            "WHERE tenant_id=%s ORDER BY invoice_import_id",
+            (tenant,),
+        ).fetchall()
+        receipt_row = conn.execute(
+            "SELECT count(*) FROM meterproof.source_receipts WHERE tenant_id=%s", (tenant,)
+        ).fetchone()
+        event_row = conn.execute(
+            "SELECT count(*) FROM meterproof.outbox_events WHERE tenant_id=%s", (tenant,)
+        ).fetchone()
+    assert receipt_row is not None
+    assert event_row is not None
+    receipt_count = receipt_row[0]
+    event_count = event_row[0]
+    assert import_rows == [(f"imp-race-{winner_label}",)]
+    assert receipt_count == 1
+    assert event_count == 1

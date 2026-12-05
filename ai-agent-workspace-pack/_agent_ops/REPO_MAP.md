@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`db3ea63`
+`e3a4f91`
 
 ## Indexed Source Fingerprint
 
-`sha256:247:16fbf8988178b250df0303981a839b61eb07796d4a2c0354e6408376b56f29c9`
+`sha256:247:a0565164c524482252cd8751be5aff99e8f024e8dc01ad6510bcfa0adbf5bc54`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1395 symbols, 4111 edges (exact 877, heuristic 1979, ambiguous 785, weak 470).
+1400 symbols, 4122 edges (exact 880, heuristic 1980, ambiguous 792, weak 470).
 
 ### Routes
 
@@ -85,15 +85,15 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `Database.fetchone` | 123 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 123 | `tests/unit/test_p4_resume_guard.py:69` |
-| `_DummyConn.fetchone` | 123 | `tests/unit/test_p5_verify_boundary.py:140` |
-| `_VerdictConn.fetchone` | 123 | `tests/unit/test_p5_verify_boundary.py:183` |
+| `Database.fetchone` | 124 | `tests/unit/test_p4_resume_guard.py:32` |
+| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 124 | `tests/unit/test_p4_resume_guard.py:69` |
+| `_DummyConn.fetchone` | 124 | `tests/unit/test_p5_verify_boundary.py:140` |
+| `_VerdictConn.fetchone` | 124 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `run` | 62 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
-| `Database.transaction` | 45 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 45 | `tests/unit/test_p5_verify_boundary.py:134` |
-| `_VerdictConn.transaction` | 45 | `tests/unit/test_p5_verify_boundary.py:176` |
+| `Database.transaction` | 46 | `tests/unit/test_p4_resume_guard.py:25` |
+| `_DummyConn.transaction` | 46 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 46 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `APIHarness.receipt` | 40 | `tests/integration/conftest.py:67` |
 | `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
 | `CompletionFiles.validate` | 29 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
@@ -124,8 +124,8 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1111 |
+| `tests/security/test_p6_hardening.py` | 1026 |
 | `tools/meterproof/p4_cdc.py` | 923 |
-| `tests/security/test_p6_hardening.py` | 899 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p5_mp004.py` | 702 |

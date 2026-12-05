@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import re
 import tempfile
 from collections.abc import Iterable
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
 
 from core.evidence.adapters.common import AdapterError, ExceptionCode
@@ -290,6 +292,40 @@ def _validate_csv_pre_adapter(
         raise CsvGuardError("CSV_EMPTY")
 
 
+def _publish_coverage_no_clobber(
+    staged_path: Path, coverage_path: Path
+) -> tuple[bool, tuple[int, int] | None]:
+    """Install staged bytes atomically without replacing another writer's destination."""
+    try:
+        os.link(staged_path, coverage_path)
+    except FileExistsError as exc:
+        if coverage_path.is_symlink():
+            raise CsvGuardError("SYMLINK_PATH_REJECTED") from exc
+        try:
+            existing_bytes = coverage_path.read_bytes()
+        except OSError as read_exc:
+            raise CsvGuardError("COVERAGE_DESTINATION_EXISTS") from read_exc
+        if existing_bytes != staged_path.read_bytes():
+            raise CsvGuardError("COVERAGE_DESTINATION_EXISTS") from exc
+        return False, None
+
+    installed_stat = coverage_path.stat(follow_symlinks=False)
+    return True, (installed_stat.st_dev, installed_stat.st_ino)
+
+
+def _remove_coverage_if_owned(coverage_path: Path, file_identity: tuple[int, int]) -> None:
+    """Remove an installed target only while it still names this invocation's inode."""
+    try:
+        installed_stat = coverage_path.stat(follow_symlinks=False)
+        if (installed_stat.st_dev, installed_stat.st_ino) == file_identity:
+            coverage_path.unlink()
+    except FileNotFoundError:
+        pass
+    except OSError:
+        # Preserve the transaction error; cleanup must never target an unverified file.
+        pass
+
+
 def guarded_import_local_invoice_csv(
     connection: psycopg.Connection[Any],
     *,
@@ -307,6 +343,8 @@ def guarded_import_local_invoice_csv(
     max_cell_chars: int = 512,
 ) -> PersistedInvoiceImport:
     """Private guarded local-CSV entry point: bounds paths/size/rows/formulas before frozen adapter."""
+    if connection.info.transaction_status != TransactionStatus.IDLE:
+        raise CsvGuardError("ACTIVE_DB_TRANSACTION_REJECTED")
     if "\x00" in str(csv_path) or "\x00" in str(coverage_path):
         raise CsvGuardError("INVALID_PATH")
     if not _is_within_root(csv_path, allowed_input_root):
@@ -351,19 +389,31 @@ def guarded_import_local_invoice_csv(
         if coverage_path.exists() and coverage_path.read_bytes() != staged_bytes:
             raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
 
-        persisted = persist_invoice_import(
-            connection,
-            tenant_id=tenant_id,
-            invoice_import_id=invoice_import_id,
-            billing_period_id=billing_period_id,
-            first_observed_at=first_observed_at,
-            import_result=import_result,
-        )
-        if not coverage_path.exists():
-            staged_path.replace(coverage_path)
-        elif coverage_path.read_bytes() != staged_bytes:
-            raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
-        return persisted
+        installed_identity: tuple[int, int] | None = None
+        try:
+            with connection.transaction():
+                persisted = persist_invoice_import(
+                    connection,
+                    tenant_id=tenant_id,
+                    invoice_import_id=invoice_import_id,
+                    billing_period_id=billing_period_id,
+                    first_observed_at=first_observed_at,
+                    import_result=import_result,
+                )
+                if coverage_path.is_symlink():
+                    raise CsvGuardError("SYMLINK_PATH_REJECTED")
+                if coverage_path.exists():
+                    if coverage_path.read_bytes() != staged_bytes:
+                        raise CsvGuardError("COVERAGE_DESTINATION_EXISTS")
+                else:
+                    _created, installed_identity = _publish_coverage_no_clobber(
+                        staged_path, coverage_path
+                    )
+            return persisted
+        except BaseException:
+            if installed_identity is not None:
+                _remove_coverage_if_owned(coverage_path, installed_identity)
+            raise
     finally:
         if staged_path.exists():
             staged_path.unlink()
