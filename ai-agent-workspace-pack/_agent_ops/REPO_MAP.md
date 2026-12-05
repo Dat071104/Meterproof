@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`28ab204`
+`5451574`
 
 ## Indexed Source Fingerprint
 
-`sha256:248:77932838b223c6b75708aebd3ecd7224aa477ff14fd9dcb7ec63e7c9b2bf8c68`
+`sha256:249:b0ce8a8c225dc4ba7294797a03ecb0843ece032e2629e6860223de8bcfa6cb58`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-06`
-- Code files indexed: 248
+- Code files indexed: 249
 - Stack: Python
 
 ## Modules
@@ -32,7 +32,7 @@ code depends on it, so changes there travel further.
 | `services` | 36 | 111 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 42 | 54 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 106 | 1 | - |
+| `tests` | 107 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1411 symbols, 4230 edges (exact 886, heuristic 1949, ambiguous 918, weak 477).
+1416 symbols, 4281 edges (exact 887, heuristic 1999, ambiguous 918, weak 477).
 
 ### Routes
 
@@ -92,11 +92,11 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `run` | 62 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 61 | `tests/security/test_p6_coverage_claims.py:100` |
 | `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
+| `CatalogRows.fetchall` | 50 | `tests/unit/test_p6_acl_normalization.py:22` |
 | `Database.transaction` | 46 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 46 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 46 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `APIHarness.receipt` | 40 | `tests/integration/conftest.py:67` |
-| `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
 
 Query it instead of grepping:
 
@@ -136,7 +136,7 @@ boundary before adding to one of these.
 
 ## Isolated Files
 
-59 file(s) have no resolved local imports in either direction.
+60 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

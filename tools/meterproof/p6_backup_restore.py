@@ -226,14 +226,14 @@ def _snapshot_functions(
     conn: psycopg.Connection[Any],
 ) -> list[tuple[str, str, str, str, str, tuple[str, ...]]]:
     return [
-        (str(r[0]), str(r[1]), str(r[2]), str(r[3]), str(r[4]), tuple(r[5] or ()))
+        (str(r[0]), str(r[1]), str(r[2]), str(r[3]), str(r[4]), tuple(sorted(r[5] or ())))
         for r in conn.execute(
             "SELECT n.nspname, p.proname, pg_get_userbyid(p.proowner), "
             "       pg_get_function_identity_arguments(p.oid), pg_get_functiondef(p.oid), "
             "       COALESCE(("
             "           SELECT array_agg(concat_ws(':', "
             "               CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END, "
-            "               a.privilege_type, a.is_grantable::text, pg_get_userbyid(a.grantor)::text) ORDER BY 1) "
+            "               a.privilege_type, a.is_grantable::text, pg_get_userbyid(a.grantor)::text)) "
             "           FROM aclexplode(COALESCE(p.proacl, acldefault('f'::\"char\", p.proowner))) a"
             "       ), ARRAY[]::text[]) "
             "FROM pg_proc p "
@@ -247,13 +247,13 @@ def _snapshot_functions(
 
 def _snapshot_schemas(conn: psycopg.Connection[Any]) -> list[tuple[str, str, tuple[str, ...]]]:
     return [
-        (str(r[0]), str(r[1]), tuple(r[2] or ()))
+        (str(r[0]), str(r[1]), tuple(sorted(r[2] or ())))
         for r in conn.execute(
             "SELECT n.nspname, pg_get_userbyid(n.nspowner), "
             "       COALESCE(("
             "           SELECT array_agg(concat_ws(':', "
             "               CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END, "
-            "               a.privilege_type, a.is_grantable::text, pg_get_userbyid(a.grantor)::text) ORDER BY 1) "
+            "               a.privilege_type, a.is_grantable::text, pg_get_userbyid(a.grantor)::text)) "
             "           FROM aclexplode(COALESCE(n.nspacl, acldefault('n'::\"char\", n.nspowner))) a"
             "       ), ARRAY[]::text[]) "
             "FROM pg_namespace n "
@@ -276,7 +276,7 @@ def _snapshot_relations(
             bool(r[4]),
             bool(r[5]),
             tuple(sorted(r[6] or ())),
-            tuple(r[7] or ()),
+            tuple(sorted(r[7] or ())),
         )
         for r in conn.execute(
             "SELECT n.nspname, c.relname, c.relkind::text, pg_get_userbyid(c.relowner), "
@@ -284,7 +284,7 @@ def _snapshot_relations(
             "       COALESCE(("
             "           SELECT array_agg(concat_ws(':', "
             "               CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END, "
-            "               a.privilege_type, a.is_grantable::text, pg_get_userbyid(a.grantor)::text) ORDER BY 1) "
+            "               a.privilege_type, a.is_grantable::text, pg_get_userbyid(a.grantor)::text)) "
             "           FROM aclexplode(COALESCE(c.relacl, acldefault(CASE WHEN c.relkind = 'S' THEN 's'::\"char\" ELSE 'r'::\"char\" END, c.relowner))) a"
             "       ), ARRAY[]::text[]) "
             "FROM pg_class c "
@@ -300,7 +300,7 @@ def _snapshot_column_acls(
     conn: psycopg.Connection[Any],
 ) -> list[tuple[str, str, str, tuple[str, ...]]]:
     return [
-        (str(r[0]), str(r[1]), str(r[2]), tuple(r[3] or ()))
+        (str(r[0]), str(r[1]), str(r[2]), tuple(sorted(r[3] or ())))
         for r in conn.execute(
             "SELECT n.nspname, c.relname, a.attname, "
             "       COALESCE(("
@@ -308,7 +308,7 @@ def _snapshot_column_acls(
             "               CASE WHEN acl.grantee = 0 THEN 'PUBLIC' "
             "                    ELSE pg_get_userbyid(acl.grantee)::text END, "
             "               acl.privilege_type, acl.is_grantable::text, "
-            "               pg_get_userbyid(acl.grantor)::text) ORDER BY 1) "
+            "               pg_get_userbyid(acl.grantor)::text)) "
             "           FROM aclexplode(a.attacl) acl"
             "       ), ARRAY[]::text[]) "
             "FROM pg_attribute a "
@@ -325,7 +325,7 @@ def _snapshot_types(
     conn: psycopg.Connection[Any],
 ) -> list[tuple[str, str, str, tuple[str, ...]]]:
     return [
-        (str(r[0]), str(r[1]), str(r[2]), tuple(r[3] or ()))
+        (str(r[0]), str(r[1]), str(r[2]), tuple(sorted(r[3] or ())))
         for r in conn.execute(
             "SELECT n.nspname, t.typname, pg_get_userbyid(t.typowner), "
             "       COALESCE(("
@@ -333,7 +333,7 @@ def _snapshot_types(
             "               CASE WHEN acl.grantee = 0 THEN 'PUBLIC' "
             "                    ELSE pg_get_userbyid(acl.grantee)::text END, "
             "               acl.privilege_type, acl.is_grantable::text, "
-            "               pg_get_userbyid(acl.grantor)::text) ORDER BY 1) "
+            "               pg_get_userbyid(acl.grantor)::text)) "
             "           FROM aclexplode(COALESCE(t.typacl, "
             "               acldefault('T'::\"char\", t.typowner))) acl"
             "       ), ARRAY[]::text[]) "
@@ -350,7 +350,7 @@ def _snapshot_default_acls(
     conn: psycopg.Connection[Any],
 ) -> list[tuple[str, str, str, tuple[str, ...]]]:
     return [
-        (str(r[0]), str(r[1]), str(r[2]), tuple(r[3] or ()))
+        (str(r[0]), str(r[1]), str(r[2]), tuple(sorted(r[3] or ())))
         for r in conn.execute(
             "SELECT COALESCE(n.nspname, 'GLOBAL'), pg_get_userbyid(d.defaclrole), "
             "       d.defaclobjtype::text, "
@@ -359,7 +359,7 @@ def _snapshot_default_acls(
             "               CASE WHEN acl.grantee = 0 THEN 'PUBLIC' "
             "                    ELSE pg_get_userbyid(acl.grantee)::text END, "
             "               acl.privilege_type, acl.is_grantable::text, "
-            "               pg_get_userbyid(acl.grantor)::text) ORDER BY 1) "
+            "               pg_get_userbyid(acl.grantor)::text)) "
             "           FROM aclexplode(d.defaclacl) acl"
             "       ), ARRAY[]::text[]) "
             "FROM pg_default_acl d "
