@@ -6,7 +6,7 @@ import json
 import math
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from typing import Any
 
 from fastapi import Request
@@ -33,20 +33,34 @@ class InvalidControlCharactersError(ValueError):
 
 
 class IngestionRateLimiter:
-    """Thread-safe in-process sliding-window rate limiter keyed by client."""
+    """Thread-safe in-process sliding-window rate limiter with stale eviction and LRU cap."""
 
     def __init__(
         self,
         *,
         max_requests: int,
         window_seconds: float,
+        max_buckets: int = 4096,
         clock: object | None = None,
     ) -> None:
         self._max_requests = max_requests
         self._window_seconds = window_seconds
+        self._max_buckets = max(1, max_buckets)
         self._clock = clock if callable(clock) else time.monotonic
-        self._buckets: dict[str, deque[float]] = {}
+        self._buckets: OrderedDict[str, deque[float]] = OrderedDict()
         self._lock = threading.Lock()
+
+    def _evict_stale_locked(self, cutoff: float) -> None:
+        while self._buckets:
+            oldest_key, oldest_bucket = next(iter(self._buckets.items()))
+            if not oldest_bucket or oldest_bucket[-1] <= cutoff:
+                self._buckets.pop(oldest_key)
+            else:
+                break
+
+    def bucket_count(self) -> int:
+        with self._lock:
+            return len(self._buckets)
 
     def allow(self, client_key: str) -> tuple[bool, int]:
         if self._max_requests <= 0 or self._window_seconds <= 0:
@@ -54,7 +68,15 @@ class IngestionRateLimiter:
         now = float(self._clock())  # type: ignore[operator]
         cutoff = now - self._window_seconds
         with self._lock:
-            bucket = self._buckets.setdefault(client_key, deque())
+            self._evict_stale_locked(cutoff)
+            bucket = self._buckets.get(client_key)
+            if bucket is None:
+                while len(self._buckets) >= self._max_buckets:
+                    self._buckets.popitem(last=False)
+                bucket = deque()
+                self._buckets[client_key] = bucket
+            else:
+                self._buckets.move_to_end(client_key)
             while bucket and bucket[0] <= cutoff:
                 bucket.popleft()
             if len(bucket) >= self._max_requests:

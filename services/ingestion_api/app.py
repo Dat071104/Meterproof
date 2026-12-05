@@ -20,6 +20,7 @@ from services.ingestion_api.auth import (
     AuthenticationError,
     ClientRegistryError,
     authenticate,
+    authenticate_with_digest,
 )
 from services.ingestion_api.contracts import ReceiptValidationError, validate_source_receipt
 from services.ingestion_api.generation_guard import GenerationAttemptConflict
@@ -59,11 +60,11 @@ def _test_fault(name: str) -> bool:
 
 
 def current_client(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Security(_BEARER)],
 ) -> APIClient:
-    authorization = (
-        f"{credentials.scheme} {credentials.credentials}" if credentials is not None else None
-    )
+    del credentials
+    authorization = request.headers.get("authorization")
     try:
         return authenticate(authorization, os.getenv("METERPROOF_API_CLIENTS_FILE"))
     except AuthenticationError:
@@ -100,27 +101,50 @@ def _float_env(name: str, default: float) -> float:
         return default
 
 
-def _rate_limit_key(request: Request) -> str:
-    auth = request.headers.get("authorization")
-    if auth:
-        return "auth:" + hashlib.sha256(auth.encode("utf-8")).hexdigest()[:16]
-    host = request.client.host if request.client is not None else "unknown"
-    return f"ip:{host}"
+def _client_host(request: Request) -> str:
+    return request.client.host if request.client is not None else "unknown"
+
+
+def _resolve_auth_rate_key(request: Request) -> str | None:
+    raw_auth = request.headers.get("authorization")
+    if raw_auth is None:
+        return None
+    try:
+        client, digest_prefix = authenticate_with_digest(
+            raw_auth, os.getenv("METERPROOF_API_CLIENTS_FILE")
+        )
+    except (AuthenticationError, ClientRegistryError):
+        return None
+    return f"client:{client.tenant_id}:{digest_prefix}"
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="METERPROOF private ingestion API", version="1.0.0")
     max_body_bytes = _int_env("METERPROOF_INGESTION_MAX_REQUEST_BYTES", 65536)
     max_json_depth = _int_env("METERPROOF_INGESTION_MAX_JSON_DEPTH", 16)
-    limiter = IngestionRateLimiter(
-        max_requests=_int_env("METERPROOF_INGESTION_RATE_LIMIT_REQUESTS", 200),
-        window_seconds=_float_env("METERPROOF_INGESTION_RATE_LIMIT_WINDOW_SECONDS", 60.0),
+    max_requests = _int_env("METERPROOF_INGESTION_RATE_LIMIT_REQUESTS", 200)
+    window_seconds = _float_env("METERPROOF_INGESTION_RATE_LIMIT_WINDOW_SECONDS", 60.0)
+    auth_limiter = IngestionRateLimiter(
+        max_requests=max_requests,
+        window_seconds=window_seconds,
+        max_buckets=_int_env("METERPROOF_INGESTION_AUTH_RATE_LIMIT_MAX_BUCKETS", 4096),
     )
+    unauth_limiter = IngestionRateLimiter(
+        max_requests=max_requests,
+        window_seconds=window_seconds,
+        max_buckets=_int_env("METERPROOF_INGESTION_UNAUTH_RATE_LIMIT_MAX_BUCKETS", 1024),
+    )
+    app.state.auth_limiter = auth_limiter
+    app.state.unauth_limiter = unauth_limiter
 
     @app.middleware("http")
     async def hardening_guards_middleware(request: Request, call_next: Any) -> Any:
         if request.url.path != "/healthz":
-            allowed, retry_after = limiter.allow(_rate_limit_key(request))
+            auth_key = _resolve_auth_rate_key(request)
+            if auth_key is not None:
+                allowed, retry_after = auth_limiter.allow(auth_key)
+            else:
+                allowed, retry_after = unauth_limiter.allow(f"ip:{_client_host(request)}")
             if not allowed:
                 return JSONResponse(
                     status_code=429,

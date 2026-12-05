@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import os
+from collections.abc import MutableMapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -183,6 +184,268 @@ def test_rate_and_size_limits_and_recovery_on_both_apis(
         content=b"{}",
     )
     assert r4.status_code == 422
+
+
+def test_verification_api_chunked_get_aborts_early_at_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("METERPROOF_VERIFICATION_MAX_REQUEST_BYTES", "128")
+    monkeypatch.setenv("METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS", "100")
+    vapp = create_verification_app()
+
+    chunk_size = 64
+    total_chunks = 25  # 1,600 bytes total (> 128 byte limit)
+    bytes_consumed = 0
+    sent_chunks = 0
+    response_status = 0
+
+    async def _run_raw_asgi() -> None:
+        nonlocal bytes_consumed, sent_chunks, response_status
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "GET",
+            "scheme": "http",
+            "path": "/v1/reports",
+            "raw_path": b"/v1/reports",
+            "query_string": b"",
+            "headers": [(b"host", b"security.test"), (b"transfer-encoding", b"chunked")],
+            "client": ("127.0.0.1", 50000),
+            "server": ("security.test", 80),
+        }
+
+        async def _receive() -> dict[str, Any]:
+            nonlocal bytes_consumed, sent_chunks
+            if sent_chunks < total_chunks:
+                sent_chunks += 1
+                chunk = b"a" * chunk_size
+                bytes_consumed += len(chunk)
+                return {
+                    "type": "http.request",
+                    "body": chunk,
+                    "more_body": sent_chunks < total_chunks,
+                }
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def _send(message: MutableMapping[str, Any]) -> None:
+            nonlocal response_status
+            if message["type"] == "http.response.start":
+                response_status = int(message["status"])
+
+        await vapp(scope, _receive, _send)
+
+    asyncio.run(_run_raw_asgi())
+    assert response_status == 413
+    assert bytes_consumed <= 128 + chunk_size, (
+        f"expected early abort <= {128 + chunk_size} bytes, consumed {bytes_consumed}"
+    )
+
+
+def test_canonical_rate_limit_keys_and_bounded_invalid_buckets_on_both_apis(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import time
+
+    tok = "canonical-token-x"
+    digest = hashlib.sha256(tok.encode("utf-8")).hexdigest()
+
+    v_reg = tmp_path / "verify-canon.json"
+    v_reg.write_text(
+        json.dumps(
+            {"clients": [{"token_sha256": digest, "tenant_id": "t-canon", "scope": "read"}]}
+        ),
+        encoding="utf-8",
+    )
+    i_reg = tmp_path / "ingest-canon.json"
+    i_reg.write_text(
+        json.dumps({"clients": [{"token_sha256": digest, "tenant_id": "t-canon"}]}),
+        encoding="utf-8",
+    )
+
+    # 1) verification_api: equivalent Bearer variants share ONE bucket, recover after window,
+    #    and distinct invalid headers share bounded client-IP bucket (never bypasses 429).
+    monkeypatch.setenv("METERPROOF_VERIFICATION_API_CLIENTS_FILE", str(v_reg))
+    monkeypatch.setenv("METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS", "2")
+    monkeypatch.setenv("METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS", "0.3")
+    monkeypatch.setenv("METERPROOF_VERIFICATION_UNAUTH_RATE_LIMIT_MAX_BUCKETS", "4")
+    monkeypatch.delenv("METERPROOF_VERIFICATION_DATABASE_URL", raising=False)
+    vapp = create_verification_app()
+
+    assert (
+        _async_req(
+            vapp, "GET", "/v1/reports", headers={"Authorization": f"Bearer {tok}"}
+        ).status_code
+        == 503
+    )
+    assert (
+        _async_req(
+            vapp, "GET", "/v1/reports", headers={"Authorization": f"Bearer  {tok}"}
+        ).status_code
+        == 503
+    )
+    v_limited = _async_req(vapp, "GET", "/v1/reports", headers={"Authorization": f"bearer {tok}"})
+    assert v_limited.status_code == 429
+    assert int(v_limited.headers["retry-after"]) >= 1
+    time.sleep(0.35)
+    assert (
+        _async_req(
+            vapp, "GET", "/v1/reports", headers={"Authorization": f"BEARER   {tok}"}
+        ).status_code
+        == 503
+    )
+
+    # Many distinct invalid Authorization headers from same client IP hit 429 after 2 requests.
+    vapp_inv = create_verification_app()
+    assert (
+        _async_req(
+            vapp_inv, "GET", "/v1/reports", headers={"Authorization": "Bearer invalid-0"}
+        ).status_code
+        == 401
+    )
+    assert (
+        _async_req(
+            vapp_inv, "GET", "/v1/reports", headers={"Authorization": "Bearer invalid-1"}
+        ).status_code
+        == 401
+    )
+    assert (
+        _async_req(
+            vapp_inv, "GET", "/v1/reports", headers={"Authorization": "Bearer invalid-2"}
+        ).status_code
+        == 429
+    )
+
+    # 2) ingestion_api: equivalent Bearer variants share ONE bucket, recover after window,
+    #    and distinct invalid headers share bounded client-IP bucket.
+    monkeypatch.setenv("METERPROOF_API_CLIENTS_FILE", str(i_reg))
+    monkeypatch.setenv("METERPROOF_INGESTION_RATE_LIMIT_REQUESTS", "2")
+    monkeypatch.setenv("METERPROOF_INGESTION_RATE_LIMIT_WINDOW_SECONDS", "0.3")
+    monkeypatch.setenv("METERPROOF_INGESTION_UNAUTH_RATE_LIMIT_MAX_BUCKETS", "4")
+    iapp = create_ingestion_app()
+
+    assert (
+        _async_req(
+            iapp,
+            "POST",
+            "/v1/source-receipts",
+            headers={"Authorization": f"Bearer {tok}"},
+            content=b"{}",
+        ).status_code
+        == 422
+    )
+    assert (
+        _async_req(
+            iapp,
+            "POST",
+            "/v1/source-receipts",
+            headers={"Authorization": f"Bearer  {tok}"},
+            content=b"{}",
+        ).status_code
+        == 422
+    )
+    i_limited = _async_req(
+        iapp,
+        "POST",
+        "/v1/source-receipts",
+        headers={"Authorization": f"bearer {tok}"},
+        content=b"{}",
+    )
+    assert i_limited.status_code == 429
+    assert int(i_limited.headers["retry-after"]) >= 1
+    time.sleep(0.35)
+    assert (
+        _async_req(
+            iapp,
+            "POST",
+            "/v1/source-receipts",
+            headers={"Authorization": f"BEARER   {tok}"},
+            content=b"{}",
+        ).status_code
+        == 422
+    )
+
+    iapp_inv = create_ingestion_app()
+    assert (
+        _async_req(
+            iapp_inv,
+            "POST",
+            "/v1/source-receipts",
+            headers={"Authorization": "Bearer bad-0"},
+            content=b"{}",
+        ).status_code
+        == 401
+    )
+    assert (
+        _async_req(
+            iapp_inv,
+            "POST",
+            "/v1/source-receipts",
+            headers={"Authorization": "Bearer bad-1"},
+            content=b"{}",
+        ).status_code
+        == 401
+    )
+    assert (
+        _async_req(
+            iapp_inv,
+            "POST",
+            "/v1/source-receipts",
+            headers={"Authorization": "Bearer bad-2"},
+            content=b"{}",
+        ).status_code
+        == 429
+    )
+
+    # Bounded memory under many invalid headers across distinct client IPs (LRU cap=4) & 0 auth buckets.
+    async def _flood_ips(app: Any, method: str, path: str) -> None:
+        for idx in range(30):
+            scope = {
+                "type": "http",
+                "asgi": {"version": "3.0"},
+                "http_version": "1.1",
+                "method": method,
+                "scheme": "http",
+                "path": path,
+                "raw_path": path.encode("ascii"),
+                "query_string": b"",
+                "headers": [
+                    (b"host", b"security.test"),
+                    (b"authorization", f"Bearer invalid-flood-{idx}".encode("ascii")),
+                ],
+                "client": (f"10.0.0.{idx + 1}", 40000 + idx),
+                "server": ("security.test", 80),
+            }
+
+            async def _recv() -> dict[str, Any]:
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def _send(_msg: MutableMapping[str, Any]) -> None:
+                return None
+
+            await app(scope, _recv, _send)
+
+    asyncio.run(_flood_ips(vapp_inv, "GET", "/v1/reports"))
+    assert vapp_inv.state.auth_limiter.bucket_count() == 0
+    assert vapp_inv.state.unauth_limiter.bucket_count() <= 4
+
+    asyncio.run(_flood_ips(iapp_inv, "POST", "/v1/source-receipts"))
+    assert iapp_inv.state.auth_limiter.bucket_count() == 0
+    assert iapp_inv.state.unauth_limiter.bucket_count() <= 4
+
+    # Stale bucket eviction: expired buckets are removed on subsequent calls.
+    from services.ingestion_api.hardening import IngestionRateLimiter
+    from services.verification_api.limits import SlidingWindowRateLimiter
+
+    now = [100.0]
+    for limiter_cls in (SlidingWindowRateLimiter, IngestionRateLimiter):
+        lim = limiter_cls(max_requests=2, window_seconds=1.0, max_buckets=10, clock=lambda: now[0])
+        assert lim.allow("k1")[0] is True
+        assert lim.allow("k2")[0] is True
+        assert lim.bucket_count() == 2
+        now[0] += 1.5
+        assert lim.allow("k3")[0] is True
+        assert lim.bucket_count() == 1
 
 
 def test_ingestion_malicious_json_depth_types_control_chars_and_key_prohibition(

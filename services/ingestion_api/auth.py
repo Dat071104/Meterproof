@@ -90,14 +90,21 @@ def _load_registry(path_value: str | None) -> list[tuple[str, APIClient]]:
     return registry
 
 
-def authenticate(authorization: str | None, clients_file: str | None) -> APIClient:
+def authenticate_with_digest(
+    authorization: str | None, clients_file: str | None
+) -> tuple[APIClient, str]:
     if not isinstance(authorization, str):
         raise AuthenticationError
     parts = authorization.split()
-    if len(parts) != 2 or parts[0].lower() != "bearer":
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1]:
         raise AuthenticationError
     token_digest = hashlib.sha256(parts[1].encode("utf-8")).hexdigest()
     for configured_digest, client in _load_registry(clients_file):
         if hmac.compare_digest(token_digest, configured_digest):
-            return client
+            return client, token_digest[:16]
     raise AuthenticationError
+
+
+def authenticate(authorization: str | None, clients_file: str | None) -> APIClient:
+    client, _ = authenticate_with_digest(authorization, clients_file)
+    return client

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import os
 from typing import Annotated, Any
@@ -29,7 +28,12 @@ from services.verification_api.html import (
     render_report_detail_page,
     render_reports_page,
 )
-from services.verification_api.limits import SlidingWindowRateLimiter
+from services.verification_api.limits import (
+    InvalidContentLengthError,
+    RequestTooLargeError,
+    SlidingWindowRateLimiter,
+    read_bounded_body,
+)
 from services.verification_api.storage import (
     ReadDatabaseConfigError,
     check_readiness,
@@ -78,29 +82,34 @@ def _security_headers(response: Response) -> Response:
     return response
 
 
-def _rate_limit_key(request: Request) -> str:
-    auth = request.headers.get("authorization")
-    if auth:
-        digest = hashlib.sha256(auth.encode("utf-8")).hexdigest()[:16]
-        return f"auth:{digest}"
-    host = request.client.host if request.client is not None else "unknown"
-    return f"anon:{host}"
+def _client_host(request: Request) -> str:
+    return request.client.host if request.client is not None else "unknown"
+
+
+def _resolve_auth_rate_key(request: Request) -> str | None:
+    raw_auth = request.headers.get("authorization")
+    if raw_auth is None:
+        return None
+    try:
+        client, digest_prefix = authenticate_read_bearer(
+            raw_auth,
+            os.getenv("METERPROOF_VERIFICATION_API_CLIENTS_FILE"),
+        )
+    except (AuthenticationError, ReadClientRegistryError):
+        return None
+    return f"client:{client.tenant_id}:{digest_prefix}"
 
 
 def current_read_context(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Security(_BEARER)],
 ) -> ReadContext:
+    del credentials
     raw_auth = request.headers.get("authorization")
     if raw_auth is not None:
-        authorization = (
-            f"{credentials.scheme} {credentials.credentials}"
-            if credentials is not None
-            else raw_auth
-        )
         try:
             client, digest_prefix = authenticate_read_bearer(
-                authorization,
+                raw_auth,
                 os.getenv("METERPROOF_VERIFICATION_API_CLIENTS_FILE"),
             )
         except AuthenticationError:
@@ -136,7 +145,7 @@ def current_read_context(
     if not allowed:
         raise HTTPException(status_code=404, detail={"code": "not_found"})
 
-    host = request.client.host if request.client is not None else "unknown"
+    host = _client_host(request)
     return ReadContext(
         tenant_id=demo_tenant,
         anonymous=True,
@@ -152,10 +161,20 @@ def _wants_html(request: Request) -> bool:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="METERPROOF read-only verification API", version="1.0.0")
-    limiter = SlidingWindowRateLimiter(
-        max_requests=_int_env("METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS", 120),
-        window_seconds=_float_env("METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS", 60.0),
+    max_requests = _int_env("METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS", 120)
+    window_seconds = _float_env("METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS", 60.0)
+    auth_limiter = SlidingWindowRateLimiter(
+        max_requests=max_requests,
+        window_seconds=window_seconds,
+        max_buckets=_int_env("METERPROOF_VERIFICATION_AUTH_RATE_LIMIT_MAX_BUCKETS", 4096),
     )
+    unauth_limiter = SlidingWindowRateLimiter(
+        max_requests=max_requests,
+        window_seconds=window_seconds,
+        max_buckets=_int_env("METERPROOF_VERIFICATION_UNAUTH_RATE_LIMIT_MAX_BUCKETS", 1024),
+    )
+    app.state.auth_limiter = auth_limiter
+    app.state.unauth_limiter = unauth_limiter
     max_request_bytes = _int_env("METERPROOF_VERIFICATION_MAX_REQUEST_BYTES", 16384)
 
     @app.middleware("http")
@@ -183,35 +202,29 @@ def create_app() -> FastAPI:
                 )
             )
 
-        content_length = request.headers.get("content-length")
-        if content_length is not None:
-            try:
-                if int(content_length) > max_request_bytes:
-                    return _security_headers(
-                        JSONResponse(
-                            status_code=413,
-                            content={"detail": {"code": "request_too_large"}},
-                        )
-                    )
-            except ValueError:
-                return _security_headers(
-                    JSONResponse(
-                        status_code=400,
-                        content={"detail": {"code": "invalid_content_length"}},
-                    )
-                )
-
-        body = await request.body()
-        if len(body) > max_request_bytes:
+        try:
+            await read_bounded_body(request, max_bytes=max_request_bytes)
+        except RequestTooLargeError:
             return _security_headers(
                 JSONResponse(
                     status_code=413,
                     content={"detail": {"code": "request_too_large"}},
                 )
             )
+        except InvalidContentLengthError:
+            return _security_headers(
+                JSONResponse(
+                    status_code=400,
+                    content={"detail": {"code": "invalid_content_length"}},
+                )
+            )
 
         if request.url.path not in {"/healthz", "/readyz"}:
-            allowed, retry_after = limiter.allow(_rate_limit_key(request))
+            auth_key = _resolve_auth_rate_key(request)
+            if auth_key is not None:
+                allowed, retry_after = auth_limiter.allow(auth_key)
+            else:
+                allowed, retry_after = unauth_limiter.allow(f"ip:{_client_host(request)}")
             if not allowed:
                 return _security_headers(
                     JSONResponse(
