@@ -86,9 +86,9 @@ def _seed_report(
         comparison_status="DIFFERENT",
         business_verdict="UNDETERMINED",
         affected_business_keys=[f"{scope}.customer_charge_usd"],
-        coverage_reasons=["RLS test projection"],
+        coverage_reasons=["TENANT_ISOLATION_CONTROL"],
         diff_digest="a" * 64,
-        summary_note="RLS isolation test diagnostic",
+        summary_note="TENANT_ISOLATION_CONTROL",
         approved_for_explorer=True,
         approved_by="rls-test",
     )

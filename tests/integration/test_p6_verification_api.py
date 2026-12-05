@@ -149,7 +149,7 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
         comparison_status="DIFFERENT",
         business_verdict="UNDETERMINED",
         affected_business_keys=["MP004-BILLED.customer_charge_usd"],
-        coverage_reasons=["SQL vs Flink mismatch on customer_charge_usd"],
+        coverage_reasons=["COMPARISON_MISMATCH"],
         diff_digest="e" * 64,
         row_diffs={
             "sql_flink": [
@@ -163,7 +163,7 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
             ]
         },
         redacted_references=[redact_reference_id("APP", "raw-secret-logical-req-1")],
-        summary_note="Sanitized diagnostic mismatch summary",
+        summary_note="COMPARISON_MISMATCH",
         approved_for_explorer=True,
         approved_by="operator-local",
     )
@@ -179,9 +179,9 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
         comparison_status="DIFFERENT",
         business_verdict="UNDETERMINED",
         affected_business_keys=["MP004-UNAPPROVED.billable_units"],
-        coverage_reasons=["Unapproved diagnostic canary-internal-secret"],
+        coverage_reasons=["EVIDENCE_UNDETERMINED"],
         diff_digest="1" * 64,
-        summary_note="Should never be visible until approved",
+        summary_note="EVIDENCE_UNDETERMINED",
         approved_for_explorer=False,
     )
     record_sanitized_incident_projection(
@@ -196,9 +196,9 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
         comparison_status="EQUAL",
         business_verdict="MISMATCH",
         affected_business_keys=["FOREIGN-SCOPE.invoice_delta"],
-        coverage_reasons=["Foreign tenant diagnostic canary-foreign-secret"],
+        coverage_reasons=["EVIDENCE_UNDETERMINED"],
         diff_digest="3" * 64,
-        summary_note="Foreign diagnostic summary",
+        summary_note="EVIDENCE_UNDETERMINED",
         approved_for_explorer=True,
         approved_by="operator-local",
     )
@@ -471,7 +471,7 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
                 rconn.execute(denied_sql)
 
     # G3 canary: projection writer refuses secret-shaped or local-path strings.
-    with pytest.raises(ValueError, match="forbidden secret or local path"):
+    with pytest.raises(ValueError, match="allowlisted reason code"):
         record_sanitized_incident_projection(
             DATABASE_URL,
             tenant_id=tenant_a,
@@ -493,7 +493,12 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
 
     # F01: Approved incident projections reject all canary classes at write time AND strip at read time.
     canary_cases: tuple[dict[str, Any], ...] = (
-        {"summary_note": "PROMPT_CANARY_08A in approved note"},
+        {"summary_note": "Translate CONFIDENTIAL_SENTENCE_08A into French"},
+        {"coverage_reasons": ["/ROOT_PATH_CANARY_08A"]},
+        {"coverage_reasons": ["C:/WIN_ROOT_CANARY_08A"]},
+        {"coverage_reasons": [r"C:\WIN_ROOT_CANARY_08A"]},
+        {"coverage_reasons": [r"\\host\share\UNC_CANARY_08A"]},
+        {"coverage_reasons": ["file:///ROOT_PATH_CANARY_08A"]},
         {"coverage_reasons": ["/srv/private/RIGHT_PATH_CANARY"]},
         {"coverage_reasons": [r"C:\private\WIN_PATH_CANARY"]},
         {
@@ -524,10 +529,10 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
                 comparison_status="DIFFERENT",
                 business_verdict="UNDETERMINED",
                 affected_business_keys=["MP004-BILLED.customer_charge_usd"],
-                coverage_reasons=canary_kwargs.get("coverage_reasons", ["clean reason"]),
+                coverage_reasons=canary_kwargs.get("coverage_reasons", ["COMPARISON_MISMATCH"]),
                 diff_digest="7" * 64,
                 row_diffs=canary_kwargs.get("row_diffs"),
-                summary_note=canary_kwargs.get("summary_note", "clean note"),
+                summary_note=canary_kwargs.get("summary_note", "EVIDENCE_UNDETERMINED"),
                 approved_for_explorer=True,
                 approved_by="operator",
             )
@@ -554,6 +559,12 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
                 json.dumps(
                     [
                         "Clean reason",
+                        "Translate CONFIDENTIAL_SENTENCE_08A into French",
+                        "/ROOT_PATH_CANARY_08A",
+                        "C:/WIN_ROOT_CANARY_08A",
+                        r"C:\WIN_ROOT_CANARY_08A",
+                        r"\\host\share\UNC_CANARY_08A",
+                        "file:///ROOT_PATH_CANARY_08A",
                         "PROMPT_CANARY_08A",
                         "/srv/private/RIGHT_PATH_CANARY",
                         r"C:\private\WIN_PATH_CANARY",
@@ -572,7 +583,7 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
                     ]
                 ),
                 json.dumps(["APP:sha256:abcdef012345", "sk-or-v1-TOKEN_CANARY_08A"]),
-                "Note with sk-or-v1-TOKEN_CANARY_08A",
+                "Translate CONFIDENTIAL_SENTENCE_08A into French; sk-or-v1-TOKEN_CANARY_08A",
             ),
         )
     monkeypatch.setenv("METERPROOF_VERIFICATION_API_CLIENTS_FILE", str(verify_registry))
@@ -585,6 +596,12 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
         resp = _req(verify_app, "GET", path, headers={"Authorization": f"Bearer {read_token_a}"})
         assert resp.status_code == 200
         for canary in (
+            "Translate CONFIDENTIAL_SENTENCE_08A into French",
+            "/ROOT_PATH_CANARY_08A",
+            "C:/WIN_ROOT_CANARY_08A",
+            r"C:\WIN_ROOT_CANARY_08A",
+            r"\\host\share\UNC_CANARY_08A",
+            "file:///ROOT_PATH_CANARY_08A",
             "PROMPT_CANARY_08A",
             "/srv/private/RIGHT_PATH_CANARY",
             r"C:\private\WIN_PATH_CANARY",

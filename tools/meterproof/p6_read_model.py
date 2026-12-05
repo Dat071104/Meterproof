@@ -18,9 +18,9 @@ from services.verification_api.sanitize import (
     ALLOWED_REFERENCE_KINDS as _ALLOWED_REFERENCE_KINDS,
 )
 from services.verification_api.sanitize import (
-    check_safe_diagnostic_text,
     sanitize_slice_rows,
     validate_business_key,
+    validate_diagnostic_reason_code,
     validate_identifier,
     validate_redacted_reference,
     validate_sha256_hex,
@@ -129,10 +129,6 @@ def upsert_published_scope_summary(
         )
 
 
-def _sanitize_text(value: str, *, max_len: int = 200) -> str:
-    return check_safe_diagnostic_text(value, max_len=max_len)
-
-
 def _sanitize_slice_rows(
     row_diffs: Mapping[str, Sequence[Mapping[str, Any]]] | None,
     *,
@@ -193,10 +189,10 @@ def record_sanitized_incident_projection(
         None if diff_digest is None else validate_sha256_hex(diff_digest, field_name="diff_digest")
     )
     keys_clean = [validate_business_key(k) for k in list(affected_business_keys)[:20]]
-    reasons_clean = [_sanitize_text(r, max_len=160) for r in list(coverage_reasons)[:20]]
+    reasons_clean = [validate_diagnostic_reason_code(r) for r in list(coverage_reasons)[:20]]
     refs_clean = [validate_redacted_reference(r) for r in list(redacted_references)[:20]]
     slice_clean = _sanitize_slice_rows(row_diffs, expected_origin=origin)
-    note_clean = _sanitize_text(summary_note, max_len=240)
+    note_clean = validate_diagnostic_reason_code(summary_note)
     approved_at = datetime.now(tz=UTC) if approved_for_explorer else None
     approver = (
         validate_identifier(approved_by, field_name="approved_by", max_len=80)

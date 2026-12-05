@@ -57,9 +57,9 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
         comparison_status="DIFFERENT",
         business_verdict="UNDETERMINED",
         affected_business_keys=["MP004-BILLED.customer_charge_usd"],
-        coverage_reasons=["Backup/restore diagnostic projection"],
+        coverage_reasons=["RESTORE_CONTROL"],
         diff_digest="a" * 64,
-        summary_note="Backup/restore verification diagnostic",
+        summary_note="RESTORE_CONTROL",
         approved_for_explorer=True,
         approved_by="operator",
     )
@@ -103,9 +103,9 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
         comparison_status="DIFFERENT",
         business_verdict="UNDETERMINED",
         affected_business_keys=["MP004-FOREIGN.customer_charge_usd"],
-        coverage_reasons=["Foreign tenant backup/restore projection"],
+        coverage_reasons=["RESTORE_CONTROL"],
         diff_digest="b" * 64,
-        summary_note="Foreign tenant backup/restore verification diagnostic",
+        summary_note="RESTORE_CONTROL",
         approved_for_explorer=True,
         approved_by="operator",
     )

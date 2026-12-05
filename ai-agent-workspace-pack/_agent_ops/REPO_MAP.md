@@ -8,16 +8,16 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`4852b44`
+`db3ea63`
 
 ## Indexed Source Fingerprint
 
-`sha256:247:1a6c1778b6e460800a8c9c23cd50111ec96a76f5df0eb51c973aa5ea057236d5`
+`sha256:247:16fbf8988178b250df0303981a839b61eb07796d4a2c0354e6408376b56f29c9`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
-- Generated: `2026-12-05`
+- Generated: `2026-12-06`
 - Code files indexed: 247
 - Stack: Python
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1393 symbols, 4110 edges (exact 877, heuristic 1978, ambiguous 785, weak 470).
+1395 symbols, 4111 edges (exact 877, heuristic 1979, ambiguous 785, weak 470).
 
 ### Routes
 
@@ -132,7 +132,7 @@ boundary before adding to one of these.
 | `tests/integration/test_db_contract.py` | 693 |
 | `tools/meterproof/p6_backup_restore.py` | 693 |
 | `services/verification_api/app.py` | 630 |
-| `tests/integration/test_p6_verification_api.py` | 594 |
+| `tests/integration/test_p6_verification_api.py` | 611 |
 
 ## Isolated Files
 

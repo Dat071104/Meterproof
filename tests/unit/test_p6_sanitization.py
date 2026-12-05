@@ -164,13 +164,56 @@ def test_projection_writer_rejects_canaries_even_when_approved(
         "comparison_status": "DIFFERENT",
         "business_verdict": "UNDETERMINED",
         "affected_business_keys": ["MP004-BILLED.customer_charge_usd"],
-        "coverage_reasons": ["SQL vs Flink mismatch"],
+        "coverage_reasons": ["COMPARISON_MISMATCH"],
         "diff_digest": "b" * 64,
-        "summary_note": "Sanitized diagnostic summary",
+        "summary_note": "EVIDENCE_UNDETERMINED",
         "approved_for_explorer": True,
         "approved_by": "operator-local",
     }
     kwargs.update(canary_kwargs)
+    with pytest.raises(ValueError):
+        record_sanitized_incident_projection("postgresql://unused", **kwargs)
+
+
+@pytest.mark.parametrize(
+    ("label", "metadata"),
+    [
+        ("unix_root", {"coverage_reasons": ["/ROOT_PATH_CANARY_08A"]}),
+        ("windows_forward", {"coverage_reasons": ["C:/WIN_ROOT_CANARY_08A"]}),
+        ("windows_backslash", {"coverage_reasons": [r"C:\WIN_ROOT_CANARY_08A"]}),
+        ("unc", {"coverage_reasons": [r"\\host\share\UNC_CANARY_08A"]}),
+        ("file_uri", {"coverage_reasons": ["file:///ROOT_PATH_CANARY_08A"]}),
+        (
+            "free_text_prompt",
+            {"summary_note": "Translate CONFIDENTIAL_SENTENCE_08A into French"},
+        ),
+    ],
+)
+def test_approved_projection_rejects_unstructured_metadata_canaries(
+    label: str, metadata: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kwargs: dict[str, Any] = {
+        "tenant_id": "t-san",
+        "incident_id": f"inc-r01-{label}",
+        "run_id": "run-r01",
+        "scope": "MP004-BILLED",
+        "billing_period_id": "2026-11-01_UTC",
+        "origin": "SYNTHETIC",
+        "source_manifest_sha256": "a" * 64,
+        "comparison_status": "DIFFERENT",
+        "business_verdict": "UNDETERMINED",
+        "affected_business_keys": ["MP004-BILLED.customer_charge_usd"],
+        "coverage_reasons": ["COMPARISON_MISMATCH"],
+        "diff_digest": "b" * 64,
+        "summary_note": "UNDETERMINED",
+        "approved_for_explorer": True,
+        "approved_by": "operator-local",
+    }
+    kwargs.update(metadata)
+    monkeypatch.setattr(
+        "tools.meterproof.p6_read_model.psycopg.connect",
+        lambda *_args, **_kwargs: pytest.fail("unsafe metadata reached database persistence"),
+    )
     with pytest.raises(ValueError):
         record_sanitized_incident_projection("postgresql://unused", **kwargs)
 
@@ -180,6 +223,12 @@ def test_read_model_strips_canaries_from_approved_json_and_html(
 ) -> None:
     canaries = [
         "PROMPT_CANARY_08A",
+        "Translate CONFIDENTIAL_SENTENCE_08A into French",
+        "/ROOT_PATH_CANARY_08A",
+        "C:/WIN_ROOT_CANARY_08A",
+        r"C:\WIN_ROOT_CANARY_08A",
+        r"\\host\share\UNC_CANARY_08A",
+        "file:///ROOT_PATH_CANARY_08A",
         "/srv/private/RIGHT_PATH_CANARY",
         r"C:\private\WIN_PATH_CANARY",
         "sk-or-v1-SECRET_TOKEN_CANARY",
@@ -193,6 +242,12 @@ def test_read_model_strips_canaries_from_approved_json_and_html(
             "/srv/private/RIGHT_PATH_CANARY",
         ],
         coverage_reasons=[
+            "Translate CONFIDENTIAL_SENTENCE_08A into French",
+            "/ROOT_PATH_CANARY_08A",
+            "C:/WIN_ROOT_CANARY_08A",
+            r"C:\WIN_ROOT_CANARY_08A",
+            r"\\host\share\UNC_CANARY_08A",
+            "file:///ROOT_PATH_CANARY_08A",
             "SQL vs Flink mismatch on customer_charge_usd",
             "Prompt dump: PROMPT_CANARY_08A",
             "/srv/private/RIGHT_PATH_CANARY",

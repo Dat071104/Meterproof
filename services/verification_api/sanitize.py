@@ -9,6 +9,19 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 ALLOWED_ORIGINS = frozenset({"PRODUCTION", "PILOT", "SANDBOX", "SYNTHETIC"})
+ALLOWED_COMPARISON_STATUSES = frozenset({"DIFFERENT", "NOT_COMPARABLE", "ERROR", "EQUAL"})
+ALLOWED_BUSINESS_VERDICTS = frozenset({"MISMATCH", "INCOMPLETE", "UNDETERMINED"})
+
+# Incident metadata is stored as these codes and rendered only through fixed templates.
+# No caller-supplied prose or substitutions are accepted at this projection boundary.
+DIAGNOSTIC_REASON_TEMPLATES = {
+    "COMPARISON_MISMATCH": "One or more allowlisted business fields differ.",
+    "SOURCE_COVERAGE_INCOMPLETE": "A required source coverage segment is missing.",
+    "SOURCE_COVERAGE_UNAVAILABLE": "Source coverage could not be determined.",
+    "EVIDENCE_UNDETERMINED": "Available evidence cannot determine the result.",
+    "RESTORE_CONTROL": "A backup and restore integrity control was exercised.",
+    "TENANT_ISOLATION_CONTROL": "A tenant isolation control was exercised.",
+}
 
 MONEY_SLICE_FIELDS = frozenset(
     {
@@ -77,6 +90,10 @@ _FORBIDDEN_TEXT_PATTERNS = (
     ),
     re.compile(r"[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/@]+@"),
     re.compile(r"[A-Za-z]:\\"),
+    re.compile(r"(?i)\bfile:[^\s\"'<>|]+"),
+    re.compile(r"(?:^|[\s\"'(=:,])[A-Za-z]:[\\/][^\s\"'<>|]*"),
+    re.compile(r"(?:^|[\s\"'(=:,])\\\\[^\\/\s]+[\\/][^\\/\s]+"),
+    re.compile(r"(?:^|[\s\"'(=:,])/(?!/)[^\s\"'<>|]*"),
     re.compile(r"\\\\[A-Za-z0-9_.-]+\\"),
     re.compile(
         r"(?:^|[\s\"'(=:,])/(?:(?:srv|etc|var|opt|home|root|usr|tmp|proc|sys|dev|mnt|media|bin|lib|sbin|boot|run|app|data|Users|Volumes)(?:/[^\s\"'<>|]*)?|(?:[A-Za-z0-9._-]+/)+[A-Za-z0-9._-]+)"
@@ -104,6 +121,18 @@ def check_safe_diagnostic_text(value: object, *, max_len: int = 200) -> str:
         if pattern.search(cleaned):
             raise ValueError("forbidden secret or local path, URL credential, or payload pattern")
     return cleaned
+
+
+def validate_diagnostic_reason_code(value: object) -> str:
+    """Accept only a bounded allowlisted incident reason code, never free text."""
+    if not isinstance(value, str) or value not in DIAGNOSTIC_REASON_TEMPLATES:
+        raise ValueError("diagnostic metadata must use an allowlisted reason code")
+    return value
+
+
+def render_diagnostic_reason(value: object) -> str:
+    """Render an allowlisted reason code through its fixed, non-interpolated template."""
+    return DIAGNOSTIC_REASON_TEMPLATES[validate_diagnostic_reason_code(value)]
 
 
 def validate_identifier(value: object, *, field_name: str, max_len: int = 80) -> str:
@@ -365,7 +394,7 @@ def sanitize_incident_for_read(row: Mapping[str, Any]) -> dict[str, Any]:
             approved_by = None
 
     try:
-        summary_note = check_safe_diagnostic_text(row.get("summary_note"), max_len=240)
+        summary_note = render_diagnostic_reason(row.get("summary_note"))
     except (ValueError, TypeError):
         summary_note = "[REDACTED_UNSAFE_DIAGNOSTIC_TEXT]"
 
@@ -389,6 +418,13 @@ def sanitize_incident_for_read(row: Mapping[str, Any]) -> dict[str, Any]:
     approved_at = row.get("approved_at")
     created_at = row.get("created_at")
 
+    comparison_status = row.get("comparison_status")
+    if comparison_status not in ALLOWED_COMPARISON_STATUSES:
+        comparison_status = "ERROR"
+    business_verdict = row.get("business_verdict")
+    if business_verdict not in ALLOWED_BUSINESS_VERDICTS:
+        business_verdict = "UNDETERMINED"
+
     return {
         "incident_id": _safe_id(row.get("incident_id"), "redacted-incident"),
         "run_id": _safe_id(row.get("run_id"), "redacted-run"),
@@ -396,8 +432,8 @@ def sanitize_incident_for_read(row: Mapping[str, Any]) -> dict[str, Any]:
         "billing_period_id": _safe_id(row.get("billing_period_id"), "redacted-period"),
         "origin": origin,
         "source_manifest_sha256": manifest_sha,
-        "comparison_status": str(row.get("comparison_status", "ERROR")),
-        "business_verdict": str(row.get("business_verdict", "UNDETERMINED")),
+        "comparison_status": comparison_status,
+        "business_verdict": business_verdict,
         "published_eligible": False,
         "non_billing_label": "UNPUBLISHED_NON_BILLING_EVIDENCE",
         "approved_by": approved_by,
@@ -407,7 +443,7 @@ def sanitize_incident_for_read(row: Mapping[str, Any]) -> dict[str, Any]:
         ),
         "coverage_reasons": _filter_list(
             row.get("coverage_reasons"),
-            lambda v: check_safe_diagnostic_text(v, max_len=160),
+            render_diagnostic_reason,
         ),
         "diff_digest": diff_digest,
         "sanitized_slice": sanitize_slice_for_read(
