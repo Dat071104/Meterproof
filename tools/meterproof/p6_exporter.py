@@ -224,9 +224,9 @@ def collect_metrics_families(
     flink_url: str | None = None,
     kafka_container: str | None = None,
     kafka_topics: Sequence[str] = (
-        "meterproof.outbox.APP",
-        "meterproof.outbox.PROVIDER",
-        "meterproof.outbox.INVOICE",
+        "meterproof.app.events.v1",
+        "meterproof.provider.observations.v1",
+        "meterproof.invoice.observations.v1",
     ),
     kafka_groups: Sequence[str] = (),
     api_state_files: Mapping[str, Path] | None = None,
@@ -643,7 +643,7 @@ def collect_metrics_families(
                     ts_ms = latest_completed.get("latest_ack_timestamp") or latest_completed.get(
                         "trigger_timestamp"
                     )
-                    if isinstance(ts_ms, int | float) and ts_ms > 0:
+                    if j.get("state") == "RUNNING" and isinstance(ts_ms, int | float) and ts_ms > 0:
                         age = max(0.0, wall_now - (float(ts_ms) / 1000.0))
                         cp_age_samples.append(
                             MetricSample(
