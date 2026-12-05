@@ -120,19 +120,22 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
             restored_admin_dsn, read_password="restore-ephemeral-password-1"
         )
 
-        # Negative control 1: corrupted dump copy must fail pg_restore.
+        # Negative control 1: corrupted dump copy must fail pg_restore without dirtying fresh DB.
         corrupt_path = tmp_path / "corrupt.dump"
         corrupt_bytes = bytearray(dump_path.read_bytes())
         corrupt_bytes[len(corrupt_bytes) // 2 :] = b"\x00" * (
             len(corrupt_bytes) - len(corrupt_bytes) // 2
         )
         corrupt_path.write_bytes(bytes(corrupt_bytes))
+        corrupt_base = restored_admin_dsn.rsplit("/", 1)[0]
+        with psycopg.connect(corrupt_base + "/postgres", autocommit=True) as d_admin:
+            d_admin.execute("CREATE DATABASE corrupt_probe")
         bad_restore = pg_restore_into_cluster(
             compose_file=DRILL_COMPOSE,
             project_name=DRILL_PROJECT,
             pg_service="drill-postgres",
             pg_user="meterproof_local",
-            pg_db="meterproof",
+            pg_db="corrupt_probe",
             dump_path=corrupt_path,
         )
         assert bad_restore.returncode != 0

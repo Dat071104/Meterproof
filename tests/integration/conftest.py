@@ -289,30 +289,6 @@ def p4_transport_database():
 
 
 @pytest.fixture(autouse=True)
-def isolate_p4_transport_population(request, monkeypatch):
-    """Keep real transport validation strict while Core DB tests use minimal rows."""
-    module = request.module
-    if (
-        module.__name__.split(".")[-1]
-        not in {"test_p4_cdc", "test_p4_identities_retention", "test_p4_stream"}
-        or os.getenv("METERPROOF_DB_SMOKE") != "1"
-    ):
-        return
-    import importlib
-
-    name, url = request.getfixturevalue("p4_transport_database")
-    monkeypatch.setenv(
-        "METERPROOF_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://", 1)
-    )
-    monkeypatch.setenv("METERPROOF_POSTGRES_DB", name)
-    monkeypatch.setenv("METERPROOF_SINK_JDBC_URL", "jdbc:postgresql://postgres:5432/" + name)
-    if hasattr(module, "DATABASE_URL"):
-        monkeypatch.setattr(module, "DATABASE_URL", url)
-    for helper in ("p4_candidate_lab", "p4_wave_lab", "p4_compare_lab"):
-        monkeypatch.setattr(importlib.import_module("tools.meterproof." + helper), "DSN", url)
-
-
-@pytest.fixture(autouse=True)
 def p6_artifact_root_routing(request, monkeypatch):
     """Redirect writable legacy wave05/07 artifact paths into wave08 when requested for P6 regressions."""
     redirect_root = os.getenv("METERPROOF_P6_ARTIFACT_ROOT")
@@ -347,6 +323,30 @@ def p6_artifact_root_routing(request, monkeypatch):
         original_init(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, "__init__", _redirect_init)
+
+
+@pytest.fixture(autouse=True)
+def isolate_p4_transport_population(request, monkeypatch):
+    """Keep real transport validation strict while Core DB tests use minimal rows."""
+    module = request.module
+    if (
+        module.__name__.split(".")[-1]
+        not in {"test_p4_cdc", "test_p4_identities_retention", "test_p4_stream"}
+        or os.getenv("METERPROOF_DB_SMOKE") != "1"
+    ):
+        return
+    import importlib
+
+    name, url = request.getfixturevalue("p4_transport_database")
+    monkeypatch.setenv(
+        "METERPROOF_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://", 1)
+    )
+    monkeypatch.setenv("METERPROOF_POSTGRES_DB", name)
+    monkeypatch.setenv("METERPROOF_SINK_JDBC_URL", "jdbc:postgresql://postgres:5432/" + name)
+    if hasattr(module, "DATABASE_URL"):
+        monkeypatch.setattr(module, "DATABASE_URL", url)
+    for helper in ("p4_candidate_lab", "p4_wave_lab", "p4_compare_lab"):
+        monkeypatch.setattr(importlib.import_module("tools.meterproof." + helper), "DSN", url)
 
 
 @pytest.fixture

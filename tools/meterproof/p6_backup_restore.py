@@ -50,28 +50,28 @@ def pg_dump_consistent(
     pg_user: str,
     pg_db: str,
     output_dump_path: Path,
+    exclude_schemas: tuple[str, ...] = ("dbt_*", "r_*_in", "r_*_out"),
 ) -> str:
     """Create a transaction-consistent pg_dump -Fc archive and return its SHA-256."""
     output_dump_path.parent.mkdir(parents=True, exist_ok=True)
-    res = subprocess.run(
-        [
-            "docker",
-            "compose",
-            "-f",
-            str(compose_file),
-            "exec",
-            "-T",
-            pg_service,
-            "pg_dump",
-            "-Fc",
-            "-U",
-            pg_user,
-            "-d",
-            pg_db,
-        ],
-        capture_output=True,
-        check=False,
-    )
+    cmd = [
+        "docker",
+        "compose",
+        "-f",
+        str(compose_file),
+        "exec",
+        "-T",
+        pg_service,
+        "pg_dump",
+        "-Fc",
+        "-U",
+        pg_user,
+        "-d",
+        pg_db,
+    ]
+    for pattern in exclude_schemas:
+        cmd.extend(["--exclude-schema", pattern])
+    res = subprocess.run(cmd, capture_output=True, check=False)
     if res.returncode != 0 or not res.stdout:
         raise RuntimeError(f"pg_dump failed: {res.stderr.decode(errors='replace')}")
     output_dump_path.write_bytes(res.stdout)
