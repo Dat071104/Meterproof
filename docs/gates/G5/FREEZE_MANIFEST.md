@@ -1,17 +1,16 @@
 # P5.3 Freeze Manifest (WAVE-07B E6 / R6)
 
-- **Successor Freeze v4 Commit (Amendment 1, test-only):** `20c7ea0e4657bc96d88a81315d437c5c76a707bf` (`20c7ea0`; docs receipt commit `911da8c` retained ahead of `2a4a2c7`; `core/`, `services/`, `independent_oracle/`, `pipelines/`, `infra/`, `contracts/`, `tools/`, `tests/fixtures/`, `tests/mutation/`, `tests/fault/` 100% byte-identical to `2a4a2c7`)
-- **Freeze v4 Tree SHA-256:** `2ef12ac55ae1db6ab67fdf28931f0fd2a0d6402833589f73232db9829a4efb03` (`wave07b/freeze-hashes-v4.json`)
-- **Amendment 1 Test-Only Changes Since `2a4a2c7` (re-verified via affected full integration rerun: `165 passed, 0 failed, 0 skipped`):**
-  - `docs/ops/prompts/WAVE-07B_AMENDMENT-1.md`
-  - `tests/integration/test_dbt_reference_cut.py`: `1b39570878b41f09f0d2c26b4f27335594cec240de9c8c8a7c1dd5d7a34b5987`
-  - `tests/integration/test_dbt_seed_fixture.py`: `1df73ccc76414772c927190d646b1c30c6e7145a924bb2b33748fc292be35a9d`
-- **Prior freezes preserved:** `eae41194a4366f0841081946a6024766e3ab48cc` (`eae4119`), `0e4d74a3395c04d96c5e5f5320ff89a24400382e` (`0e4d74a`), `8804c7479b9f0942af14fe14843b17aa06ff0b75` (`8804c74`), `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` (`2a4a2c7`)
-- **Freeze v3 pre-freeze commit:** `39d0a6002667173596f8f6c789834d00a04808ac`
-- **Executable/fixture/patch tree SHA-256 (v3):** `f6b3cf4edaa2b4bea4eccfa0dde2a49e9302f74465687ce6b4d9ce4c79fe7029` (`wave07b/freeze-hashes-v3.json`)
+- **Successor Freeze v5 Pre-Freeze Commit (WAVE-07B FIX1):** `a0bda1e2a2803e42f1f87fc16a9faff9c5ee8112`
+- **Freeze v5 Executable/Fixture/Test Tree SHA-256:** `dc902a5fdf1a7dcf8ceda76b107ee07c2388ca2d393d5877bce95ac31f8b8485` (`wave07b/freeze-hashes-v5.json`)
+- **`uv.lock` SHA-256:** `9bac1ddec52ca8f9e44d5a22c7dd4b54fca4229ae47c2a56bbfe3b768a2cc656`
 - **Pinned healthy Flink JAR SHA-256:** `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` (`D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b/java-postcut-after/meterproof-flink-candidate-0.1.0.jar`)
-- **Change from `8804c74` to `2a4a2c7`:** `tools/meterproof/p5_tmatrix_live.py` (`run_t01` sealed bundle copy via `verify_bundle` + temporal `business_verdict` alignment; `run_t02`, `run_t04`, `run_t10` unchanged and passed at `8804c74`; `T08`, `T09`, `T11`, `T12` unchanged and passed at `eae4119`).
-- **Tracked files hashed (v3 core inventory):** 286 (`+1` amendment file in `v4`)
+- **Changes from Freeze v4 (`20c7ea0`) to v5 (`a0bda1e`):**
+  - `core/publication/verification.py`: `f8f9b885da684f5e42ebc90fd689a2d433c09dba27241ed7d8211f40c945f81d` (F1: restored legacy `finalize_execution` verdict expression byte-for-byte to `ca68f2d`; `finalize_p5_execution` and R1 helpers unchanged from `2a4a2c7`)
+  - `tests/unit/test_p5_verify_boundary.py`: `977981d198d2fd5fdec4f8793b3bc107607dec4c85da6cda4741ab04f9bbec89` (F1: added legacy `finalize_execution` `UNDETERMINED` regression)
+  - `tests/integration/test_p5_t12_auth.py`: `74d9b81cbdf5d76f1b82f690eac2c29265f6b6d657cb1fd836f1152b16419b87` (F4: strict T12 causal control requiring 201 + DB writes + foreign read before restoring 401/403 + zero writes)
+  - `docs/ops/prompts/WAVE-07B_FIX1.md` committed with F1 fix.
+- **Prior freezes preserved:** `eae41194a4366f0841081946a6024766e3ab48cc` (`eae4119`, v1), `0e4d74a3395c04d96c5e5f5320ff89a24400382e` (`0e4d74a`), `8804c7479b9f0942af14fe14843b17aa06ff0b75` (`8804c74`, v2), `2a4a2c70586eb9c881dfd978f98e2f1d527647e3` (`2a4a2c7`, v3), `20c7ea0e4657bc96d88a81315d437c5c76a707bf` (`20c7ea0`, v4 Amendment 1 test-only; docs commits `911da8c`, `9ef97de`, `5eb96e6` preserved in history).
+- **Tracked files hashed:** 286
 
 ## Key Artifact & Patch Hashes
 
@@ -24,7 +23,7 @@
 | core/comparator/p5_result.py | `0a87330c331db98fb21a31ac754bcd5a730be2b86d200498d20ea88780e72348` |
 | core/publication/coverage.py | `01e9a542e2d7bf93782b3606c65afe348a1faa33f7749625c7f53cd337027971` |
 | core/publication/publisher.py | `4112856c4ff9c657889d49e8f4aa609d7557b7ade46b54bab8f09fa34881ab43` |
-| core/publication/verification.py | `ee319e1d55d6976c05b20a35428769775ed7fd0ce134ee5db97a0eebc1f68ba2` |
+| core/publication/verification.py | `f8f9b885da684f5e42ebc90fd689a2d433c09dba27241ed7d8211f40c945f81d` |
 | independent_oracle/ARCHITECTURE_BOUNDARY.md | `7617acef28f5d1c0c0e820e052eb5f480baf1d5ddc9dbef58bbe5a94ff869d8c` |
 | independent_oracle/__init__.py | `09db4a56ea23157bd9cd1856f600dc05cf144847c1cf65590fe1feccceea0cb2` |
 | independent_oracle/oracle.py | `4f580f8f4d2c60d31d13c5c117e6922c3b6e5f7fab16086c6acfb9c3dc131baf` |
