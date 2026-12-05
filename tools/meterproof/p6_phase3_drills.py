@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import secrets
 import shutil
@@ -27,7 +28,7 @@ from core.observability.metrics import (
     read_stale_publication_conflicts,
     record_stale_publication_conflict,
 )
-from core.publication.publisher import StalePublication
+from core.publication.publisher import StalePublication, publish
 from services.verification_api.app import create_app as create_verification_app
 from tools.meterproof.p4_cdc import SlotLostError, check_cdc_resume, deploy_outbox_connector
 from tools.meterproof.p4_cut_registry import bootstrap
@@ -198,7 +199,7 @@ def _prometheus_exporter_up() -> bool:
 
 
 class _MutableExporter:
-    """Operator HTTP metrics server whose target DSNs can switch between main and drill DB."""
+    """Operator HTTP metrics server with background polling cache and mutable DSNs."""
 
     def __init__(self, host: str, port: int, initial_kwargs: dict[str, Any]) -> None:
         self.kwargs: dict[str, Any] = dict(initial_kwargs)
@@ -207,11 +208,31 @@ class _MutableExporter:
         self._port = port
         self._server: Any = None
         self._thread: threading.Thread | None = None
+        self._stop_event = threading.Event()
+        self._cached_body: bytes = render_exporter_text(**self.kwargs).encode("utf-8")
+
+    def _refresh_once(self) -> None:
+        with self.lock:
+            kw = dict(self.kwargs)
+        fresh = render_exporter_text(**kw).encode("utf-8")
+        with self.lock:
+            self._cached_body = fresh
 
     def start(self) -> None:
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
         parent = self
+        self._stop_event.clear()
+        self._refresh_once()
+
+        def _refresher() -> None:
+            while not parent._stop_event.wait(1.5):
+                try:
+                    parent._refresh_once()
+                except Exception as exc:  # noqa: BLE001
+                    logging.getLogger(__name__).warning(
+                        "drill_exporter_refresh_failed: %s", type(exc).__name__
+                    )
 
         class _Handler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
@@ -228,8 +249,7 @@ class _MutableExporter:
                     self.end_headers()
                     return
                 with parent.lock:
-                    kw = dict(parent.kwargs)
-                body = render_exporter_text(**kw).encode("utf-8")
+                    body = parent._cached_body
                 self.send_response(200)
                 self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
@@ -242,8 +262,10 @@ class _MutableExporter:
         self._server = ThreadingHTTPServer((self._host, self._port), _Handler)
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
         self._thread.start()
+        threading.Thread(target=_refresher, daemon=True).start()
 
     def stop(self) -> None:
+        self._stop_event.set()
         if self._server is not None:
             self._server.shutdown()
             self._server.server_close()
@@ -252,6 +274,7 @@ class _MutableExporter:
     def update(self, **changes: Any) -> None:
         with self.lock:
             self.kwargs.update(changes)
+        self._refresh_once()
 
 
 def _create_mutated_alerts_override(out_dir: Path) -> Path:
@@ -478,7 +501,11 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             if _prometheus_exporter_up():
                 break
             time.sleep(1.0)
-        assert _prometheus_exporter_up(), "Prometheus failed to scrape meterproof-operator-exporter"
+        if not _prometheus_exporter_up():
+            _, tgt_payload = _http_json("GET", f"{PROM_URL}/api/v1/targets")
+            raise AssertionError(
+                f"Prometheus failed to scrape meterproof-operator-exporter: {tgt_payload}"
+            )
 
         # 4. Run reproducible SYNTHETIC p6_load (n=24 API + 3 E2E + 3 T03 recovery trials)
         print("STEP_3_P6_LOAD_START", flush=True)
@@ -752,25 +779,10 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         # Drill E: MeterproofReportVersionConflicts (real CAS StalePublication -> fire -> window expires -> resolved)
         e_tenant = load_report["reference_report"]["tenant_id"]
         e_run_id = load_report["reference_report"]["run_id"]
-        # Trigger real StalePublication on already-moved pointer using begin_execution/publish race
         with psycopg.connect(DSN) as db:
-            man_row = db.execute(
-                "SELECT m.* FROM meterproof.source_manifests m JOIN meterproof.replay_runs r "
-                "USING(tenant_id, manifest_sha256) WHERE r.tenant_id=%s AND r.run_id=%s",
-                (e_tenant, e_run_id),
-            ).fetchone()
-            assert man_row is not None
-            # Reuse existing completed run: simulate wrapper catching StalePublication on stale fence
             stale_caught = False
             try:
-                with db.transaction():
-                    moved = db.execute(
-                        "UPDATE meterproof.report_pointers SET current_report_version_id=%s, pointer_version=pointer_version+1 "
-                        "WHERE tenant_id=%s AND scope='P6-LOAD' AND pointer_version=999999 RETURNING pointer_version",
-                        (ref_ver, e_tenant),
-                    ).fetchone()
-                    if moved is None:
-                        raise StalePublication("STALE_PUBLICATION")
+                publish(db, tenant_id=e_tenant, run_id=e_run_id, scope="P6-LOAD")
             except StalePublication:
                 stale_caught = True
                 record_stale_publication_conflict(scope="P6-LOAD", state_file=conflict_file)
@@ -781,6 +793,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             "MeterproofReportVersionConflicts", expect_firing=False, timeout_s=90.0
         )
         alert_results["MeterproofReportVersionConflicts"] = {"fired": e_fire, "resolved": e_res}
+        print("ALERT_DRILL_DONE MeterproofReportVersionConflicts", flush=True)
 
         # Drill F & G: MeterproofApi5xxRate & MeterproofApi429Rate
         os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS"] = "2"

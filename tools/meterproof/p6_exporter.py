@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -490,32 +491,35 @@ def collect_metrics_families(
     if kafka_container:
         topic_samples: list[MetricSample] = []
         kafka_ok = False
-        for topic in kafka_topics:
-            rc, out = _run_kafka_cli(
-                kafka_container,
-                [
-                    "/opt/kafka/bin/kafka-get-offsets.sh",
-                    "--bootstrap-server",
-                    "kafka:9092",
-                    "--topic",
-                    topic,
-                    "--time",
-                    "latest",
-                ],
-            )
-            if rc == 0:
-                parsed = parse_kafka_offsets_output(out)
-                if parsed:
-                    kafka_ok = True
-                for tname, part, offset in parsed:
-                    topic_samples.append(
-                        MetricSample(
-                            "meterproof_kafka_topic_end_offset",
-                            {"topic": tname, "partition": str(part)},
-                            offset,
-                        )
+        wanted_topics = set(kafka_topics)
+        rc, out = _run_kafka_cli(
+            kafka_container,
+            [
+                "/opt/kafka/bin/kafka-get-offsets.sh",
+                "--bootstrap-server",
+                "kafka:9092",
+                "--time",
+                "latest",
+            ],
+        )
+        if rc == 0:
+            parsed = [row for row in parse_kafka_offsets_output(out) if row[0] in wanted_topics]
+            if parsed:
+                kafka_ok = True
+            seen_topics = {row[0] for row in parsed}
+            for topic in kafka_topics:
+                if topic not in seen_topics:
+                    unavailable_items.append(("kafka_topic", topic))
+            for tname, part, offset in parsed:
+                topic_samples.append(
+                    MetricSample(
+                        "meterproof_kafka_topic_end_offset",
+                        {"topic": tname, "partition": str(part)},
+                        offset,
                     )
-            else:
+                )
+        else:
+            for topic in kafka_topics:
                 unavailable_items.append(("kafka_topic", topic))
         families.append(
             PrometheusMetricFamily(
@@ -753,7 +757,27 @@ def serve_exporter(
     port: int,
     collector_kwargs: Mapping[str, Any],
 ) -> ThreadingHTTPServer:
-    """Run the operator-only Prometheus text exporter HTTP server."""
+    """Run the operator-only Prometheus text exporter HTTP server with non-blocking cache."""
+    import threading
+
+    cached_body = render_exporter_text(**collector_kwargs).encode("utf-8")
+    cache_lock = threading.Lock()
+    stop_event = threading.Event()
+
+    def _refresher() -> None:
+        nonlocal cached_body
+        while not stop_event.wait(1.5):
+            try:
+                fresh = render_exporter_text(**collector_kwargs).encode("utf-8")
+                with cache_lock:
+                    cached_body = fresh
+            except Exception as exc:  # noqa: BLE001
+                logging.getLogger(__name__).warning(
+                    "exporter_refresh_failed: %s", type(exc).__name__
+                )
+
+    refresh_thread = threading.Thread(target=_refresher, daemon=True)
+    refresh_thread.start()
 
     class _Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
@@ -769,7 +793,8 @@ def serve_exporter(
                 self.send_response(404)
                 self.end_headers()
                 return
-            body = render_exporter_text(**collector_kwargs).encode("utf-8")
+            with cache_lock:
+                body = cached_body
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -780,6 +805,13 @@ def serve_exporter(
             return
 
     server = ThreadingHTTPServer((host, port), _Handler)
+    orig_close = server.server_close
+
+    def _close_with_stop() -> None:
+        stop_event.set()
+        orig_close()
+
+    server.server_close = _close_with_stop  # type: ignore[method-assign]
     return server
 
 

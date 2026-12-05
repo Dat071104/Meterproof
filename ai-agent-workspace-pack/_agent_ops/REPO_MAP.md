@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ace0bd4`
+`ca3638e`
 
 ## Indexed Source Fingerprint
 
-`sha256:263:05a76d5e46b52a898f7f8cb0c070626bd16c6aeb29704cbca22372cc45aef1c9`
+`sha256:263:48cb992822c40b910374a6afe0346a9057f8891e811a6255e5ad5c1aacdc119d`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1516 symbols, 4598 edges (exact 943, heuristic 2172, ambiguous 1004, weak 479).
+1520 symbols, 4605 edges (exact 944, heuristic 2176, ambiguous 1006, weak 479).
 
 ### Routes
 
@@ -125,11 +125,11 @@ boundary before adding to one of these.
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1111 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tools/meterproof/p6_phase3_drills.py` | 993 |
+| `tools/meterproof/p6_phase3_drills.py` | 1006 |
 | `tools/meterproof/p6_load.py` | 948 |
 | `tools/meterproof/p4_cdc.py` | 923 |
+| `tools/meterproof/p6_exporter.py` | 877 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
-| `tools/meterproof/p6_exporter.py` | 845 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p6_backup_restore.py` | 774 |
 | `tools/meterproof/p5_mp004.py` | 702 |
