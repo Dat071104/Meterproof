@@ -37,9 +37,9 @@ def _raw_request(
     return asyncio.run(_send())
 
 
-def _assert_zero_writes(source_event_id: str, *tenants: str) -> None:
+def _assert_event_write_counts(source_event_id: str, expected_by_tenant: dict[str, int]) -> None:
     with psycopg.connect(DATABASE_URL) as db:
-        for tenant in tenants:
+        for tenant, expected in expected_by_tenant.items():
             rcpt = db.execute(
                 "SELECT count(*) FROM meterproof.source_receipts WHERE tenant_id=%s AND source_event_id=%s",
                 (tenant, source_event_id),
@@ -48,7 +48,11 @@ def _assert_zero_writes(source_event_id: str, *tenants: str) -> None:
                 "SELECT count(*) FROM meterproof.outbox_events WHERE tenant_id=%s AND source_event_id=%s",
                 (tenant, source_event_id),
             ).fetchone()
-            assert rcpt == (0,) and outbox == (0,)
+            assert rcpt == (expected,) and outbox == (expected,)
+
+
+def _assert_zero_writes(source_event_id: str, *tenants: str) -> None:
+    _assert_event_write_counts(source_event_id, {tenant: 0 for tenant in tenants})
 
 
 def test_t12_own_tenant_access_and_foreign_isolation(api_harness: Any) -> None:
@@ -113,8 +117,12 @@ def test_t12_causal_auth_guard_negative_control(api_harness: Any) -> None:
         bypass_unauth = _raw_request(
             api_harness.app, "POST", "/v1/source-receipts", headers={}, body=unauth_body
         )
-        with pytest.raises(AssertionError):
-            assert bypass_unauth.status_code == 401
+        assert bypass_unauth.status_code == 201
+        assert bypass_unauth.json()["source_receipt_id"] == unauth_body["source_receipt_id"]
+        _assert_event_write_counts(
+            str(unauth_body["source_event_id"]),
+            {api_harness.tenant_id: 1, api_harness.foreign_tenant_id: 0},
+        )
 
         api_harness.app.dependency_overrides[current_client] = lambda: APIClient(
             api_harness.foreign_tenant_id, None
@@ -122,7 +130,40 @@ def test_t12_causal_auth_guard_negative_control(api_harness: Any) -> None:
         bypass_spoof = _raw_request(
             api_harness.app, "POST", "/v1/source-receipts", headers={}, body=spoof_body
         )
-        with pytest.raises(AssertionError):
-            assert bypass_spoof.status_code == 403
+        assert bypass_spoof.status_code == 201
+        assert bypass_spoof.json()["source_receipt_id"] == spoof_body["source_receipt_id"]
+        _assert_event_write_counts(
+            str(spoof_body["source_event_id"]),
+            {api_harness.foreign_tenant_id: 1, api_harness.tenant_id: 0},
+        )
     finally:
         api_harness.app.dependency_overrides.clear()
+
+    foreign_read = api_harness.get(
+        "foreign", f"/v1/source-receipts/{spoof_body['source_receipt_id']}"
+    )
+    assert foreign_read.status_code == 200
+    assert foreign_read.json()["tenant_id"] == api_harness.foreign_tenant_id
+    own_read = api_harness.get("app", f"/v1/source-receipts/{spoof_body['source_receipt_id']}")
+    assert own_read.status_code == 404
+
+    restored_unauth = api_harness.receipt(origin="SYNTHETIC")
+    restored_unauth_resp = _raw_request(
+        api_harness.app, "POST", "/v1/source-receipts", headers={}, body=restored_unauth
+    )
+    assert restored_unauth_resp.status_code == 401
+    _assert_zero_writes(
+        str(restored_unauth["source_event_id"]),
+        api_harness.tenant_id,
+        api_harness.foreign_tenant_id,
+    )
+
+    restored_spoof = api_harness.receipt(origin="SYNTHETIC")
+    restored_spoof["tenant_id"] = api_harness.foreign_tenant_id
+    restored_spoof_resp = api_harness.post("app", restored_spoof)
+    assert restored_spoof_resp.status_code == 403
+    _assert_zero_writes(
+        str(restored_spoof["source_event_id"]),
+        api_harness.tenant_id,
+        api_harness.foreign_tenant_id,
+    )

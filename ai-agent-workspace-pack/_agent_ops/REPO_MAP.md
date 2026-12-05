@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`5eb96e6`
+`b2f9961`
 
 ## Indexed Source Fingerprint
 
-`sha256:224:9b09f68265acc51c45d1ffdce72071af33cbfc98ce1de4ccbd44673b1a539e44`
+`sha256:224:9297ca99d5cf1f56f260e2ce3692d93a1edddc935d1249880e6af7c667849a49`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1208 symbols, 3628 edges (exact 752, heuristic 1787, ambiguous 644, weak 445).
+1209 symbols, 3632 edges (exact 755, heuristic 1788, ambiguous 644, weak 445).
 
 ### Routes
 
@@ -76,7 +76,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 104 | `tests/unit/test_p4_resume_guard.py:69` |
 | `_DummyConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:140` |
 | `_VerdictConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:183` |
-| `APIHarness.post` | 48 | `tests/integration/conftest.py:144` |
+| `APIHarness.post` | 49 | `tests/integration/conftest.py:144` |
 | `run` | 44 | `services/spike_app/g1c_paid.py:86` |
 | `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
 | `APIHarness.receipt` | 38 | `tests/integration/conftest.py:67` |
