@@ -35,4 +35,4 @@ To replay any historical sealed bundle whose `sql_git_sha` precedes documentatio
 ## Reviewer Replay Status
 
 - Executor clean-stack reproduction: executed (see `facts_and_digests.json`).
-- Reviewer clean-environment replay (`P5.md` verification): `PENDING`.
+- Reviewer clean-environment replay (`P5.md` verification): EXECUTED 2026-12-05 by the advisor/reviewer — see [REVIEWER_REPLAY.md](REVIEWER_REPLAY.md).
