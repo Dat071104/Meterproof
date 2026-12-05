@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`173c08f`
+`4852b44`
 
 ## Indexed Source Fingerprint
 
-`sha256:247:d8888576486ecd62aed5c62605dd2d3976044190efd97e5d78e4785685c68aff`
+`sha256:247:1a6c1778b6e460800a8c9c23cd50111ec96a76f5df0eb51c973aa5ea057236d5`
 
 ## Snapshot
 
@@ -29,7 +29,7 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `core` | 19 | 143 | - |
-| `services` | 36 | 109 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `services` | 36 | 110 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 42 | 53 | - |
 | `independent_oracle` | 3 | 8 | - |
 | `tests` | 105 | 1 | - |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1389 symbols, 4100 edges (exact 873, heuristic 1975, ambiguous 782, weak 470).
+1393 symbols, 4110 edges (exact 877, heuristic 1978, ambiguous 785, weak 470).
 
 ### Routes
 
@@ -91,9 +91,9 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `_VerdictConn.fetchone` | 123 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `run` | 62 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
-| `Database.transaction` | 44 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 44 | `tests/unit/test_p5_verify_boundary.py:134` |
-| `_VerdictConn.transaction` | 44 | `tests/unit/test_p5_verify_boundary.py:176` |
+| `Database.transaction` | 45 | `tests/unit/test_p4_resume_guard.py:25` |
+| `_DummyConn.transaction` | 45 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 45 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `APIHarness.receipt` | 40 | `tests/integration/conftest.py:67` |
 | `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
 | `CompletionFiles.validate` | 29 | `pipelines/flink_java/src/main/java/io/meterproof/flink/CompletionFiles.java:38` |
@@ -130,9 +130,9 @@ boundary before adding to one of these.
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p5_mp004.py` | 702 |
 | `tests/integration/test_db_contract.py` | 693 |
+| `tools/meterproof/p6_backup_restore.py` | 693 |
 | `services/verification_api/app.py` | 630 |
 | `tests/integration/test_p6_verification_api.py` | 594 |
-| `tools/meterproof/p1_spike.py` | 552 |
 
 ## Isolated Files
 

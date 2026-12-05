@@ -12,9 +12,10 @@ from uuid import uuid4
 
 import psycopg
 import pytest
-from conftest import DATABASE_URL
+from conftest import DATABASE_URL, PROVIDER_BINDING, APIHarness
 from test_p6_verification_api import _seed_two_versions_for_tenant
 
+from services.ingestion_api.app import create_app as create_ingest_app
 from tools.meterproof.p6_backup_restore import (
     RestoreVerificationError,
     ensure_cluster_roles_for_restore,
@@ -39,6 +40,7 @@ pytestmark = [
 def test_p6_backup_restore_fresh_cluster_and_negative_controls(
     api_harness,
     p6_read_dsn: str,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     del p6_read_dsn  # ensures 0011 + role exists on source DB
@@ -62,7 +64,54 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
         approved_by="operator",
     )
 
+    # Plant populated foreign tenant (tenant_b) with published versions + approved incident.
+    tenant_b = api_harness.foreign_tenant_id
+    tok_b = secrets.token_urlsafe(24)
+    reg_b = tmp_path / "ingest-b.json"
+    reg_b.write_text(
+        json.dumps(
+            {
+                "clients": [
+                    {
+                        "token_sha256": hashlib.sha256(tok_b.encode()).hexdigest(),
+                        "tenant_id": tenant_b,
+                        "provider_binding": PROVIDER_BINDING,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("METERPROOF_API_CLIENTS_FILE", str(reg_b))
+    harness_b = APIHarness(
+        create_ingest_app(),
+        tenant_b,
+        tenant_a,
+        {"app": tok_b, "provider": tok_b},
+        reg_b,
+    )
+    _, _bv1, bv2 = _seed_two_versions_for_tenant(harness_b, tmp_path / "seed_b")
+    record_sanitized_incident_projection(
+        DATABASE_URL,
+        tenant_id=tenant_b,
+        incident_id=f"br-inc-b-{uuid4().hex[:8]}",
+        run_id=f"br-run-b-{uuid4().hex[:8]}",
+        scope="MP004-FOREIGN",
+        billing_period_id=bv2["billing_period_id"],
+        origin="SYNTHETIC",
+        source_manifest_sha256=bv2["source_manifest_sha256"],
+        comparison_status="DIFFERENT",
+        business_verdict="UNDETERMINED",
+        affected_business_keys=["MP004-FOREIGN.customer_charge_usd"],
+        coverage_reasons=["Foreign tenant backup/restore projection"],
+        diff_digest="b" * 64,
+        summary_note="Foreign tenant backup/restore verification diagnostic",
+        approved_for_explorer=True,
+        approved_by="operator",
+    )
+
     read_token = secrets.token_urlsafe(24)
+    read_token_b = secrets.token_urlsafe(24)
     clients_file = tmp_path / "restore-verify-clients.json"
     clients_file.write_text(
         json.dumps(
@@ -72,7 +121,12 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
                         "token_sha256": hashlib.sha256(read_token.encode()).hexdigest(),
                         "tenant_id": tenant_a,
                         "scope": "read",
-                    }
+                    },
+                    {
+                        "token_sha256": hashlib.sha256(read_token_b.encode()).hexdigest(),
+                        "tenant_id": tenant_b,
+                        "scope": "read",
+                    },
                 ]
             }
         ),
@@ -117,7 +171,9 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
             f"postgresql://meterproof_local:meterproof_local_only@127.0.0.1:{DRILL_PORT}/meterproof"
         )
         restored_read_dsn = ensure_cluster_roles_for_restore(
-            restored_admin_dsn, read_password="restore-ephemeral-password-1"
+            restored_admin_dsn,
+            read_password="restore-ephemeral-password-1",
+            source_admin_dsn=DATABASE_URL,
         )
 
         # Negative control 1: corrupted dump copy must fail pg_restore without dirtying fresh DB.
@@ -154,36 +210,75 @@ def test_p6_backup_restore_fresh_cluster_and_negative_controls(
         # Negative control 2: omit RLS policy on restored DB -> verify_restored_database MUST FAIL.
         with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
             r_admin.execute("DROP POLICY p6_view_owner_tenant_select ON meterproof.report_versions")
-        with pytest.raises(RestoreVerificationError, match="missing RLS policy"):
+        with pytest.raises(RestoreVerificationError, match="RLS policy"):
             verify_restored_database(
                 source_admin_dsn=DATABASE_URL,
                 restored_admin_dsn=restored_admin_dsn,
                 restored_read_dsn=restored_read_dsn,
                 tenant_id=tenant_a,
-                foreign_tenant_id=api_harness.foreign_tenant_id,
+                foreign_tenant_id=tenant_b,
                 read_clients_file=clients_file,
                 read_token=read_token,
+                foreign_read_token=read_token_b,
             )
 
-        # Restore policy and run full positive restore verification.
+        # Restore policy and verify negative control 3: disabled trigger MUST FAIL verification.
         with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
             r_admin.execute(
                 "CREATE POLICY p6_view_owner_tenant_select ON meterproof.report_versions "
                 "FOR SELECT TO meterproof_view_owner "
                 "USING (tenant_id = NULLIF(current_setting('meterproof.tenant_id', true), ''))"
             )
+            r_admin.execute(
+                "ALTER TABLE meterproof.report_versions DISABLE TRIGGER trg_report_versions_immutable"
+            )
+        with pytest.raises(RestoreVerificationError, match="trigger"):
+            verify_restored_database(
+                source_admin_dsn=DATABASE_URL,
+                restored_admin_dsn=restored_admin_dsn,
+                restored_read_dsn=restored_read_dsn,
+                tenant_id=tenant_a,
+                foreign_tenant_id=tenant_b,
+                read_clients_file=clients_file,
+                read_token=read_token,
+                foreign_read_token=read_token_b,
+            )
+
+        # Re-enable trigger and verify negative control 4: extra grant MUST FAIL verification.
+        with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
+            r_admin.execute(
+                "ALTER TABLE meterproof.report_versions ENABLE TRIGGER trg_report_versions_immutable"
+            )
+            r_admin.execute("GRANT SELECT ON meterproof.source_receipts TO meterproof_read")
+        with pytest.raises(RestoreVerificationError, match="ACL map|meterproof_read"):
+            verify_restored_database(
+                source_admin_dsn=DATABASE_URL,
+                restored_admin_dsn=restored_admin_dsn,
+                restored_read_dsn=restored_read_dsn,
+                tenant_id=tenant_a,
+                foreign_tenant_id=tenant_b,
+                read_clients_file=clients_file,
+                read_token=read_token,
+                foreign_read_token=read_token_b,
+            )
+
+        # Revoke extra grant and run full positive restore verification on both populated tenants.
+        with psycopg.connect(restored_admin_dsn) as r_admin, r_admin.transaction():
+            r_admin.execute("REVOKE SELECT ON meterproof.source_receipts FROM meterproof_read")
 
         summary = verify_restored_database(
             source_admin_dsn=DATABASE_URL,
             restored_admin_dsn=restored_admin_dsn,
             restored_read_dsn=restored_read_dsn,
             tenant_id=tenant_a,
-            foreign_tenant_id=api_harness.foreign_tenant_id,
+            foreign_tenant_id=tenant_b,
             read_clients_file=clients_file,
             read_token=read_token,
+            foreign_read_token=read_token_b,
         )
         assert summary["verified"] is True
-        assert summary["verified_report_versions"] >= 2
+        assert summary["verified_report_versions"] >= 4
+        assert "Logical DB/report recovery only" in summary["scope_limit"]
     finally:
         subprocess.run(
             [
