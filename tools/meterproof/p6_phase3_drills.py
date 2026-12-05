@@ -632,6 +632,26 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 "docker",
                 "exec",
                 "meterproof-kafka-1",
+                "/opt/kafka/bin/kafka-console-consumer.sh",
+                "--bootstrap-server",
+                "kafka:9092",
+                "--topic",
+                "meterproof.outbox.APP",
+                "--group",
+                "meterproof-p6-lag-drill",
+                "--from-beginning",
+                "--max-messages",
+                "1",
+                "--timeout-ms",
+                "10000",
+            ],
+            log_path=out_dir / "kafka-lag-seed-group.log",
+        )
+        _cmd(
+            [
+                "docker",
+                "exec",
+                "meterproof-kafka-1",
                 "/opt/kafka/bin/kafka-consumer-groups.sh",
                 "--bootstrap-server",
                 "kafka:9092",
@@ -667,6 +687,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         )
         b_res = _poll_prometheus_alert("MeterproofKafkaConsumerLag", expect_firing=False)
         alert_results["MeterproofKafkaConsumerLag"] = {"fired": b_fire, "resolved": b_res}
+        print("ALERT_DRILL_DONE MeterproofKafkaConsumerLag", flush=True)
 
         # Drill C: MeterproofFlinkCheckpointAgeHigh (held job + docker pause TM -> firing -> unpause -> resolved)
         e2e_dir = out_dir / "p6-load-20261206/e2e-0"
@@ -702,7 +723,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         (inputs / "sidecar.json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
         (inputs / "bounds.json").write_text(json.dumps(desc["offsets"], indent=2), encoding="utf-8")
         _cmd(["docker", "cp", str(HEALTHY_JAR), "meterproof-flink-jobmanager-1:/tmp/p6cp.jar"])
-        _cmd(
+        submit_cp = _cmd(
             [
                 "docker",
                 "exec",
@@ -719,11 +740,14 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             ],
             log_path=out_dir / "flink-cp-submit.log",
         )
-        # Wait for C0 checkpoint to appear, then pause TaskManager so checkpoint age > 15s
+        cp_jid = submit_cp.stdout.strip().split("JobID ")[-1].strip()
+        # Wait for at least one completed checkpoint C0 before pausing TaskManager
         ev_dir = wave_root / "flink-checkpoints/candidate-evidence" / exec_id
-        for _ in range(40):
+        for _ in range(60):
             if (ev_dir / "COMMIT.json").is_file():
-                break
+                _, cp_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/checkpoints")
+                if isinstance(cp_info, dict) and (cp_info.get("latest") or {}).get("completed"):
+                    break
             time.sleep(0.5)
         _cmd(
             ["docker", "pause", "meterproof-flink-taskmanager-1"],
@@ -737,15 +761,16 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             ["docker", "unpause", "meterproof-flink-taskmanager-1"],
             log_path=out_dir / "flink-tm-unpause.log",
         )
-        # Cancel held job so Flink returns to clean idle state and alert resolves
+        # Wait for alert to resolve from resumed checkpointing before cancelling held job
+        c_res = _poll_prometheus_alert(
+            "MeterproofFlinkCheckpointAgeHigh", expect_firing=False, timeout_s=60.0
+        )
         _, jobs_resp = _http_json("GET", "http://127.0.0.1:8081/jobs/overview")
         for j in (jobs_resp or {}).get("jobs", []):
             if j.get("state") == "RUNNING":
                 _http_json("PATCH", f"http://127.0.0.1:8081/jobs/{j['jid']}?mode=cancel")
-        c_res = _poll_prometheus_alert(
-            "MeterproofFlinkCheckpointAgeHigh", expect_firing=False, timeout_s=60.0
-        )
         alert_results["MeterproofFlinkCheckpointAgeHigh"] = {"fired": c_fire, "resolved": c_res}
+        print("ALERT_DRILL_DONE MeterproofFlinkCheckpointAgeHigh", flush=True)
 
         # Drill D: MeterproofDlqArrivalRate (insert append-only row -> fire -> window expires WITHOUT delete -> resolved)
         with psycopg.connect(DSN) as db, db.transaction():

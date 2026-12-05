@@ -623,6 +623,7 @@ def _run_seeded_e2e_and_recovery(
                 "stream",
                 "up",
                 "-d",
+                "--wait",
                 "flink-jobmanager",
                 "flink-taskmanager",
             ],
@@ -675,19 +676,24 @@ def _run_seeded_e2e_and_recovery(
         evidence = wave_root / "flink-checkpoints/candidate-evidence" / execution
         url = "http://localhost:8081/jobs/" + job_id
         c_deadline = time.monotonic() + 45
+        c0: dict[str, Any] | None = None
+        snap_path: Path | None = None
         while time.monotonic() < c_deadline:
             if (evidence / "COMMIT.json").is_file():
-                break
+                before_cp = request_json(url + "/checkpoints")
+                cand_c0 = (before_cp.get("latest") or {}).get("completed")
+                if isinstance(cand_c0, dict) and cand_c0.get("id") is not None:
+                    candidate_snap = evidence / "snapshots" / f"checkpoint-{cand_c0['id']}.json"
+                    if candidate_snap.is_file():
+                        c0 = cand_c0
+                        snap_path = candidate_snap
+                        break
             time.sleep(0.5)
-        else:
+        if c0 is None or snap_path is None:
             request_json(url + "?mode=cancel", method="PATCH")
-            raise RuntimeError(f"recovery trial {rec_idx}: COMMIT.json barrier missing")
+            raise RuntimeError(f"recovery trial {rec_idx}: COMMIT.json or C0 snapshot missing")
         marker = json.loads((evidence / "COMMIT.json").read_text(encoding="utf-8"))
-        before_cp = request_json(url + "/checkpoints")
-        c0 = before_cp["latest"]["completed"]
-        c0_snap = json.loads(
-            (evidence / "snapshots" / f"checkpoint-{c0['id']}.json").read_text(encoding="utf-8")
-        )
+        c0_snap = json.loads(snap_path.read_text(encoding="utf-8"))
         assert (
             c0_snap["observed_progress"].get(
                 f"{marker['topic']}:{marker['partition']}", marker["offset"]

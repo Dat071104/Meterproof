@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ca3638e`
+`5a15cf2`
 
 ## Indexed Source Fingerprint
 
-`sha256:263:48cb992822c40b910374a6afe0346a9057f8891e811a6255e5ad5c1aacdc119d`
+`sha256:263:4f7264e310359cd09ceb47fd10b8a5146dbe49b0e8590b27963c8d8307a7958e`
 
 ## Snapshot
 
@@ -124,9 +124,9 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tests/e2e/test_p2_vertical_slice.py` | 1111 |
+| `tools/meterproof/p6_phase3_drills.py` | 1031 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tools/meterproof/p6_phase3_drills.py` | 1006 |
-| `tools/meterproof/p6_load.py` | 948 |
+| `tools/meterproof/p6_load.py` | 954 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p6_exporter.py` | 877 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
