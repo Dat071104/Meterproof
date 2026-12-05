@@ -521,3 +521,6 @@ RESUME_POINT: Advisor reviews WAVE-07B and unsigned docs/gates/G5/G5_GATE_RECEIP
   - **F4:** Strict `T12` causal control (`a0bda1e`; 503 probe failing-first `f4-503-probe-before-fix.log` exit 0 -> `f4-503-probe-strict-fails.log` exit 1) rerun fresh at `64e9cdd` (`6 passed`).
 - **Unsigned Gate Packet:** `docs/gates/G5/G5_GATE_RECEIPT.md` (`Status: PENDING_OWNER_SIGNOFF`). `P5.4 Verification` and all 4 Release boxes remain `[ ]`. USD 0, clean Docker teardown verified, `dataforge-postgres` and `wave06` ledger untouched.
 RESUME_POINT: Advisor reviews WAVE-07B FIX1 (`64e9cdd` + docs commit) and unsigned `docs/gates/G5/G5_GATE_RECEIPT.md`; reviewer runs clean-env MP-004 replay; owner alone signs Gate G5.
+
+## G5 signed PASS (2026-12-05)
+G5 signed PASS by Dat (recorded by the advisor on Dat's explicit instruction): docs/gates/G5/G5_GATE_RECEIPT.md; advisor reviews docs/ops/reviews/WAVE-07A_REVIEW.md, WAVE-07B_REVIEW.md, G5_GATE_REVIEW.md; reviewer clean-env MP-004 replay docs/gates/G5/MP-004/REVIEWER_REPLAY.md. Signed source 97a2cc5 (Freeze v5 64e9cdd, executable v3 2a4a2c7, healthy JAR cbafb8fa). Merge of p5/wave-07-p5 into main, push and CI authorized by Dat. P5 = PASS. Next milestone requires a new owner-authorized order.

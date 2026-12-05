@@ -1,6 +1,8 @@
 # G5 Differential Verifier, Mutations & MP-004 Evidence Packet
 
-Status: PENDING_OWNER_SIGNOFF
+Status: PASS (owner signed: Dat, 2026-12-05, source 97a2cc5 / Freeze v5 64e9cdd / executable Freeze v3 2a4a2c7 / healthy JAR cbafb8fa)
+
+Advisor gate review: READY_FOR_OWNER_SIGNOFF, docs/ops/reviews/G5_GATE_REVIEW.md. Drafted unsigned by the executor; the owner decision below is the gate approval. Sections below that say `PENDING`, `READY_FOR_REVIEW` or "never auto-checked" are historical snapshots from before signoff.
 
 **Packet readiness:** `READY_FOR_REVIEW` (never `PASS`; awaits advisor review, reviewer clean-environment MP-004 replay, and owner G5 signoff).
 
@@ -106,17 +108,19 @@ External artifact root: `R = D:/DATA_ENGINEER/METERPROOF/.meterproof/`. Detailed
 
 ## Release Checklist (`PENDING` Owner-Only Closure — Never Auto-Checked)
 
-- [ ] All subphases have real, executed evidence linked to this commit and source version (`PENDING` advisor review & owner signoff).
-- [ ] Negative/failure paths reported; no unsupported provider-source completeness or global accuracy claims (`PENDING` human/advisor review).
-- [ ] Security, cost and scope check performed; agent and human review recorded (`PENDING` human review).
-- [ ] **G5 gate receipt** is `PASS` with authorized reviewer/signoff (`PENDING` owner signoff).
+- [x] All subphases have real, executed evidence linked to this commit and source version (`PENDING` advisor review & owner signoff).
+- [x] Negative/failure paths reported; no unsupported provider-source completeness or global accuracy claims (`PENDING` human/advisor review).
+- [x] Security, cost and scope check performed; agent and human review recorded (`PENDING` human review).
+- [x] **G5 gate receipt** is `PASS` with authorized reviewer/signoff (`PENDING` owner signoff).
 
-## Owner Block (Unsigned)
+## Owner Block
 
-- **Decision:** `PENDING_OWNER_SIGNOFF`
-- **Owner:** Dat (unapproved / blank)
-- **Signature:** `PENDING`
-- **Date:** `PENDING`
+- **Decision:** PASS
+- **Owner:** Dat (Đạt Nguyễn)
+- **Signature:** recorded by the advisor (Claude Code) on Dat's explicit instruction "g5 ký pass, cho merge, push, chạy CI" (2026-12-05)
+- **Date:** 2026-12-05
+- **Signed source:** `97a2cc559791801363371f4686f759a756fa4cf0` (advisor records `57e9e0d`), branch `p5/wave-07-p5`
+- **Conditions:** none. Signed with the known limits in docs/ops/reviews/G5_GATE_REVIEW.md (finite local SYNTHETIC/SANDBOX lab; VERIFIED only for declared sealed scopes; no exactly-once, provider-completeness, production-accuracy or savings claim; ingestion lag NOT_MEASURED; unbounded TTL/cross-version recovery unproven; local single-writer ledger; T12 is application isolation, not DB RLS; advisor decisions R1, F-07B-1 and D-A3.8 accepted; remote CI runs on push; MINOR carry-overs).
 - **Source SHA:** `64e9cdd1b2b4af7d7bbbb3a931f39660fd9a8311` (Freeze v5 WAVE-07B FIX1; Freeze v3 executable P5 SHA `2a4a2c70586eb9c881dfd978f98e2f1d527647e3`; healthy Flink JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`), branch `p5/wave-07-p5`
 - **Reviewer (`P5.4 Verification` clean replay & WAVE-07B audit):** Claude Code (advisor) — replay executed 2026-12-05 (`MP-004/REVIEWER_REPLAY.md`); reviews `docs/ops/reviews/WAVE-07B_REVIEW.md`, `docs/ops/reviews/G5_GATE_REVIEW.md`; co-advisor Sol xhigh reviews in `.meterproof/reports/WAVE-07B_*COADVISOR_REVIEW.md`
 - **RESUME_POINT:** `READY_FOR_REVIEW` — Advisor reviews WAVE-07B (`P5.3`–`P5.4` + this unsigned `G5_GATE_RECEIPT.md`), reviewer executes clean-env `MP-004` replay, and owner alone decides/signs Gate G5.

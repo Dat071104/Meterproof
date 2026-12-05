@@ -90,7 +90,7 @@
       "requires": [
         "G4"
       ],
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "subphases": [
         "P5.1",
         "P5.2",
