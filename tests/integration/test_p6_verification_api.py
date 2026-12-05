@@ -490,3 +490,105 @@ def test_p6_view_parity_auth_isolation_anonymous_incidents_and_least_privilege(
             approved_for_explorer=True,
             approved_by="operator",
         )
+
+    # F01: Approved incident projections reject all canary classes at write time AND strip at read time.
+    canary_cases: tuple[dict[str, Any], ...] = (
+        {"summary_note": "PROMPT_CANARY_08A in approved note"},
+        {"coverage_reasons": ["/srv/private/RIGHT_PATH_CANARY"]},
+        {"coverage_reasons": [r"C:\private\WIN_PATH_CANARY"]},
+        {
+            "row_diffs": {
+                "sql_flink": [
+                    {
+                        "case_id": "MP004-BILLED",
+                        "field": "raw_payload",
+                        "origin": "SYNTHETIC",
+                        "left": {"present": True, "value": {"prompt": "PROMPT_CANARY_08A"}},
+                        "right": {"present": True, "value": "ok"},
+                    }
+                ]
+            }
+        },
+    )
+    for canary_kwargs in canary_cases:
+        with pytest.raises(ValueError):
+            record_sanitized_incident_projection(
+                DATABASE_URL,
+                tenant_id=tenant_a,
+                incident_id=f"inc-canary-{uuid4().hex[:8]}",
+                run_id="run-canary-2",
+                scope="MP004-CANARY",
+                billing_period_id="2026-11-01_UTC",
+                origin="SYNTHETIC",
+                source_manifest_sha256="6" * 64,
+                comparison_status="DIFFERENT",
+                business_verdict="UNDETERMINED",
+                affected_business_keys=["MP004-BILLED.customer_charge_usd"],
+                coverage_reasons=canary_kwargs.get("coverage_reasons", ["clean reason"]),
+                diff_digest="7" * 64,
+                row_diffs=canary_kwargs.get("row_diffs"),
+                summary_note=canary_kwargs.get("summary_note", "clean note"),
+                approved_for_explorer=True,
+                approved_by="operator",
+            )
+
+    # Even if an un-sanitized approved row were inserted directly into the DB, verification_api strips it.
+    direct_inc_id = f"inc-direct-{uuid4().hex[:8]}"
+    with psycopg.connect(DATABASE_URL) as admin_db, admin_db.transaction():
+        admin_db.execute(
+            "INSERT INTO meterproof_read_model.incident_summaries "
+            "(tenant_id, incident_id, run_id, scope, billing_period_id, origin, "
+            "source_manifest_sha256, comparison_status, business_verdict, published_eligible, "
+            "non_billing_label, approved_for_explorer, approved_by, approved_at, "
+            "affected_business_keys, coverage_reasons, diff_digest, sanitized_slice, "
+            "redacted_references, summary_note) "
+            "VALUES (%s, %s, %s, 'MP004-DIRECT', '2026-11-01_UTC', 'SYNTHETIC', %s, "
+            "'DIFFERENT', 'UNDETERMINED', false, 'UNPUBLISHED_NON_BILLING_EVIDENCE', true, 'operator', now(), "
+            "%s::jsonb, %s::jsonb, %s, %s::jsonb, %s::jsonb, %s)",
+            (
+                tenant_a,
+                direct_inc_id,
+                f"run-direct-{uuid4().hex[:8]}",
+                "8" * 64,
+                json.dumps(["MP004-BILLED.customer_charge_usd", "MP004.raw_payload"]),
+                json.dumps(
+                    [
+                        "Clean reason",
+                        "PROMPT_CANARY_08A",
+                        "/srv/private/RIGHT_PATH_CANARY",
+                        r"C:\private\WIN_PATH_CANARY",
+                    ]
+                ),
+                "9" * 64,
+                json.dumps(
+                    [
+                        {
+                            "case_id": "MP004-BILLED",
+                            "field": "raw_payload",
+                            "origin": "SYNTHETIC",
+                            "left_value": "{'prompt': 'PROMPT_CANARY_08A'}",
+                            "right_value": "/srv/private/RIGHT_PATH_CANARY",
+                        }
+                    ]
+                ),
+                json.dumps(["APP:sha256:abcdef012345", "sk-or-v1-TOKEN_CANARY_08A"]),
+                "Note with sk-or-v1-TOKEN_CANARY_08A",
+            ),
+        )
+    monkeypatch.setenv("METERPROOF_VERIFICATION_API_CLIENTS_FILE", str(verify_registry))
+    for path in (
+        "/v1/incidents",
+        f"/v1/incidents/{direct_inc_id}",
+        "/ui/incidents",
+        f"/ui/incidents/{direct_inc_id}",
+    ):
+        resp = _req(verify_app, "GET", path, headers={"Authorization": f"Bearer {read_token_a}"})
+        assert resp.status_code == 200
+        for canary in (
+            "PROMPT_CANARY_08A",
+            "/srv/private/RIGHT_PATH_CANARY",
+            r"C:\private\WIN_PATH_CANARY",
+            "sk-or-v1-TOKEN_CANARY_08A",
+            "raw_payload",
+        ):
+            assert canary not in resp.text

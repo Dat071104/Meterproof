@@ -12,6 +12,7 @@ from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 
 from core.publication.publisher import serialize_published_report
+from services.verification_api.sanitize import sanitize_incident_for_read
 
 EXPECTED_READ_ROLE = "meterproof_read"
 
@@ -100,27 +101,7 @@ def _format_scope_summary(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _format_incident(row: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "incident_id": row["incident_id"],
-        "run_id": row["run_id"],
-        "scope": row["scope"],
-        "billing_period_id": row["billing_period_id"],
-        "origin": row["origin"],
-        "source_manifest_sha256": row["source_manifest_sha256"],
-        "comparison_status": row["comparison_status"],
-        "business_verdict": row["business_verdict"],
-        "published_eligible": False,
-        "non_billing_label": row["non_billing_label"],
-        "approved_by": row["approved_by"],
-        "approved_at": None if row["approved_at"] is None else row["approved_at"].isoformat(),
-        "affected_business_keys": list(row["affected_business_keys"]),
-        "coverage_reasons": list(row["coverage_reasons"]),
-        "diff_digest": row["diff_digest"],
-        "sanitized_slice": list(row["sanitized_slice"]),
-        "redacted_references": list(row["redacted_references"]),
-        "summary_note": row["summary_note"],
-        "created_at": row["created_at"].isoformat(),
-    }
+    return sanitize_incident_for_read(row)
 
 
 def list_published_reports(

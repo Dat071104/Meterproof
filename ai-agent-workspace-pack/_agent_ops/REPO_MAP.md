@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`047a2a2`
+`0657b18`
 
 ## Indexed Source Fingerprint
 
-`sha256:245:4efb9cb635e50d90024d6857873d246975bfe90041f47ac480a7016618bd948e`
+`sha256:247:d177d9e466d8cf799984a3252be4708e8ffbc91f5f0b50ce4daa6a584366f2b4`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-05`
-- Code files indexed: 245
+- Code files indexed: 247
 - Stack: Python
 
 ## Modules
@@ -29,10 +29,10 @@ code depends on it, so changes there travel further.
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
 | `core` | 19 | 143 | - |
-| `services` | 35 | 103 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 42 | 52 | - |
+| `services` | 36 | 107 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 42 | 53 | - |
 | `independent_oracle` | 3 | 8 | - |
-| `tests` | 104 | 1 | - |
+| `tests` | 105 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1352 symbols, 4025 edges (exact 849, heuristic 1942, ambiguous 764, weak 470).
+1371 symbols, 4062 edges (exact 867, heuristic 1961, ambiguous 764, weak 470).
 
 ### Routes
 
@@ -89,7 +89,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 121 | `tests/unit/test_p4_resume_guard.py:69` |
 | `_DummyConn.fetchone` | 121 | `tests/unit/test_p5_verify_boundary.py:140` |
 | `_VerdictConn.fetchone` | 121 | `tests/unit/test_p5_verify_boundary.py:183` |
-| `run` | 58 | `services/spike_app/g1c_paid.py:86` |
+| `run` | 59 | `services/spike_app/g1c_paid.py:86` |
 | `APIHarness.post` | 51 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 44 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 44 | `tests/unit/test_p5_verify_boundary.py:134` |
@@ -130,9 +130,9 @@ boundary before adding to one of these.
 | `tools/meterproof/p5_mp004.py` | 702 |
 | `tests/integration/test_db_contract.py` | 693 |
 | `services/verification_api/app.py` | 617 |
+| `tests/integration/test_p6_verification_api.py` | 594 |
 | `tools/meterproof/p1_spike.py` | 552 |
 | `tests/integration/test_p4_cdc.py` | 545 |
-| `services/spike_app/live_lookup.py` | 529 |
 
 ## Isolated Files
 
