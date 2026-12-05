@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from core.comparator import canonical_sha256
-from core.publication.verification import finalize_p5_execution
+from core.publication.verification import finalize_execution, finalize_p5_execution
 from tools.meterproof import p5_verify
 from tools.meterproof.p4_cut_registry import RetiredCutError
 from tools.meterproof.p4_handshake import CutBlocked
@@ -308,3 +308,36 @@ def test_finalizer_classifies_known_missing_or_pending_segment_as_incomplete(
     assert res["published_eligible"] is False
     assert res["business_verdict"] == expected_verdict
     assert res["diff"]["business_verdict"] == expected_verdict
+
+
+@pytest.mark.parametrize(
+    ("evidence_state", "missing"),
+    [
+        ("INCOMPLETE", ["seg-missing"]),
+        ("PENDING", []),
+    ],
+)
+def test_legacy_finalizer_persists_undetermined_on_missing_or_pending_segment(
+    evidence_state: str, missing: list[str]
+) -> None:
+    snap = _r1_snapshot(evidence_state=evidence_state, missing=missing, unknown_attempts=[])
+    rows = [{"case_id": "c1", "origin": "SYNTHETIC", "facts": _complete_facts()}]
+    cand = {
+        "rows": rows,
+        "run_id": "run-1",
+        "manifest_sha256": "a" * 64,
+        "candidate_digest": canonical_sha256(rows),
+    }
+    conn = _VerdictConn("a" * 64)
+    res = finalize_execution(conn, snap, cand, "run-1", "c1", oracle_rows=rows)
+    assert res["comparison_status"] == "EQUAL"
+    assert res["published_eligible"] is False
+    assert res["business_verdict"] == "UNDETERMINED"
+    decision_inserts = [
+        params
+        for query, params in conn.executed
+        if "INSERT INTO meterproof.verification_decisions" in query
+    ]
+    assert len(decision_inserts) == 1
+    assert decision_inserts[0][7] == "UNDETERMINED"
+    assert decision_inserts[0][13] is False

@@ -127,13 +127,7 @@ def finalize_execution(
             candidate["rows"], scope, manifest["origin"], invoice_in_scope=in_scope
         )
         verdict = (
-            "VERIFIED"
-            if eligible and balanced
-            else "MISMATCH"
-            if eligible
-            else "INCOMPLETE"
-            if _has_known_missing_or_pending_segment(snapshot)
-            else "UNDETERMINED"
+            "VERIFIED" if eligible and balanced else "MISMATCH" if eligible else "UNDETERMINED"
         )
         eligible = verdict == "VERIFIED"
         connection.execute(

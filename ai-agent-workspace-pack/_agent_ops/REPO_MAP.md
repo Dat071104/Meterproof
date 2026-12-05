@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`20c7ea0`
+`5eb96e6`
 
 ## Indexed Source Fingerprint
 
-`sha256:224:4896a21751f6a9f1a122c1f71ac7840c77970b22cdd31370d11340b84a283a14`
+`sha256:224:9b09f68265acc51c45d1ffdce72071af33cbfc98ce1de4ccbd44673b1a539e44`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1207 symbols, 3624 edges (exact 750, heuristic 1785, ambiguous 644, weak 445).
+1208 symbols, 3628 edges (exact 752, heuristic 1787, ambiguous 644, weak 445).
 
 ### Routes
 
@@ -78,8 +78,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `_VerdictConn.fetchone` | 104 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `APIHarness.post` | 48 | `tests/integration/conftest.py:144` |
 | `run` | 44 | `services/spike_app/g1c_paid.py:86` |
+| `canonical_sha256` | 38 | `core/comparator/__init__.py:71` |
 | `APIHarness.receipt` | 38 | `tests/integration/conftest.py:67` |
-| `canonical_sha256` | 37 | `core/comparator/__init__.py:71` |
 | `Database.transaction` | 34 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 34 | `tests/unit/test_p5_verify_boundary.py:176` |
