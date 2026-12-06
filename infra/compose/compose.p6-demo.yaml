@@ -1,0 +1,92 @@
+name: meterproof-p6-demo
+
+networks:
+  demo_internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  demo_postgres_data:
+
+services:
+  demo-postgres:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    restart: "no"
+    networks:
+      - demo_internal
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: meterproof
+      POSTGRES_USER: meterproof_local
+      POSTGRES_PASSWORD: ${METERPROOF_DEMO_ADMIN_PASSWORD:-meterproof_local_only}
+    volumes:
+      - demo_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meterproof_local -d meterproof"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  verify-api:
+    image: meterproof/verify-api:${METERPROOF_VERIFY_IMAGE_TAG:-0.1.0}
+    restart: "no"
+    networks:
+      - demo_internal
+    depends_on:
+      demo-postgres:
+        condition: service_healthy
+    mem_limit: 256m
+    environment:
+      METERPROOF_SERVICE_VERSION: ${METERPROOF_VERIFY_SERVICE_VERSION:-0.1.0}
+      METERPROOF_VERIFICATION_DATABASE_URL: ${METERPROOF_DEMO_READ_DATABASE_URL:?set METERPROOF_DEMO_READ_DATABASE_URL}
+      METERPROOF_PUBLIC_DEMO_TENANT: ${METERPROOF_PUBLIC_DEMO_TENANT:-}
+      METERPROOF_VERIFICATION_API_CLIENTS_FILE: /run/meterproof/verify_clients.json
+      METERPROOF_VERIFICATION_HOST: 0.0.0.0
+      METERPROOF_VERIFICATION_PORT: 8001
+      METERPROOF_JSON_LOGS: "1"
+    volumes:
+      - ${METERPROOF_DEMO_CLIENTS_FILE:?set METERPROOF_DEMO_CLIENTS_FILE}:/run/meterproof/verify_clients.json:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=2)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v3.2.1@sha256:6927e0919a144aa7616fd0137d42f6b816de3af269ab065250859a62
+    profiles: ["obs"]
+    restart: "no"
+    networks:
+      - demo_internal
+    mem_limit: 256m
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.5.2@sha256:8b37a2f028f164ce7b9889e1765b9d6ee23fec80f871d156fbf436d6198d32b7
+    profiles: ["obs"]
+    restart: "no"
+    networks:
+      - demo_internal
+    depends_on:
+      - prometheus
+    mem_limit: 256m
+    environment:
+      GF_SECURITY_ADMIN_USER: ${METERPROOF_GRAFANA_ADMIN_USER:-meterproof_local}
+      GF_SECURITY_ADMIN_PASSWORD: ${METERPROOF_GRAFANA_ADMIN_PASSWORD:-meterproof_local_only}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro

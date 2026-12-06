@@ -1,9 +1,7 @@
-FROM python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
-ARG METERPROOF_SERVICE_VERSION=0.1.0
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    METERPROOF_SERVICE_VERSION=${METERPROOF_SERVICE_VERSION}
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -13,9 +11,13 @@ RUN pip install --no-cache-dir \
     "psycopg[binary]>=3,<4" \
     "httpx>=0.29.0"
 
-COPY core/__init__.py /app/core/__init__.py
+COPY core/comparator /app/core/comparator
+COPY core/observability /app/core/observability
 COPY core/publication /app/core/publication
 COPY services/verification_api /app/services/verification_api
+
+ARG METERPROOF_SERVICE_VERSION=0.1.0
+ENV METERPROOF_SERVICE_VERSION=${METERPROOF_SERVICE_VERSION}
 
 RUN addgroup --system meterproof && adduser --system --ingroup meterproof meterproof
 USER meterproof

@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`9145d44`
+`55eeb91`
 
 ## Indexed Source Fingerprint
 
-`sha256:263:5081908be7929270effc4ecd323f9f6ad490353c866f25e532c5607aa61f5ff8`
+`sha256:266:bd0f3d53cffad6fbc0d39d116153b91b04d8877bbb890fd75d975cf980cc46c0`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-06`
-- Code files indexed: 263
+- Code files indexed: 266
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 23 | 160 | - |
-| `services` | 38 | 120 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 46 | 58 | - |
-| `independent_oracle` | 3 | 8 | - |
-| `tests` | 111 | 1 | - |
+| `core` | 23 | 165 | - |
+| `services` | 38 | 123 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 47 | 59 | - |
+| `independent_oracle` | 3 | 9 | - |
+| `tests` | 113 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -44,23 +44,23 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `core/comparator/__init__.py` | 31 | 0 |
 | `tests/integration/conftest.py` | 28 | 3 |
-| `core/replay/isolated.py` | 24 | 4 |
-| `core/publication/publisher.py` | 23 | 0 |
-| `services/durable_worker/worker.py` | 22 | 1 |
+| `core/replay/isolated.py` | 25 | 4 |
+| `core/publication/publisher.py` | 24 | 0 |
+| `services/durable_worker/worker.py` | 23 | 1 |
 | `services/ingestion_api/contracts.py` | 20 | 0 |
+| `tools/meterproof/freeze_manifest.py` | 20 | 5 |
 | `core/replay/sealed_bundle.py` | 19 | 1 |
-| `tools/meterproof/freeze_manifest.py` | 19 | 5 |
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
+| `core/evidence/adapters/invoice_csv.py` | 17 | 1 |
 | `tools/meterproof/p4_setup.py` | 17 | 2 |
-| `core/evidence/adapters/invoice_csv.py` | 16 | 1 |
-| `core/publication/verification.py` | 15 | 4 |
+| `core/publication/verification.py` | 16 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
-| `tools/meterproof/p4_cdc.py` | 13 | 4 |
+| `services/ingestion_api/invoice_imports.py` | 13 | 3 |
 
 ## Symbol Graph
 
-1520 symbols, 4605 edges (exact 944, heuristic 2176, ambiguous 1006, weak 479).
+1530 symbols, 4651 edges (exact 953, heuristic 2209, ambiguous 1010, weak 479).
 
 ### Routes
 
@@ -89,8 +89,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 134 | `tests/unit/test_p4_resume_guard.py:69` |
 | `_DummyConn.fetchone` | 134 | `tests/unit/test_p5_verify_boundary.py:140` |
 | `_VerdictConn.fetchone` | 134 | `tests/unit/test_p5_verify_boundary.py:183` |
-| `run` | 72 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 71 | `tests/security/test_p6_coverage_claims.py:109` |
+| `run` | 74 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 73 | `tests/security/test_p6_coverage_claims.py:109` |
 | `CatalogRows.fetchall` | 55 | `tests/unit/test_p6_acl_normalization.py:22` |
 | `APIHarness.post` | 53 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 49 | `tests/unit/test_p4_resume_guard.py:25` |
@@ -132,11 +132,11 @@ boundary before adding to one of these.
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p6_backup_restore.py` | 774 |
-| `tools/meterproof/p5_mp004.py` | 702 |
+| `tools/meterproof/p6_demo_release.py` | 726 |
 
 ## Isolated Files
 
-61 file(s) have no resolved local imports in either direction.
+62 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

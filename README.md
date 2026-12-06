@@ -2,7 +2,13 @@
 
 Failure-aware data reconciliation for AI usage, provider spend and customer charges, with independent batch/stream verification, deterministic replay and evidence-backed release gates.
 
-> **Status:** architecture and execution contract only (v3.4). No implementation milestone has passed yet. Every claim in this repository is backed by an executed gate receipt in [`docs/gates/`](docs/gates/) or it is not claimed.
+> **Status:** local demo; no public deployment; Flink lab on demand (`v3.4`). Core `P0`–`P5` passed their respective gates; `P6` (`G6`) evidence packet is staged for owner signoff (`PENDING_OWNER_SIGNOFF`). Every claim in this repository is backed by an executed gate receipt in [`docs/gates/`](docs/gates/) or it is not claimed.
+
+## Local Demo & Operations Disclosure
+
+- **Deployment boundary:** Runs strictly on the local Docker workstation (`SYNTHETIC` demo data by default; zero public cloud deployment, zero public DNS/TLS ingress, zero paid external API/model calls, USD 0).
+- **On-demand cluster lab:** The PostgreSQL WAL -> Debezium -> Kafka -> Flink shadow pipeline (`--profile full`) and optional Prometheus/Grafana stack (`--profile obs`) run on demand locally for verification and replay drills, while the isolated local demo stack (`infra/compose/compose.p6-demo.yaml`) serves SQL/dbt-seeded immutable reports read-only through `verification_api`.
+- **Operations & runbooks:** [`docs/ops/OPERATIONS_MANUAL.md`](docs/ops/OPERATIONS_MANUAL.md) and [`docs/ops/runbooks/`](docs/ops/runbooks/).
 
 ## What it is
 
