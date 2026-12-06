@@ -270,6 +270,8 @@ class _MutableExporter:
             self._server.shutdown()
             self._server.server_close()
             self._server = None
+            self._server.server_close()
+            self._server = None
 
     def update(self, **changes: Any) -> None:
         with self.lock:
@@ -822,10 +824,20 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         print("ALERT_DRILL_DONE MeterproofReportVersionConflicts", flush=True)
 
         # Drill F & G: MeterproofApi5xxRate & MeterproofApi429Rate
+        saved_drill_env = {
+            k: os.environ.get(k)
+            for k in (
+                "METERPROOF_PUBLIC_DEMO_TENANT",
+                "METERPROOF_VERIFICATION_DATABASE_URL",
+                "METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS",
+                "METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS",
+            )
+        }
+        os.environ["METERPROOF_PUBLIC_DEMO_TENANT"] = ""
         os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS"] = "2"
         os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS"] = "60"
         os.environ["METERPROOF_VERIFICATION_DATABASE_URL"] = (
-            "postgresql://meterproof_read:wrong@127.0.0.1:59997/missing"
+            "postgresql://meterproof_read:wrong@127.0.0.1:59997/missing?connect_timeout=2"
         )
         v_drill_app = create_verification_app()
 
@@ -840,13 +852,21 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 r429 = await cli.get("/v1/reports")
                 assert r429.status_code == 429
 
-        asyncio.run(_trigger_api_alerts())
+        try:
+            asyncio.run(_trigger_api_alerts())
+        finally:
+            for k, old_v in saved_drill_env.items():
+                if old_v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = old_v
         f5_fire = _poll_prometheus_alert("MeterproofApi5xxRate", expect_firing=True)
         f4_fire = _poll_prometheus_alert("MeterproofApi429Rate", expect_firing=True)
         f5_res = _poll_prometheus_alert("MeterproofApi5xxRate", expect_firing=False, timeout_s=90.0)
         f4_res = _poll_prometheus_alert("MeterproofApi429Rate", expect_firing=False, timeout_s=90.0)
         alert_results["MeterproofApi5xxRate"] = {"fired": f5_fire, "resolved": f5_res}
         alert_results["MeterproofApi429Rate"] = {"fired": f4_fire, "resolved": f4_res}
+        print("ALERT_DRILL_DONE MeterproofApi5xxRate+429Rate", flush=True)
 
         # Drill H: MeterproofSlotWalPressure on disposable drill-postgres (128 MiB / 120s bound, 32MB slot cap)
         wal_project = f"meterproof_p6_obs_wal_{uuid4().hex[:6]}"
@@ -977,6 +997,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             "MeterproofExporterDown", expect_firing=False, timeout_s=45.0
         )
         alert_results["MeterproofExporterDown"] = {"fired": exp_fire, "resolved": exp_res}
+        print("ALERT_DRILL_DONE MeterproofExporterDown", flush=True)
 
         summary = {
             "alerts": alert_results,
