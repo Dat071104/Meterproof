@@ -904,3 +904,25 @@ Three original controls survived corresponding guard removal; corrected reason-s
 
 ## FIX1 final acceptance harness compatibility
 Real P2 E2E failed at protected0008 downgrade when resetting populated evidence. Test-only local opt-in schema reset retains all production migration guards. Corrected E2E1passed113.38s. Ruff/format136/Mypy117 green after test edit. Full freshDBintegration still running.
+
+## 2026-12-03 FIX1 final acceptance
+102 enabled integration tests passed in538.56s on a dedicated fresh database,
+including T05/T06/T09/T10 and8new FIX1 cases. Fresh0001->0008 passed.
+Offline164passed (one existing Starlette warning); P2E2E1passed113.38s.
+Ruff/format136files,Mypy117files,structural overlay,6ADR scores,strict hygiene
+(zero artifacts),pinned Gitleaks history/tree passed. Docker teardown exit0;
+zero Meterproof containers/volumes remain; unrelated resources untouched.
+
+Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md. Failed startup attempts retained and not accepted; dedicated102test fresh run is authoritative. G3unsigned,G1conditionCLOSED,USD0,no provider/push/merge.
+
+## WAVE-05 FIX2 R1
+Real importer/DB/sealed dbt/oracle subset control failed before fix (missing INVOICE_POPULATION_MISMATCH); after server-derived population and exact gate equality,2passed. Logs external wave05/fix2-r1-{before,after}.log. Ruff scoped passed. USD0.
+
+## FIX2 R2-R4 checkpoint
+R2 before2failed/1passed, committed SQL replay3passed. R3 race failed before,3passed after locking0008 downgrade only (explicit R3 exception; upgrade unchanged). R4 real legacyNULL reason mutation caught; no-generation/unlink discovered canonical JSON array-order persistence CheckViolation; canonical JSON payload fix makes revised control pass. Original R4 run4passed/1failed; corrected1passed. Offline164passed. Mypy121passes after test module-spec narrowing. Unit publication fixtures updated for new R1 evidence.
+
+## WAVE-05 FIX2 final acceptance
+CodeSHA6b963dc91dcab11d314b4bed60a269cd1e680a8b.110freshintegration/1skip plus explicit SQLrounding1passed,164offline,1E2E. CI Ruff/format140/Mypy121,overlay/6ADRs,strict hygiene0artifacts,pinned Gitleaks passed. R1-R4 negative controls and choices in docs/gates/G3/WAVE-05_FIX2_receipt.md. Resources removed;USD0,no provider/push/merge;G3unsigned. Next advisor FIX2 review.
+
+## WAVE-05 FIX3 S1-S3 and final acceptance
+Advisor commit `9397b0e`. S1 (`36710a9`): before (`fix3-s1-before.log`, exit 1: 6 failed), aligned `invoice_in_scope` from cut membership in `fct_customer_charge.sql` and independent `oracle.py`, plus `verification.py` fail-closed null guard (`INVOICE_NULL_AMOUNT_OR_DELTA`); after (`fix3-s1-after.log`, exit 0: 26 passed). S2 (`56b6c14`): before (`fix3-s2-before.log`, exit 1: 2 failed on timeout parity), aligned `fct_provider_spend.sql:78` independently with `oracle.py:226` (`but no linked provider receipt; cost is not inferred`); after (`fix3-s2-after.log`, exit 0: 7 passed). S3 (`4a12ac2`): before (`fix3-s3-before.log`, exit 1: 3 failed), sealed `invoice_scope.period_import_ids` in freezer `REPEATABLE READ` snapshot and enforced `UNDECLARED_INVOICE_IMPORT` in `coverage.py`; after (`fix3-s3-after.log`, exit 0: 17 passed). Final acceptance at `4a12ac2`: fresh DB (`fix3_accept`, 0001->0008) integration `117 passed` (0 skipped, `METERPROOF_SQL_DSN` set, incl. T05/T06/T09/T10), offline `166 passed`, separate fresh DB (`fix3_e2e`) P2 E2E `1 passed` (`81.33s`), CI Ruff/format (142 files), Mypy (123 files), overlay/6 ADRs, strict hygiene (0 artifacts), pinned Gitleaks git/dir exit 0. Meterproof Docker resources removed. Receipt: `docs/gates/G3/WAVE-05_FIX3_receipt.md`; G3 unsigned. USD 0; no provider/push/merge. Next: `/meterproof-advisor review WAVE-05 FIX3`.

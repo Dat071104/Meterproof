@@ -1,0 +1,89 @@
+# G6 Gate Receipt — P6 Local Demo, Observability, and Security
+
+**Gate status: PENDING_OWNER_SIGNOFF**  
+**P6 status: IN_PROGRESS**  
+**Origin:** SYNTHETIC  
+**Cost cap:** USD 0  
+**Deployment scope:** local demo only; no public deployment; Flink lab on demand.
+
+This is an unsigned evidence packet. The matrix records what was executed, at which source SHA, and the remaining limits. It does not grant a gate decision.
+
+## Tested source and evidence roots
+
+| Evidence group | Tested source SHA | Evidence |
+|---|---|---|
+| P6.1 / WAVE-08A FIX3 | `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` | `P6.1_receipt.md`, WAVE-08A reviews and external `wave08/fix3/` |
+| P6.3 non-observability controls / WAVE-08A FIX3 | `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` | `P6.3_receipt.md`, threat model, security matrix and external `wave08/fix3/` |
+| P6.2 / SEC-13 | `ede634f6a2de6578c474a2af72f0bf510b1d1bd8` | `P6.2_receipt.md`, Phase 3 live alert/WAL/load evidence |
+| P6.4 local demo / C3 full writer suite | `e4951010e720e22a5cb9c2020f91c3c09e840e84` | `P6.4_receipt.md`, full regression and live demo evidence |
+| Amendment 1 E2E helper / final CI and claims checks | `44abd842b47f593d528cd2e02481b0d2b853c809` | Amendment, causal mutation, corrected P2 E2E, `P6.4_receipt.md` |
+
+The ten `fix(p6.2)` commits are recorded as exceeding the planned three-round budget. The full Phase 3 evidence is preserved at its tested source SHA; no Phase 3 run was repeated for this packet.
+
+## P6 card crosswalk
+
+| P6 card item | Evidence and command | Expected / observed | Negative control | Status / limitation |
+|---|---|---|---|---|
+| P6.1 Build / inspect | `P6.1_receipt.md`; read-only `verification_api`, allowlisted approved incident projections and published versions | Separate authenticated read surface, no ingestion/import route; public-demo tenant is runner-configured and SYNTHETIC-only | 405 writes, invalid-credential no-downgrade, anonymous-private 404, canary/path/prompt controls | Evidence recorded at `647bf93`; no public deployment is claimed |
+| P6.1 Artifacts | `/ui`, `/v1`, OpenAPI contract, CSP, UX/security tests; `P6.1_receipt.md` | UI and contract artifacts present; escaped dynamic content | Malicious HTML and no-write-form controls | Evidence recorded; advisor review pending |
+| P6.1 Verification | Auth/RLS integration and API tests in `P6.1_receipt.md` | No anonymous write, arbitrary import, or cross-tenant read in tested scope | Real PostgreSQL own/foreign/missing/invalid/anonymous controls | Application and DB-role scope only; does not prove resistance to stolen DB credentials |
+| P6.1 Receipt | `P6.1_receipt.md`; validate-receipt hash result in WAVE-08B execution report | R9 provenance fields and Git-object bindings | Hashes read from `git show 647bf93:<path>` | Advisor review pending |
+| P6.2 Build / inspect | `P6.2_receipt.md`; `p6_trace`, exporter, load and Phase 3 drill runner | Trace graph, lag/offset/checkpoint/DLQ metrics and bounded synthetic measurements emitted | Missing data is unavailable, not zero; low sample count suppresses percentiles | Tested code SHA `ede634f`; finite local sample |
+| P6.2 Artifacts | Optional digest-pinned `obs` profile, dashboard, alert rules, load output and 8 runbooks | All artifacts present; metrics use declared origin/denominator/time metadata | Wrong-expression rule does not fire; append-only DLQ rows are preserved | No uptime/SLO or external comparison claim |
+| P6.2 Verification | Live PostgreSQL/Compose, 3 recovery trials, 9 Prometheus alert drills | Alerts fired and resolved; bounded WAL behavior and local recovery observed | Causal alert and missing-metric controls; slot-loss refusal | Exact measurements and limitations are in `P6.2_receipt.md` |
+| P6.2 Receipt | `P6.2_receipt.md`; validator run at its tested source SHA | R9 provenance and external artifact hashes recorded | Hash comparison against Git objects and external bytes | Advisor review pending |
+| P6.3 Build / inspect | `P6.3_receipt.md`; security tests, backup/restore, Gitleaks, dependency scan, SEC-13 | Auth, RLS, malicious inputs, rate/size, restore, secrets and WAL controls executed | Failing-first/casual controls recorded in subphase receipts | Base-image CVEs are explicitly OPEN in the C1 inventory |
+| P6.3 Artifacts | `THREAT_MODEL.md`, `SECURITY_MATRIX.md`, backup/restore runner and receipt | Threat boundaries, controls, tests and evidence mapped | Corrupt/altered restore and role/ACL controls | Logical DB/report recovery only |
+| P6.3 Verification | `tests/integration/test_p5_t12_auth.py`, `tests/integration/test_p6_verification_api.py`, `tests/security/test_p6_hardening.py`, Linux C2 rerun | T12, no key collection, and Linux coverage/F05 controls executed; Linux run 21 passed | Cross-tenant, provider-key, malicious CSV, real commit failure and two-writer controls | No provider data or real key used; see `P6.3_receipt.md` |
+| P6.3 Receipt | `P6.3_receipt.md`; validator run at its original tested source SHA | R9 fields; SEC-13 and Amendment 1 lifecycle note added | Role-reset mutation fails as expected | Advisor review pending |
+| P6.4 Build / inspect | `P6.4_receipt.md`; pinned local demo; `python -B` release runner | SQL/dbt seeded two admitted SYNTHETIC versions; streaming lab remained stopped | Runtime egress boundary exercised | Local demo only; no public deploy |
+| P6.4 Artifacts | `P6.4_receipt.md`, `OPERATIONS_MANUAL.md`, local release notes, CVE inventory | Deployment receipt and operating instructions present | Claims audit negative control | C1 residual risks remain open |
+| P6.4 Verification | Release N/N-1 health, report reads, pointer bytes, DB positive control, host-sentinel negative control, teardown | Both versions healthy; report history/pointer unchanged; allowed DB reached; outside endpoint blocked in both live versions | Host listener positively reachable from host, not from the live demo container | Does not prove public deployment or pointer rollback behavior |
+| P6.4 Receipt | `P6.4_receipt.md`; source SHA recorded per assertion | R9 command, input, expected, observed, negative-control and limitation fields | Git-object and external artifact hashes validated separately at each tested source SHA | Advisor review pending |
+
+## F11 release-item crosswalk
+
+| Release item | Evidence | Result / limitation |
+|---|---|---|
+| Local demo contains SQL/dbt reference and published SYNTHETIC reports | `phase4/demo/p6-demo-release-summary.json`; `P6.4_receipt.md` | Two admitted reports; only SYNTHETIC data |
+| Full CDC/Flink lab remains separate and on demand | `compose.yaml`, ADR-004, `OPERATIONS_MANUAL.md` | Lab is not part of the isolated demo runtime |
+| Health/readiness | `/healthz` and `/readyz` in release summary at both image versions | HTTP 200, release versions 0.1.1 and 0.1.0 |
+| Rollback N to N-1 | `demo-rollback-up.log`, summary pointer/history rows | Application rollback only; report bytes, pointer and history unchanged |
+| USD 0 and runtime egress isolation | DB positive control, public-IP probes, host-controlled endpoint probes from both live release versions | DB is reachable; external/host sentinel is blocked; no cloud/provider resources or credentials used |
+| Teardown | `demo-teardown.log`, `final-teardown.log`, live C4 diff | Owned demo containers/volume/network removed; no METERPROOF containers remain; `dataforge-postgres` untouched |
+| Public claims match deployment posture | README, UI, operations manual, `test_p6_claims_audit.py` | “local demo; no public deployment; Flink lab on demand”; negative control rejects unsupported claims |
+| Base-image vulnerability disposition | `BASE_IMAGE_CVE_DISPOSITION.md`, `SECURITY_MATRIX.md`, Trivy JSON scans | Per-CVE HIGH/CRITICAL inventory; reachability remains unproven and risk OPEN, with no silent waiver |
+
+## INV-01..INV-12 claims crosswalk (G19)
+
+| Invariant | P6 evidence mapping | Claim limit |
+|---|---|---|
+| INV-01 stable logical request and distinct provider attempts | Existing P2/P5 receipts and C3 full regression; synthetic demo publishes only the declared sample | No new global attempt-completeness claim |
+| INV-02 confirmed provider spend sums attempts | Existing P5 evidence; C3 full writer regression; demo report is synthetic and scoped | No provider account completeness claim |
+| INV-03 customer billable logical units use pinned success rule | Existing P5 receipts and full writer regression | API presents admitted output and does not calculate billing facts |
+| INV-04 genuine timeout without attributable generation is unknown | Existing P5 evidence; MP-004 E2E smoke and C3 regression | No timeout is inferred free or billed from an aggregate |
+| INV-05 money uses fixed-point USD and explicit policy/time rules | Existing contract/P5 evidence; C3; synthetic local demo report | Values apply only to the declared test scope |
+| INV-06 source coverage, observation window, origin and exceptions are mandatory | P6.1 read-model summaries, P6.2 trace/load, C3 and demo release evidence | Coverage is explicit and scope-bound; never global completeness |
+| INV-07 SQL/Flink comparison requires aligned frozen scope, policy, corrections and sink evidence | C3 uses full `cdc` + `stream` profiles, SQL DSN and healthy JAR | Regression pass is tied to its tested source and input cut; no general exactly-once claim |
+| INV-08 immutable versions and CAS prevent stale overwrite | Existing P5 publication receipts; P6.4 report pointer/history unchanged on application rollback | Application rollback was exercised; report-pointer rollback was not claimed |
+| INV-09 oracle independent from production transformation with mutation detection | Existing P5 oracle/mutation receipts and C3 full writer regression | No broader accuracy guarantee beyond tested synthetic cases |
+| INV-10 tenant isolation, authenticated private writes, sanitized read-only demo, no management-key leakage | P6.1/P6.3 PostgreSQL tests, T12, key-prohibition control and verification API tests | RLS setting protects against missing predicates, not stolen DB credentials |
+| INV-11 Lite local audit limitations | Lite/Atlas are out of scope; no Lite reliability or provider completeness claim appears in P6.4 UI/README/manual | Lite is not built or verified by this wave |
+| INV-12 Atlas read-only/abstain policy and no Core hash/verdict change | Atlas is not built in this wave; the API remains read-only and no LLM call is used | No Atlas grounding/non-interference evidence is claimed here |
+
+## Release boxes (owner/advisor only)
+
+- [ ] All P6.1–P6.4 receipts and tested source bindings reviewed.
+- [ ] C1 residual base-image CVEs accepted or remediated by an owner-directed action.
+- [ ] Negative/failure paths, limitations, cost and scope reviewed.
+- [ ] Advisor gate review recorded.
+- [ ] G6 owner signoff recorded.
+
+## Owner block
+
+- **Decision:** ______________________________
+- **Owner:** _________________________________
+- **Signature:** _____________________________
+- **Date:** __________________________________
+
+**RESUME_POINT:** Advisor reviews P6.1–P6.4 receipts, the C1 inventory and this unsigned packet. Dat alone signs G6. No release box is checked by this executor.

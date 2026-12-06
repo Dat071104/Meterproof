@@ -835,28 +835,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-03 FIX1 final acceptance
-102 enabled integration tests passed in538.56s on a dedicated fresh database,
-including T05/T06/T09/T10 and8new FIX1 cases. Fresh0001->0008 passed.
-Offline164passed (one existing Starlette warning); P2E2E1passed113.38s.
-Ruff/format136files,Mypy117files,structural overlay,6ADR scores,strict hygiene
-(zero artifacts),pinned Gitleaks history/tree passed. Docker teardown exit0;
-zero Meterproof containers/volumes remain; unrelated resources untouched.
-
-Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md. Failed startup attempts retained and not accepted; dedicated102test fresh run is authoritative. G3unsigned,G1conditionCLOSED,USD0,no provider/push/merge.
-
-## WAVE-05 FIX2 R1
-Real importer/DB/sealed dbt/oracle subset control failed before fix (missing INVOICE_POPULATION_MISMATCH); after server-derived population and exact gate equality,2passed. Logs external wave05/fix2-r1-{before,after}.log. Ruff scoped passed. USD0.
-
-## FIX2 R2-R4 checkpoint
-R2 before2failed/1passed, committed SQL replay3passed. R3 race failed before,3passed after locking0008 downgrade only (explicit R3 exception; upgrade unchanged). R4 real legacyNULL reason mutation caught; no-generation/unlink discovered canonical JSON array-order persistence CheckViolation; canonical JSON payload fix makes revised control pass. Original R4 run4passed/1failed; corrected1passed. Offline164passed. Mypy121passes after test module-spec narrowing. Unit publication fixtures updated for new R1 evidence.
-
-## WAVE-05 FIX2 final acceptance
-CodeSHA6b963dc91dcab11d314b4bed60a269cd1e680a8b.110freshintegration/1skip plus explicit SQLrounding1passed,164offline,1E2E. CI Ruff/format140/Mypy121,overlay/6ADRs,strict hygiene0artifacts,pinned Gitleaks passed. R1-R4 negative controls and choices in docs/gates/G3/WAVE-05_FIX2_receipt.md. Resources removed;USD0,no provider/push/merge;G3unsigned. Next advisor FIX2 review.
-
-## WAVE-05 FIX3 S1-S3 and final acceptance
-Advisor commit `9397b0e`. S1 (`36710a9`): before (`fix3-s1-before.log`, exit 1: 6 failed), aligned `invoice_in_scope` from cut membership in `fct_customer_charge.sql` and independent `oracle.py`, plus `verification.py` fail-closed null guard (`INVOICE_NULL_AMOUNT_OR_DELTA`); after (`fix3-s1-after.log`, exit 0: 26 passed). S2 (`56b6c14`): before (`fix3-s2-before.log`, exit 1: 2 failed on timeout parity), aligned `fct_provider_spend.sql:78` independently with `oracle.py:226` (`but no linked provider receipt; cost is not inferred`); after (`fix3-s2-after.log`, exit 0: 7 passed). S3 (`4a12ac2`): before (`fix3-s3-before.log`, exit 1: 3 failed), sealed `invoice_scope.period_import_ids` in freezer `REPEATABLE READ` snapshot and enforced `UNDECLARED_INVOICE_IMPORT` in `coverage.py`; after (`fix3-s3-after.log`, exit 0: 17 passed). Final acceptance at `4a12ac2`: fresh DB (`fix3_accept`, 0001->0008) integration `117 passed` (0 skipped, `METERPROOF_SQL_DSN` set, incl. T05/T06/T09/T10), offline `166 passed`, separate fresh DB (`fix3_e2e`) P2 E2E `1 passed` (`81.33s`), CI Ruff/format (142 files), Mypy (123 files), overlay/6 ADRs, strict hygiene (0 artifacts), pinned Gitleaks git/dir exit 0. Meterproof Docker resources removed. Receipt: `docs/gates/G3/WAVE-05_FIX3_receipt.md`; G3 unsigned. USD 0; no provider/push/merge. Next: `/meterproof-advisor review WAVE-05 FIX3`.
-
 ## 2026-12-03 WAVE-06 Phase 0 only
 Verified initial main 4f5b8a8 with exactly the order untracked, G3 owner signature and session ownership. Started Docker Desktop hidden; zero Meterproof resources, unrelated workload untouched. Commits 023c271/9adfc33/5060959 record order, P3 PASS/P4 IN_PROGRESS, DEC-0022 and neutral addendum. No P4 implementation/tests performed; no STOP condition established. External WAVE-06_EXECUTION_REPORT.md explicitly reports incomplete execution. Resume Phase 1 after live state re-verification. USD 0.
 
@@ -1462,3 +1440,16 @@ Tested source SHA: `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` on `p6/wave-08-p6`
 FIX3 Git-object SHA-256 bindings: `services/ingestion_api/invoice_imports.py`: `775f90826c2a1c53d58b065f447e5caa8e03455a50377a2ab3a938adc7bb68a8`; `tests/security/test_p6_coverage_claims.py`: `fa2f7eaa9c4f5458c2738ba6f11a9c447e21e51450ffa53e4acc4d470b7768df`; `tests/security/test_p6_hardening.py`: `65916965442648f3491d0a3c8db6104045a8d1e365abec58e55d711d0fd60146`; `tests/unit/test_p6_acl_normalization.py`: `b92f1196d198f15eb27793c0033af214678cde1ec4eb97f1a213e1dc917264b8`; `tests/unit/test_p6_sanitization.py`: `652dd9f8df83d206ca7e924366a8fdfe097829f6b647eafe79a9815cc1097103`; `tools/meterproof/p6_backup_restore.py`: `094790909a013a1dc06b6192598d748d3877abcbf63f06c64b93422b43ce8f3b`
 
 RESUME_POINT: Advisor performs focused FIX3 re-review at `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` plus the separate docs closeout; owner alone may dispatch WAVE-08B. No cleanup retry is pending.
+
+## 2026-12-06 - WAVE-08B Phase 4 executor closeout
+
+- Branch: `p6/wave-08-p6`; tested source references remain separate: P6.2 `ede634f6a2de6578c474a2af72f0bf510b1d1bd8`, C3/P6.4 `e4951010e720e22a5cb9c2020f91c3c09e840e84`, Amendment 1/E2E and final offline/static `44abd842b47f593d528cd2e02481b0d2b853c809`.
+- Amendment 1 was committed with the first WAVE-08B documentation commit (`a8ebe66`). Removing only the E2E reset revocation block caused migration 0011 to refuse retained `meterproof_read` DATABASE privileges (exit 1); corrected E2E passed with the block restored. Project-only teardown exited 0; mutation C4 manifest diff 0.
+- P6.2/SEC-13 live evidence preserved at its tested source: all nine alerts fired/resolved; bounded WAL drill, 3 recovery trials, 8 runbooks and fixed-seed load evidence remain as previously recorded. Phase 3 has 10 `fix(p6.2)` commits, exceeding the planned 3-round budget; explicitly recorded as a deviation.
+- C3 full `cdc`+`stream` P2-P6 integration/security run: 198 passed, 0 failed, 0 skipped at `e495101`. Corrected P2 E2E passed at `44abd`; MP-004 smoke completed. C4 before/after manifests show 0 diffs.
+- C2 reran Linux coverage reservation plus all F05 hardening controls in the already-local pinned Python 3.13.9 image: 21 passed, 0 failed, 0 skipped. Offline contracts/unit: 357 passed. Ruff, format, Mypy (232 files), overlay, ADR and strict hygiene all exit 0; claims audit positive and negative-control tests: 2 passed.
+- F11 live demo N/N-1 images, health/readiness, historical/current reads, unchanged report pointer, DB positive control, live host-controlled endpoint negative control from both actual demo API versions, and teardown completed. C4 protected-history diff 0; `dataforge-postgres` remained healthy and untouched.
+- G15: exact four image digests scanned with pinned Trivy 0.71.2; 174 unique per-image HIGH/CRITICAL CVE rows are recorded in `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`. Reachability remains unproven and each residual risk is OPEN, no waiver. Hash-bearing `uv export --frozen --all-groups` dependency scan found one MEDIUM pytest finding, 0 HIGH/CRITICAL; same-DB negative control detected eight HIGH findings.
+- P6.1-P6.4 receipts, P6 card, SECURITY_MATRIX, operations release notes, project status, unsigned G6 packet and this external execution report were updated. Hash validator ran per tested SHA for P6.1/P6.3, P6.2 and P6.4 with zero receipt-hash errors. No gate PASS, owner signoff, public deploy, provider/key/cloud call, host JDK or spend.
+- Project-only teardown complete; no METERPROOF containers/volumes remain. `dataforge-postgres` is healthy. Final result is for advisor review; C1 residual risk and the Phase 3 round overrun require explicit reviewer attention.
+RESUME_POINT: Advisor reviews P6.1-P6.4 receipts, the C1 inventory and unsigned G6 crosswalk; owner alone signs G6. No push or merge.

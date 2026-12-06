@@ -11,13 +11,7 @@ English: Failure-aware, evidence-aware verification of AI-app usage, provider sp
 Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 nguon bang chung, qua 2 engine doc lap (SQL/dbt va CDC→Kafka→Flink) cong voi oracle Python doc lap; ket qua chi VERIFIED trong pham vi co du bang chung; bao cao bat bien, publish bang CAS.
 
 ## Current Phase / State
-
-WAVE-05 FIX1 F1-F5 implementation committed through d661e5d. Final acceptance
-complete: dedicated fresh0008 database102integration,164offline,static/security green,
-P2E2E1passed with test-only reset compatibility change in final closeout commit. Resources removed.
-G1 non-zero-cost condition CLOSED per owner decision merged at1817047. G3
-remains IN_PROGRESS/UNSIGNED. USD0;no provider/key/cloud/push/merge or P4.
-
+WAVE-08B Phase 4 evidence is assembled on branch p6/wave-08-p6. Tested sources: Phase 3 observability ede634f6a2de6578c474a2af72f0bf510b1d1bd8; C3/P6.4 e4951010e720e22a5cb9c2020f91c3c09e840e84; Amendment 1 E2E helper and final offline/static checks 44abd842b47f593d528cd2e02481b0d2b853c809. P6.1-P6.4 receipts and the unsigned G6 packet are prepared; G6 remains PENDING_OWNER_SIGNOFF. C1 base-image CVEs remain OPEN in the per-CVE inventory. Phase 3 had 10 fix(p6.2) commits, above the planned 3-round budget. USD 0; no provider/key/cloud calls, host JDK, push, merge, signoff or gate PASS. Project-only teardown completed; dataforge-postgres remained healthy.
 ## Tech Stack
 
 - Language: Python 3.13 (`uv`, dbt-core 1.11.17 / dbt-postgres 1.11.0, mypy 1.19.1); Java for Flink (JDK 17 toolchain; host JDK 23 is not supported by Flink), SQL
@@ -42,16 +36,10 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Key Decisions
 
-- DEC-0001 repo layout (repo at `Meterproof/`, source pack kept outside); DEC-0002 advisor/executor split; DEC-0003 just-in-time OSS study; DEC-0004 validator status rule; DEC-0007 overlay installer retired after first import; DEC-0017 provider binding from verified API-client config. See `DECISION_LOG.md`.
+- DEC-0001 repo layout (repo at `Meterproof/`, source pack kept outside); DEC-0002 advisor/executor split; DEC-0003 just-in-time OSS study; DEC-0004 validator status rule; DEC-0007 overlay installer retired after first import; DEC-0017 provider binding from verified API-client config; DEC-0026 records the WAVE-08B C1 per-CVE OPEN residual-risk route. See `DECISION_LOG.md`.
 
 ## Current Branch / Commit
-
-WAVE-05: `p3/wave-05-p3.1-p3.4`, starting from signed G2 commit `686fd44`;
-Phase 0 order commit `18c0d53`.
-
-- Branch: `p2/wave-04-p2.1-g2`; code/source tip `adf651a`; D2 test tip `a2caa90`; G2 closeout records commit `c69fb4a`. P2.1 source commit daf124a, P2.2 feature commit 3ca5cb9, P2.2 checkpoint records commit 047ac49, and P2.3 source/repo-map commit 335f6a7 with records fde03d2/e0e87e3 are recorded. Phase 0 commits 6e27513, 2f8177f and 8398af6 record STOP history, advisor APPROVE and DEC-0017. P2.4 source/repo-map commit ea88b61 and checkpoint records commit 0bae308 have root acceptance and final tester V2 PASS; R-D4 lint commit adf651a clears the baseline findings. G2 receipt `02145c5` and D1 self-check `42fa0db` are local; no signoff.
-- WAVE-01 evidence base: Commit A2 `231d9d72e1ed8c5e6879d00b061c21c1bb1c770c`; Commit C `2c935d6f1f215e125143e9a3f65c4e2426bace63`; Commit D `a75fdba4bf956d6ea601df1e284829d6a74fc951`.
-
+- Branch: p6/wave-08-p6. Current tested code checkpoint: 44abd842b47f593d528cd2e02481b0d2b853c809. Phase 3 tested source: ede634f6a2de6578c474a2af72f0bf510b1d1bd8; C3/P6.4 baseline: e4951010e720e22a5cb9c2020f91c3c09e840e84. Documentation closeout is local and unmerged.
 ## How to Run
 
 ```bash
@@ -69,25 +57,19 @@ uv run --locked python tools/meterproof/validate_overlay.py
 
 ## Known Risks
 
-See `RISK_REGISTER.md` (toolchain/mypy compatibility, Docker memory, G1 provider correlation, provider-binding attribution, scope size, public repo hygiene, licensing).
+See `RISK_REGISTER.md` (including RISK-0025: OPEN per-CVE HIGH/CRITICAL base-image exposure; toolchain, Docker memory, provider binding, scope, hygiene and licensing limits).
 
 ## Next Step
-
-Execute P3.1 under D2-D4/D10; each subphase needs its receipt, acceptance
-evidence, commit and checkpoint. Draft G3 unsigned; Dat alone signs. No push or
-merge.
-
+Advisor reviews docs/gates/G6/P6.1_receipt.md through P6.4_receipt.md, docs/security/BASE_IMAGE_CVE_DISPOSITION.md and the unsigned docs/gates/G6/G6_GATE_RECEIPT.md. Dat alone signs G6. No push or merge.
 ## Do Not Do
 
 - Mark any gate/test PASS without executed evidence; edit pack-managed files; push/merge as an agent; paid API or cloud calls without an approved cap; share one transformation reducer between SQL, Flink and the oracle.
 
 ## Last Verified Commit
-
-a2caa90 — unsigned G2 packet/D1 closeout records; D2 checks passed at this docs tip; source is adf651a.
-
+44abd842b47f593d528cd2e02481b0d2b853c809 - tested code checkpoint; documentation closeout remains separate.
 ## Last Updated
 
-2026-12-02
+2026-12-06
 
 ## WAVE-04 FIX2 STOP — 2026-12-02
 

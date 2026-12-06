@@ -1,8 +1,8 @@
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
 - **Contract revision:** v3.4 Architecture & Milestone Overlay
-- **Design status:** planning only; imported from v3.1/v3.2/v3.3 plus Lite and Atlas extensions
-- **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `main`
+- **Design status:** P6 execution evidence is assembled for advisor review; P6/G6 remain IN_PROGRESS pending owner signoff. P7 and Lite/Atlas/Adoption remain outside the active milestone.
+- **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), active local branch `p6/wave-08-p6`; no push/merge authorized
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
 - **Historical FIX3 state (superseded below):** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
 - **Historical Core milestone entry (superseded by WAVE-06 closeout below):** P2/G2 PASS per the signed G2 receipt. P3.1-P3.4 implementation and Phase5 local verification complete; G3 IN_PROGRESS and unsigned, advisor review pending. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.
@@ -12,8 +12,16 @@
 - **Spike decision:** CONDITIONAL_GO recorded from owner chat; DEC-0019 moves the non-zero provider cost evidence condition to before G3 signoff; it remains OPEN until satisfied
 - **Approved provider/cloud budget:** USD 0; OpenRouter free variants only; 150-call cap (DEC-0014); no cloud spend
 - **Approved Git actions for agents:** Codex may commit locally on its work-order branch only; push/merge are owner actions
-- **Core tests T01–T12:** P2.2 preliminary T01/T12 process/auth tests passed; full Kafka/Debezium T01 and end-to-end T12 remain `NOT_RUN`.
+- **Core tests T01-T12:** G5 evidence is retained in the signed G5 packet; WAVE-08B C3 reran the full P2-P6 integration/security suite (198 passed, 0 failed, 0 skipped). See the tested-SHA breakdown in the P6 receipts.
 - **Known external evidence:** four P1.1 run summaries, app/request ledgers, and sanitized live snapshot outside/inside the evidence boundary; live free-model calls succeeded with key usage delta 0; no per-attempt cost is inferred.
+
+## Current milestone - P6 / G6 (2026-12-06)
+
+- WAVE-08B Phase 3 and Phase 4 evidence is assembled on `p6/wave-08-p6`. Phase 3 tested source: `ede634f6a2de6578c474a2af72f0bf510b1d1bd8`; Phase 4 full regression: `e4951010e720e22a5cb9c2020f91c3c09e840e84`; E2E reset amendment and final offline checks: `44abd842b47f593d528cd2e02481b0d2b853c809`.
+- P6.1-P6.4 receipts and unsigned `docs/gates/G6/G6_GATE_RECEIPT.md` are prepared. P6/G6 remain `IN_PROGRESS`; advisor review and owner signoff are pending.
+- C3 full integration/security regression: 198 passed, 0 failed, 0 skipped. Corrected P2 E2E: 1 passed; MP-004 smoke passed. C2 Linux coverage/F05 controls: 21 passed. CI-equivalent static/hygiene and offline 357-test suite exited 0. C4 reports 0 protected historical diffs.
+- C1: HIGH/CRITICAL image findings are listed per CVE in `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; reachability is unproven and residual risk remains OPEN. No silent waiver or patched-image claim.
+- Phase 3 has 10 `fix(p6.2)` commits, exceeding the planned three-round budget; the executor report records this deviation. USD 0; no provider/key/cloud calls, host JDK, push, merge, signoff or gate PASS; `dataforge-postgres` remained healthy and untouched.
 
 ## Setup log (advisor bootstrap, 2026-11-19 — verified by P0.1, `docs/gates/G0/P0.1_receipt.md`)
 1. Cloned the empty GitHub repository; root commit with `README.md`, `.gitignore`, `.gitattributes` (LF normalization for Docker/shell).

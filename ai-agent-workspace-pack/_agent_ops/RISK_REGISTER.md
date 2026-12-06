@@ -154,3 +154,9 @@ Final risks: finite synthetic scope; one integration skip; P1 unpinned presentat
 
 ## FIX3 coverage reservation recovery limit (2026-12-06)
 An abruptly terminated importer can leave a `.claim` reservation and/or staging evidence. Later callers reject with COVERAGE_DESTINATION_BUSY after 30 seconds; the wrapper never guesses that an owner is dead or steals its reservation. Operator recovery must establish no live claimant and reconcile DB/file evidence before removing abandoned files. The executed deferred-FK commit-failure test covers known rollback, not host/process crash or an ambiguous network commit acknowledgement. No distributed crash-atomic DB/filesystem guarantee is claimed.
+
+## WAVE-08B open supply-chain risk
+
+| Risk ID | Severity | Likelihood | Area | Description | Mitigation | Status |
+|---|---|---|---|---|---|---|
+| RISK-0025 | High | Medium | P6 base-image security | Trivy 0.71.2 found HIGH/CRITICAL OS and Go standard-library findings in the four exact P6/P6.4 image digests. Per-CVE package versions, upstream fixes when reported, reachability status and conditional impacts are in docs/security/BASE_IMAGE_CVE_DISPOSITION.md. No exploit-path proof exists; runtime isolation does not establish affected-code unreachability. | Keep local-only internal networks, no public ports and no provider/cloud credentials; retain the explicit per-CVE OPEN list; replace digests when patched and rescan, then rerun affected C3/F11 checks before any broader release. | OPEN; no waiver |
