@@ -265,9 +265,14 @@ def collect_metrics_families(
                             int(row["row_count"]),
                         )
                     )
-                for row in conn.execute(
+                dlq_rows = conn.execute(
                     f"SELECT reason_code, row_count FROM {METRICS_SCHEMA}.v_dlq_counts"
-                ).fetchall():
+                ).fetchall()
+                dlq_total = sum(int(row["row_count"]) for row in dlq_rows)
+                dlq_samples.append(
+                    MetricSample("meterproof_dlq_events_total", {"reason_code": "ALL"}, dlq_total)
+                )
+                for row in dlq_rows:
                     dlq_samples.append(
                         MetricSample(
                             "meterproof_dlq_events_total",
@@ -352,7 +357,7 @@ def collect_metrics_families(
     if not outbox_samples:
         outbox_samples = [MetricSample("meterproof_pg_outbox_events", {"status": "PENDING"}, 0)]
     if not dlq_samples:
-        dlq_samples = [MetricSample("meterproof_dlq_events_total", {"reason_code": "NONE"}, 0)]
+        dlq_samples = [MetricSample("meterproof_dlq_events_total", {"reason_code": "ALL"}, 0)]
     if not sink_commit_samples:
         sink_commit_samples = [MetricSample("meterproof_sink_commit_receipts_total", {}, 0)]
     if not redelivery_samples:

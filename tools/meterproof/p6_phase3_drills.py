@@ -884,6 +884,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 wconn.execute(
                     "CREATE TABLE IF NOT EXISTS wal_pad (id serial primary key, data text)"
                 )
+                wconn.execute("CREATE PUBLICATION wal_pad_pub FOR TABLE wal_pad")
                 wconn.execute(
                     "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (wal_slot,)
                 )
@@ -910,7 +911,8 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 wal_fire = _poll_prometheus_alert("MeterproofSlotWalPressure", expect_firing=True)
                 assert _prometheus_exporter_up()
                 wconn.execute(
-                    "SELECT count(*) FROM pg_logical_slot_get_changes(%s, NULL, NULL)", (wal_slot,)
+                    "SELECT count(*) FROM pg_logical_slot_get_changes(%s, NULL, NULL, 'publication_names', 'wal_pad_pub')",
+                    (wal_slot,),
                 )
                 wconn.execute("CHECKPOINT")
                 wal_res = _poll_prometheus_alert("MeterproofSlotWalPressure", expect_firing=False)

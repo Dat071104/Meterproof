@@ -52,7 +52,7 @@ groups:
           description: Running Flink job has not completed a checkpoint within 15s.
 
       - alert: MeterproofDlqArrivalRate
-        expr: increase(meterproof_dlq_events_total{reason_code!="NONE"}[1m]) > 0
+        expr: increase(meterproof_dlq_events_total{reason_code="ALL"}[1m]) > 0
         for: 0s
         labels:
           severity: warning
