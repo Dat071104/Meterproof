@@ -693,7 +693,10 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         e2e_dir = out_dir / "p6-load-20261206/e2e-0"
         captures = json.loads((e2e_dir / "captures.json").read_text(encoding="utf-8"))
         held = next(r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER")
-        hold_env = {**env, "METERPROOF_P4_HOLD_EVENT": held["value"]["payload"]["source_event_id"]}
+        hold_env = {
+            **os.environ,
+            "METERPROOF_P4_HOLD_EVENT": held["value"]["payload"]["source_event_id"],
+        }
         _cmd(
             [
                 "docker",
@@ -711,6 +714,12 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             env=hold_env,
             log_path=out_dir / "flink-hold-up.log",
         )
+        tm_deadline = time.monotonic() + 60.0
+        while time.monotonic() < tm_deadline:
+            tm_code, tm_payload = _http_json("GET", "http://127.0.0.1:8081/taskmanagers")
+            if tm_code == 200 and isinstance(tm_payload, dict) and tm_payload.get("taskmanagers"):
+                break
+            time.sleep(1.0)
         exec_id = "p6-cp-drill-" + uuid4().hex[:8]
         inputs = wave_root / "flink-checkpoints/inputs" / exec_id
         inputs.mkdir(parents=True, exist_ok=True)
@@ -743,13 +752,15 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         cp_jid = submit_cp.stdout.strip().split("JobID ")[-1].strip()
         # Wait for C0 completed checkpoint and COMMIT.json barrier (CandidateOperator blocks checkpoints up to 90s)
         ev_dir = wave_root / "flink-checkpoints/candidate-evidence" / exec_id
-        for _ in range(60):
+        for _ in range(90):
             if (ev_dir / "COMMIT.json").is_file():
                 _, cp_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/checkpoints")
                 if isinstance(cp_info, dict) and (cp_info.get("latest") or {}).get("completed"):
                     break
             time.sleep(0.5)
-        assert (ev_dir / "COMMIT.json").is_file(), "testCommitBarrier COMMIT.json did not appear"
+        if not (ev_dir / "COMMIT.json").is_file():
+            _, exc_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/exceptions")
+            raise AssertionError(f"testCommitBarrier COMMIT.json did not appear: {exc_info}")
         c_fire = _poll_prometheus_alert(
             "MeterproofFlinkCheckpointAgeHigh", expect_firing=True, timeout_s=60.0
         )
