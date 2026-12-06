@@ -59,3 +59,8 @@ Preserves `INV-01`–`INV-12`: read-only consumer isolation (`ADR-003`), two-pro
 ## Reopen conditions
 
 Reopen if `meterproof_read` requires additional read-model tables/views for Atlas (`A0+`), if an external deployment changes the connection-pooling/session-setting trust model, or if `obs` image digests in WAVE-08B cannot fit within the local Docker allocation.
+
+## WAVE-08B Execution Note (P6.2 `obs` Profile)
+
+- **Observed fit (`G16`):** Running the full Core stack plus optional `obs` profile (`prom/prometheus:v3.2.1@sha256:6927e0919a144aa7616fd0137d42f6b816de3af269ab065250859a62`, `414,927,369` bytes, Apache-2.0; and `grafana/grafana:11.5.2@sha256:8b37a2f028f164ce7b9889e1765b9d6ee23fec80f871d156fbf436d6198d32b7`, `744,312,662` bytes, AGPL-3.0 upstream operator-only local dashboard) totaled ~`1.58 GiB` across 7 project containers out of `7.61 GiB` Docker memory (`prometheus`: `22.85 MiB / 256 MiB`, `grafana`: `70.49 MiB / 256 MiB`).
+- **Implementation fidelity:** `p6_exporter.py` emits Prometheus text exposition 0.0.4 using pure Python stdlib without adding `prometheus_client` or changing `pyproject.toml`/`uv.lock`. Operator DB metrics run as least-privilege role `meterproof_metrics` (`pg_read_all_stats` + `meterproof_obs.*` aggregate views only; zero access to `meterproof.source_receipts` or `meterproof_read_model.*`).
