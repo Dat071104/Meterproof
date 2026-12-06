@@ -205,6 +205,19 @@ def _reset_database(env: dict[str, str], *, run_dir: Path) -> None:
         connection.execute("DROP SCHEMA IF EXISTS meterproof_stream CASCADE")
         connection.execute("DROP SCHEMA IF EXISTS meterproof CASCADE")
         connection.execute("DROP TABLE IF EXISTS public.alembic_version")
+        connection.execute(
+            """
+            DO $$
+            BEGIN
+                IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'meterproof_read') THEN
+                    EXECUTE format('REVOKE ALL ON DATABASE %I FROM meterproof_read', current_database());
+                END IF;
+                IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'meterproof_view_owner') THEN
+                    EXECUTE format('REVOKE ALL ON DATABASE %I FROM meterproof_view_owner', current_database());
+                END IF;
+            END $$;
+            """
+        )
     (run_dir / "schema-reset.log").write_text("Disposable local E2E schema reset\n")
     _run_logged_command(
         [*alembic, "upgrade", "head"],
