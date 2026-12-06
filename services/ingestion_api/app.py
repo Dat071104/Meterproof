@@ -17,6 +17,11 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from core.observability.logging import configure_json_logging
+from core.observability.metrics import (
+    INGESTION_ROUTE_TEMPLATES,
+    UNMATCHED_ROUTE,
+    resolve_asgi_route_template,
+)
 from services.ingestion_api.auth import (
     APIClient,
     AuthenticationError,
@@ -146,12 +151,14 @@ def create_app() -> FastAPI:
     app.state.auth_limiter = auth_limiter
     app.state.unauth_limiter = unauth_limiter
     app.state.metrics = metrics
+    app.state.allowed_routes = INGESTION_ROUTE_TEMPLATES
 
     def _observe(request: Request, response: Any, started: float) -> Any:
         elapsed = time.monotonic() - started
+        route = resolve_asgi_route_template(app, request, allowed_routes=app.state.allowed_routes)
         metrics.observe(
             method=request.method,
-            route=request.url.path,
+            route=route,
             status_code=getattr(response, "status_code", 500),
             duration_seconds=elapsed,
         )
@@ -161,7 +168,7 @@ def create_app() -> FastAPI:
             extra={
                 "event": "http_request",
                 "method": request.method,
-                "path": request.url.path,
+                "route": route,
                 "status_code": getattr(response, "status_code", 500),
                 "duration_ms": round(elapsed * 1000.0, 3),
             },
@@ -241,9 +248,12 @@ def create_app() -> FastAPI:
         try:
             response = await call_next(request)
         except Exception:
+            route = resolve_asgi_route_template(
+                app, request, allowed_routes=app.state.allowed_routes
+            )
             metrics.observe(
                 method=request.method,
-                route=request.url.path,
+                route=route,
                 status_code=500,
                 duration_seconds=time.monotonic() - started,
             )
@@ -374,6 +384,11 @@ def create_app() -> FastAPI:
         return document
 
     app.openapi = openapi  # type: ignore[method-assign]
+    registered_routes = frozenset(
+        p for r in app.routes if isinstance((p := getattr(r, "path", None)), str)
+    ) | {UNMATCHED_ROUTE}
+    app.state.allowed_routes = registered_routes
+    metrics.set_allowed_routes(registered_routes)
     return app
 
 

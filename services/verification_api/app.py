@@ -15,6 +15,11 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.base import RequestResponseEndpoint
 
 from core.observability.logging import configure_json_logging
+from core.observability.metrics import (
+    UNMATCHED_ROUTE,
+    VERIFICATION_ROUTE_TEMPLATES,
+    resolve_asgi_route_template,
+)
 from services.verification_api.auth import (
     AuthenticationError,
     ReadClientRegistryError,
@@ -185,11 +190,12 @@ def create_app() -> FastAPI:
     app.state.auth_limiter = auth_limiter
     app.state.unauth_limiter = unauth_limiter
     app.state.metrics = metrics
+    app.state.allowed_routes = VERIFICATION_ROUTE_TEMPLATES
     max_request_bytes = _int_env("METERPROOF_VERIFICATION_MAX_REQUEST_BYTES", 16384)
 
     def _observe_and_headers(request: Request, response: Response, started: float) -> Response:
         elapsed = time.monotonic() - started
-        route = request.url.path
+        route = resolve_asgi_route_template(app, request, allowed_routes=app.state.allowed_routes)
         metrics.observe(
             method=request.method,
             route=route,
@@ -202,7 +208,7 @@ def create_app() -> FastAPI:
             extra={
                 "event": "http_request",
                 "method": request.method,
-                "path": route,
+                "route": route,
                 "status_code": response.status_code,
                 "duration_ms": round(elapsed * 1000.0, 3),
             },
@@ -671,6 +677,11 @@ def create_app() -> FastAPI:
         return document
 
     app.openapi = openapi  # type: ignore[method-assign]
+    registered_routes = frozenset(
+        p for r in app.routes if isinstance((p := getattr(r, "path", None)), str)
+    ) | {UNMATCHED_ROUTE}
+    app.state.allowed_routes = registered_routes
+    metrics.set_allowed_routes(registered_routes)
     return app
 
 

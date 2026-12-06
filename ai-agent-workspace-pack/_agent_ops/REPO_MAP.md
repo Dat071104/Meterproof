@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`a8ebe66`
+`5a82e03`
 
 ## Indexed Source Fingerprint
 
-`sha256:266:70d56a70508233bc59553e35583224d37e8da33aa4eb2d762854c79ef3b8a23f`
+`sha256:266:331f11a800e3bb02f005aa335858081420cfaacede3cdc45558b0c7f1efe5ee7`
 
 ## Snapshot
 
@@ -28,8 +28,8 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 23 | 165 | - |
-| `services` | 38 | 123 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `core` | 23 | 167 | - |
+| `services` | 38 | 124 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 47 | 59 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 113 | 1 | - |
@@ -55,30 +55,30 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tools/meterproof/p4_setup.py` | 17 | 2 |
 | `core/publication/verification.py` | 16 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
+| `services/ingestion_api/app.py` | 13 | 8 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
-| `services/ingestion_api/invoice_imports.py` | 13 | 3 |
 
 ## Symbol Graph
 
-1530 symbols, 4651 edges (exact 953, heuristic 2209, ambiguous 1010, weak 479).
+1535 symbols, 4672 edges (exact 954, heuristic 2227, ambiguous 1012, weak 479).
 
 ### Routes
 
-- `GET /` -> `services/verification_api/app.py:581` create_app.root_redirect
-- `GET /healthz` -> `services/ingestion_api/app.py:255` create_app.healthz
-- `GET /healthz` -> `services/verification_api/app.py:323` create_app.healthz
-- `GET /readyz` -> `services/verification_api/app.py:336` create_app.readyz
-- `GET /ui` -> `services/verification_api/app.py:585` create_app.ui_reports
-- `GET /ui/coverage` -> `services/verification_api/app.py:657` create_app.ui_coverage
-- `GET /ui/incidents` -> `services/verification_api/app.py:624` create_app.ui_incidents
-- `GET /ui/incidents/{incident_id}` -> `services/verification_api/app.py:637` create_app.ui_incident_detail
-- `GET /ui/reports/{report_version_id}` -> `services/verification_api/app.py:602` create_app.ui_report_detail
-- `GET /v1/coverage-and-limits` -> `services/verification_api/app.py:561` create_app.coverage_and_limits
-- `GET /v1/incidents` -> `services/verification_api/app.py:513` create_app.list_incidents
-- `GET /v1/incidents/{incident_id}` -> `services/verification_api/app.py:541` create_app.read_incident
-- `GET /v1/reports` -> `services/verification_api/app.py:362` create_app.list_reports
-- `GET /v1/reports/current` -> `services/verification_api/app.py:397` create_app.read_current_report
-- `GET /v1/reports/{report_version_id}` -> `services/verification_api/app.py:429` create_app.read_report_version
+- `GET /` -> `services/verification_api/app.py:587` create_app.root_redirect
+- `GET /healthz` -> `services/ingestion_api/app.py:265` create_app.healthz
+- `GET /healthz` -> `services/verification_api/app.py:329` create_app.healthz
+- `GET /readyz` -> `services/verification_api/app.py:342` create_app.readyz
+- `GET /ui` -> `services/verification_api/app.py:591` create_app.ui_reports
+- `GET /ui/coverage` -> `services/verification_api/app.py:663` create_app.ui_coverage
+- `GET /ui/incidents` -> `services/verification_api/app.py:630` create_app.ui_incidents
+- `GET /ui/incidents/{incident_id}` -> `services/verification_api/app.py:643` create_app.ui_incident_detail
+- `GET /ui/reports/{report_version_id}` -> `services/verification_api/app.py:608` create_app.ui_report_detail
+- `GET /v1/coverage-and-limits` -> `services/verification_api/app.py:567` create_app.coverage_and_limits
+- `GET /v1/incidents` -> `services/verification_api/app.py:519` create_app.list_incidents
+- `GET /v1/incidents/{incident_id}` -> `services/verification_api/app.py:547` create_app.read_incident
+- `GET /v1/reports` -> `services/verification_api/app.py:368` create_app.list_reports
+- `GET /v1/reports/current` -> `services/verification_api/app.py:403` create_app.read_current_report
+- `GET /v1/reports/{report_version_id}` -> `services/verification_api/app.py:435` create_app.read_report_version
 - _... 5 more_
 
 ### Most-called symbols
@@ -89,10 +89,10 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 134 | `tests/unit/test_p4_resume_guard.py:69` |
 | `_DummyConn.fetchone` | 134 | `tests/unit/test_p5_verify_boundary.py:140` |
 | `_VerdictConn.fetchone` | 134 | `tests/unit/test_p5_verify_boundary.py:183` |
-| `run` | 74 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 73 | `tests/security/test_p6_coverage_claims.py:109` |
+| `run` | 75 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 74 | `tests/security/test_p6_coverage_claims.py:109` |
 | `CatalogRows.fetchall` | 55 | `tests/unit/test_p6_acl_normalization.py:22` |
-| `APIHarness.post` | 53 | `tests/integration/conftest.py:144` |
+| `APIHarness.post` | 54 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 49 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 49 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 49 | `tests/unit/test_p5_verify_boundary.py:176` |

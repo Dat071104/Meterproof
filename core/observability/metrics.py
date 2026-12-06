@@ -8,7 +8,8 @@ import os
 import tempfile
 import threading
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -108,6 +109,85 @@ def render_prometheus_text(families: Sequence[PrometheusMetricFamily]) -> str:
     return "\n".join(lines) + ("\n" if lines else "")
 
 
+UNMATCHED_ROUTE = "unmatched"
+
+_ALLOWED_HTTP_METHODS: frozenset[str] = frozenset(
+    {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+)
+
+VERIFICATION_ROUTE_TEMPLATES: frozenset[str] = frozenset(
+    {
+        "/",
+        "/healthz",
+        "/readyz",
+        "/v1/reports",
+        "/v1/reports/current",
+        "/v1/reports/{report_version_id}",
+        "/v1/reports/{report_version_id}/detail",
+        "/v1/reports/{report_version_id}/coverage",
+        "/v1/incidents",
+        "/v1/incidents/{incident_id}",
+        "/v1/coverage-and-limits",
+        "/ui",
+        "/ui/reports/{report_version_id}",
+        "/ui/incidents",
+        "/ui/incidents/{incident_id}",
+        "/ui/coverage",
+        "/openapi.json",
+        "/docs",
+        "/docs/oauth2-redirect",
+        "/redoc",
+        UNMATCHED_ROUTE,
+    }
+)
+
+INGESTION_ROUTE_TEMPLATES: frozenset[str] = frozenset(
+    {
+        "/healthz",
+        "/v1/source-receipts",
+        "/v1/source-receipts/{source_receipt_id}",
+        "/openapi.json",
+        "/docs",
+        "/docs/oauth2-redirect",
+        "/redoc",
+        UNMATCHED_ROUTE,
+    }
+)
+
+ALL_KNOWN_ROUTE_TEMPLATES: frozenset[str] = VERIFICATION_ROUTE_TEMPLATES | INGESTION_ROUTE_TEMPLATES
+
+DEFAULT_ALLOWED_ROUTES_BY_SERVICE: dict[str, frozenset[str]] = {
+    "verification_api": VERIFICATION_ROUTE_TEMPLATES,
+    "ingestion_api": INGESTION_ROUTE_TEMPLATES,
+}
+
+
+def resolve_asgi_route_template(
+    app: Any,
+    request: Any,
+    *,
+    allowed_routes: AbstractSet[str],
+) -> str:
+    """Resolve a request to a declared route template or the bounded 'unmatched' sentinel."""
+    matched = request.scope.get("route")
+    if matched is not None:
+        path_tmpl = getattr(matched, "path", None)
+        if isinstance(path_tmpl, str) and path_tmpl in allowed_routes:
+            return path_tmpl
+    from starlette.routing import Match
+
+    for candidate in getattr(app, "routes", ()):
+        matches_fn = getattr(candidate, "matches", None)
+        if not callable(matches_fn):
+            continue
+        match, _ = matches_fn(request.scope)
+        if match == Match.FULL:
+            path_tmpl = getattr(candidate, "path", None)
+            if isinstance(path_tmpl, str) and path_tmpl in allowed_routes:
+                return path_tmpl
+    return UNMATCHED_ROUTE
+
+
 class ApiMetricsCollector:
     """Thread-safe in-process HTTP request counters and latency histogram."""
 
@@ -116,9 +196,16 @@ class ApiMetricsCollector:
         *,
         service: str,
         buckets: Sequence[float] = DEFAULT_LATENCY_BUCKETS,
+        allowed_routes: Iterable[str] | None = None,
     ) -> None:
         self._service = service
         self._buckets = tuple(sorted(float(b) for b in buckets))
+        default_routes = DEFAULT_ALLOWED_ROUTES_BY_SERVICE.get(
+            service, frozenset({"/healthz", "/readyz", UNMATCHED_ROUTE})
+        )
+        self._allowed_routes: frozenset[str] = (
+            frozenset(allowed_routes) if allowed_routes is not None else default_routes
+        ) | {UNMATCHED_ROUTE}
         self._lock = threading.Lock()
         self._requests_total: dict[tuple[str, str, str], int] = {}
         self._errors_5xx_total = 0
@@ -126,6 +213,10 @@ class ApiMetricsCollector:
         self._duration_buckets: dict[float, int] = {b: 0 for b in self._buckets}
         self._duration_count = 0
         self._duration_sum = 0.0
+
+    def set_allowed_routes(self, routes: Iterable[str]) -> None:
+        with self._lock:
+            self._allowed_routes = frozenset(routes) | {UNMATCHED_ROUTE}
 
     def observe(
         self,
@@ -135,10 +226,13 @@ class ApiMetricsCollector:
         status_code: int,
         duration_seconds: float,
     ) -> None:
-        status_class = f"{status_code // 100}xx"
+        upper_method = method.upper()
+        clean_method = upper_method if upper_method in _ALLOWED_HTTP_METHODS else "OTHER"
+        status_class = f"{status_code // 100}xx" if 100 <= status_code <= 599 else "other"
         elapsed = max(0.0, float(duration_seconds))
-        key = (method.upper(), route, status_class)
         with self._lock:
+            clean_route = route if route in self._allowed_routes else UNMATCHED_ROUTE
+            key = (clean_method, clean_route, status_class)
             self._requests_total[key] = self._requests_total.get(key, 0) + 1
             if status_code >= 500:
                 self._errors_5xx_total += 1

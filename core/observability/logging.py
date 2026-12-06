@@ -8,6 +8,8 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
+from core.observability.metrics import ALL_KNOWN_ROUTE_TEMPLATES, UNMATCHED_ROUTE
+
 ALLOWED_LOG_FIELDS: frozenset[str] = frozenset(
     {
         "event",
@@ -28,7 +30,7 @@ ALLOWED_LOG_FIELDS: frozenset[str] = frozenset(
         "payload_sha256",
         "descriptor_sha256",
         "method",
-        "path",
+        "route",
         "status_code",
         "duration_ms",
         "error_class",
@@ -111,7 +113,13 @@ class JsonLogFormatter(logging.Formatter):
         for key in ALLOWED_LOG_FIELDS:
             if key in record.__dict__ and key not in payload:
                 val = record.__dict__[key]
-                if isinstance(val, str):
+                if key == "route":
+                    val = (
+                        val
+                        if isinstance(val, str) and val in ALL_KNOWN_ROUTE_TEMPLATES
+                        else UNMATCHED_ROUTE
+                    )
+                elif isinstance(val, str):
                     val = redact_sensitive_text(val)
                 payload[key] = val
         if record.exc_info and record.exc_info[0] is not None:

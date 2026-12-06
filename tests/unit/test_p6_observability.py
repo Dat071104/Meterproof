@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from io import StringIO
 from pathlib import Path
 
+import httpx
 import pytest
 
 from core.observability.logging import (
@@ -60,6 +62,20 @@ def test_json_log_formatter_redacts_secrets_and_drops_forbidden_keys() -> None:
     assert "SECRET PROMPT MUST BE DROPPED" not in line
     assert "line-secret-1" not in line
     assert contains_sensitive_log_content(line) == []
+
+    # F01: raw path fields are dropped and unallowlisted route strings coerce to "unmatched"
+    stream.seek(0)
+    stream.truncate(0)
+    log.info(
+        "raw path guard",
+        extra={"path": "/secret/raw-canary", "route": "/secret/raw-route-canary"},
+    )
+    route_line = stream.getvalue().strip()
+    route_parsed = json.loads(route_line)
+    assert "path" not in route_parsed
+    assert "raw-canary" not in route_line
+    assert "raw-route-canary" not in route_line
+    assert route_parsed["route"] == "unmatched"
 
 
 def test_sensitive_log_detector_negative_control() -> None:
@@ -166,3 +182,102 @@ def test_load_percentile_guard_n_lt_20_vs_n_ge_20() -> None:
     assert isinstance(large["p95_ms"], float)
     assert large["p50_ms"] == pytest.approx(12.5)
     assert large["p95_ms"] > large["p50_ms"]
+
+
+def test_api_metrics_collector_bounds_10000_adversarial_paths_and_blocks_canary() -> None:
+    collector = ApiMetricsCollector(service="verification_api")
+    canary = "SENSITIVE_PATH_CANARY_TOKEN_987654"
+    for i in range(10_000):
+        collector.observe(
+            method="GET",
+            route=f"/v1/reports/adversarial-{i}",
+            status_code=404,
+            duration_seconds=0.001,
+        )
+    collector.observe(
+        method="GET",
+        route=f"/v1/reports/{canary}",
+        status_code=429,
+        duration_seconds=0.001,
+    )
+    snap = collector.snapshot()
+    assert len(snap["requests_total"]) <= 5
+    rendered = collector.render_prometheus()
+    assert canary not in rendered
+    assert "adversarial-9999" not in rendered
+    assert 'route="unmatched"' in rendered
+
+
+def test_api_apps_bound_route_labels_and_logs_on_rejected_and_429_canary_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from services.ingestion_api.app import create_app as create_ingestion_app
+
+    monkeypatch.setenv("METERPROOF_PUBLIC_DEMO_TENANT", "")
+    monkeypatch.setenv("METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS", "2")
+    monkeypatch.setenv("METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS", "60")
+    monkeypatch.setenv("METERPROOF_INGESTION_RATE_LIMIT_REQUESTS", "2")
+    monkeypatch.setenv("METERPROOF_INGESTION_RATE_LIMIT_WINDOW_SECONDS", "60")
+
+    stream = StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(JsonLogFormatter(service="test_api"))
+    for mod_name in ("services.verification_api.app", "services.ingestion_api.app"):
+        lg = logging.getLogger(mod_name)
+        lg.handlers = [handler]
+        lg.setLevel(logging.INFO)
+        lg.propagate = False
+
+    v_app = create_verification_app()
+    i_app = create_ingestion_app()
+    canary = "CANARY_SECRET_PATH_XYZ_9911"
+
+    async def _exercise() -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=v_app), base_url="http://verify.local"
+        ) as vcli:
+            # 1) Unmatched 404 (1st unauth request)
+            r404 = await vcli.get(f"/not-a-route/{canary}")
+            assert r404.status_code == 404
+            # 2) Rejected 405 (before rate limiter)
+            r405 = await vcli.post(f"/v1/reports/{canary}")
+            assert r405.status_code == 405
+            # 3) Matched template 404 (2nd unauth request), then 429 rate limit (3rd)
+            r_match = await vcli.get(f"/v1/reports/{canary}")
+            assert r_match.status_code == 404
+            r429 = await vcli.get(f"/v1/reports/{canary}")
+            assert r429.status_code == 429
+            # 4) Oversized path -> 413
+            r413 = await vcli.get(f"/v1/reports/{canary}/" + ("a" * 20000))
+            assert r413.status_code == 413
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=i_app), base_url="http://ingest.local"
+        ) as icli:
+            r_unmatched = await icli.get(f"/unknown/{canary}")
+            assert r_unmatched.status_code == 404
+            r_unauth = await icli.get(f"/v1/source-receipts/{canary}")
+            assert r_unauth.status_code == 401
+            r_i429 = await icli.get(f"/v1/source-receipts/{canary}")
+            assert r_i429.status_code == 429
+
+    asyncio.run(_exercise())
+
+    v_metrics_text = v_app.state.metrics.render_prometheus()
+    i_metrics_text = i_app.state.metrics.render_prometheus()
+    logs_text = stream.getvalue()
+    assert canary not in v_metrics_text
+    assert canary not in i_metrics_text
+    assert canary not in logs_text
+    assert 'route="/v1/reports/{report_version_id}"' in v_metrics_text
+    assert 'route="unmatched"' in v_metrics_text
+    assert 'route="/v1/source-receipts/{source_receipt_id}"' in i_metrics_text
+    assert 'route="unmatched"' in i_metrics_text
+    for line in [ln for ln in logs_text.splitlines() if ln.strip()]:
+        parsed = json.loads(line)
+        assert "path" not in parsed
+        assert parsed.get("route") in {
+            "/v1/reports/{report_version_id}",
+            "/v1/source-receipts/{source_receipt_id}",
+            "unmatched",
+        }
