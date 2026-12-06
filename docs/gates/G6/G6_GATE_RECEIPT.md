@@ -1,9 +1,9 @@
 # G6 Gate Receipt — P6 Local Demo, Observability, and Security
 
-**Gate status: PENDING_OWNER_SIGNOFF**  
-**P6 status: IN_PROGRESS**  
-**Origin:** SYNTHETIC  
-**Cost cap:** USD 0  
+**Gate status: PENDING_OWNER_SIGNOFF**
+**P6 status: IN_PROGRESS**
+**Origin:** SYNTHETIC
+**Cost cap:** USD 0
 **Deployment scope:** local demo only; no public deployment; Flink lab on demand.
 
 This is an unsigned evidence packet. The matrix records what was executed, at which source SHA, and the remaining limits. It does not grant a gate decision.
