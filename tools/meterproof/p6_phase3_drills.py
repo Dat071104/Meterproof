@@ -266,12 +266,11 @@ class _MutableExporter:
 
     def stop(self) -> None:
         self._stop_event.set()
-        if self._server is not None:
-            self._server.shutdown()
-            self._server.server_close()
-            self._server = None
-            self._server.server_close()
-            self._server = None
+        srv = self._server
+        self._server = None
+        if srv is not None:
+            srv.shutdown()
+            srv.server_close()
 
     def update(self, **changes: Any) -> None:
         with self.lock:
@@ -896,6 +895,25 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 env=wal_env,
                 log_path=out_dir / "wal-drill-up.log",
             )
+            _cmd(
+                [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "alembic",
+                    "-c",
+                    "infra/db/alembic.ini",
+                    "upgrade",
+                    "head",
+                ],
+                env={
+                    **wal_env,
+                    "METERPROOF_DATABASE_URL": wal_admin_dsn.replace(
+                        "postgresql://", "postgresql+psycopg://", 1
+                    ),
+                },
+                log_path=out_dir / "wal-drill-alembic.log",
+            )
             wal_metrics_dsn = ensure_metrics_role(
                 wal_admin_dsn, password=f"wm-{secrets.token_urlsafe(14)}"
             )
@@ -931,7 +949,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 wal_fire = _poll_prometheus_alert("MeterproofSlotWalPressure", expect_firing=True)
                 assert _prometheus_exporter_up()
                 wconn.execute(
-                    "SELECT count(*) FROM pg_logical_slot_get_changes(%s, NULL, NULL, 'publication_names', 'wal_pad_pub')",
+                    "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                     (wal_slot,),
                 )
                 wconn.execute("CHECKPOINT")

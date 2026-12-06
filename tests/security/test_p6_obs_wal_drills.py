@@ -104,7 +104,7 @@ def test_p6_bounded_wal_pressure_drill_and_slot_loss_refusal() -> None:
                     "INSERT INTO wal_drill_pad(payload) SELECT repeat('h', 512) FROM generate_series(1, 500)"
                 )
                 conn.execute(
-                    "SELECT count(*) FROM pg_logical_slot_get_changes(%s, NULL, NULL, 'publication_names', 'wal_drill_pub')",
+                    "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_drill_pub')",
                     (slot_name,),
                 )
             conn.execute("CHECKPOINT")
@@ -136,7 +136,7 @@ def test_p6_bounded_wal_pressure_drill_and_slot_loss_refusal() -> None:
 
             # Resumed catch-up & resolution: consume changes + CHECKPOINT drops retained WAL below threshold
             conn.execute(
-                "SELECT count(*) FROM pg_logical_slot_get_changes(%s, NULL, NULL, 'publication_names', 'wal_drill_pub')",
+                "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_drill_pub')",
                 (slot_name,),
             )
             conn.execute("CHECKPOINT")
