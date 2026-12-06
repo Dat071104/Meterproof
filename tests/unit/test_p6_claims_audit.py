@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 
 FORBIDDEN_UNSUPPORTED_PATTERNS: tuple[re.Pattern[str], ...] = (
@@ -12,9 +14,59 @@ FORBIDDEN_UNSUPPORTED_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b24/7\s+production\s+deployment\b", re.IGNORECASE),
     re.compile(r"\bcontinuous\s+24/7\s+flink\s+cluster\b", re.IGNORECASE),
     re.compile(r"\bpublic\s+cloud\s+production\s+url\b", re.IGNORECASE),
-    re.compile(r"\bsaved\s+\$\d+", re.IGNORECASE),
+    re.compile(r"\bproduction[- ]ready\b|\bready\s+for\s+production\b", re.IGNORECASE),
+    re.compile(r"\bexactly[- ]once\b", re.IGNORECASE),
+    re.compile(
+        r"\b100%\s*(?:accura(?:te|cy)|complete(?:ness)?)\b|\bglobal(?:ly)?\s+complete(?:ness)?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bguaranteed\s+(?:uptime|sla|availability)\b|\b(?:uptime|sla|availability)\s+(?:is\s+)?guaranteed\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bmoney\s+saved\b|\bsaved\s+\$\d+|\bsynthetic\s+savings\b|\$\d[\d,]*(?:\.\d+)?\s+(?:saved|savings)\b",
+        re.IGNORECASE,
+    ),
+)
+
+_ALWAYS_FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"sk-or-v1-[a-zA-Z0-9]{10,}"),
 )
+
+_NEGATION_CUE = re.compile(
+    r"\b(?:no|not|never|without|zero|neither|nor|cannot|can't|avoid|forbid|prohibit|reject|unsupported|non-claim|non-claims)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_explicit_non_claim(body: str, start: int, end: int) -> bool:
+    """Return True only when the match sits inside an explicit negation or non-claim disclosure."""
+    # Bound to the local sentence/line (stop at newline or sentence-ending '. ' / ';' / '!').
+    clause_start = max(
+        body.rfind("\n", 0, start) + 1,
+        body.rfind(". ", 0, start) + 2,
+        body.rfind(";", 0, start) + 1,
+    )
+    next_nl = body.find("\n", end)
+    next_dot = body.find(". ", end)
+    next_semi = body.find(";", end)
+    candidates = [idx for idx in (next_nl, next_dot, next_semi) if idx != -1]
+    clause_end = min(candidates) if candidates else len(body)
+
+    prefix = body[clause_start:start]
+    suffix = body[end:clause_end]
+    clause = body[clause_start:clause_end]
+    if not _NEGATION_CUE.search(prefix) and not re.search(
+        r"\b(?:not\s+claimed|is\s+not\s+made|never\s+claimed)\b", suffix, re.IGNORECASE
+    ):
+        return False
+    # A trailing affirmative guarantee in the same clause (e.g. "no limits; exactly-once is guaranteed")
+    # must not be excused by an earlier unrelated negation.
+    return not (
+        re.search(r"\b(?:is|are)\s+guaranteed\b", clause, re.IGNORECASE)
+        and not re.search(r"\b(?:not|never|no)\s+(?:be\s+)?guaranteed\b", clause, re.IGNORECASE)
+    )
 
 
 def audit_claims_texts(texts: dict[str, str]) -> list[str]:
@@ -42,9 +94,14 @@ def audit_claims_texts(texts: dict[str, str]) -> list[str]:
         errors.append("docs/milestones/core/P6.md must remain IN_PROGRESS without owner signoff")
 
     for name, body in texts.items():
-        for pattern in FORBIDDEN_UNSUPPORTED_PATTERNS:
+        for pattern in _ALWAYS_FORBIDDEN_PATTERNS:
             if pattern.search(body):
                 errors.append(f"{name}: matches forbidden unsupported claim {pattern.pattern}")
+        for pattern in FORBIDDEN_UNSUPPORTED_PATTERNS:
+            for match in pattern.finditer(body):
+                if not _is_explicit_non_claim(body, match.start(), match.end()):
+                    errors.append(f"{name}: matches forbidden unsupported claim {pattern.pattern}")
+                    break
 
     return errors
 
@@ -77,3 +134,46 @@ def test_p6_claims_audit_negative_control_rejects_sla_and_missing_disclosure() -
     assert any("forbidden unsupported claim" in e for e in errors)
     assert any("OPERATIONS_MANUAL.md missing disclosure" in e for e in errors)
     assert any("P6.md must remain IN_PROGRESS" in e for e in errors)
+
+
+def _valid_base_texts() -> dict[str, str]:
+    return {
+        "README.md": (
+            "local demo; no public deployment; Flink lab on demand. "
+            "VERIFIED applies strictly to the declared sealed scope."
+        ),
+        "docs/ops/OPERATIONS_MANUAL.md": (
+            "local demo; no public deployment; Flink lab on demand. "
+            "No production-ready, uptime, exactly-once, global completeness, or money-saved claim is made."
+        ),
+        "services/verification_api/html.py": (
+            "<div>SYNTHETIC origin; never global completeness; "
+            "no production-ready, availability, exactly-once, or savings claim.</div>"
+        ),
+        "docs/milestones/core/P6.md": "Status: IN_PROGRESS",
+    }
+
+
+@pytest.mark.parametrize(
+    "affirmative_claim",
+    [
+        "Production-ready.",
+        "Exactly-once processing is guaranteed.",
+        "100% accurate and globally complete.",
+        "Guaranteed availability.",
+        "Money saved: $50000.",
+        "Synthetic savings: $1200.",
+    ],
+)
+def test_p6_claims_audit_rejects_each_forbidden_affirmative_class_with_valid_disclosures(
+    affirmative_claim: str,
+) -> None:
+    mutated = _valid_base_texts()
+    mutated["README.md"] = f"{mutated['README.md']} {affirmative_claim}"
+    errors = audit_claims_texts(mutated)
+    assert errors, f"Expected audit failure for affirmative claim: {affirmative_claim!r}"
+    assert any("forbidden unsupported claim" in e for e in errors)
+
+
+def test_p6_claims_audit_allows_scoped_verdicts_and_explicit_limitations() -> None:
+    assert audit_claims_texts(_valid_base_texts()) == []
