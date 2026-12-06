@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from datetime import UTC, datetime
 from io import StringIO
 from pathlib import Path
+from typing import Any, Self
 
 import httpx
 import pytest
@@ -281,3 +283,376 @@ def test_api_apps_bound_route_labels_and_logs_on_rejected_and_429_canary_request
             "/v1/source-receipts/{source_receipt_id}",
             "unmatched",
         }
+
+
+def test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from core.observability import trace as trace_mod
+    from tools.meterproof.p6_trace import main as p6_trace_main
+
+    manifest_sha = "1" * 64
+    desc_sha = "2" * 64
+    h_in = "3" * 64
+    h_out = "4" * 64
+    pub_at = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
+
+    all_receipts = [
+        {
+            "tenant_id": "tenant-t1",
+            "source_receipt_id": "r-in",
+            "source_kind": "APP",
+            "source_event_id": "e-in",
+            "logical_request_id": "req-1",
+            "provider_attempt_id": "att-1",
+            "provider_generation_id": None,
+            "receipt_payload_sha256": h_in,
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "first_observed_at": datetime(2026, 12, 6, 10, 0, tzinfo=UTC),
+            "outbox_status": "DONE",
+            "outbox_payload_sha256": h_in,
+            "invoice_import_id": None,
+            "revision_number": None,
+        },
+        {
+            "tenant_id": "tenant-t1",
+            "source_receipt_id": "r-outside",
+            "source_kind": "APP",
+            "source_event_id": "e-outside",
+            "logical_request_id": "req-2",
+            "provider_attempt_id": "att-2",
+            "provider_generation_id": None,
+            "receipt_payload_sha256": h_out,
+            "outcome": "APP_OBSERVED_SUCCESS",
+            "first_observed_at": datetime(2026, 12, 6, 11, 0, tzinfo=UTC),
+            "outbox_status": "DONE",
+            "outbox_payload_sha256": h_out,
+            "invoice_import_id": None,
+            "revision_number": None,
+        },
+    ]
+
+    class _FakeResult:
+        def __init__(self, rows: list[dict[str, Any]]) -> None:
+            self._rows = rows
+
+        def fetchone(self) -> dict[str, Any] | None:
+            return self._rows[0] if self._rows else None
+
+        def fetchall(self) -> list[dict[str, Any]]:
+            return list(self._rows)
+
+    class _FakeConn:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def execute(self, sql_text: str, params: tuple[Any, ...] = ()) -> _FakeResult:
+            if "FROM meterproof.report_versions" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "report_version_id": "rv-1",
+                            "tenant_id": "tenant-t1",
+                            "run_id": "run-1",
+                            "scope": "S1",
+                            "origin": "SYNTHETIC",
+                            "billing_period_id": "2026-11-01_UTC",
+                            "source_manifest_sha256": manifest_sha,
+                            "business_verdict": "VERIFIED",
+                            "published_at": pub_at,
+                        }
+                    ]
+                )
+            if "FROM meterproof.report_pointers" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "current_report_version_id": "rv-1",
+                            "pointer_version": 1,
+                            "movement_kind": "PUBLISH",
+                        }
+                    ]
+                )
+            if "FROM meterproof.pointer_movements" in sql_text:
+                return _FakeResult([])
+            if "FROM meterproof.replay_runs" in sql_text:
+                return _FakeResult([{"state": "COMPLETED"}])
+            if "FROM meterproof.source_manifests" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "tenant_id": "tenant-t1",
+                            "run_id": "run-1",
+                            "manifest_sha256": manifest_sha,
+                            "app_source_snapshot_sha256": "5" * 64,
+                            "app_source_cut": {
+                                "receipt_ids": ["r-in"],
+                                "payload_sha256_by_receipt_id": {"r-in": h_in},
+                                "pinned_cut": {"cut_sha256": "6" * 64},
+                            },
+                            "sql_git_sha": "a" * 40,
+                            "flink_git_sha": "b" * 40,
+                            "flink_artifact_sha256": "7" * 64,
+                            "oracle_fixture_sha256": "8" * 64,
+                            "kafka_offset_vector": [],
+                            "flink_completed_checkpoint_id": "1",
+                            "flink_sink_commit_receipt": None,
+                        }
+                    ]
+                )
+            if "FROM meterproof.verification_decisions" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "comparison_status": "EQUAL",
+                            "business_verdict": "VERIFIED",
+                            "published_eligible": True,
+                            "policy_version": "p6-v1",
+                            "batch_candidate_id": "dbt-v1",
+                        }
+                    ]
+                )
+            if "FROM meterproof.batch_candidates" in sql_text:
+                return _FakeResult(
+                    [{"candidate_id": "dbt-v1", "sql_git_sha": "a" * 40, "output_sha256": "9" * 64}]
+                )
+            if "FROM meterproof_stream.sink_commit_receipts" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "execution_id": "exec-bound",
+                            "commit_seq": 1,
+                            "descriptor_sha256": desc_sha,
+                            "canonical_digest": "9" * 64,
+                            "case_count": 1,
+                            "last_committed_offset_vector": [],
+                            "covering_checkpoint_id": 1,
+                            "completed_checkpoint_id": 1,
+                            "flink_job_id": "job-1",
+                        },
+                        {
+                            "execution_id": "exec-recovery",
+                            "commit_seq": 2,
+                            "descriptor_sha256": desc_sha,
+                            "canonical_digest": "9" * 64,
+                            "case_count": 1,
+                            "last_committed_offset_vector": [],
+                            "covering_checkpoint_id": 4,
+                            "completed_checkpoint_id": 4,
+                            "flink_job_id": "job-2",
+                        },
+                    ]
+                )
+            if "FROM meterproof_stream.stream_candidates" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "execution_id": "exec-bound",
+                            "case_id": "S1",
+                            "candidate_sha256": "c" * 64,
+                            "applied_event_count": 1,
+                            "finalized": True,
+                            "finalized_watermark_ms": 9223372036854775807,
+                        },
+                        {
+                            "execution_id": "exec-recovery",
+                            "case_id": "S1",
+                            "candidate_sha256": "c" * 64,
+                            "applied_event_count": 1,
+                            "finalized": True,
+                            "finalized_watermark_ms": 9223372036854775807,
+                        },
+                    ]
+                )
+            if "FROM meterproof.source_receipts sr" in sql_text:
+                if "sr.source_receipt_id = ANY" in sql_text:
+                    wanted = set(params[1])
+                    return _FakeResult(
+                        [r for r in all_receipts if r["source_receipt_id"] in wanted]
+                    )
+                return _FakeResult(all_receipts)
+            if "FROM meterproof_stream.raw_delivery_audit" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "audit_id": 1,
+                            "execution_id": "exec-bound",
+                            "read_attempt_id": "att-1",
+                            "topic": "meterproof.app.events.v1",
+                            "partition": 0,
+                            "kafka_offset": 0,
+                            "source_kind": "APP",
+                            "source_event_id": "e-in",
+                            "source_receipt_id": "r-in",
+                            "payload_sha256": h_in,
+                            "debezium_op": "c",
+                            "debezium_snapshot": "false",
+                            "debezium_lsn": 100,
+                            "debezium_tx_id": 10,
+                            "debezium_ts_ms": 1700000000000,
+                            "in_scope": True,
+                            "disposition": "ADMITTED",
+                        },
+                        {
+                            "audit_id": 2,
+                            "execution_id": "exec-bound",
+                            "read_attempt_id": "att-2",
+                            "topic": "meterproof.app.events.v1",
+                            "partition": 0,
+                            "kafka_offset": 0,
+                            "source_kind": "APP",
+                            "source_event_id": "e-in",
+                            "source_receipt_id": "r-in",
+                            "payload_sha256": h_in,
+                            "debezium_op": "c",
+                            "debezium_snapshot": "false",
+                            "debezium_lsn": 100,
+                            "debezium_tx_id": 10,
+                            "debezium_ts_ms": 1700000000000,
+                            "in_scope": True,
+                            "disposition": "DUPLICATE_DELIVERY",
+                        },
+                        {
+                            "audit_id": 3,
+                            "execution_id": "exec-recovery",
+                            "read_attempt_id": "att-3",
+                            "topic": "meterproof.app.events.v1",
+                            "partition": 0,
+                            "kafka_offset": 0,
+                            "source_kind": "APP",
+                            "source_event_id": "e-in",
+                            "source_receipt_id": "r-in",
+                            "payload_sha256": h_in,
+                            "debezium_op": "c",
+                            "debezium_snapshot": "false",
+                            "debezium_lsn": 100,
+                            "debezium_tx_id": 10,
+                            "debezium_ts_ms": 1700000000000,
+                            "in_scope": True,
+                            "disposition": "ADMITTED",
+                        },
+                    ]
+                )
+            if "FROM meterproof_stream.stream_inbox" in sql_text:
+                return _FakeResult(
+                    [
+                        {
+                            "execution_id": "exec-bound",
+                            "source_kind": "APP",
+                            "source_event_id": "e-in",
+                            "source_receipt_id": "r-in",
+                            "payload_sha256": h_in,
+                            "first_topic": "meterproof.app.events.v1",
+                            "first_partition": 0,
+                            "first_offset": 0,
+                        },
+                        {
+                            "execution_id": "exec-recovery",
+                            "source_kind": "APP",
+                            "source_event_id": "e-in",
+                            "source_receipt_id": "r-in",
+                            "payload_sha256": h_in,
+                            "first_topic": "meterproof.app.events.v1",
+                            "first_partition": 0,
+                            "first_offset": 0,
+                        },
+                    ]
+                )
+            raise AssertionError(f"unexpected SQL: {sql_text}")
+
+    monkeypatch.setattr(trace_mod.psycopg, "connect", lambda *a, **kw: _FakeConn())
+
+    # 1) No-artifact CLI path: must exclude r-outside using app_source_cut and mark P5 proof unavailable
+    cli_out = tmp_path / "cli-trace.json"
+    rc = p6_trace_main(
+        ["--report-version-id", "rv-1", "--tenant-id", "tenant-t1", "--out", str(cli_out)]
+    )
+    assert rc == 0
+    cli_graph = json.loads(cli_out.read_text(encoding="utf-8"))
+    assert [r["source_receipt_id"] for r in cli_graph["receipts_and_deliveries"]] == ["r-in"]
+    assert cli_graph["cut_lineage"]["source"] == "app_source_cut"
+    assert cli_graph["p5_proof_binding"]["status"] == "unavailable"
+    assert all(
+        s["execution_role"] == "unverified_same_manifest_execution"
+        for s in cli_graph["stream_executions"]["sink_commit_receipts"]
+    )
+
+    # 2) Artifact-bound path: binds exec-bound via p5-verification.json & labels exec-recovery as sibling
+    art = tmp_path / "artifacts"
+    (art / "sealed").mkdir(parents=True)
+    (art / "descriptor.json").write_text(
+        json.dumps(
+            {
+                "source_manifest_sha256": manifest_sha,
+                "descriptor_sha256": desc_sha,
+            }
+        ),
+        encoding="utf-8",
+    )
+    (art / "sealed" / "snapshot.json").write_text(
+        json.dumps({"source_manifest": {"receipt_ids": ["r-in"]}}), encoding="utf-8"
+    )
+    for ex, comp_status, run_ref in (
+        ("exec-bound", "VALIDATED", "run-1"),
+        ("exec-recovery", "VALIDATED", "run-recovery-sibling"),
+    ):
+        ex_dir = art / ex
+        ex_dir.mkdir(parents=True)
+        (ex_dir / "completion.json").write_text(
+            json.dumps(
+                {
+                    "execution_id": ex,
+                    "descriptor_sha256": desc_sha,
+                    "canonical_digest": "9" * 64,
+                    "checkpoint_id": 1,
+                    "covering_checkpoint_id": 1,
+                }
+            ),
+            encoding="utf-8",
+        )
+        (ex_dir / "p5-verification.json").write_text(
+            json.dumps(
+                {
+                    "comparison_status": "EQUAL",
+                    "business_verdict": "VERIFIED",
+                    "proof": {
+                        "status": comp_status,
+                        "run_id": run_ref,
+                        "manifest_sha256": manifest_sha,
+                        "descriptor_sha256": desc_sha,
+                        "rows_sha256": {"flink": "9" * 64, "sql": "9" * 64, "oracle": "9" * 64},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    bound_graph = trace_mod.trace_report_version(
+        "postgresql://unused", "rv-1", tenant_id="tenant-t1", artifacts_roots=[art]
+    )
+    assert bound_graph["p5_proof_binding"]["status"] == "bound"
+    assert bound_graph["p5_proof_binding"]["bound_execution_id"] == "exec-bound"
+    assert bound_graph["stream_executions"]["bound_execution_id"] == "exec-bound"
+    assert bound_graph["stream_executions"]["sibling_execution_ids"] == ["exec-recovery"]
+    roles_by_exec = {
+        r["execution_id"]: r["execution_role"]
+        for r in bound_graph["stream_executions"]["sink_commit_receipts"]
+    }
+    assert roles_by_exec == {
+        "exec-bound": "bound_publication_execution",
+        "exec-recovery": "sibling_or_recovery_execution",
+    }
+    deliveries = bound_graph["receipts_and_deliveries"][0]["transport_audit_deliveries"]
+    assert [d["disposition"] for d in deliveries if d["execution_id"] == "exec-bound"] == [
+        "ADMITTED",
+        "DUPLICATE_DELIVERY",
+    ]
+    assert all(
+        d["execution_role"] == "sibling_or_recovery_execution"
+        for d in deliveries
+        if d["execution_id"] == "exec-recovery"
+    )

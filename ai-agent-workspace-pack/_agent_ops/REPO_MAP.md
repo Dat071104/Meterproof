@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`5a82e03`
+`27f20fc`
 
 ## Indexed Source Fingerprint
 
-`sha256:266:331f11a800e3bb02f005aa335858081420cfaacede3cdc45558b0c7f1efe5ee7`
+`sha256:266:30ce69ea60b352a255c8f486221dfc114c3a353d0b8378ee16dfe2fda270bb10`
 
 ## Snapshot
 
@@ -28,9 +28,9 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 23 | 167 | - |
+| `core` | 23 | 168 | - |
 | `services` | 38 | 124 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 47 | 59 | - |
+| `tools` | 47 | 60 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 113 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1535 symbols, 4672 edges (exact 954, heuristic 2227, ambiguous 1012, weak 479).
+1544 symbols, 4197 edges (exact 956, heuristic 2176, ambiguous 586, weak 479).
 
 ### Routes
 
@@ -85,18 +85,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `Database.fetchone` | 134 | `tests/unit/test_p4_resume_guard.py:32` |
-| `test_resume_rejects_coordinates_that_cannot_cover_stored_offset.SlotDatabase.fetchone` | 134 | `tests/unit/test_p4_resume_guard.py:69` |
-| `_DummyConn.fetchone` | 134 | `tests/unit/test_p5_verify_boundary.py:140` |
-| `_VerdictConn.fetchone` | 134 | `tests/unit/test_p5_verify_boundary.py:183` |
 | `run` | 75 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 74 | `tests/security/test_p6_coverage_claims.py:109` |
 | `CatalogRows.fetchall` | 55 | `tests/unit/test_p6_acl_normalization.py:22` |
+| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 55 | `tests/unit/test_p6_observability.py:343` |
 | `APIHarness.post` | 54 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 49 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 49 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 49 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `APIHarness.receipt` | 41 | `tests/integration/conftest.py:67` |
+| `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
+| `FakeClock.monotonic` | 39 | `tests/integration/test_spike_app.py:29` |
+| `FakeClock.sleep` | 34 | `tests/integration/test_spike_app.py:32` |
 
 Query it instead of grepping:
 
