@@ -17,7 +17,8 @@ from uuid import uuid4
 import psycopg
 from psycopg import sql
 
-from tools.meterproof.p4_cdc import SlotLostError, check_cdc_resume
+from tools.meterproof.p4_cdc import SlotLostError
+from tools.meterproof.p6_wal_deadline import connect_deadline, remaining_seconds
 
 ROOT = Path(__file__).resolve().parents[2]
 DRILL_COMPOSE = ROOT / "infra" / "compose" / "compose.p6-drill.yaml"
@@ -27,7 +28,7 @@ DRILL_POSTGRES_IMAGE = (
 ALERT_THRESHOLD_BYTES = 16 * 1024 * 1024  # 16 MiB (< 32MB temporary slot limit)
 MAX_WAL_GEN_BYTES = 128 * 1024 * 1024  # 128 MiB hard bound (G7)
 MAX_BATCH_WAL_BYTES = 1024 * 1024  # <= 1 MiB per injection batch (G7)
-MAX_CHECKPOINT_WAL_BYTES = 256 * 1024  # conservative worst-case WAL reserve for checkpoint/query
+MAX_CHECKPOINT_WAL_BYTES = 256 * 1024  # empirical reservation, NOT an enforced worst-case bound
 MAX_ELAPSED_SECONDS = 120.0  # 120s hard bound (G7)
 MIN_FREE_DISK_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB reserve (G7)
 STATEMENT_TIMEOUT_MS = 15000
@@ -255,16 +256,9 @@ def snapshot_unrelated_resources() -> dict[str, str]:
     return snap
 
 
-def wait_pg_ready(dsn: str, timeout: float = 45.0) -> None:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        try:
-            with psycopg.connect(dsn, connect_timeout=2) as conn:
-                conn.execute("SELECT 1")
-            return
-        except psycopg.Error:
-            time.sleep(1.0)
-    raise TimeoutError("disposable drill-postgres did not become ready")
+def wait_pg_ready(dsn: str, *, deadline: float) -> None:
+    with connect_deadline(dsn, deadline=deadline) as conn:
+        conn.execute("SELECT 1")
 
 
 def slot_stats(conn: psycopg.Connection[Any], slot_name: str) -> dict[str, Any] | None:
@@ -308,14 +302,6 @@ def run_bounded_wal_drill(
 ) -> dict[str, Any]:
     """Execute G7-bounded disposable WAL pressure drill with Docker disk, LSN, and fresh-cut recovery."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    docker_free_pre = docker_disk_free_bytes()
-    host_free_pre = shutil.disk_usage(out_dir).free
-    if docker_free_pre < min_free_disk_bytes:
-        raise WalBudgetRefusalError(f"insufficient Docker disk free space: {docker_free_pre}")
-    if host_free_pre < min_free_disk_bytes:
-        raise WalBudgetRefusalError(f"insufficient host disk free space: {host_free_pre}")
-    unrelated_before = snapshot_unrelated_resources()
-
     project = f"meterproof_p6_wal_{uuid4().hex[:8]}"
     env = {
         **os.environ,
@@ -326,9 +312,32 @@ def run_bounded_wal_drill(
     series: list[dict[str, Any]] = []
     container_name = f"{project}-drill-postgres-1"
 
+    started = False
+    run_id = uuid4().hex
     try:
+        docker_free_pre = docker_disk_free_bytes()
+        host_free_pre = shutil.disk_usage(out_dir).free
+        if docker_free_pre < min_free_disk_bytes:
+            raise WalBudgetRefusalError(f"insufficient Docker disk free space: {docker_free_pre}")
+        if host_free_pre < min_free_disk_bytes:
+            raise WalBudgetRefusalError(f"insufficient host disk free space: {host_free_pre}")
+        unrelated_before = snapshot_unrelated_resources()
+
+        started = True
         up = subprocess.run(
-            ["docker", "compose", "-p", project, "-f", str(DRILL_COMPOSE), "up", "-d", "--wait"],
+            [
+                "docker",
+                "compose",
+                "-p",
+                project,
+                "-f",
+                str(DRILL_COMPOSE),
+                "up",
+                "-d",
+                "--wait",
+                "--pull",
+                "never",
+            ],
             cwd=ROOT,
             env=env,
             capture_output=True,
@@ -339,7 +348,9 @@ def run_bounded_wal_drill(
         )
         if up.returncode != 0:
             raise RuntimeError(f"drill-postgres up failed: {up.stderr}")
-        wait_pg_ready(dsn)
+        t0 = time.monotonic()
+        deadline = t0 + max_elapsed_seconds
+        wait_pg_ready(dsn, deadline=deadline)
 
         if run_alembic:
             import sys
@@ -365,7 +376,7 @@ def run_bounded_wal_drill(
                 capture_output=True,
                 text=True,
                 check=False,
-                timeout=120,
+                timeout=remaining_seconds(deadline),
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             if alembic_proc.returncode != 0:
@@ -374,7 +385,7 @@ def run_bounded_wal_drill(
         if on_setup_dsn is not None:
             on_setup_dsn(dsn, slot_name)
 
-        with psycopg.connect(dsn, autocommit=True) as conn:
+        with connect_deadline(dsn, deadline=deadline) as conn:
             initial_timeout_ms = min(
                 max_statement_timeout_ms, max(1, int(max_elapsed_seconds * 1000))
             )
@@ -401,7 +412,6 @@ def run_bounded_wal_drill(
             assert initial_row is not None
             initial_lsn = str(initial_row[0])
             prev_lsn = initial_lsn
-            t0 = time.monotonic()
             last_timeout_ms = initial_timeout_ms
 
             def _admit_op(
@@ -491,6 +501,7 @@ def run_bounded_wal_drill(
                 stats = slot_stats(conn, target_slot)
                 elapsed = round(time.monotonic() - t0, 3)
                 entry = {
+                    "run_id": run_id,
                     "phase": phase,
                     "timestamp_utc": datetime.now(tz=UTC).isoformat(),
                     "elapsed_seconds": elapsed,
@@ -612,13 +623,25 @@ def run_bounded_wal_drill(
             slot_lost_entry = _record_state("slot_lost")
             assert slot_lost_entry["wal_status"] == "lost"
 
+            def _check_drill_resume(target: str, offset_lsn: str) -> None:
+                _admit_op("resume_check", MAX_CHECKPOINT_WAL_BYTES, target_slot=target)
+                stats = slot_stats(conn, target)
+                if stats is None or stats["wal_status"] == "lost":
+                    raise SlotLostError("missing/lost slot; refusing silent initial re-snapshot")
+
+                def lsn_number(value: str) -> int:
+                    high, low = value.split("/")
+                    return (int(high, 16) << 32) + int(low, 16)
+
+                if any(
+                    stats[key] is None or lsn_number(stats[key]) > lsn_number(offset_lsn)
+                    for key in ("restart_lsn", "confirmed_flush_lsn")
+                ):
+                    raise SlotLostError("old cut invalid; fresh snapshot required")
+
             slot_lost_refused = False
             try:
-                check_cdc_resume(
-                    dsn,
-                    slot_name=slot_name,
-                    stored_offsets=[{"offset": {"lsn": "0/1000000"}}],
-                )
+                _check_drill_resume(slot_name, "0/1000000")
             except SlotLostError:
                 slot_lost_refused = True
             assert slot_lost_refused
@@ -632,14 +655,16 @@ def run_bounded_wal_drill(
             lost_interval_ids = [int(r[0]) for r in lost_interval_rows]
 
             fresh_slot = f"{slot_name}_fresh"
-            with psycopg.connect(dsn, autocommit=True, replication="database") as repl_conn:
+            _admit_op("fresh_slot_create", MAX_CHECKPOINT_WAL_BYTES)
+            with connect_deadline(dsn, deadline=deadline, replication="database") as repl_conn:
                 slot_row = repl_conn.execute(
                     f"CREATE_REPLICATION_SLOT \"{fresh_slot}\" LOGICAL pgoutput (SNAPSHOT 'export')"
                 ).fetchone()
                 assert slot_row is not None
                 fresh_lsn = str(slot_row[1])
                 fresh_snapshot_id = str(slot_row[2])
-                with psycopg.connect(dsn, autocommit=True) as snap_conn:
+                _admit_op("fresh_snapshot_read", MAX_CHECKPOINT_WAL_BYTES)
+                with connect_deadline(dsn, deadline=deadline) as snap_conn:
                     snap_conn.execute("BEGIN ISOLATION LEVEL REPEATABLE READ")
                     snap_conn.execute(
                         sql.SQL("SET TRANSACTION SNAPSHOT {}").format(
@@ -704,19 +729,11 @@ def run_bounded_wal_drill(
 
             fresh_entry = _record_state("fresh_cut_recovery", target_slot=fresh_slot)
             assert fresh_entry["wal_status"] == "reserved"
-            check_cdc_resume(
-                dsn,
-                slot_name=fresh_slot,
-                stored_offsets=[{"offset": {"lsn": fresh_entry["pg_current_wal_lsn"]}}],
-            )
+            _check_drill_resume(fresh_slot, fresh_entry["pg_current_wal_lsn"])
 
             old_still_refused = False
             try:
-                check_cdc_resume(
-                    dsn,
-                    slot_name=slot_name,
-                    stored_offsets=[{"offset": {"lsn": "0/1000000"}}],
-                )
+                _check_drill_resume(slot_name, "0/1000000")
             except SlotLostError:
                 old_still_refused = True
             assert old_still_refused
@@ -724,6 +741,10 @@ def run_bounded_wal_drill(
             after_entry = _record_state("after", target_slot=fresh_slot)
 
             summary = {
+                "run_id": run_id,
+                "min_free_disk_bytes": min_free_disk_bytes,
+                "checkpoint_wal_reservation_bytes": MAX_CHECKPOINT_WAL_BYTES,
+                "checkpoint_wal_bound_status": "PENDING_EMPIRICAL_RESERVATION",
                 "docker_free_bytes_preflight": docker_free_pre,
                 "host_free_bytes_preflight": host_free_pre,
                 "statement_timeout_ms": max_statement_timeout_ms,
@@ -765,27 +786,39 @@ def run_bounded_wal_drill(
                 json.dumps(summary, indent=2), encoding="utf-8"
             )
             return summary
+    except BaseException as exc:
+        series.append(
+            {
+                **(series[-1] if series else {}),
+                "run_id": run_id,
+                "phase": "refused_or_failed",
+                "error_type": type(exc).__name__,
+                "reason": str(exc),
+            }
+        )
+        raise
     finally:
         (out_dir / "wal-drill-series.json").write_text(
             json.dumps(series, indent=2), encoding="utf-8"
         )
-        subprocess.run(
-            [
-                "docker",
-                "compose",
-                "-p",
-                project,
-                "-f",
-                str(DRILL_COMPOSE),
-                "down",
-                "-v",
-                "--remove-orphans",
-            ],
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=120,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+        if started:
+            subprocess.run(
+                [
+                    "docker",
+                    "compose",
+                    "-p",
+                    project,
+                    "-f",
+                    str(DRILL_COMPOSE),
+                    "down",
+                    "-v",
+                    "--remove-orphans",
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=120,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )

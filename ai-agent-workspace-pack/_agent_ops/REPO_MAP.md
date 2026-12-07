@@ -1,24 +1,24 @@
 # Repo Map / Ban do ma nguon
 
 Generated file. Do not hand-edit; regenerate with
-`python ai-agent-workspace-pack/scripts/generate_repo_map.py --root . --output ai-agent-workspace-pack/_agent_ops/REPO_MAP.md --force`.
+`python ai-agent-workspace-pack/_agent_ops/tools/generate_repo_map.py --root . --output ai-agent-workspace-pack/_agent_ops/REPO_MAP.md --force`.
 
 Read this BEFORE grepping the repository. It answers "where does the code
 live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`158d4d9`
+`7edd485`
 
 ## Indexed Source Fingerprint
 
-`sha256:268:5a3d0af31d26b99ffd66d97ae22a09aa5c40567afe515f38784f19252be4ff39`
+`sha256:270:56a28b38ddcef255c5708c9d374f317d8ebbd35308edbd8bae2b4a05ffe6b721`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-07`
-- Code files indexed: 268
+- Code files indexed: 270
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 169 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 49 | 64 | - |
+| `tools` | 50 | 65 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 113 | 1 | - |
+| `tests` | 114 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1622 symbols, 4520 edges (exact 1012, heuristic 2242, ambiguous 787, weak 479).
+1631 symbols, 4546 edges (exact 1017, heuristic 2263, ambiguous 787, weak 479).
 
 ### Routes
 
@@ -101,9 +101,9 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 Query it instead of grepping:
 
 ```bash
-python ai-agent-workspace-pack/scripts/explore.py --root . --symbol <name>    # callers, callees, flow
-python ai-agent-workspace-pack/scripts/explore.py --root . --impact <name>    # blast radius + tests (ambiguous: use Cls.method)
-python ai-agent-workspace-pack/scripts/explore.py --root . --path <a> <b>     # how a reaches b
+python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --symbol <name>    # callers, callees, flow
+python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --impact <name>    # blast radius + tests (ambiguous: use Cls.method)
+python ai-agent-workspace-pack/_agent_ops/tools/explore.py --root . --path <a> <b>     # how a reaches b
 ```
 
 ## Entry Points
@@ -145,7 +145,7 @@ context bloat this map exists to prevent.
 This map is deliberately shallow. For the affected zone of a specific change:
 
 ```bash
-python ai-agent-workspace-pack/scripts/scan_deps.py --root . --seed "<keyword>" --hops 2 --output markdown
+python ai-agent-workspace-pack/_agent_ops/tools/scan_deps.py --root . --seed "<keyword>" --hops 2 --output markdown
 ```
 
 ## Limits
