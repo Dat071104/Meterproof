@@ -65,3 +65,7 @@ Closure Receipt:
 - DECISION_LOG.md: DEC-0029 records empirical reservation and attempt ceiling.
 - RISK_REGISTER.md: RISK-0026 records pending live acceptance and failed audit.
 - REPO_MAP.md: refreshed and staged before each of the three source commits; not regenerated for docs-only stop commit.
+
+## Amendment 1 resume - N5 report correction
+
+The external FIX2 R7 bullet now records the exact AND condition: `^tools/meterproof/p6_phase3_drills\.py$` AND `^MeterproofApi429Rate$`. Config unchanged. `fix3/resume/n5-before.log` records native exit 1; `n5-after.log` records native exit 0. N5 CLOSED. The stopped snapshot above is historical and superseded by the amendment-resume evidence.
