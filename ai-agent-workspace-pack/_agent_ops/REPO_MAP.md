@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`eb18ff6`
+`9d52d48`
 
 ## Indexed Source Fingerprint
 
-`sha256:273:434dd380032211d70204c90f9aceae02c4abda60acef4aee13b5a12c0f50f70a`
+`sha256:274:12bc6470e031030be153cf302f717d8a4e24e04bf1438d6415707c5a7fc1648c`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-08`
-- Code files indexed: 273
+- Code files indexed: 274
 - Stack: Python
 
 ## Modules
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 169 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 51 | 66 | - |
+| `tools` | 52 | 67 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 116 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1659 symbols, 4598 edges (exact 1027, heuristic 2299, ambiguous 793, weak 479).
+1665 symbols, 4607 edges (exact 1027, heuristic 2308, ambiguous 793, weak 479).
 
 ### Routes
 
@@ -130,13 +130,13 @@ boundary before adding to one of these.
 | `tools/meterproof/p6_exporter.py` | 1048 |
 | `tests/unit/test_p6_observability.py` | 1046 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tools/meterproof/p6_wal_drill.py` | 938 |
+| `tools/meterproof/p6_wal_drill.py` | 959 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 
 ## Isolated Files
 
-63 file(s) have no resolved local imports in either direction.
+62 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 

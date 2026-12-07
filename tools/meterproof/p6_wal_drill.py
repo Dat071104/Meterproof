@@ -18,6 +18,7 @@ import psycopg
 from psycopg import sql
 
 from tools.meterproof.p4_cdc import SlotLostError
+from tools.meterproof.p6_wal_budget import DiskReservation
 from tools.meterproof.p6_wal_deadline import connect_deadline, remaining_seconds
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +28,7 @@ DRILL_POSTGRES_IMAGE = (
 )
 ALERT_THRESHOLD_BYTES = 16 * 1024 * 1024  # 16 MiB (< 32MB temporary slot limit)
 MAX_WAL_GEN_BYTES = 128 * 1024 * 1024  # 128 MiB hard bound (G7)
-DRILL_BATCH_ROWS = 200
+DRILL_BATCH_ROWS = 225
 MAX_DRILL_ROWS = 100_000
 MAX_BATCH_WAL_BYTES = 1024 * 1024  # <= 1 MiB per injection batch (G7)
 MAX_CHECKPOINT_WAL_BYTES = 256 * 1024  # empirical reservation, NOT an enforced worst-case bound
@@ -413,6 +414,15 @@ def run_bounded_wal_drill(
             raise RuntimeError(f"drill-postgres up failed: {up.stderr}")
         t0 = time.monotonic()
         deadline = t0 + max_elapsed_seconds
+        phase_times: dict[str, float] = {}
+        phase_started = t0
+
+        def finish_phase(name: str) -> None:
+            nonlocal phase_started
+            now = time.monotonic()
+            phase_times[name] = round(now - phase_started, 6)
+            phase_started = now
+
         wait_pg_ready(dsn, deadline=deadline)
         # Bound the fixture's writers before migrations create analyzable tables.
         # These settings apply ONLY to this UUID-named disposable PostgreSQL.
@@ -499,6 +509,7 @@ def run_bounded_wal_drill(
             initial_lsn = str(initial_row[0])
             prev_lsn = initial_lsn
             last_timeout_ms = initial_timeout_ms
+            disk_budget = DiskReservation(docker_free=docker_free_pre, host_free=host_free_pre)
 
             def _admit_op(
                 operation: str,
@@ -507,14 +518,12 @@ def run_bounded_wal_drill(
                 target_slot: str = slot_name,
             ) -> int:
                 nonlocal last_timeout_ms
-                docker_free = _database_disk_free_bytes(conn)
-                host_free = shutil.disk_usage(out_dir).free
-                unrelated_now = snapshot_unrelated_resources(deadline=deadline)
-                unrelated_ok = unrelated_now == unrelated_before
-                if not unrelated_ok:
-                    raise WalBudgetRefusalError(
-                        f"refusing {operation}: unrelated container change detected: {unrelated_now}"
-                    )
+                # The preceding fresh sample is also this admission's resource
+                # baseline. Charge ALL intervening reservations; never reuse the
+                # same free margin for multiple operations. Each paused DML is
+                # followed by a fresh disk/container sample (k=1).
+                docker_free, host_free = disk_budget.available()
+                unrelated_ok = True  # checked at the preceding fresh sample
                 cur_row = conn.execute(
                     "SELECT pg_current_wal_lsn()::text, "
                     "pg_wal_lsn_diff(pg_current_wal_lsn(), %s)::bigint",
@@ -564,6 +573,7 @@ def run_bounded_wal_drill(
                     )
                     raise
                 last_timeout_ms = bounded_ms
+                disk_budget.charge(worst_case_wal_bytes)
                 conn.execute(f"SET statement_timeout = '{bounded_ms}'")
                 return bounded_ms
 
@@ -571,6 +581,7 @@ def run_bounded_wal_drill(
                 nonlocal prev_lsn
                 docker_free = _database_disk_free_bytes(conn)
                 host_free = shutil.disk_usage(out_dir).free
+                disk_budget.refresh(docker_free=docker_free, host_free=host_free)
                 unrelated_now = snapshot_unrelated_resources(deadline=deadline)
                 unrelated_ok = unrelated_now == unrelated_before
                 cur_row = conn.execute(
@@ -632,6 +643,7 @@ def run_bounded_wal_drill(
                 inserted_rows += rows
 
             _record_state("before")
+            finish_phase("setup")
 
             # 1) Negative control: healthy consumer advancing slot stays below 16 MiB
             for _ in range(3):
@@ -653,6 +665,7 @@ def run_bounded_wal_drill(
             if on_healthy_baseline is not None:
                 on_healthy_baseline(deadline=deadline)
                 remaining_seconds(deadline)
+            finish_phase("healthy_baseline_and_observation")
 
             # 2) Fault injection: paused consumer -> <= 1 MiB actual WAL batches until > 16 MiB
             batch_idx = 0
@@ -678,6 +691,7 @@ def run_bounded_wal_drill(
             if on_pressured is not None:
                 on_pressured(deadline=deadline)
                 remaining_seconds(deadline)
+            finish_phase("paused_pressure_and_firing")
 
             # 3) Resumed catch-up & resolution: consume + keepalive tx + consume + CHECKPOINT
             #    so PostgreSQL advances restart_lsn past old WAL segments below 16 MiB.
@@ -701,6 +715,7 @@ def run_bounded_wal_drill(
             if on_resolved is not None:
                 on_resolved(deadline=deadline)
                 remaining_seconds(deadline)
+            finish_phase("catchup_and_resolution")
 
             # 4) Slot invalidation within 128 MiB / 120s (each switch budgeted up to wal_segment_size)
             inv_idx = 0
@@ -728,6 +743,7 @@ def run_bounded_wal_drill(
                     break
             slot_lost_entry = _record_state("slot_lost")
             assert slot_lost_entry["wal_status"] == "lost"
+            finish_phase("slot_invalidation")
 
             def _check_drill_resume(target: str, offset_lsn: str) -> None:
                 _admit_op("resume_check", MAX_CHECKPOINT_WAL_BYTES, target_slot=target)
@@ -845,6 +861,7 @@ def run_bounded_wal_drill(
             assert old_still_refused
 
             after_entry = _record_state("after", target_slot=fresh_slot)
+            finish_phase("fresh_cut_recovery")
 
             summary = {
                 "run_id": run_id,
@@ -870,6 +887,10 @@ def run_bounded_wal_drill(
                 "excluded_interval": "compose_startup_and_teardown",
                 "actual_generated_wal_bytes": after_entry["actual_generated_wal_bytes"],
                 "elapsed_seconds": after_entry["elapsed_seconds"],
+                "phase_wall_times_seconds": phase_times,
+                "completion_headroom_seconds": round(deadline - phase_started, 6),
+                "disk_sample_batch_interval": 1,
+                "disk_admission_basis": "fresh_previous_sample_minus_all_intervening_reservations",
                 "pg_settings": pg_settings,
                 "healthy_retained_bytes": healthy_entry["retained_bytes"],
                 "pressured_retained_bytes": pressured_entry["retained_bytes"],
