@@ -40,19 +40,20 @@ _NEGATION_CUE = re.compile(
 )
 
 
+_CLAUSE_BOUNDARY = re.compile(
+    r"\n|;|!|(?<!\d)\.(?!\d)"
+    r"|\b(?:but|however|yet|whereas|although|though|nevertheless|nonetheless|while)\b"
+    r"|,\s+(?:and\s+)?(?:it|this|the\s+\w+|we)\s+(?:is|are|was|were|offers?|provides?|remains?)\b",
+    re.IGNORECASE,
+)
+
+
 def _is_explicit_non_claim(body: str, start: int, end: int) -> bool:
-    """Return True only when the match sits inside an explicit negation or non-claim disclosure."""
-    # Bound to the local sentence/line (stop at newline or sentence-ending '. ' / ';' / '!').
-    clause_start = max(
-        body.rfind("\n", 0, start) + 1,
-        body.rfind(". ", 0, start) + 2,
-        body.rfind(";", 0, start) + 1,
-    )
-    next_nl = body.find("\n", end)
-    next_dot = body.find(". ", end)
-    next_semi = body.find(";", end)
-    candidates = [idx for idx in (next_nl, next_dot, next_semi) if idx != -1]
-    clause_end = min(candidates) if candidates else len(body)
+    """Return True only when the match sits inside an explicit negation or non-claim clause."""
+    before_boundaries = [m.end() for m in _CLAUSE_BOUNDARY.finditer(body, 0, start)]
+    clause_start = max(before_boundaries) if before_boundaries else 0
+    after_match = _CLAUSE_BOUNDARY.search(body, end)
+    clause_end = after_match.start() if after_match else len(body)
 
     prefix = body[clause_start:start]
     suffix = body[end:clause_end]
@@ -163,6 +164,12 @@ def _valid_base_texts() -> dict[str, str]:
         "Guaranteed availability.",
         "Money saved: $50000.",
         "Synthetic savings: $1200.",
+        "No public deployment, but production-ready.",
+        "No public deployment, but guaranteed availability.",
+        "No public deployment, but 100% accurate and globally complete.",
+        "No public deployment, but money saved: $50000.",
+        "No public deployment; however, production-ready.",
+        "No public deployment. Guaranteed availability.",
     ],
 )
 def test_p6_claims_audit_rejects_each_forbidden_affirmative_class_with_valid_disclosures(
@@ -177,3 +184,9 @@ def test_p6_claims_audit_rejects_each_forbidden_affirmative_class_with_valid_dis
 
 def test_p6_claims_audit_allows_scoped_verdicts_and_explicit_limitations() -> None:
     assert audit_claims_texts(_valid_base_texts()) == []
+    scoped = _valid_base_texts()
+    scoped["README.md"] = (
+        f"{scoped['README.md']} This local demo is not production-ready, "
+        "offers no exactly-once guarantee, and is never globally complete."
+    )
+    assert audit_claims_texts(scoped) == []
