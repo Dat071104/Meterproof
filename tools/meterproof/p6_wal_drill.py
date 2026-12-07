@@ -257,14 +257,16 @@ def check_operation_admission(
     return max(1, min(max_statement_timeout_ms, int(remaining_seconds * 1000)))
 
 
-def _docker_cmd(args: list[str], *, timeout: int = 60) -> subprocess.CompletedProcess[str]:
+def _docker_cmd(
+    args: list[str], *, timeout: float = 60, deadline: float | None = None
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         args,
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
-        timeout=timeout,
+        timeout=timeout if deadline is None else min(timeout, remaining_seconds(deadline)),
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
@@ -293,11 +295,12 @@ def docker_disk_free_bytes(*, container_name: str | None = None) -> int:
     return _parse_df_avail_bytes(proc.stdout)
 
 
-def snapshot_unrelated_resources() -> dict[str, str]:
+def snapshot_unrelated_resources(*, deadline: float | None = None) -> dict[str, str]:
     """Capture status of non-meterproof Docker containers (such as dataforge-postgres)."""
     proc = _docker_cmd(
         ["docker", "ps", "-a", "--format", "{{.Names}}\t{{.ID}}\t{{.State}}\t{{.Status}}"],
         timeout=15,
+        deadline=deadline,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"docker ps failed ({proc.returncode}): {proc.stderr}")
@@ -352,12 +355,16 @@ def run_bounded_wal_drill(
     max_elapsed_seconds: float = MAX_ELAPSED_SECONDS,
     min_free_disk_bytes: int = MIN_FREE_DISK_BYTES,
     max_statement_timeout_ms: int = STATEMENT_TIMEOUT_MS,
-    on_setup_dsn: Callable[[str, str], None] | None = None,
-    on_healthy_baseline: Callable[[], None] | None = None,
-    on_pressured: Callable[[], None] | None = None,
-    on_resolved: Callable[[], None] | None = None,
+    on_setup_dsn: Callable[..., None] | None = None,
+    on_healthy_baseline: Callable[..., None] | None = None,
+    on_pressured: Callable[..., None] | None = None,
+    on_resolved: Callable[..., None] | None = None,
 ) -> dict[str, Any]:
-    """Execute G7-bounded disposable WAL pressure drill with Docker disk, LSN, and fresh-cut recovery."""
+    """Measure setup through final recovery on ONE clock; exclude Compose up/down.
+
+    All synchronous callbacks receive the same absolute monotonic deadline.
+    Independent asynchronous exporter observation never blocks this caller.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     project = f"meterproof_p6_wal_{uuid4().hex[:8]}"
     env = {
@@ -446,7 +453,8 @@ def run_bounded_wal_drill(
                 raise RuntimeError(f"alembic upgrade failed: {alembic_proc.stderr}")
 
         if on_setup_dsn is not None:
-            on_setup_dsn(dsn, slot_name)
+            on_setup_dsn(dsn, slot_name, deadline=deadline)
+            remaining_seconds(deadline)
 
         with connect_deadline(dsn, deadline=deadline) as conn:
             initial_timeout_ms = min(
@@ -501,7 +509,7 @@ def run_bounded_wal_drill(
                 nonlocal last_timeout_ms
                 docker_free = _database_disk_free_bytes(conn)
                 host_free = shutil.disk_usage(out_dir).free
-                unrelated_now = snapshot_unrelated_resources()
+                unrelated_now = snapshot_unrelated_resources(deadline=deadline)
                 unrelated_ok = unrelated_now == unrelated_before
                 if not unrelated_ok:
                     raise WalBudgetRefusalError(
@@ -563,7 +571,7 @@ def run_bounded_wal_drill(
                 nonlocal prev_lsn
                 docker_free = _database_disk_free_bytes(conn)
                 host_free = shutil.disk_usage(out_dir).free
-                unrelated_now = snapshot_unrelated_resources()
+                unrelated_now = snapshot_unrelated_resources(deadline=deadline)
                 unrelated_ok = unrelated_now == unrelated_before
                 cur_row = conn.execute(
                     "SELECT pg_current_wal_lsn()::text, "
@@ -643,7 +651,8 @@ def run_bounded_wal_drill(
             assert healthy_entry["retained_bytes"] is not None
             assert healthy_entry["retained_bytes"] < ALERT_THRESHOLD_BYTES
             if on_healthy_baseline is not None:
-                on_healthy_baseline()
+                on_healthy_baseline(deadline=deadline)
+                remaining_seconds(deadline)
 
             # 2) Fault injection: paused consumer -> <= 1 MiB actual WAL batches until > 16 MiB
             batch_idx = 0
@@ -667,7 +676,8 @@ def run_bounded_wal_drill(
             assert pressured_entry["retained_bytes"] is not None
             assert pressured_entry["retained_bytes"] > ALERT_THRESHOLD_BYTES
             if on_pressured is not None:
-                on_pressured()
+                on_pressured(deadline=deadline)
+                remaining_seconds(deadline)
 
             # 3) Resumed catch-up & resolution: consume + keepalive tx + consume + CHECKPOINT
             #    so PostgreSQL advances restart_lsn past old WAL segments below 16 MiB.
@@ -689,7 +699,8 @@ def run_bounded_wal_drill(
             assert resolved_entry["retained_bytes"] is not None
             assert resolved_entry["retained_bytes"] < ALERT_THRESHOLD_BYTES
             if on_resolved is not None:
-                on_resolved()
+                on_resolved(deadline=deadline)
+                remaining_seconds(deadline)
 
             # 4) Slot invalidation within 128 MiB / 120s (each switch budgeted up to wal_segment_size)
             inv_idx = 0
@@ -855,6 +866,8 @@ def run_bounded_wal_drill(
                 "wal_segment_size_bytes": wal_segment_size,
                 "switch_allowance_bytes": wal_segment_size,
                 "max_elapsed_seconds": max_elapsed_seconds,
+                "measured_interval": "post_compose_up_setup_through_final_recovery_observation",
+                "excluded_interval": "compose_startup_and_teardown",
                 "actual_generated_wal_bytes": after_entry["actual_generated_wal_bytes"],
                 "elapsed_seconds": after_entry["elapsed_seconds"],
                 "pg_settings": pg_settings,

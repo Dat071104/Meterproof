@@ -8,16 +8,16 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ddad814`
+`eb18ff6`
 
 ## Indexed Source Fingerprint
 
-`sha256:273:e02edb4af14dfb460a55d69351bae210d4e632a8c6c586cbff538a6ec00ec9ea`
+`sha256:273:434dd380032211d70204c90f9aceae02c4abda60acef4aee13b5a12c0f50f70a`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
-- Generated: `2026-12-07`
+- Generated: `2026-12-08`
 - Code files indexed: 273
 - Stack: Python
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1645 symbols, 4566 edges (exact 1025, heuristic 2275, ambiguous 787, weak 479).
+1659 symbols, 4598 edges (exact 1027, heuristic 2299, ambiguous 793, weak 479).
 
 ### Routes
 
@@ -96,7 +96,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `_DummyConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 52 | `tests/unit/test_p6_observability.py:774` |
-| `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
+| `FakeClock.monotonic` | 48 | `tests/integration/test_spike_app.py:29` |
 
 Query it instead of grepping:
 
@@ -124,13 +124,13 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
-| `tools/meterproof/p6_phase3_drills.py` | 1309 |
+| `tools/meterproof/p6_phase3_drills.py` | 1339 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p6_load.py` | 1115 |
+| `tools/meterproof/p6_exporter.py` | 1048 |
 | `tests/unit/test_p6_observability.py` | 1046 |
-| `tools/meterproof/p6_exporter.py` | 1043 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tools/meterproof/p6_wal_drill.py` | 925 |
+| `tools/meterproof/p6_wal_drill.py` | 938 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 

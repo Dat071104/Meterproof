@@ -28,6 +28,7 @@ from core.observability.metrics import (
     render_prometheus_text,
     snapshot_to_prometheus_families,
 )
+from tools.meterproof.p6_wal_deadline import connect_deadline
 
 METRICS_ROLE = "meterproof_metrics"
 METRICS_SCHEMA = "meterproof_obs"
@@ -46,13 +47,17 @@ def ensure_metrics_role(
     admin_dsn: str,
     *,
     password: str,
+    deadline: float | None = None,
 ) -> str:
     """Create/update least-privilege operator metrics role and aggregate-only views."""
     if not password or len(password) < 12:
         raise ValueError("metrics password must be at least 12 characters")
     dsn = _normalize_dsn(admin_dsn)
     dbname = str(conninfo_to_dict(dsn).get("dbname") or "meterproof")
-    with psycopg.connect(dsn) as conn, conn.transaction():
+    connection = (
+        psycopg.connect(dsn) if deadline is None else connect_deadline(dsn, deadline=deadline)
+    )
+    with connection as conn, conn.transaction():
         role = conn.execute(
             "SELECT oid, rolsuper, rolinherit, rolcreaterole, rolcreatedb, "
             "rolcanlogin, rolreplication, rolbypassrls "

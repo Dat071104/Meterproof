@@ -37,6 +37,7 @@ from tools.meterproof.p6_exporter import ensure_metrics_role, render_exporter_te
 from tools.meterproof.p6_load import _run_seeded_e2e_and_recovery
 from tools.meterproof.p6_runbook_verify import update_teardown_crosswalk, verify_all_runbooks
 from tools.meterproof.p6_trace import main as p6_trace_main
+from tools.meterproof.p6_wal_deadline import call_before_deadline, remaining_seconds
 from tools.meterproof.p6_wal_drill import run_bounded_wal_drill
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,7 +89,19 @@ def _http_json(
     headers: dict[str, str] | None = None,
     body: dict[str, Any] | None = None,
     timeout: float = 5.0,
+    deadline: float | None = None,
 ) -> tuple[int, Any]:
+    if deadline is not None:
+        return call_before_deadline(
+            lambda: _http_json(
+                method,
+                url,
+                headers=headers,
+                body=body,
+                timeout=min(timeout, remaining_seconds(deadline)),
+            ),
+            deadline=deadline,
+        )
     data = None if body is None else json.dumps(body).encode("utf-8")
     req_headers = {"Accept": "application/json", **(headers or {})}
     if data is not None:
@@ -157,11 +170,19 @@ def _poll_prometheus_alert(
     *,
     expect_firing: bool,
     timeout_s: float = 95.0,
+    deadline: float | None = None,
 ) -> dict[str, Any]:
-    deadline = time.monotonic() + timeout_s
+    poll_deadline = time.monotonic() + timeout_s
+    if deadline is not None:
+        poll_deadline = min(poll_deadline, deadline)
     last_alerts: list[dict[str, Any]] = []
-    while time.monotonic() < deadline:
-        code, payload = _http_json("GET", f"{PROM_URL}/api/v1/alerts")
+    while time.monotonic() < poll_deadline:
+        code, payload = _http_json(
+            "GET",
+            f"{PROM_URL}/api/v1/alerts",
+            timeout=min(5.0, remaining_seconds(poll_deadline)),
+            deadline=deadline,
+        )
         if code == 200 and isinstance(payload, dict):
             alerts = payload.get("data", {}).get("alerts", [])
             last_alerts = alerts
@@ -184,14 +205,14 @@ def _poll_prometheus_alert(
                     "observed_at": time.time(),
                     "all_alerts": alerts,
                 }
-        time.sleep(1.5)
+        time.sleep(max(0.0, min(1.5, poll_deadline - time.monotonic())))
     raise TimeoutError(
         f"Prometheus alert {alert_name} did not reach expect_firing={expect_firing}; last={last_alerts}"
     )
 
 
-def _prometheus_exporter_up() -> bool:
-    code, payload = _http_json("GET", f"{PROM_URL}/api/v1/targets")
+def _prometheus_exporter_up(*, deadline: float | None = None) -> bool:
+    code, payload = _http_json("GET", f"{PROM_URL}/api/v1/targets", deadline=deadline)
     if code != 200 or not isinstance(payload, dict):
         return False
     for tgt in payload.get("data", {}).get("activeTargets", []):
@@ -274,10 +295,11 @@ class _MutableExporter:
             srv.shutdown()
             srv.server_close()
 
-    def update(self, **changes: Any) -> None:
+    def update(self, *, refresh: bool = True, **changes: Any) -> None:
         with self.lock:
             self.kwargs.update(changes)
-        self._refresh_once()
+        if refresh:
+            self._refresh_once()
 
 
 def _create_mutated_alerts_override(out_dir: Path) -> Path:
@@ -329,10 +351,14 @@ def _create_mutated_alerts_override(out_dir: Path) -> Path:
     return override_path
 
 
-def _assert_expected_firing_fails(alert_name: str, *, timeout_s: float = 12.0) -> dict[str, Any]:
+def _assert_expected_firing_fails(
+    alert_name: str, *, timeout_s: float = 12.0, deadline: float | None = None
+) -> dict[str, Any]:
     """Assert that _poll_prometheus_alert(..., expect_firing=True) fails under a wrong rule."""
     try:
-        res = _poll_prometheus_alert(alert_name, expect_firing=True, timeout_s=timeout_s)
+        res = _poll_prometheus_alert(
+            alert_name, expect_firing=True, timeout_s=timeout_s, deadline=deadline
+        )
     except TimeoutError:
         return {"alert": alert_name, "expected_firing_failed": True}
     raise AssertionError(
@@ -858,13 +884,15 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         )
 
         # 6.10 MeterproofSlotWalPressure (bounded disposable drill under mutated rules)
-        def _causal_setup_wal(w_dsn: str, w_slot: str) -> None:
-            w_m_dsn = ensure_metrics_role(w_dsn, password=f"wm-c-{secrets.token_urlsafe(12)}")
-            exporter.update(pg_dsn=w_m_dsn, slot_names=(w_slot,))
+        def _causal_setup_wal(w_dsn: str, w_slot: str, *, deadline: float) -> None:
+            w_m_dsn = ensure_metrics_role(
+                w_dsn, password=f"wm-c-{secrets.token_urlsafe(12)}", deadline=deadline
+            )
+            exporter.update(refresh=False, pg_dsn=w_m_dsn, slot_names=(w_slot,))
 
-        def _causal_check_wal() -> None:
+        def _causal_check_wal(*, deadline: float) -> None:
             causal_results["MeterproofSlotWalPressure"] = _assert_expected_firing_fails(
-                "MeterproofSlotWalPressure", timeout_s=12.0
+                "MeterproofSlotWalPressure", timeout_s=12.0, deadline=deadline
             )
 
         try:
@@ -1055,24 +1083,26 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         # Drill H: MeterproofSlotWalPressure via G7-bounded disposable drill runner
         wal_alert_obs: dict[str, Any] = {}
 
-        def _live_wal_setup(w_dsn: str, w_slot: str) -> None:
-            w_m_dsn = ensure_metrics_role(w_dsn, password=f"wm-live-{secrets.token_urlsafe(12)}")
-            exporter.update(pg_dsn=w_m_dsn, slot_names=(w_slot,))
+        def _live_wal_setup(w_dsn: str, w_slot: str, *, deadline: float) -> None:
+            w_m_dsn = ensure_metrics_role(
+                w_dsn, password=f"wm-live-{secrets.token_urlsafe(12)}", deadline=deadline
+            )
+            exporter.update(refresh=False, pg_dsn=w_m_dsn, slot_names=(w_slot,))
 
-        def _live_wal_healthy() -> None:
+        def _live_wal_healthy(*, deadline: float) -> None:
             wal_alert_obs["healthy_not_firing"] = _poll_prometheus_alert(
-                "MeterproofSlotWalPressure", expect_firing=False, timeout_s=15.0
+                "MeterproofSlotWalPressure", expect_firing=False, timeout_s=15.0, deadline=deadline
             )
 
-        def _live_wal_pressured() -> None:
+        def _live_wal_pressured(*, deadline: float) -> None:
             wal_alert_obs["fired"] = _poll_prometheus_alert(
-                "MeterproofSlotWalPressure", expect_firing=True, timeout_s=45.0
+                "MeterproofSlotWalPressure", expect_firing=True, timeout_s=45.0, deadline=deadline
             )
-            assert _prometheus_exporter_up()
+            assert _prometheus_exporter_up(deadline=deadline)
 
-        def _live_wal_resolved() -> None:
+        def _live_wal_resolved(*, deadline: float) -> None:
             wal_alert_obs["resolved"] = _poll_prometheus_alert(
-                "MeterproofSlotWalPressure", expect_firing=False, timeout_s=45.0
+                "MeterproofSlotWalPressure", expect_firing=False, timeout_s=45.0, deadline=deadline
             )
 
         try:
