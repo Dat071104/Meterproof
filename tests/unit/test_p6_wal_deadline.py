@@ -17,6 +17,7 @@ def test_preflight_refusal_persists_series(tmp_path: Path, monkeypatch: pytest.M
 def test_non_main_connection_deadline_aborts_slow_wait(monkeypatch: pytest.MonkeyPatch) -> None:
     import time
     from types import SimpleNamespace
+    from typing import Any, cast
 
     import psycopg
     from psycopg import waiting
@@ -27,8 +28,11 @@ def test_non_main_connection_deadline_aborts_slow_wait(monkeypatch: pytest.Monke
     conn = object.__new__(DeadlineConnection)
     conn.deadline = time.monotonic() + 0.08
     finished = []
-    conn.pgconn = SimpleNamespace(
-        socket=0, status=psycopg.pq.ConnStatus.BAD, finish=lambda: finished.append(True)
+    conn.pgconn = cast(
+        Any,
+        SimpleNamespace(
+            socket=0, status=psycopg.pq.ConnStatus.BAD, finish=lambda: finished.append(True)
+        ),
     )
 
     def slow_wait(gen, socket, *, interval, timeout):

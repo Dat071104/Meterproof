@@ -1174,7 +1174,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             tenant_id=ref_tenant,
             scope="P6-LOAD",
             conflict_file=conflict_file,
-            wal_series_path=out_dir / "wal-drill-series.json",
+            wal_series_path=out_dir / "wal-live/wal-drill-series.json",
             wal_summary_path=out_dir / "wal-live/wal-drill-summary.json",
             phase3_summary_path=pre_runbook_summary_path,
             load_results_path=out_dir / "p6-load-results.json",
@@ -1194,7 +1194,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             "docker_stats_output": stats_proc.stdout,
             "load_report_path": str(out_dir / "p6-load-results.json"),
             "trace_sample_path": str(out_dir / "p6-trace-sample.json"),
-            "wal_series_path": str(out_dir / "wal-drill-series.json"),
+            "wal_series_path": str(out_dir / "wal-live/wal-drill-series.json"),
         }
         (out_dir / "phase3-drills-summary.json").write_text(
             json.dumps(summary, indent=2, default=str), encoding="utf-8"
