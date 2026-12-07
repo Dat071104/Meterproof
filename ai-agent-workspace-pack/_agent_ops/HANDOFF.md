@@ -1,22 +1,17 @@
-# HANDOFF - WAVE-08B FIX3
+# FIX3 final partial handoff
 
 ## Status
+open - READY_FOR_REVIEW with N1/dependent observations PENDING; no gate decision.
 
-open
+## WAVE-08B FIX3 current disposition (2026-12-08)
 
-## Last Verified Commit
-`9e5a445` (targeted red/green checks only; not fully verified).
+**N1 PENDING; N2, N3, N4 and N5 CLOSED within their documented scope. Full live acceptance is incomplete.** The one authorized FPW fix is retained at `520f4b285c509f26aec7f8c493e74bed2818bfcd`: 37 targeted unit tests, 406 offline tests, CI checks and fresh standalone WAL controls passed before commit; standalone measured 69,858,776 bytes in 70.543 s with a 918,480-byte batch reservation and C4 zero. The later full healthy-rule run FAILED native1 at the shared deadline before fresh-cut recovery completed. Last persisted sample: 118.952 s; max paused delta: 172,184 bytes. A causal run completed in 116.988 s. These passes do not override the full-run failure. No second N1 fix was made. The checkpoint/query 256 KiB reservation also stays empirical/PENDING; no blanket hard-bound claim is made.
 
-## WAVE-08B FIX3 current disposition (2026-12-07)
+The remaining verifier traversed all 8 runbooks: 28 steps PASSED, 6 PENDING, 0 FAILED (see actual crosswalk). Missing healthy-alert artifacts and the absent current checkpoint job on the restored stack remain PENDING, not reconstructed as successful observations. 8 fresh independent live tests passed; the exhausted positive N1 case was explicitly deselected and its real failure retained. Published history was restored from the real consistent SYNTHETIC archive only to finish independent procedures, with no new publication/comparison claim. N2 validates complete causal-run samples and rejects the breached-series/healthy-summary mutant; it does not label the failed healthy series PASSED. N3 option(b) keeps every mutant rejected. N4 documents exact explicit-password `create_cdc_slot=False` rotation; N5 fixes the external exact AND path/secret condition, config unchanged.
 
-**STOPPED; N1, N2, N3, N4 and N5 are PENDING.** This supersedes FIX1/FIX2 closure claims for R1, R3 and R4 and any SEC-13 completion claim below. R2, R5, R6 and R7 remain closed per the FIX2 co-advisor review; accepted controls are not reopened. G6 remains unsigned, PENDING_OWNER_SIGNOFF; this is not gate acceptance.
+Evidence: `wave08/wave08b/fix3/fpw-attempt-20261207/`. All completed C4 comparisons and project teardowns report zero historical diffs; final project resources are absent and dataforge remains healthy/untouched. Windows termination 1073807364 is not a pytest verdict; earlier interrupted runs are incomplete history. Historical FIX1 procedure-completeness and FIX2 R1/R3/R4 completion overclaims are superseded. R2/R5/R6/R7 are retained under their reviewed scope.
 
-- N1 (`b20f299`): deadline and preflight-persistence unit controls passed (19 tests including existing observability units). The 256 KiB checkpoint/query allowance is an empirical reservation, not an enforced worst-case bound. SEC-13's checkpoint WAL hard bound remains PENDING; the changed live path and small-budget live control were not rerun. Only items with demonstrated enforcement can be called bounded: the paused DML allowance is at most 1 MiB and each switch allowance is one live WAL segment, within the intended 128 MiB / 120 s drill limits; fresh live evidence for this source is still required.
-- N2 (`126ee36`): per-sample, run identity, LSN and terminal-summary validation has unit evidence (29 tests including existing observability units); live artifact verification is PENDING.
-- N3 (`9e5a445`): both new negation bypasses and the retained mutants are rejected, but the public-text scan fails on the legitimate enumerated limitation in P6.4. Attempt 1: 2 failed / 17 passed; attempt 2: 1 failed / 18 passed. No third attempt is authorized by this order. R4 closure remains PENDING.
-- N4: credential-runbook invocation correction not attempted before STOP; PENDING.
-- N5: external FIX2 R7 path correction not attempted before STOP; PENDING. The actual ratified config remains the AND of `^tools/meterproof/p6_phase3_drills\.py$` and `^MeterproofApi429Rate$`; `.gitleaks.toml` is unchanged.
+P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Owner boxes/signatures/C1 decisions remain blank, C1 risk OPEN. Full C3 is not required by the scoped P6-tools/tests exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical only. USD 0; no keys/provider/cloud/JDK/pulls/push/merge/signoff. Current evidence and limitations: [FIX3 receipt](../../docs/gates/G6/WAVE-08B_FIX3_receipt.md).
 
-Evidence: external `wave08/wave08b/fix3/n1-before.log`, `n1-after.log`, `n2-before.log`, `n2-after.log`, `n3-before.log`, `n3-after.log`, `n3-after-attempt2.log`. Source checkpoint `9e5a445` is not a fully verified release; documentation closeout is separate. Full C3 is not required under the scoped FIX3 exception; FIX1's 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence only. All required FIX3 live/SEC-13/runbook/full-offline/CI/scanner reruns are PENDING. No Compose run occurred, so no FIX3 C4 before/after pair or teardown is claimed. USD 0; no resources created or changed.
 
-RESUME_POINT: advisor must authorize further attempts for N3; then reverify git/resources, correct the explicit limitation-list grammar without excusing unrelated negators, and run `python -B -m pytest -p no:cacheprovider tests/unit/test_p6_claims_audit.py -q`. Complete N4/N5 and all FIX3 live/static/hash checks before favorable review. The failed N3 attempt was inadvertently committed; this is a process deviation, not closure evidence.
+RESUME_POINT: advisor reviews the one exhausted N1 attempt and raw deadline failure; authorize any further code work separately. Owner alone decides C1 and G6. No push/merge/signoff.

@@ -1,12 +1,14 @@
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
-## WAVE-08B FIX3 current disposition (2026-12-07)
+## WAVE-08B FIX3 current disposition (2026-12-08)
 
-**STOPPED: N1-N5 PENDING.** N1/N2 have unit evidence only; new live acceptance is PENDING. The 256 KiB checkpoint/query cost is an empirical reservation; SEC-13 checkpoint WAL hard-bound enforcement is PENDING. N3 reached two failed attempts: the latest claims audit is 1 failed / 18 passed (legitimate P6.4 limitation-list false positives). N4/N5 and all required FIX3 live/static/scanner reruns are PENDING. Source checkpoint: `9e5a445`, not a fully verified release.
+**N1 PENDING; N2, N3, N4 and N5 CLOSED within their documented scope. Full live acceptance is incomplete.** The one authorized FPW fix is retained at `520f4b285c509f26aec7f8c493e74bed2818bfcd`: 37 targeted unit tests, 406 offline tests, CI checks and fresh standalone WAL controls passed before commit; standalone measured 69,858,776 bytes in 70.543 s with a 918,480-byte batch reservation and C4 zero. The later full healthy-rule run FAILED native1 at the shared deadline before fresh-cut recovery completed. Last persisted sample: 118.952 s; max paused delta: 172,184 bytes. A causal run completed in 116.988 s. These passes do not override the full-run failure. No second N1 fix was made. The checkpoint/query 256 KiB reservation also stays empirical/PENDING; no blanket hard-bound claim is made.
 
-This supersedes every FIX1/FIX2 R1/R3/R4 or SEC-13 completion claim below; historical FIX1 8/8 procedure-completeness claims are superseded. R2/R5/R6/R7 remain closed under the FIX2 review. G6 stays unsigned, PENDING_OWNER_SIGNOFF; C1 remains an owner decision. No Compose run occurred in FIX3, so no new C4/teardown is claimed. Full C3 is not required by the scoped exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence.
+The remaining verifier traversed all 8 runbooks: 28 steps PASSED, 6 PENDING, 0 FAILED (see actual crosswalk). Missing healthy-alert artifacts and the absent current checkpoint job on the restored stack remain PENDING, not reconstructed as successful observations. 8 fresh independent live tests passed; the exhausted positive N1 case was explicitly deselected and its real failure retained. Published history was restored from the real consistent SYNTHETIC archive only to finish independent procedures, with no new publication/comparison claim. N2 validates complete causal-run samples and rejects the breached-series/healthy-summary mutant; it does not label the failed healthy series PASSED. N3 option(b) keeps every mutant rejected. N4 documents exact explicit-password `create_cdc_slot=False` rotation; N5 fixes the external exact AND path/secret condition, config unchanged.
 
-Evidence, process deviation and exact advisor-dependent RESUME_POINT: [FIX3 stop receipt](WAVE-08B_FIX3_receipt.md), `docs/gates/G6/WAVE-08B_FIX3_receipt.md`. Do not resume without further-attempt authorization for N3.
+Evidence: `wave08/wave08b/fix3/fpw-attempt-20261207/`. All completed C4 comparisons and project teardowns report zero historical diffs; final project resources are absent and dataforge remains healthy/untouched. Windows termination 1073807364 is not a pytest verdict; earlier interrupted runs are incomplete history. Historical FIX1 procedure-completeness and FIX2 R1/R3/R4 completion overclaims are superseded. R2/R5/R6/R7 are retained under their reviewed scope.
+
+P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Owner boxes/signatures/C1 decisions remain blank, C1 risk OPEN. Full C3 is not required by the scoped P6-tools/tests exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical only. USD 0; no keys/provider/cloud/JDK/pulls/push/merge/signoff. Current evidence and limitations: [FIX3 receipt](../gates/G6/WAVE-08B_FIX3_receipt.md).
 
 
 - **Contract revision:** v3.4 Architecture & Milestone Overlay
@@ -129,7 +131,7 @@ has no price_policy.unit_price_usd/effective_from. Python precondition exit3.
 See [D6 STOP receipt](../gates/G2/WAVE-04_FIX2_D6_STOP_receipt.md).
 Phase3 0/3, Phase4 0/2, final Phase5 NOT_RUN. F7 DB trigger/control only is done;
 F7 dbt and F8..F11 remain. No final FIX2 acceptance is claimed. G2 remains
-IN_PROGRESS, unsigned, advisor FIX2 review pending. USD0, no provider calls.
+IN_PROGRESS, unsigned, advisor FIX2 review pending. USD 0, no provider calls.
 DB torn down; zero Meterproof containers/volumes. Request count unchanged 47/150.
 RESUME_POINT: obtain D6 amendment for the manual dbt sidecar and exact amended
 start state, re-verify live git/Docker, then resume Phase3 with D7'.
@@ -138,7 +140,7 @@ start state, re-verify live git/Docker, then resume Phase3 with D7'.
 Phase3 completed:139passed at round2/3; read-only tester V2 PASS.
 Receipt: docs/gates/G2/P2.4_receipt.md FIX2 section. D6/D7 STOPs resolved by
 Amendments02/01; remain history. F7–F9 complete. Next Phase4 F10/F11, then full
-Phase5 checks and packet. USD0, no key/provider access; G2 unsigned IN_PROGRESS.
+Phase5 checks and packet. USD 0, no key/provider access; G2 unsigned IN_PROGRESS.
 
 ## FIX2 Phase4 checkpoint — 2026-12-02
 F10 records reconciled and F11 source24df7f3;122passed,round2/2; final record
@@ -152,7 +154,7 @@ Phase5 final122offline,63integration plus1supplementalSQL,E2E1; dbt16models/115t
 Ruff/format93files,Mypy80files,validator/6ADRs green. Actual tests ranecd910b;
 compiled dbt and manifests external. G2 receipt details historical E2E sql_git_sha
 label limitation; no false current-version manifest pin claimed.
-Resources removed; USD0; request count unchanged47/150.
+Resources removed; USD 0; request count unchanged47/150.
 Exact next command for advisor: /meterproof-advisor review WAVE-04-FIX2
 Then /meterproof-advisor gate G2; Dat alone signs. No further executor source work
 authorized by this completed order. See G2_GATE_RECEIPT.md and self-check.
@@ -165,7 +167,7 @@ Phase 2 on committed HEAD: offline 131 passed; ordered integration 68 passed
 SYNTHETIC candidate digests and MP-004 exact-key differences; dbt 16 models / 115
 tests per positive build. All E2E manifests record the committed `sql_git_sha`.
 Ruff/format, independent Ruff, Mypy81, validator, ADR score and hygiene checks
-passed. Pinned Gitleaks and claims audit are recorded in the G2 packet. USD0;
+passed. Pinned Gitleaks and claims audit are recorded in the G2 packet. USD 0;
 no provider, key-file or cloud access. Meterproof resources are torn down.
 
 G2 remains `IN_PROGRESS`, unsigned, owner block blank, all release checkboxes
@@ -210,23 +212,23 @@ METERPROOF_DATABASE_URL; migration tests need clean ordering and current-head
 expectations; invoice-import failures remain untriaged. Do not count these as
 resolved. Supporting offline+P3 checks after edits:145 passed. Not full acceptance.
 Logs: D:/DATA_ENGINEER/METERPROOF/.meterproof/wave05/recovery-*.log.
-USD0; no provider/key/cloud/push/merge/extra branch/worktree. G1 condition OPEN.
+USD 0; no provider/key/cloud/push/merge/extra branch/worktree. G1 condition OPEN.
 RESUME_POINT: advisor resolves R2/R4 for the three protected-path lint findings;
 then reverify live git/resources, complete R1 mutation table and R2 full ordered
 fresh-DB acceptance (enabled diagnostic run used round1/3; do not restart stale
 Recovery start assertion), checkpoint P3.1, continue P3.2–P3.4 and Phase5.
 
 ## Recovery01/A continuation (latest)
-Addendum5ffccc2 resolves scope conflict. P3.1 full enabled integration80 passed exit0, offline133 passed; seven mutation controls fail then pass after restore, supplemental concurrency/raw-write11 passed. P3.1 checkpoint close-out in progress; next P3.2. G1 condition OPEN, G3 unsigned, USD0.
+Addendum5ffccc2 resolves scope conflict. P3.1 full enabled integration80 passed exit0, offline133 passed; seven mutation controls fail then pass after restore, supplemental concurrency/raw-write11 passed. P3.1 checkpoint close-out in progress; next P3.2. G1 condition OPEN, G3 unsigned, USD 0.
 
 ## P3.2 checkpoint (latest)
-Fresh contracts/unit/integration227passed exit0; final integrity/immutability11passed. See G3/P3.2_receipt.md for bundle/manifest hashes and negative controls. Next P3.3. USD0,G3unsigned,G1conditionOPEN.
+Fresh contracts/unit/integration227passed exit0; final integrity/immutability11passed. See G3/P3.2_receipt.md for bundle/manifest hashes and negative controls. Next P3.3. USD 0,G3unsigned,G1conditionOPEN.
 
 ## P3.3 checkpoint (latest)
-Round3 accepted:five isolated equal digests plus post-live-append equality,policy-v2 exactcharge/delta diff,role denied live read. Sourceae794e8; receiptG3/P3.3_receipt.md. NextP3.4. USD0,G3unsigned,G1conditionOPEN.
+Round3 accepted:five isolated equal digests plus post-live-append equality,policy-v2 exactcharge/delta diff,role denied live read. Sourceae794e8; receiptG3/P3.3_receipt.md. NextP3.4. USD 0,G3unsigned,G1conditionOPEN.
 
 ## P3.4 checkpoint (latest)
-T05/T06/T09 fresh13tests green at5389157; scoped rollback,coverage and fence guards mutation-controlled. P3.1-P3.4 implemented/evidenced; nextPhase5. SeeG3/P3.4_receipt.md. G3unsigned,G1conditionOPEN,USD0.
+T05/T06/T09 fresh13tests green at5389157; scoped rollback,coverage and fence guards mutation-controlled. P3.1-P3.4 implemented/evidenced; nextPhase5. SeeG3/P3.4_receipt.md. G3unsigned,G1conditionOPEN,USD 0.
 
 ## WAVE-05 Recovery01/A final executor state (latest)
 
@@ -238,7 +240,7 @@ Mypy112files,validator,6ADR scores,hygiene and pinned Gitleaks green. Windows an
 Linux atomic sealing controls passed locally. Full GitHub CI NOT_RUN; no push.
 Receipt:docs/gates/G3/G3_GATE_RECEIPT.md; owner block blank,release boxes unchecked.
 G1 nonzero-cost condition OPEN. RISK-0021 and legacy snapshot collector limit
-remain explicit. USD0; no provider/key/cloud calls. Local project containers and
+remain explicit. USD 0; no provider/key/cloud calls. Local project containers and
 volumes removed; unrelated resources untouched. Protected CRLF fixture stays
 unchanged and uncommitted for G1C. No gate signature or P4 execution inferred.
 RESUME_POINT:/meterproof-advisor review WAVE-05; then advisor gateG3 only after
@@ -292,13 +294,13 @@ pinned Gitleaks green; P2E2E1passed113.38s with test-only disposable-schema rese
 compatibility correction included in final records commit. Dedicated freshDBfix1_accept
 verified0008/zero receipts before full integration; all102tests passed.
 Earlier startup/reset-contaminated run28failed/74passed is not acceptance.
-USD0; no provider/key/cloud access,push,merge. G1 condition CLOSED;G3unsigned.
+USD 0; no provider/key/cloud access,push,merge. G1 condition CLOSED;G3unsigned.
 Strict hygiene:zero artifacts. Meterproof Docker containers/volumes removed; unrelated resources untouched.
 Receipt:docs/gates/G3/WAVE-05_FIX1_receipt.md.
 RESUME_POINT:/meterproof-advisor review WAVE-05 FIX1;Dat alone decides G3.
 
 ## WAVE-05 FIX2 (2026-12-03; current)
-R1-R4 implemented:069d22d,6edc4d1,493aa32,6b963dc. FreshDB110integrationpassed/1skip; explicitly enabled SQL rounding1passed;164offline;1P2E2E. CI static,overlay/ADR,strict hygiene and pinned Gitleaks passed. Receipt:docs/gates/G3/WAVE-05_FIX2_receipt.md. Meterproof Docker resources removed; unrelated resources retained. USD0,no provider/push/merge. G3unsigned.
+R1-R4 implemented:069d22d,6edc4d1,493aa32,6b963dc. FreshDB110integrationpassed/1skip; explicitly enabled SQL rounding1passed;164offline;1P2E2E. CI static,overlay/ADR,strict hygiene and pinned Gitleaks passed. Receipt:docs/gates/G3/WAVE-05_FIX2_receipt.md. Meterproof Docker resources removed; unrelated resources retained. USD 0,no provider/push/merge. G3unsigned.
 RESUME_POINT:/meterproof-advisor review WAVE-05 FIX2; Dat alone decides G3.
 
 ## WAVE-05 FIX3 (2026-12-03; current)
@@ -310,30 +312,30 @@ P4.2 CDC identities, offset vectors, schema guards, and retention evidence compl
 RESUME_POINT: Continue WAVE-06 Phase 3 (P4.3) independent Flink Java job, 2.2.1 checkpoint compatibility probe, and isolated JDBC sink.
 
 ## WAVE-06 D11 two-attempt escalation � 2026-12-03
-Earlier inherited-probe BLOCKED superseded by advisor clarification. Instrumented probe now built offline twice from source in pinned Maven/1GiB cap; both live attempts fail terminal-checkpoint deadline on unchanged Flink2.2.1. Attempt2 job0e21a24d1b965125b7bf1ad27e096fda FAILED; verification exit1; no terminal commit, no acceptance. Root cause remains probe/lifecycle, not proven runtime incompatibility. HEAD19c3b5e unchanged; Java work untracked/uncommitted. Report: external reports/WAVE-06_EXECUTION_REPORT.md with full hashes/commands/logs. USD0, no unrelated resource changes, no running probe, no cleanup/signoff.
+Earlier inherited-probe BLOCKED superseded by advisor clarification. Instrumented probe now built offline twice from source in pinned Maven/1GiB cap; both live attempts fail terminal-checkpoint deadline on unchanged Flink2.2.1. Attempt2 job0e21a24d1b965125b7bf1ad27e096fda FAILED; verification exit1; no terminal commit, no acceptance. Root cause remains probe/lifecycle, not proven runtime incompatibility. HEAD19c3b5e unchanged; Java work untracked/uncommitted. Report: external reports/WAVE-06_EXECUTION_REPORT.md with full hashes/commands/logs. USD 0, no unrelated resource changes, no running probe, no cleanup/signoff.
 RESUME_POINT: advisor reviews blocking endInput wait against snapshot/notification lifecycle and saved attempt1/2 evidence before next fix; remaining P4.3/P4.4/Phase5 including orchestration invariants still due.
 
 ## D11 co-advisor fix complete — 2026-12-03 (current D11 authority)
 D11 lifecycle accepted at commit `5750f6b8b1fbde115114277c48370a460dfd877b` (corrected attempt1/2; pins unchanged). Nonblocking endInput returns before finalized-state checkpoint; execution `d11-fix-positive-1`, job `91f1d87cb716ea72493b4e5ca8d15922` FINISHED with fsynced CREATE_NEW commit, covering/notified checkpoint `5`, REST id5 COMPLETED, final_count1 for topic meterproof.d11.probe partition0 [0,1). Final verifier exit0. Historical blocking attempt2 and live after-finish-disabled job `c97c67be1669f9016f659f2dbed4b8fe` both rejected exit1; disabled job FINISHED without finalized commit. Verifier20tests, scoped Ruff/format/Mypy green. Pinned offline Maven build exit0 (unimplemented inherited Java tests skipped, not acceptance). Only probe/POM/verifier/test/map committed; three inherited Java test stubs restored byte-for-byte, remain untracked. External report: `D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-06_EXECUTION_REPORT.md`, section D11 co-advisor fix; logs `wave06/p43-d11-fix-*`.
-This supersedes the D11 STOP only. P4.3 remains incomplete; no JDBC/recovery/full-cut or D15 guarantee, no gate signoff. USD0; no key/provider/cloud/host-JDK/push/merge; existing lab retained, no running probe; unrelated workloads untouched.
+This supersedes the D11 STOP only. P4.3 remains incomplete; no JDBC/recovery/full-cut or D15 guarantee, no gate signoff. USD 0; no key/provider/cloud/host-JDK/push/merge; existing lab retained, no running probe; unrelated workloads untouched.
 RESUME_POINT: Stop co-advisor task. Advisor reviews commit5750f6b and external evidence. A separately resumed executor must reverify live git/resources, reconcile the uncommitted P4.3 receipt and complete remaining P4.3/P4.4/Phase5 including orchestration invariants. No further implementation is authorized by this narrow fix task.
 
 ## WAVE-06 P4.3 checkpoint (2026-12-03)
-Independent finite Java candidate and isolated JDBC sink have bounded executed evidence; receipt docs/gates/G4/P4.3_receipt.md (IN_PROGRESS, advisor review pending). Seven Java/JDBC tests and offline package; strict transport negative fixed; transactional/coverage mutants detected; bounded job + completed finalized checkpoint and actual watermark; actual TaskManager commit-before-checkpoint kill/recovery; sealed raw-input replay coverage. No P4.4 source-cut/comparator or G4 approval inferred. USD0, unchanged pins, no provider/key/push/merge/signoff. Continue Phase4 then Phase5, not a human checkpoint pause.
+Independent finite Java candidate and isolated JDBC sink have bounded executed evidence; receipt docs/gates/G4/P4.3_receipt.md (IN_PROGRESS, advisor review pending). Seven Java/JDBC tests and offline package; strict transport negative fixed; transactional/coverage mutants detected; bounded job + completed finalized checkpoint and actual watermark; actual TaskManager commit-before-checkpoint kill/recovery; sealed raw-input replay coverage. No P4.4 source-cut/comparator or G4 approval inferred. USD 0, unchanged pins, no provider/key/push/merge/signoff. Continue Phase4 then Phase5, not a human checkpoint pause.
 
 ## WAVE-06 Phase4 evidence STOP � 2026-12-03 (current)
 P4.3 commit38ccc1c remains; Phase4 same-cut comparisons/T01/T03/T10/order permutations have executed evidence, but mandatory T04 finite within/beyond5second evidence remains unavailable after2bounded attempts. Latest jobFINISHED/EQUAL yet all8pre-record watermarksMIN, finite0/within0/beyond0; strict verifier process1. This is instrumentation uncertainty, not proven Flink incompatibility. No Phase4commit, no Phase5/READY_FOR_REVIEW/G4signoff. Receipt docs/gates/G4/P4.4_receipt.md; external report and wave06/p44-t04-stop-evidence.json retain exact commands/hashes/traces.
-RESUME_POINT: advisor reviews effective watermark interval and source/union callback/availability instrumentation before another attempt, then corrected bounded evidence -> finish Phase4 and Phase5 including requested Orchestration invariants. USD0, no provider/key/push/merge/signoff; resources retained for diagnosis, dataforge untouched.
+RESUME_POINT: advisor reviews effective watermark interval and source/union callback/availability instrumentation before another attempt, then corrected bounded evidence -> finish Phase4 and Phase5 including requested Orchestration invariants. USD 0, no provider/key/push/merge/signoff; resources retained for diagnosis, dataforge untouched.
 
 ## WAVE-06 current state: P4.4 final evidence complete
-P4.3 commit38ccc1c; P4.4 final readable source has8Java/JDBC tests and exact final-JAR T04bothorders/T03/T01/T10/idempotency-negative evidence complete. SourceSHA720215bb9ec90f78ee97a02628026e0ab7c965d62df2c56923811449eacd90fc; JARc3460237d23d177378b630804d9f982bc4de7e9fbaeb2b65c1d286560b55978d. ReceiptG4/P4.4, advisor review pending, G4unsigned. PreviousT04STOP superseded by accepted co-advisor fix and final revalidation. Next: Phase5 clean-stack full regression and unsignedpacket/invariants. USD0/no provider/key/push/merge/signoff.
+P4.3 commit38ccc1c; P4.4 final readable source has8Java/JDBC tests and exact final-JAR T04bothorders/T03/T01/T10/idempotency-negative evidence complete. SourceSHA720215bb9ec90f78ee97a02628026e0ab7c965d62df2c56923811449eacd90fc; JARc3460237d23d177378b630804d9f982bc4de7e9fbaeb2b65c1d286560b55978d. ReceiptG4/P4.4, advisor review pending, G4unsigned. PreviousT04STOP superseded by accepted co-advisor fix and final revalidation. Next: Phase5 clean-stack full regression and unsignedpacket/invariants. USD 0/no provider/key/push/merge/signoff.
 
 
 ## WAVE-06 final executor closeout -- READY_FOR_REVIEW
 
 Current Core milestone: P4/G4 IN_PROGRESS; P4.1-P4.4 executed evidence complete, unsigned G4 packet ready for advisor/owner review. G3 owner approval remains authoritative; older planning/status entries above are historical. P4.3code38ccc1c, P4.4codecaaeb94. Final-JAR suite passed T01/T03/T04/T10 and negative; corrected clean-stack127integration/0skips,1P2E2E,205offline,8Java/JDBCtests, full static/overlay/ADR/hygiene/security/claims green. Initial failed environment/fixture runs are preserved, excluded from acceptance. Test-only fixture corrections are minimal P4compatibility, no frozen migrations/contracts/algorithms changed.
 
-Packet: docs/gates/G4/G4_GATE_RECEIPT.md + G4_READINESS_SELF_CHECK.md. G4statusIN_PROGRESS/ownerblank/releaseboxesunchecked. All Meterproof containers/volumes removed under explicit authorization; external evidence retained, unrelateddataforge untouched. USD0; no provider/key/cloud/push/merge/signoff. Orchestration invariants added to workflow. Archive-level rebuild metadata limitation disclosed; class/resource bytes match tested artifact.
+Packet: docs/gates/G4/G4_GATE_RECEIPT.md + G4_READINESS_SELF_CHECK.md. G4statusIN_PROGRESS/ownerblank/releaseboxesunchecked. All Meterproof containers/volumes removed under explicit authorization; external evidence retained, unrelateddataforge untouched. USD 0; no provider/key/cloud/push/merge/signoff. Orchestration invariants added to workflow. Archive-level rebuild metadata limitation disclosed; class/resource bytes match tested artifact.
 
 RESUME_POINT: advisor reviews WAVE-06; owner alone decides/signs G4. No further execution, deployment or paid action authorized by this closeout.
 
@@ -506,7 +508,7 @@ Metrics apply only to the executed synthetic population: 11/11 valid mutants det
 
 Corrections and controls: original D3 STOP resolved Amendment1; Java admitted-time defect captured live/targeted failing-first and fixed per Amendment2; manual Java/oracle/dbt mismatches and APP-period regression captured before/after; E2E provider-scope/late-exclusion/presentation defects fixed independently per Amendment3. Empty provider scope means known_provider_spend_usd present NULL, optional provider array/unattributed keys absent (D-A3.8); no missing provider evidence represented as zero. Existing frozen schemas/freezer/replay and G4 JAR remain historical unchanged. Full source/tier/negative-control history retained in earlier receipt/report sections and external report backups.
 
-Limitations: finite local SYNTHETIC scope, one integration test skipped (reported, not a zero-skip claim); legacy unpinned P1 presentation retained only as authorized offline compatibility. Seal-time membership is bundle-specific. Local ledger is not a distributed fence. Unbounded state TTL/cross-version recovery remain unproven. Resource samples are not continuous peaks; per-container caps unchanged. No paid/provider/key/cloud call, host JDK, push/merge or gate signoff. USD0.
+Limitations: finite local SYNTHETIC scope, one integration test skipped (reported, not a zero-skip claim); legacy unpinned P1 presentation retained only as authorized offline compatibility. Seal-time membership is bundle-specific. Local ledger is not a distributed fence. Unbounded state TTL/cross-version recovery remain unproven. Resource samples are not continuous peaks; per-container caps unchanged. No paid/provider/key/cloud call, host JDK, push/merge or gate signoff. USD 0.
 
 RESUME_POINT: STOP WAVE-07A execution. Advisor reviews P5.1/P5.2 receipts and final external execution report, then owner may authorize separate WAVE-07B (P5.4 MP-004, P5.3 final T01?T12 and unsigned G5 packet). Do not execute WAVE-07B from this receipt.
 
@@ -604,6 +606,6 @@ RESUME_POINT: Advisor reviews updated P6.2/P6.3/P6.4 receipts, runtime-evidenced
 ## 2026-12-07 - WAVE-08B FIX2 closeout (`fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`)
 
 - Branch / Tested Source SHA: `p6/wave-08-p6` / `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd` (docs closeout commit separate).
-- Addressed `R1`–`R7` (R1/R3/R4 PENDING in FIX3): pre-operation WAL/time/disk admission checks (`check_operation_admission`, explicit switch allowance `<= wal_segment_size` `16,777,216` B read live, remaining-time statement timeout, failure-path series persistence, live `2 MiB` refusal); exported-snapshot (`CREATE_REPLICATION_SLOT ... LOGICAL pgoutput (SNAPSHOT 'export')` + `SET TRANSACTION SNAPSHOT`) fresh-cut recovery after `SlotLostError` and `5` lost-interval rows (`22,506` pre-cut + `20` `pgoutput` post-cut = `22,526` source rows, missing-row/zero-message controls); step-level 8-runbook verification with JSON assertion checks, Flink `/jobs/<jid>/checkpoints`, and old-accepted -> rotate/reload -> old-rejected & new-accepted across all 4 DB roles and both APIs (`7/8` runbooks `PASSED`; `teardown` `3/4` `PASSED` with `TD-2` demo-stack teardown honestly `PENDING` in Phase 3 lab); `_CLAUSE_BOUNDARY` claims-audit negation scope (`15 passed`); C1 owner-disposition table in `G6_GATE_RECEIPT.md`; live `p6_writer_probe` membership collision for `meterproof_metrics`; and `.gitleaks.toml` (`0f6c094`) recorded as `advisor-ratified (WAVE-08B FIX2 R7)`.
+- Addressed `R1`–`R7` (historical FIX3 checkpoint; current N1/dependent items PENDING, N3 closed): pre-operation WAL/time/disk admission checks (`check_operation_admission`, explicit switch allowance `<= wal_segment_size` `16,777,216` B read live, remaining-time statement timeout, failure-path series persistence, live `2 MiB` refusal); exported-snapshot (`CREATE_REPLICATION_SLOT ... LOGICAL pgoutput (SNAPSHOT 'export')` + `SET TRANSACTION SNAPSHOT`) fresh-cut recovery after `SlotLostError` and `5` lost-interval rows (`22,506` pre-cut + `20` `pgoutput` post-cut = `22,526` source rows, missing-row/zero-message controls); step-level 8-runbook verification with JSON assertion checks, Flink `/jobs/<jid>/checkpoints`, and old-accepted -> rotate/reload -> old-rejected & new-accepted across all 4 DB roles and both APIs (`7/8` runbooks `PASSED`; `teardown` `3/4` `PASSED` with `TD-2` demo-stack teardown honestly `PENDING` in Phase 3 lab); `_CLAUSE_BOUNDARY` claims-audit negation scope (`15 passed`); C1 owner-disposition table in `G6_GATE_RECEIPT.md`; live `p6_writer_probe` membership collision for `meterproof_metrics`; and `.gitleaks.toml` (`0f6c094`) recorded as `advisor-ratified (WAVE-08B FIX2 R7)`.
 - Verification at `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`: Phase 3 live suite (`10/10` causal, `10/10` alerts, WAL `67,925,368` B / `78.844s` + fresh-cut `22,526` rows, `7/8` runbooks `PASSED` + `TD-2` `PENDING`, C4 `0` diffs); live obs/WAL (`9 passed`, C4 `0` diffs); offline contracts/unit (`380 passed`); claims audit (`15 passed`); Ruff, format (`254` files), Mypy (`234` files), overlay, ADR, strict hygiene (`869` tracked, `0` findings), Gitleaks (`311` commits/tree/negative), and receipt hash checks all pass. Full C3 rerun not required (FIX2 code changes stayed inside `tools/meterproof/p6_*`, P6 tests, and docs; FIX1 C3 `202/0/0`, P2/MP-004 E2E, and demo `--profile obs` remain bound at `0f6c0942507a070c6a5c98b67bdcffa84c903965`). Project-only teardown clean; `dataforge-postgres` healthy/untouched; USD 0; P6/G6 remain `IN_PROGRESS` / `PENDING_OWNER_SIGNOFF`.
 RESUME_POINT: Advisor reviews updated P6.2/P6.3/P6.4 receipts, C1 owner-disposition table, and unsigned G6 packet; owner alone signs G6.

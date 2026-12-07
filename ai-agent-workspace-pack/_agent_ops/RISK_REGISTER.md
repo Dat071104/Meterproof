@@ -164,3 +164,7 @@ An abruptly terminated importer can leave a `.claim` reservation and/or staging 
 ## RISK-0026 - FIX3 incomplete acceptance (OPEN)
 
 N1-N5 PENDING. N1/N2 source has unit evidence only; checkpoint/query cost empirical. N3 rejects bypasses but flags legitimate P6.4 list; attempt ceiling reached, failed attempt committed inadvertently. Live/static/scanner reruns and N4/N5 pending. Mitigation: no favorable G6 review; advisor authorizes further attempts then ordered controls.
+
+## 2026-12-08 FIX3 final partial disposition
+
+RISK-0026 remains OPEN: full healthy-rule WAL cannot complete within120s under observed full-profile load; checkpoint/query reservation empirical. Unavailable alert/current-job observations remain PENDING. N2-N5 scoped controls closed; any further N1 source attempt needs advisor authorization.
