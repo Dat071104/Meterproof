@@ -40,7 +40,10 @@ from tools.meterproof.p5_execute import run_one
 from tools.meterproof.p5_mp004_support import capture_and_seal
 from tools.meterproof.p5_prepare import write
 from tools.meterproof.p5_verify import verify_execution
-from tools.meterproof.p6_exporter import parse_kafka_consumer_group_output
+from tools.meterproof.p6_exporter import (
+    parse_kafka_consumer_group_output,
+    parse_kafka_offsets_output,
+)
 from tools.meterproof.p6_read_model import (
     provision_ephemeral_read_login,
     set_public_demo_tenant,
@@ -217,6 +220,80 @@ def _sample_consumer_lag_once(kafka_container: str, group: str) -> list[dict[str
     if proc.returncode != 0:
         return []
     return parse_kafka_consumer_group_output(proc.stdout)
+
+
+def _fetch_kafka_end_offsets(kafka_container: str) -> dict[tuple[str, int], int]:
+    proc = subprocess.run(
+        [
+            "docker",
+            "exec",
+            kafka_container,
+            "/opt/kafka/bin/kafka-get-offsets.sh",
+            "--bootstrap-server",
+            "kafka:9092",
+            "--time",
+            "latest",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    if proc.returncode != 0:
+        return {}
+    return {(topic, part): off for topic, part, off in parse_kafka_offsets_output(proc.stdout)}
+
+
+def compute_execution_offset_lag(
+    *,
+    phase: str,
+    execution_id: str,
+    bounds: Sequence[dict[str, Any]],
+    observed_offsets: dict[tuple[str, int], int],
+    broker_end_offsets: dict[tuple[str, int], int],
+    timestamp_utc: str | None = None,
+) -> dict[str, Any]:
+    """Compute bounded execution lag from partition [start, end) bounds and broker end offsets."""
+    ts = timestamp_utc or datetime.now(tz=UTC).isoformat()
+    partitions: list[dict[str, Any]] = []
+    total_cut_lag = 0
+    total_broker_lag = 0
+    for bound in bounds:
+        topic = str(bound["topic"])
+        part = int(bound["partition"])
+        start_off = int(bound["start"])
+        end_off = int(bound["end"])
+        committed = int(observed_offsets.get((topic, part), start_off))
+        broker_end = int(broker_end_offsets.get((topic, part), end_off))
+        cut_lag = max(0, end_off - committed)
+        broker_lag = max(0, broker_end - committed)
+        total_cut_lag += cut_lag
+        total_broker_lag += broker_lag
+        partitions.append(
+            {
+                "topic": topic,
+                "partition": part,
+                "cut_start_offset": start_off,
+                "cut_end_offset": end_off,
+                "committed_offset": committed,
+                "broker_end_offset": broker_end,
+                "cut_remaining_lag": cut_lag,
+                "broker_offset_lag": broker_lag,
+            }
+        )
+    return {
+        "timestamp_utc": ts,
+        "phase": phase,
+        "execution_id": execution_id,
+        "lag_basis": (
+            "bounded_execution_offset_lag "
+            "(CandidateJob uses explicit partition assign() without a Kafka consumer group)"
+        ),
+        "total_cut_remaining_lag": total_cut_lag,
+        "total_broker_offset_lag": total_broker_lag,
+        "partitions": partitions,
+    }
 
 
 def _ingest_via_app(
@@ -491,6 +568,23 @@ def _run_seeded_e2e_and_recovery(
         batch = replay_bundle(t_dir / "sealed", ROOT, dsn, t_dir / "sql-replay", run_id=run_id)
         write(t_dir / "batch.json", batch)
 
+        desc_bounds = json.loads((t_dir / "descriptor.json").read_text(encoding="utf-8"))["offsets"]
+        lag_samples.append(
+            {
+                "trial": trial_idx,
+                "connector_status": fetch_connector_status(connector),
+                **compute_execution_offset_lag(
+                    phase="load_pre_flink",
+                    execution_id=f"pending-e2e-{trial_idx}",
+                    bounds=desc_bounds,
+                    observed_offsets={
+                        (str(b["topic"]), int(b["partition"])): int(b["start"]) for b in desc_bounds
+                    },
+                    broker_end_offsets=_fetch_kafka_end_offsets("meterproof-kafka-1"),
+                ),
+            }
+        )
+
         flink_res = run_one(
             t_dir,
             batch=batch,
@@ -567,12 +661,24 @@ def _run_seeded_e2e_and_recovery(
                 "before_bounds": {f"{k[0]}:{k[1]}": v for k, v in before_bounds.items()},
             }
         )
+        comp_doc = json.loads(
+            (t_dir / flink_res["execution_id"] / "completion.json").read_text(encoding="utf-8")
+        )
+        comp_endpoints = comp_doc.get("endpoints") or desc_bounds
         lag_samples.append(
             {
-                "timestamp_utc": t_candidate_utc,
+                "trial": trial_idx,
                 "connector_status": fetch_connector_status(connector),
-                "kafka_groups": _sample_consumer_lag_once(
-                    "meterproof-kafka-1", "meterproof-p6-probe"
+                **compute_execution_offset_lag(
+                    phase="load_post_completion",
+                    execution_id=flink_res["execution_id"],
+                    bounds=comp_endpoints,
+                    observed_offsets={
+                        (str(b["topic"]), int(b["partition"])): int(b["end"])
+                        for b in comp_endpoints
+                    },
+                    broker_end_offsets=_fetch_kafka_end_offsets("meterproof-kafka-1"),
+                    timestamp_utc=t_candidate_utc,
                 ),
             }
         )
@@ -701,6 +807,24 @@ def _run_seeded_e2e_and_recovery(
             <= marker["offset"]
         )
         assert c0_snap["finalized"] is False
+        c0_observed = {
+            (tp.rsplit(":", 1)[0], int(tp.rsplit(":", 1)[1])): int(off)
+            for tp, off in (c0_snap.get("observed_progress") or {}).items()
+            if ":" in tp
+        }
+        lag_samples.append(
+            {
+                "trial": rec_idx,
+                "connector_status": fetch_connector_status(connector),
+                **compute_execution_offset_lag(
+                    phase="recovery_c0_pre_kill",
+                    execution_id=execution,
+                    bounds=descriptor["offsets"],
+                    observed_offsets=c0_observed,
+                    broker_end_offsets=_fetch_kafka_end_offsets("meterproof-kafka-1"),
+                ),
+            }
+        )
         setup_ms = (time.monotonic() - setup_t0) * 1000.0
 
         # Recovery interval starts immediately before TaskManager SIGKILL (G17)
@@ -764,6 +888,23 @@ def _run_seeded_e2e_and_recovery(
         # Recovery ends only after completed covering checkpoint + persisted sink digest + validated same-cut output
         rec_end_mono = time.monotonic()
         rec_end_utc = datetime.now(tz=UTC).isoformat()
+        rec_endpoints = completion.get("endpoints") or descriptor["offsets"]
+        lag_samples.append(
+            {
+                "trial": rec_idx,
+                "connector_status": fetch_connector_status(connector),
+                **compute_execution_offset_lag(
+                    phase="recovery_post_completion",
+                    execution_id=execution,
+                    bounds=rec_endpoints,
+                    observed_offsets={
+                        (str(b["topic"]), int(b["partition"])): int(b["end"]) for b in rec_endpoints
+                    },
+                    broker_end_offsets=_fetch_kafka_end_offsets("meterproof-kafka-1"),
+                    timestamp_utc=rec_end_utc,
+                ),
+            }
+        )
         rec_ms = (rec_end_mono - rec_start_mono) * 1000.0
         recovery_durations_ms.append(rec_ms)
         recovery_records.append(
@@ -889,6 +1030,26 @@ def _run_seeded_e2e_and_recovery(
         },
         "e2e_trials": e2e_details,
         "recovery_trials": recovery_records,
+        "consumer_lag_definition": (
+            "bounded_execution_offset_lag: per-partition cut_remaining_lag = max(0, cut_end - committed) "
+            "and broker_offset_lag = max(0, broker_end - committed) sampled at load and recovery phases"
+        ),
+        "consumer_lag_summary": {
+            "observation_count": len(lag_samples),
+            "phases": [s["phase"] for s in lag_samples],
+            "min_cut_remaining_lag": min(s["total_cut_remaining_lag"] for s in lag_samples)
+            if lag_samples
+            else None,
+            "max_cut_remaining_lag": max(s["total_cut_remaining_lag"] for s in lag_samples)
+            if lag_samples
+            else None,
+            "min_broker_offset_lag": min(s["total_broker_offset_lag"] for s in lag_samples)
+            if lag_samples
+            else None,
+            "max_broker_offset_lag": max(s["total_broker_offset_lag"] for s in lag_samples)
+            if lag_samples
+            else None,
+        },
         "consumer_lag_series": lag_samples,
     }
     return report
