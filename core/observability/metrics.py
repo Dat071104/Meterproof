@@ -371,18 +371,36 @@ def snapshot_to_prometheus_families(snap: Mapping[str, Any]) -> list[PrometheusM
     ]
 
 
+_METRICS_FILE_LOCK = threading.Lock()
+
+
+def _atomic_replace(src: str, dst: Path, *, attempts: int = 20) -> None:
+    """Replace dst with src atomically, retrying transient Windows sharing locks."""
+    for attempt in range(attempts):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt >= attempts - 1:
+                raise
+            time.sleep(0.01 * (attempt + 1))
+
+
 def write_metrics_snapshot(collector: ApiMetricsCollector, state_file: Path) -> None:
     """Atomically persist an API metrics snapshot for operator scraping without public exposure."""
     state_file.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".metrics.", suffix=".tmp", dir=str(state_file.parent))
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump(collector.snapshot(), handle, sort_keys=True)
-        os.replace(tmp_name, state_file)
-    except BaseException:
-        if os.path.exists(tmp_name):
-            os.unlink(tmp_name)
-        raise
+    with _METRICS_FILE_LOCK:
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=".metrics.", suffix=".tmp", dir=str(state_file.parent)
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(collector.snapshot(), handle, sort_keys=True)
+            _atomic_replace(tmp_name, state_file)
+        except BaseException:
+            if os.path.exists(tmp_name):
+                os.unlink(tmp_name)
+            raise
 
 
 def start_internal_metrics_server(
@@ -465,7 +483,7 @@ def record_stale_publication_conflict(
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 json.dump(payload, handle, sort_keys=True)
-            os.replace(tmp_name, target)
+            _atomic_replace(tmp_name, target)
         except BaseException:
             if os.path.exists(tmp_name):
                 os.unlink(tmp_name)
