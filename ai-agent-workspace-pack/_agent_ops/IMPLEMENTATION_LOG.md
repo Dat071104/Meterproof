@@ -1,5 +1,14 @@
 # Implementation Log / Nhat ky trien khai
 
+## WAVE-08B FIX3 current disposition (2026-12-07)
+
+**STOPPED: N1-N5 PENDING.** N1/N2 have unit evidence only; new live acceptance is PENDING. The 256 KiB checkpoint/query cost is an empirical reservation; SEC-13 checkpoint WAL hard-bound enforcement is PENDING. N3 reached two failed attempts: the latest claims audit is 1 failed / 18 passed (legitimate P6.4 limitation-list false positives). N4/N5 and all required FIX3 live/static/scanner reruns are PENDING. Source checkpoint: `9e5a445`, not a fully verified release.
+
+This supersedes every FIX1/FIX2 R1/R3/R4 or SEC-13 completion claim below; historical FIX1 8/8 procedure-completeness claims are superseded. R2/R5/R6/R7 remain closed under the FIX2 review. G6 stays unsigned, PENDING_OWNER_SIGNOFF; C1 remains an owner decision. No Compose run occurred in FIX3, so no new C4/teardown is claimed. Full C3 is not required by the scoped exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence.
+
+Evidence, process deviation and exact advisor-dependent RESUME_POINT: [FIX3 stop receipt](WAVE-08B_FIX3_receipt.md), `docs/gates/G6/WAVE-08B_FIX3_receipt.md`. Do not resume without further-attempt authorization for N3.
+
+
 Append-only. Add a new entry for each meaningful task or phase that produces
 implementation, test, audit, gate, or verification evidence -- including a
 negative result that changes the next action. A prompt need not name this file
@@ -1457,7 +1466,7 @@ RESUME_POINT: Advisor reviews P6.1-P6.4 receipts, the C1 inventory and unsigned 
 ## 2026-12-07 - WAVE-08B FIX1 closeout (`0f6c0942507a070c6a5c98b67bdcffa84c903965`)
 
 - Executed `WAVE-08B_FIX1.md` sequentially (`F01` `27f20fc`, `F02` `f2306ef`, `F08` `f6789d7`, `F03` `9087615`, `metrics` atomicity `695c74c`, `F05`/`F10` `31602eb`, `F07` `fe78381`, `F06` `127e0f3`, `F04` `3de0b6e`, `F11` `fc28dc8`, `F09` `46c1179`, `.gitleaks.toml` `0f6c094`).
-- Full verification at `0f6c0942507a070c6a5c98b67bdcffa84c903965`: Phase 3 live suite (`10/10` causal, `10/10` alerts, `8/8` runbooks, `12` lag samples, C4 `0` diffs), live obs/WAL (`8 passed in 106.23s`), demo+obs release & rollback (`1 passed in 572.95s`, C4 `0` diffs), C3 full writer regression (`202 passed, 0 failed, 0 skipped` in `1742.43s`) + P2 E2E (`1 passed in 79.67s`) + MP-004 E2E (`MP004 COMPLETE`) + C4 `0` diffs (`81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`), Docker Maven unit (`27` + `2`, `0` failures), offline contracts/unit (`371 passed`), claims audit (`9 passed`), Ruff/format/Mypy/overlay/ADR/strict hygiene (`0` findings), Gitleaks git/dir/negative (`0` leaks / negative exit 1). Project-only teardown clean; `dataforge-postgres` healthy/untouched; USD 0.
+- Full verification at `0f6c0942507a070c6a5c98b67bdcffa84c903965`: Phase 3 live suite (`10/10` causal, `10/10` alerts, `8/8 (historical procedure-completeness claim superseded by FIX2/FIX3)` runbooks, `12` lag samples, C4 `0` diffs), live obs/WAL (`8 passed in 106.23s`), demo+obs release & rollback (`1 passed in 572.95s`, C4 `0` diffs), C3 full writer regression (`202 passed, 0 failed, 0 skipped` in `1742.43s`) + P2 E2E (`1 passed in 79.67s`) + MP-004 E2E (`MP004 COMPLETE`) + C4 `0` diffs (`81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`), Docker Maven unit (`27` + `2`, `0` failures), offline contracts/unit (`371 passed`), claims audit (`9 passed`), Ruff/format/Mypy/overlay/ADR/strict hygiene (`0` findings), Gitleaks git/dir/negative (`0` leaks / negative exit 1). Project-only teardown clean; `dataforge-postgres` healthy/untouched; USD 0.
 RESUME_POINT: Advisor reviews FIX1 packet; owner alone signs G6.
 
 
@@ -1466,3 +1475,7 @@ RESUME_POINT: Advisor reviews FIX1 packet; owner alone signs G6.
 - Executed `WAVE-08B_FIX2.md` sequentially (`R1` `7be2c89`, `R2` `6a1ee09`, `R3` `7fddb6b`/`158d4d9`/`fae1bf6`, `R4` `d82e6a9`, `R6` `f52061b`, formatting `bb40dc0`).
 - Verification at `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`: Phase 3 live suite (`10/10` causal, `10/10` alerts, WAL `67,925,368` B / `78.844s` + exported-snapshot `22,506` + `20` = `22,526` rows, `7/8` runbooks `PASSED` + `teardown` `3/4` `PASSED` / `TD-2` `PENDING`, C4 `0` diffs), live obs/WAL + R6 (`9 passed in 145.85s`, C4 `0` diffs), offline contracts/unit (`380 passed`), claims audit (`15 passed`), Ruff/format (`254` files)/Mypy (`234` files)/overlay/ADR/strict hygiene (`869` tracked, `0` findings), Gitleaks (`311` commits/tree/negative). Full C3 rerun not required (FIX2 code changes stayed inside `tools/meterproof/p6_*`, P6 tests, and docs; FIX1 C3 `202/0/0` remains bound at `0f6c094`). Project-only teardown clean; `dataforge-postgres` healthy/untouched; USD 0.
 RESUME_POINT: Advisor reviews FIX2 packet; owner alone decides C1 dispositions and signs G6.
+
+## 2026-12-07 - WAVE-08B FIX3 STOP
+
+Start matched 7edd485 and only untracked order. N1 3 failing tests -> 19 passing units; N2 10 failed/3 passed -> 29 passing units. N3 before 2 failed/17 passed; attempt1 2 failed/17 passed; attempt2 1 failed/18 passed. Commits b20f299, 126ee36, 9e5a445: maps refreshed with --stage, explicit paths, Codex trailers. N3 was committed despite failed scan (process deviation). Two-attempt ceiling requires STOP. No Compose/resources/external calls/host JDK/keys/pulls/push/merge. All findings PENDING; checkpoint reservation empirical. Live/static/scanner acceptance not claimed. Packet and handoff qualified; further N3 attempt needs advisor authorization.

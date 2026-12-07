@@ -1,5 +1,14 @@
 # Project Context Card / The ngu canh du an
 
+## WAVE-08B FIX3 current disposition (2026-12-07)
+
+**STOPPED: N1-N5 PENDING.** N1/N2 have unit evidence only; new live acceptance is PENDING. The 256 KiB checkpoint/query cost is an empirical reservation; SEC-13 checkpoint WAL hard-bound enforcement is PENDING. N3 reached two failed attempts: the latest claims audit is 1 failed / 18 passed (legitimate P6.4 limitation-list false positives). N4/N5 and all required FIX3 live/static/scanner reruns are PENDING. Source checkpoint: `9e5a445`, not a fully verified release.
+
+This supersedes every FIX1/FIX2 R1/R3/R4 or SEC-13 completion claim below; historical FIX1 8/8 procedure-completeness claims are superseded. R2/R5/R6/R7 remain closed under the FIX2 review. G6 stays unsigned, PENDING_OWNER_SIGNOFF; C1 remains an owner decision. No Compose run occurred in FIX3, so no new C4/teardown is claimed. Full C3 is not required by the scoped exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence.
+
+Evidence, process deviation and exact advisor-dependent RESUME_POINT: [FIX3 stop receipt](WAVE-08B_FIX3_receipt.md), `docs/gates/G6/WAVE-08B_FIX3_receipt.md`. Do not resume without further-attempt authorization for N3.
+
+
 ## Project Name
 
 `METERPROOF` (contract revision v3.4)
@@ -446,7 +455,7 @@ RESUME_POINT: Focused advisor FIX3 re-review, then separate owner dispatch for W
 
 ## WAVE-08B FIX1 complete (0f6c0942507a070c6a5c98b67bdcffa84c903965, 2026-12-07)
 
-All 11 coadvisor findings (`F01`–`F11`) from `WAVE-08B_COADVISOR_REVIEW.md` are fixed and re-verified at tested source `0f6c0942507a070c6a5c98b67bdcffa84c903965` (`p6/wave-08-p6`; docs commit separate). Phase 3 10-commit round overrun recorded as advisor-ratified. Full C3 (`202 passed, 0 failed, 0 skipped`), P2 E2E (`1 passed`), MP-004 E2E (`MP004 COMPLETE`), Phase 3 live suite (`10/10` causal, `10/10` alerts, `8/8` runbooks), demo `--profile obs` (`0.1.1 -> 0.1.0`), Docker Maven (`27` + `2`), offline (`371 passed`), claims audit (`9 passed`), CI static checks, strict hygiene, and Gitleaks (`302` commits / tree clean, negative exit 1) all passed with C4 `0` diffs (`81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`). Base-image C1 disposition maps all 174 HIGH/CRITICAL rows + rebuilt `verify-api:0.1.1` using container runtime evidence (`0` `UNPROVEN`, residual risks `OPEN`). P6/G6 remain `IN_PROGRESS` / `PENDING_OWNER_SIGNOFF`. USD 0; `dataforge-postgres` healthy/untouched.
+All 11 coadvisor findings (`F01`–`F11`) from `WAVE-08B_COADVISOR_REVIEW.md` are fixed and re-verified at tested source `0f6c0942507a070c6a5c98b67bdcffa84c903965` (`p6/wave-08-p6`; docs commit separate). Phase 3 10-commit round overrun recorded as advisor-ratified. Full C3 (`202 passed, 0 failed, 0 skipped`), P2 E2E (`1 passed`), MP-004 E2E (`MP004 COMPLETE`), Phase 3 live suite (`10/10` causal, `10/10` alerts, `8/8 (historical procedure-completeness claim superseded by FIX2/FIX3)` runbooks), demo `--profile obs` (`0.1.1 -> 0.1.0`), Docker Maven (`27` + `2`), offline (`371 passed`), claims audit (`9 passed`), CI static checks, strict hygiene, and Gitleaks (`302` commits / tree clean, negative exit 1) all passed with C4 `0` diffs (`81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`). Base-image C1 disposition maps all 174 HIGH/CRITICAL rows + rebuilt `verify-api:0.1.1` using container runtime evidence (`0` `UNPROVEN`, residual risks `OPEN`). P6/G6 remain `IN_PROGRESS` / `PENDING_OWNER_SIGNOFF`. USD 0; `dataforge-postgres` healthy/untouched.
 
 
 ## WAVE-08B FIX2 complete (`fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`, 2026-12-07)

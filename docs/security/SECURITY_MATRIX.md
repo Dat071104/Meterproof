@@ -1,5 +1,14 @@
 # METERPROOF P6.3 Security Matrix
 
+## WAVE-08B FIX3 current disposition (2026-12-07)
+
+**STOPPED: N1-N5 PENDING.** N1/N2 have unit evidence only; new live acceptance is PENDING. The 256 KiB checkpoint/query cost is an empirical reservation; SEC-13 checkpoint WAL hard-bound enforcement is PENDING. N3 reached two failed attempts: the latest claims audit is 1 failed / 18 passed (legitimate P6.4 limitation-list false positives). N4/N5 and all required FIX3 live/static/scanner reruns are PENDING. Source checkpoint: `9e5a445`, not a fully verified release.
+
+This supersedes every FIX1/FIX2 R1/R3/R4 or SEC-13 completion claim below; historical FIX1 8/8 procedure-completeness claims are superseded. R2/R5/R6/R7 remain closed under the FIX2 review. G6 stays unsigned, PENDING_OWNER_SIGNOFF; C1 remains an owner decision. No Compose run occurred in FIX3, so no new C4/teardown is claimed. Full C3 is not required by the scoped exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence.
+
+Evidence, process deviation and exact advisor-dependent RESUME_POINT: [FIX3 stop receipt](WAVE-08B_FIX3_receipt.md), `docs/gates/G6/WAVE-08B_FIX3_receipt.md`. Do not resume without further-attempt authorization for N3.
+
+
 | ID | Threat | Control | Test / Drill | Evidence & Status |
 |---|---|---|---|---|
 | `SEC-01` | Cross-tenant read/write or token spoofing (`T12` extended) | Isolated `verification_api` bearer registry (`scope="read"`), server-derived tenant, `public_demo` `SYNTHETIC`-only allowlist, no downgrade from invalid creds to anonymous | `tests/integration/test_p5_t12_auth.py`, `tests/integration/test_p6_verification_api.py` | Executed in WAVE-08A (`P6.1_receipt.md`, `P6.3_receipt.md`) |

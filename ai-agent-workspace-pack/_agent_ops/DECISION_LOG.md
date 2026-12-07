@@ -1,5 +1,14 @@
 # Decision Log / Nhat ky quyet dinh
 
+## WAVE-08B FIX3 current disposition (2026-12-07)
+
+**STOPPED: N1-N5 PENDING.** N1/N2 have unit evidence only; new live acceptance is PENDING. The 256 KiB checkpoint/query cost is an empirical reservation; SEC-13 checkpoint WAL hard-bound enforcement is PENDING. N3 reached two failed attempts: the latest claims audit is 1 failed / 18 passed (legitimate P6.4 limitation-list false positives). N4/N5 and all required FIX3 live/static/scanner reruns are PENDING. Source checkpoint: `9e5a445`, not a fully verified release.
+
+This supersedes every FIX1/FIX2 R1/R3/R4 or SEC-13 completion claim below; historical FIX1 8/8 procedure-completeness claims are superseded. R2/R5/R6/R7 remain closed under the FIX2 review. G6 stays unsigned, PENDING_OWNER_SIGNOFF; C1 remains an owner decision. No Compose run occurred in FIX3, so no new C4/teardown is claimed. Full C3 is not required by the scoped exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence.
+
+Evidence, process deviation and exact advisor-dependent RESUME_POINT: [FIX3 stop receipt](WAVE-08B_FIX3_receipt.md), `docs/gates/G6/WAVE-08B_FIX3_receipt.md`. Do not resume without further-attempt authorization for N3.
+
+
 ## DEC-0001 — Repository layout (2026-11-19)
 
 - **Context:** GitHub repo was empty; `D:\DATA_ENGINEER\METERPROOF` held the source pack clone (with its own `.git` and the pack's own `_agent_ops`), the overlay zip/extraction and PDFs.
@@ -408,16 +417,20 @@ Implementation of the advisor-directed FIX3 work order (`docs/ops/prompts/WAVE-0
 Advisor-directed by WAVE-08B DISPATCH/C1. Keep the exact image digests used by the Phase 4 runs; do not imply that the CVEs were fixed. Scan the pinned P6 and local-demo image digests with pinned Trivy and list each HIGH/CRITICAL CVE with package/version, reachability status and conditional impact in docs/security/BASE_IMAGE_CVE_DISPOSITION.md. Reachability remains UNPROVEN, so each finding is OPEN; the internal demo network, no-public-deployment posture and absence of mounted provider/cloud credentials reduce exposure but do not waive the risk. A future patched digest requires the affected regression/release checks to be rerun. This disposition is not an owner signoff or gate PASS.
 
 ## DEC-0027 — WAVE-08B FIX1 observability, runbook, demo-obs, and runtime C1 disposition (`0f6c0942507a070c6a5c98b67bdcffa84c903965`, 2026-12-07)
-- Executed `docs/ops/prompts/WAVE-08B_FIX1.md` remediating findings `F01`–`F11`: bounded route labels & Windows-safe atomic metrics snapshot writes, cut-bound + P5 proof `p6_trace`, G7-bounded disposable WAL drill (`tools/meterproof/p6_wal_drill.py`), all-10 causal alert controls, `MeterproofSourceUnavailable` outage omission (no zero dip), live 8/8 runbooks (`tools/meterproof/p6_runbook_verify.py`, documenting `meterproof_metrics` restore prerequisite), bounded Flink execution offset lag (`p6_load.py`), per-class claims audit mutants, collision-safe `ensure_metrics_role`, exact 64-hex Prometheus pin + isolated demo `--profile obs` (`prometheus.demo.yml` + Grafana mounts), and exact single-path/single-name `.gitleaks.toml` allowlist for `MeterproofApi429Rate`.
+- Executed `docs/ops/prompts/WAVE-08B_FIX1.md` remediating findings `F01`–`F11`: bounded route labels & Windows-safe atomic metrics snapshot writes, cut-bound + P5 proof `p6_trace`, G7-bounded disposable WAL drill (`tools/meterproof/p6_wal_drill.py`), all-10 causal alert controls, `MeterproofSourceUnavailable` outage omission (no zero dip), live 8/8 (historical procedure-completeness claim superseded by FIX2/FIX3) runbooks (`tools/meterproof/p6_runbook_verify.py`, documenting `meterproof_metrics` restore prerequisite), bounded Flink execution offset lag (`p6_load.py`), per-class claims audit mutants, collision-safe `ensure_metrics_role`, exact 64-hex Prometheus pin + isolated demo `--profile obs` (`prometheus.demo.yml` + Grafana mounts), and exact single-path/single-name `.gitleaks.toml` allowlist for `MeterproofApi429Rate`.
 - Upgraded C1 `BASE_IMAGE_CVE_DISPOSITION.md` from `UNPROVEN` to container runtime inspection equivalence groups (`EQ-*`) + explicit `libxml2`/`ssl` unknowns while preserving `OPEN` status (no silent waiver) and recording Phase 3's 10-commit overrun as advisor-ratified.
 
 
 ## DEC-0028 — WAVE-08B FIX2 WAL admission budgets, fresh-cut snapshot, runbook crosswalk, claims negation, C1 table, membership collision, and R7 ratification (`fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`, 2026-12-07)
 - Executed `docs/ops/prompts/WAVE-08B_FIX2.md` (`R1`–`R7`) without touching `services/`, `core/`, `app.py`, or Alembic `0001`–`0011`:
-  - **R1:** Explicit WAL switch allowance up to live `wal_segment_size` (`16,777,216` B); pre-op admission checks before every insert/switch/checkpoint/consume; remaining-time statement timeout; failure/refusal series JSON persistence.
+  - **R1:** Explicit WAL switch allowance up to live `wal_segment_size` (`16,777,216` B); pre-op admission checks before every insert/switch/checkpoint/consume; remaining-time statement timeout; failure/refusal series JSON persistence. [Historical FIX2 claim superseded; PENDING in FIX3.]
   - **R2:** `CREATE_REPLICATION_SLOT ... LOGICAL pgoutput (SNAPSHOT 'export')` + `SET TRANSACTION SNAPSHOT` + `pgoutput` binary decode and full source reconciliation (`population_equals_source: true`, failing closed on missing rows or zero messages).
-  - **R3:** Step-level 8-runbook crosswalk validating referenced JSON assertions, Flink `/jobs/<jid>/checkpoints`, old-accepted -> rotate/reload -> old-rejected & new-accepted across all 4 DB roles and both APIs, and marking unexecuted steps `PENDING` (`teardown` `TD-2` in Phase 3 lab).
-  - **R4:** `_CLAUSE_BOUNDARY` negation scope in `test_p6_claims_audit.py`.
+  - **R3:** Step-level 8-runbook crosswalk validating referenced JSON assertions, Flink `/jobs/<jid>/checkpoints`, old-accepted -> rotate/reload -> old-rejected & new-accepted across all 4 DB roles and both APIs, and marking unexecuted steps `PENDING` (`teardown` `TD-2` in Phase 3 lab). [Historical FIX2 claim superseded; PENDING in FIX3.]
+  - **R4:** `_CLAUSE_BOUNDARY` negation scope in `test_p6_claims_audit.py`. [Historical FIX2 claim superseded; PENDING in FIX3.]
   - **R5:** C1 owner-disposition table in `G6_GATE_RECEIPT.md` with upstream no-newer-digest record and blank owner decisions.
   - **R6:** Live `p6_writer_probe` membership collision control for `meterproof_metrics`.
   - **R7:** `.gitleaks.toml` single-path/single-name allowlist (`0f6c094`) recorded as `advisor-ratified (WAVE-08B FIX2 R7)`.
+
+## DEC-0029 - FIX3 empirical reservation and attempt ceiling
+
+Advisor order permits labelling checkpoint/query reservation empirical; selected that PENDING option. Shared client deadline uses pinned psycopg waits. No P4/service/Core/migration changes. Stop after second unsuccessful N3 control; no third attempt or acceptance inferred.

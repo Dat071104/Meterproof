@@ -1,5 +1,14 @@
 # G6 Gate Receipt — P6 Local Demo, Observability, and Security
 
+## WAVE-08B FIX3 current disposition (2026-12-07)
+
+**STOPPED: N1-N5 PENDING.** N1/N2 have unit evidence only; new live acceptance is PENDING. The 256 KiB checkpoint/query cost is an empirical reservation; SEC-13 checkpoint WAL hard-bound enforcement is PENDING. N3 reached two failed attempts: the latest claims audit is 1 failed / 18 passed (legitimate P6.4 limitation-list false positives). N4/N5 and all required FIX3 live/static/scanner reruns are PENDING. Source checkpoint: `9e5a445`, not a fully verified release.
+
+This supersedes every FIX1/FIX2 R1/R3/R4 or SEC-13 completion claim below; historical FIX1 8/8 procedure-completeness claims are superseded. R2/R5/R6/R7 remain closed under the FIX2 review. G6 stays unsigned, PENDING_OWNER_SIGNOFF; C1 remains an owner decision. No Compose run occurred in FIX3, so no new C4/teardown is claimed. Full C3 is not required by the scoped exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical evidence.
+
+Evidence, process deviation and exact advisor-dependent RESUME_POINT: [FIX3 stop receipt](WAVE-08B_FIX3_receipt.md), `docs/gates/G6/WAVE-08B_FIX3_receipt.md`. Do not resume without further-attempt authorization for N3.
+
+
 **Gate status: PENDING_OWNER_SIGNOFF**
 **P6 status: IN_PROGRESS**
 **Origin:** SYNTHETIC
@@ -20,7 +29,7 @@ This is an unsigned evidence packet. The matrix records what was executed, at wh
 | WAVE-08B FIX1 (`F01`–`F11`, C1/C3/demo-obs) | `0f6c0942507a070c6a5c98b67bdcffa84c903965` | `P6.2_receipt.md`, `P6.3_receipt.md`, `P6.4_receipt.md`, `BASE_IMAGE_CVE_DISPOSITION.md`, external `wave08/wave08b/fix1/` |
 | WAVE-08B FIX2 (`R1`–`R7`, P6.2/SEC-13/claims/F10) | `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd` | `P6.2_receipt.md`, `P6.3_receipt.md`, `P6.4_receipt.md`, external `wave08/wave08b/fix2/` |
 
-The ten `fix(p6.2)` commits in Phase 3 exceeded the planned three-round budget and are recorded as advisor-ratified (`docs/ops/prompts/WAVE-08B_FIX1.md`). The `.gitleaks.toml` single-path/single-name allowlist at `0f6c094` (`^tools/meterproof/p6_phase3_drills\.py$` AND `^MeterproofApi429Rate$`) is recorded as **advisor-ratified (WAVE-08B FIX2 R7)**. WAVE-08B FIX2 remediated `R1`–`R7` at `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd` (full C3 rerun not required since all code changes stayed inside `tools/meterproof/p6_*`, P6 tests, and docs; FIX1 C3 `202/0/0`, P2/MP-004 E2E, and demo `--profile obs` remain bound at `0f6c0942507a070c6a5c98b67bdcffa84c903965`).
+The ten `fix(p6.2)` commits in Phase 3 exceeded the planned three-round budget and are recorded as advisor-ratified (`docs/ops/prompts/WAVE-08B_FIX1.md`). The `.gitleaks.toml` single-path/single-name allowlist at `0f6c094` (`^tools/meterproof/p6_phase3_drills\.py$` AND `^MeterproofApi429Rate$`) is recorded as **advisor-ratified (WAVE-08B FIX2 R7)**. WAVE-08B FIX2 addressed `R1`–`R7` (R1/R3/R4 PENDING in FIX3) at `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd` (full C3 rerun not required since all code changes stayed inside `tools/meterproof/p6_*`, P6 tests, and docs; FIX1 C3 `202/0/0`, P2/MP-004 E2E, and demo `--profile obs` remain bound at `0f6c0942507a070c6a5c98b67bdcffa84c903965`).
 
 ## P6 card crosswalk
 
