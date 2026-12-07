@@ -25,9 +25,55 @@ DRILL_POSTGRES_IMAGE = (
 ALERT_THRESHOLD_BYTES = 16 * 1024 * 1024  # 16 MiB (< 32MB temporary slot limit)
 MAX_WAL_GEN_BYTES = 128 * 1024 * 1024  # 128 MiB hard bound (G7)
 MAX_BATCH_WAL_BYTES = 1024 * 1024  # <= 1 MiB per injection batch (G7)
+MAX_CHECKPOINT_WAL_BYTES = 256 * 1024  # conservative worst-case WAL reserve for checkpoint/query
 MAX_ELAPSED_SECONDS = 120.0  # 120s hard bound (G7)
 MIN_FREE_DISK_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB reserve (G7)
 STATEMENT_TIMEOUT_MS = 15000
+MIN_OP_TIME_HEADROOM_SECONDS = 0.05
+
+
+class WalBudgetRefusalError(RuntimeError):
+    """Raised when pre-operation admission refuses work that would exceed WAL, time, or disk budgets."""
+
+
+def check_operation_admission(
+    *,
+    operation: str,
+    worst_case_wal_bytes: int,
+    current_wal_bytes: int,
+    max_wal_gen_bytes: int,
+    elapsed_seconds: float,
+    max_elapsed_seconds: float,
+    docker_free_bytes: int,
+    host_free_bytes: int,
+    min_free_disk_bytes: int,
+    max_statement_timeout_ms: int = STATEMENT_TIMEOUT_MS,
+    min_time_headroom_s: float = MIN_OP_TIME_HEADROOM_SECONDS,
+) -> int:
+    """Verify remaining WAL, time, and disk headroom before an operation; return bounded timeout ms."""
+    remaining_wal = max_wal_gen_bytes - current_wal_bytes
+    if worst_case_wal_bytes > remaining_wal:
+        raise WalBudgetRefusalError(
+            f"refusing {operation}: worst_case_wal_bytes={worst_case_wal_bytes} > "
+            f"remaining_wal_bytes={remaining_wal} (current={current_wal_bytes}, max={max_wal_gen_bytes})"
+        )
+    remaining_seconds = max_elapsed_seconds - elapsed_seconds
+    if remaining_seconds <= min_time_headroom_s:
+        raise WalBudgetRefusalError(
+            f"refusing {operation}: remaining_seconds={remaining_seconds:.3f} <= "
+            f"min_time_headroom_s={min_time_headroom_s}"
+        )
+    if docker_free_bytes - worst_case_wal_bytes < min_free_disk_bytes:
+        raise WalBudgetRefusalError(
+            f"refusing {operation}: docker_free_bytes={docker_free_bytes} minus "
+            f"worst_case_wal_bytes={worst_case_wal_bytes} < reserve={min_free_disk_bytes}"
+        )
+    if host_free_bytes - worst_case_wal_bytes < min_free_disk_bytes:
+        raise WalBudgetRefusalError(
+            f"refusing {operation}: host_free_bytes={host_free_bytes} minus "
+            f"worst_case_wal_bytes={worst_case_wal_bytes} < reserve={min_free_disk_bytes}"
+        )
+    return max(1, min(max_statement_timeout_ms, int(remaining_seconds * 1000)))
 
 
 def _docker_cmd(args: list[str], *, timeout: int = 60) -> subprocess.CompletedProcess[str]:
@@ -127,6 +173,11 @@ def run_bounded_wal_drill(
     port: str = "54340",
     slot_name: str = "meterproof_obs_wal_slot",
     run_alembic: bool = False,
+    max_wal_gen_bytes: int = MAX_WAL_GEN_BYTES,
+    max_batch_wal_bytes: int = MAX_BATCH_WAL_BYTES,
+    max_elapsed_seconds: float = MAX_ELAPSED_SECONDS,
+    min_free_disk_bytes: int = MIN_FREE_DISK_BYTES,
+    max_statement_timeout_ms: int = STATEMENT_TIMEOUT_MS,
     on_setup_dsn: Callable[[str, str], None] | None = None,
     on_healthy_baseline: Callable[[], None] | None = None,
     on_pressured: Callable[[], None] | None = None,
@@ -136,10 +187,10 @@ def run_bounded_wal_drill(
     out_dir.mkdir(parents=True, exist_ok=True)
     docker_free_pre = docker_disk_free_bytes()
     host_free_pre = shutil.disk_usage(out_dir).free
-    if docker_free_pre < MIN_FREE_DISK_BYTES:
-        raise RuntimeError(f"insufficient Docker disk free space: {docker_free_pre}")
-    if host_free_pre < MIN_FREE_DISK_BYTES:
-        raise RuntimeError(f"insufficient host disk free space: {host_free_pre}")
+    if docker_free_pre < min_free_disk_bytes:
+        raise WalBudgetRefusalError(f"insufficient Docker disk free space: {docker_free_pre}")
+    if host_free_pre < min_free_disk_bytes:
+        raise WalBudgetRefusalError(f"insufficient host disk free space: {host_free_pre}")
     unrelated_before = snapshot_unrelated_resources()
 
     project = f"meterproof_p6_wal_{uuid4().hex[:8]}"
@@ -201,7 +252,8 @@ def run_bounded_wal_drill(
             on_setup_dsn(dsn, slot_name)
 
         with psycopg.connect(dsn, autocommit=True) as conn:
-            conn.execute(f"SET statement_timeout = '{STATEMENT_TIMEOUT_MS}'")
+            initial_timeout_ms = min(max_statement_timeout_ms, max(1, int(max_elapsed_seconds * 1000)))
+            conn.execute(f"SET statement_timeout = '{initial_timeout_ms}'")
             pg_settings = [
                 list(row)
                 for row in conn.execute(
@@ -210,6 +262,11 @@ def run_bounded_wal_drill(
                     "ORDER BY name"
                 ).fetchall()
             ]
+            seg_row = conn.execute(
+                "SELECT pg_size_bytes(current_setting('wal_segment_size'))::bigint"
+            ).fetchone()
+            assert seg_row is not None
+            wal_segment_size = int(seg_row[0])
             wal_keep = conn.execute("SHOW max_slot_wal_keep_size").fetchone()
             assert wal_keep == ("32MB",), wal_keep
             conn.execute("CREATE TABLE IF NOT EXISTS wal_pad (id serial primary key, data text)")
@@ -220,6 +277,74 @@ def run_bounded_wal_drill(
             initial_lsn = str(initial_row[0])
             prev_lsn = initial_lsn
             t0 = time.monotonic()
+            last_timeout_ms = initial_timeout_ms
+
+            def _admit_op(
+                operation: str,
+                worst_case_wal_bytes: int,
+                *,
+                target_slot: str = slot_name,
+            ) -> int:
+                nonlocal last_timeout_ms
+                docker_free = docker_disk_free_bytes(container_name=container_name)
+                host_free = shutil.disk_usage(out_dir).free
+                unrelated_now = snapshot_unrelated_resources()
+                unrelated_ok = unrelated_now == unrelated_before
+                if not unrelated_ok:
+                    raise WalBudgetRefusalError(
+                        f"refusing {operation}: unrelated container change detected: {unrelated_now}"
+                    )
+                cur_row = conn.execute(
+                    "SELECT pg_current_wal_lsn()::text, "
+                    "pg_wal_lsn_diff(pg_current_wal_lsn(), %s)::bigint",
+                    (initial_lsn,),
+                ).fetchone()
+                assert cur_row is not None
+                cur_lsn = str(cur_row[0])
+                total_wal = int(cur_row[1])
+                elapsed = time.monotonic() - t0
+                try:
+                    bounded_ms = check_operation_admission(
+                        operation=operation,
+                        worst_case_wal_bytes=worst_case_wal_bytes,
+                        current_wal_bytes=total_wal,
+                        max_wal_gen_bytes=max_wal_gen_bytes,
+                        elapsed_seconds=elapsed,
+                        max_elapsed_seconds=max_elapsed_seconds,
+                        docker_free_bytes=docker_free,
+                        host_free_bytes=host_free,
+                        min_free_disk_bytes=min_free_disk_bytes,
+                        max_statement_timeout_ms=max_statement_timeout_ms,
+                    )
+                except WalBudgetRefusalError as exc:
+                    stats = slot_stats(conn, target_slot)
+                    series.append(
+                        {
+                            "phase": f"refused_{operation}",
+                            "timestamp_utc": datetime.now(tz=UTC).isoformat(),
+                            "elapsed_seconds": round(elapsed, 3),
+                            "docker_free_bytes": docker_free,
+                            "host_free_bytes": host_free,
+                            "pg_current_wal_lsn": cur_lsn,
+                            "actual_generated_wal_bytes": total_wal,
+                            "batch_wal_delta_bytes": 0,
+                            "worst_case_wal_bytes": worst_case_wal_bytes,
+                            "refusal_reason": str(exc),
+                            "slot_name": target_slot,
+                            "slot_active": None if stats is None else stats["active"],
+                            "wal_status": None if stats is None else stats["wal_status"],
+                            "restart_lsn": None if stats is None else stats["restart_lsn"],
+                            "confirmed_flush_lsn": (
+                                None if stats is None else stats["confirmed_flush_lsn"]
+                            ),
+                            "retained_bytes": None if stats is None else stats["retained_bytes"],
+                            "unrelated_resources_ok": unrelated_ok,
+                        }
+                    )
+                    raise
+                last_timeout_ms = bounded_ms
+                conn.execute(f"SET statement_timeout = '{bounded_ms}'")
+                return bounded_ms
 
             def _record_state(phase: str, *, target_slot: str = slot_name) -> dict[str, Any]:
                 nonlocal prev_lsn
@@ -244,6 +369,7 @@ def run_bounded_wal_drill(
                     "phase": phase,
                     "timestamp_utc": datetime.now(tz=UTC).isoformat(),
                     "elapsed_seconds": elapsed,
+                    "statement_timeout_ms": last_timeout_ms,
                     "docker_free_bytes": docker_free,
                     "host_free_bytes": host_free,
                     "pg_current_wal_lsn": cur_lsn,
@@ -258,24 +384,27 @@ def run_bounded_wal_drill(
                     "unrelated_resources_ok": unrelated_ok,
                 }
                 series.append(entry)
-                assert docker_free >= MIN_FREE_DISK_BYTES, f"Docker disk reserve breached: {entry}"
-                assert host_free >= MIN_FREE_DISK_BYTES, f"Host disk reserve breached: {entry}"
+                assert docker_free >= min_free_disk_bytes, f"Docker disk reserve breached: {entry}"
+                assert host_free >= min_free_disk_bytes, f"Host disk reserve breached: {entry}"
                 assert unrelated_ok, f"Unrelated container change detected: {unrelated_now}"
-                assert elapsed <= MAX_ELAPSED_SECONDS, f"WAL drill exceeded 120s: {entry}"
-                assert total_wal <= MAX_WAL_GEN_BYTES, f"WAL drill exceeded 128 MiB: {entry}"
+                assert elapsed <= max_elapsed_seconds, f"WAL drill exceeded {max_elapsed_seconds}s: {entry}"
+                assert total_wal <= max_wal_gen_bytes, f"WAL drill exceeded {max_wal_gen_bytes} bytes: {entry}"
                 return entry
 
             _record_state("before")
 
             # 1) Negative control: healthy consumer advancing slot stays below 16 MiB
             for _ in range(3):
+                _admit_op("healthy_insert_batch", max_batch_wal_bytes)
                 conn.execute(
                     "INSERT INTO wal_pad(data) SELECT repeat('h', 500) FROM generate_series(1, 300)"
                 )
+                _admit_op("healthy_slot_consume", MAX_CHECKPOINT_WAL_BYTES)
                 conn.execute(
                     "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                     (slot_name,),
                 )
+            _admit_op("healthy_checkpoint", MAX_CHECKPOINT_WAL_BYTES)
             conn.execute("CHECKPOINT")
             healthy_entry = _record_state("healthy_baseline")
             assert healthy_entry["retained_bytes"] is not None
@@ -287,11 +416,12 @@ def run_bounded_wal_drill(
             batch_idx = 0
             while True:
                 batch_idx += 1
+                _admit_op(f"paused_insert_batch_{batch_idx}", max_batch_wal_bytes)
                 conn.execute(
                     "INSERT INTO wal_pad(data) SELECT repeat('w', 650) FROM generate_series(1, 450)"
                 )
                 step = _record_state(f"paused_batch_{batch_idx}")
-                assert step["batch_wal_delta_bytes"] <= MAX_BATCH_WAL_BYTES, (
+                assert step["batch_wal_delta_bytes"] <= max_batch_wal_bytes, (
                     f"batch exceeded 1 MiB actual WAL: {step}"
                 )
                 if (
@@ -307,15 +437,19 @@ def run_bounded_wal_drill(
 
             # 3) Resumed catch-up & resolution: consume + keepalive tx + consume + CHECKPOINT
             #    so PostgreSQL advances restart_lsn past old WAL segments below 16 MiB.
+            _admit_op("catchup_consume_1", MAX_CHECKPOINT_WAL_BYTES)
             conn.execute(
                 "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                 (slot_name,),
             )
+            _admit_op("catchup_keepalive_insert", max_batch_wal_bytes)
             conn.execute("INSERT INTO wal_pad(data) VALUES ('catchup-marker')")
+            _admit_op("catchup_consume_2", MAX_CHECKPOINT_WAL_BYTES)
             conn.execute(
                 "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                 (slot_name,),
             )
+            _admit_op("catchup_checkpoint", MAX_CHECKPOINT_WAL_BYTES)
             conn.execute("CHECKPOINT")
             resolved_entry = _record_state("resumed_resolved")
             assert resolved_entry["retained_bytes"] is not None
@@ -323,16 +457,27 @@ def run_bounded_wal_drill(
             if on_resolved is not None:
                 on_resolved()
 
-            # 4) Slot invalidation within 128 MiB / 120s (actual LSN diff includes switches!)
+            # 4) Slot invalidation within 128 MiB / 120s (each switch budgeted up to wal_segment_size)
             inv_idx = 0
             while True:
                 inv_idx += 1
+                _admit_op(f"invalidation_insert_{inv_idx}", max_batch_wal_bytes)
                 conn.execute(
                     "INSERT INTO wal_pad(data) SELECT repeat('x', 650) FROM generate_series(1, 450)"
                 )
+                inv_insert_step = _record_state(f"invalidation_insert_{inv_idx}")
+                assert inv_insert_step["batch_wal_delta_bytes"] <= max_batch_wal_bytes, (
+                    f"invalidation insert batch exceeded 1 MiB actual WAL: {inv_insert_step}"
+                )
+                _admit_op(f"invalidation_switch_{inv_idx}", wal_segment_size)
                 conn.execute("SELECT pg_switch_wal()")
+                inv_switch_step = _record_state(f"invalidation_switch_{inv_idx}")
+                assert inv_switch_step["batch_wal_delta_bytes"] <= wal_segment_size, (
+                    f"WAL switch exceeded wal_segment_size ({wal_segment_size}): {inv_switch_step}"
+                )
+                _admit_op(f"invalidation_checkpoint_{inv_idx}", MAX_CHECKPOINT_WAL_BYTES)
                 conn.execute("CHECKPOINT")
-                inv_entry = _record_state(f"invalidation_switch_{inv_idx}")
+                inv_entry = _record_state(f"invalidation_checkpoint_{inv_idx}")
                 if inv_entry["wal_status"] == "lost":
                     break
             slot_lost_entry = _record_state("slot_lost")
@@ -357,9 +502,11 @@ def run_bounded_wal_drill(
             assert snap_row is not None
             fresh_snapshot_id, fresh_lsn = str(snap_row[0]), str(snap_row[1])
             conn.execute("SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (fresh_slot,))
+            _admit_op("fresh_cut_insert", max_batch_wal_bytes, target_slot=fresh_slot)
             conn.execute(
                 "INSERT INTO wal_pad(data) SELECT repeat('r', 300) FROM generate_series(1, 20)"
             )
+            _admit_op("fresh_cut_consume", MAX_CHECKPOINT_WAL_BYTES, target_slot=fresh_slot)
             consumed = conn.execute(
                 "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                 (fresh_slot,),
@@ -389,9 +536,13 @@ def run_bounded_wal_drill(
             summary = {
                 "docker_free_bytes_preflight": docker_free_pre,
                 "host_free_bytes_preflight": host_free_pre,
-                "statement_timeout_ms": STATEMENT_TIMEOUT_MS,
-                "max_wal_gen_bytes": MAX_WAL_GEN_BYTES,
-                "max_elapsed_seconds": MAX_ELAPSED_SECONDS,
+                "statement_timeout_ms": max_statement_timeout_ms,
+                "statement_timeout_bounded_by_remaining_time": True,
+                "max_wal_gen_bytes": max_wal_gen_bytes,
+                "max_batch_wal_bytes": max_batch_wal_bytes,
+                "wal_segment_size_bytes": wal_segment_size,
+                "switch_allowance_bytes": wal_segment_size,
+                "max_elapsed_seconds": max_elapsed_seconds,
                 "actual_generated_wal_bytes": after_entry["actual_generated_wal_bytes"],
                 "elapsed_seconds": after_entry["elapsed_seconds"],
                 "pg_settings": pg_settings,
@@ -411,14 +562,14 @@ def run_bounded_wal_drill(
                 },
                 "series_path": str(out_dir / "wal-drill-series.json"),
             }
-            (out_dir / "wal-drill-series.json").write_text(
-                json.dumps(series, indent=2), encoding="utf-8"
-            )
             (out_dir / "wal-drill-summary.json").write_text(
                 json.dumps(summary, indent=2), encoding="utf-8"
             )
             return summary
     finally:
+        (out_dir / "wal-drill-series.json").write_text(
+            json.dumps(series, indent=2), encoding="utf-8"
+        )
         subprocess.run(
             [
                 "docker",

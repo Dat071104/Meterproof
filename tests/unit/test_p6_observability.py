@@ -832,3 +832,66 @@ def test_p6_load_compute_execution_offset_lag_produces_timestamped_numeric_serie
     assert len(sample["partitions"]) == 2
     assert all(isinstance(p["cut_remaining_lag"], int) for p in sample["partitions"])
     assert all(isinstance(p["broker_offset_lag"], int) for p in sample["partitions"])
+
+
+def test_p6_wal_drill_admission_bounds_refuse_before_exceeding_budget() -> None:
+    from tools.meterproof.p6_wal_drill import (
+        WalBudgetRefusalError,
+        check_operation_admission,
+    )
+
+    # 1) Switch allowance is wal_segment_size (16 MiB); 15 MiB remaining must refuse BEFORE switch
+    with pytest.raises(WalBudgetRefusalError, match="remaining_wal_bytes"):
+        check_operation_admission(
+            operation="switch_wal",
+            worst_case_wal_bytes=16 * 1024 * 1024,
+            current_wal_bytes=113 * 1024 * 1024,
+            max_wal_gen_bytes=128 * 1024 * 1024,
+            elapsed_seconds=10.0,
+            max_elapsed_seconds=120.0,
+            docker_free_bytes=10 * 1024 * 1024 * 1024,
+            host_free_bytes=10 * 1024 * 1024 * 1024,
+            min_free_disk_bytes=2 * 1024 * 1024 * 1024,
+        )
+
+    # 2) Disk reserve check accounts for worst_case_wal_bytes
+    with pytest.raises(WalBudgetRefusalError, match="docker_free_bytes"):
+        check_operation_admission(
+            operation="switch_wal",
+            worst_case_wal_bytes=16 * 1024 * 1024,
+            current_wal_bytes=0,
+            max_wal_gen_bytes=128 * 1024 * 1024,
+            elapsed_seconds=1.0,
+            max_elapsed_seconds=120.0,
+            docker_free_bytes=2 * 1024 * 1024 * 1024 + 1024,
+            host_free_bytes=10 * 1024 * 1024 * 1024,
+            min_free_disk_bytes=2 * 1024 * 1024 * 1024,
+        )
+
+    # 3) Time exhaustion refuses before issuing statement
+    with pytest.raises(WalBudgetRefusalError, match="remaining_seconds"):
+        check_operation_admission(
+            operation="insert_batch",
+            worst_case_wal_bytes=1024 * 1024,
+            current_wal_bytes=0,
+            max_wal_gen_bytes=128 * 1024 * 1024,
+            elapsed_seconds=119.98,
+            max_elapsed_seconds=120.0,
+            docker_free_bytes=10 * 1024 * 1024 * 1024,
+            host_free_bytes=10 * 1024 * 1024 * 1024,
+            min_free_disk_bytes=2 * 1024 * 1024 * 1024,
+        )
+
+    # 4) Statement timeout is bounded by remaining time (3.4s left -> 3400ms, not fixed 15000ms)
+    timeout_ms = check_operation_admission(
+        operation="insert_batch",
+        worst_case_wal_bytes=1024 * 1024,
+        current_wal_bytes=10 * 1024 * 1024,
+        max_wal_gen_bytes=128 * 1024 * 1024,
+        elapsed_seconds=116.6,
+        max_elapsed_seconds=120.0,
+        docker_free_bytes=10 * 1024 * 1024 * 1024,
+        host_free_bytes=10 * 1024 * 1024 * 1024,
+        min_free_disk_bytes=2 * 1024 * 1024 * 1024,
+    )
+    assert 3000 <= timeout_ms <= 3400
