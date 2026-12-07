@@ -168,3 +168,8 @@ N1-N5 PENDING. N1/N2 source has unit evidence only; checkpoint/query cost empiri
 ## 2026-12-08 FIX3 final partial disposition
 
 RISK-0026 remains OPEN: full healthy-rule WAL cannot complete within120s under observed full-profile load; checkpoint/query reservation empirical. Unavailable alert/current-job observations remain PENDING. N2-N5 scoped controls closed; any further N1 source attempt needs advisor authorization.
+
+
+## 2026-12-08 FIX4 update - RISK-0026 remains OPEN
+
+Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Latest runbooks{'PASSED': 34, 'PENDING': 0, 'FAILED': 0}; dependent{'WAL-3': 'PASSED', 'CONN-5': 'PASSED', 'FLINK-2': 'PASSED', 'FLINK-7': 'PASSED', 'DLQ-3': 'PASSED', 'RVC-4': 'PASSED'}. M1/M2 closed in documented scope. Checkpoint/query256KiB still empirical/PENDING; unrelated writer consumption and OS hard real-time scheduling are not universally bounded. C1 remains OPEN with blank owner decisions. Earlier FIX3 state above is historical; source0a9c38f766246b079b416269b1db6a196e4296b5 and FIX4 receipt govern.

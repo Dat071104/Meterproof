@@ -440,3 +440,8 @@ Advisor order permits labelling checkpoint/query reservation empirical; selected
 ## 2026-12-08 FIX3 final partial disposition
 
 DEC-0030 - retain the one FPW scoped improvement after valid commit controls, but downgrade full N1 acceptance after composite deadline failure. No second fix. Restore only real synthetic published history to execute independent procedures; missing observations remain PENDING. No code assertions weakened, no gate decision.
+
+
+## DEC-0031 - FIX4 unchanged-cap single attempt (advisor-directed)
+
+Propagate one absolute caller deadline; preserve default metrics-role behavior. Validate225-row FPW reservation973898B; reuse fresh per-batch disk observations only while charging every intervening reservation. Scope startup/teardown out; all setup/alerts/recovery share120s. Retain empirical256KiB checkpoint/query PENDING regardless of healthy outcomes. This is the FIX4 advisor order, not owner risk acceptance.
