@@ -34,8 +34,17 @@ _ALWAYS_FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"sk-or-v1-[a-zA-Z0-9]{10,}"),
 )
 
-_NEGATION_CUE = re.compile(
-    r"\b(?:no|not|never|without|zero|neither|nor|cannot|can't|avoid|forbid|prohibit|reject|unsupported|non-claim|non-claims)\b",
+_DIRECT_NEGATION = re.compile(
+    r"\b(?:no|not|never|without|neither|nor|cannot|can't|forbid|prohibit|reject|unsupported)\s+"
+    r"(?:(?:general|end-to-end|guaranteed|claims?\s+of)\s+){0,2}$",
+    re.IGNORECASE,
+)
+# Enumerated non-claims are an explicit grammar, not an arbitrary sentence prefix.
+_NEGATED_LIST = re.compile(
+    r"\b(?:no|never|without)\s+"
+    r"(?:(?:production[- ]ready|uptime|availability|end-to-end\s+exactly-once|exactly-once|"
+    r"provider\s+completeness|global\s+completeness|money-saved|savings)"
+    r"(?:\s*[,/]\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)?)+\s+claims?(?:\s+is\s+made)?",
     re.IGNORECASE,
 )
 
@@ -58,16 +67,24 @@ def _is_explicit_non_claim(body: str, start: int, end: int) -> bool:
     prefix = body[clause_start:start]
     suffix = body[end:clause_end]
     clause = body[clause_start:clause_end]
-    if not _NEGATION_CUE.search(prefix) and not re.search(
-        r"\b(?:not\s+claimed|is\s+not\s+made|never\s+claimed)\b", suffix, re.IGNORECASE
+    if any(
+        m.start() <= start - clause_start and m.end() >= end - clause_start
+        for m in _NEGATED_LIST.finditer(clause)
     ):
-        return False
-    # A trailing affirmative guarantee in the same clause (e.g. "no limits; exactly-once is guaranteed")
-    # must not be excused by an earlier unrelated negation.
-    return not (
-        re.search(r"\b(?:is|are)\s+guaranteed\b", clause, re.IGNORECASE)
-        and not re.search(r"\b(?:not|never|no)\s+(?:be\s+)?guaranteed\b", clause, re.IGNORECASE)
+        return True
+    direct = _DIRECT_NEGATION.search(prefix) is not None
+    trailing = (
+        re.match(
+            r"\s+(?:claims?\s+)?(?:is\s+not\s+made|(?:is\s+)?not\s+claimed|never\s+claimed)\b",
+            suffix,
+            re.IGNORECASE,
+        )
+        is not None
     )
+    # 'no exactly-once processing is guaranteed' contains an affirmative predicate.
+    if re.search(r"\b(?:is|are)\s+guaranteed\b", suffix, re.IGNORECASE):
+        return False
+    return direct or trailing
 
 
 def audit_claims_texts(texts: dict[str, str]) -> list[str]:
@@ -158,6 +175,10 @@ def _valid_base_texts() -> dict[str, str]:
 @pytest.mark.parametrize(
     "affirmative_claim",
     [
+        "without public deploy it is production ready",
+        "No public deployment, our service offers guaranteed availability.",
+        "not public; production-ready",
+        "No exactly-once guarantee, yet guaranteed availability",
         "Production-ready.",
         "Exactly-once processing is guaranteed.",
         "100% accurate and globally complete.",
