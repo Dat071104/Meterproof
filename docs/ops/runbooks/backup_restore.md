@@ -17,7 +17,8 @@
 ## Operator Recovery Procedure
 
 1. Never restore directly over an unverified live volume; restore into a clean disposable PostgreSQL instance (`compose.p6-drill.yaml`) first and verify zero drift.
-2. Promote/cutover only after verifying canonical `read_report` SHA-256 parity and re-provisioning ephemeral `meterproof_read` and `meterproof_metrics` login passwords outside dump/logs.
+2. When backing up a P6.2-enabled cluster where `meterproof_metrics` has already been provisioned (`GRANT USAGE ON SCHEMA meterproof_obs TO meterproof_metrics`), pre-create `CREATE ROLE meterproof_metrics NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;` alongside `ensure_cluster_roles_for_restore` before running `pg_restore --exit-on-error` (or pass `--exclude-schema=meterproof_obs` and re-run `ensure_metrics_role` post-restore).
+3. Promote/cutover only after verifying canonical `read_report` SHA-256 parity and re-provisioning ephemeral `meterproof_read` and `meterproof_metrics` login passwords outside dump/logs.
 
 ## Executed Evidence
 

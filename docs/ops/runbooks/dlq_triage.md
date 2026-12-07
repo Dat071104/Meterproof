@@ -15,7 +15,7 @@
    ```
 2. As operator admin role only (never `meterproof_read` or `meterproof_metrics`), inspect metadata/reason code on recent entries without printing raw prompts to public reports:
    ```sql
-   SELECT dead_letter_id, execution_id, topic, partition, kafka_offset, reason_code, created_at
+   SELECT dead_letter_id, execution_id, topic, partition, kafka_offset, reason_code, recorded_at
      FROM meterproof_stream.stream_dead_letters
     ORDER BY dead_letter_id DESC LIMIT 20;
    ```
