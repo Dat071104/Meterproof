@@ -410,3 +410,14 @@ Advisor-directed by WAVE-08B DISPATCH/C1. Keep the exact image digests used by t
 ## DEC-0027 — WAVE-08B FIX1 observability, runbook, demo-obs, and runtime C1 disposition (`0f6c0942507a070c6a5c98b67bdcffa84c903965`, 2026-12-07)
 - Executed `docs/ops/prompts/WAVE-08B_FIX1.md` remediating findings `F01`–`F11`: bounded route labels & Windows-safe atomic metrics snapshot writes, cut-bound + P5 proof `p6_trace`, G7-bounded disposable WAL drill (`tools/meterproof/p6_wal_drill.py`), all-10 causal alert controls, `MeterproofSourceUnavailable` outage omission (no zero dip), live 8/8 runbooks (`tools/meterproof/p6_runbook_verify.py`, documenting `meterproof_metrics` restore prerequisite), bounded Flink execution offset lag (`p6_load.py`), per-class claims audit mutants, collision-safe `ensure_metrics_role`, exact 64-hex Prometheus pin + isolated demo `--profile obs` (`prometheus.demo.yml` + Grafana mounts), and exact single-path/single-name `.gitleaks.toml` allowlist for `MeterproofApi429Rate`.
 - Upgraded C1 `BASE_IMAGE_CVE_DISPOSITION.md` from `UNPROVEN` to container runtime inspection equivalence groups (`EQ-*`) + explicit `libxml2`/`ssl` unknowns while preserving `OPEN` status (no silent waiver) and recording Phase 3's 10-commit overrun as advisor-ratified.
+
+
+## DEC-0028 — WAVE-08B FIX2 WAL admission budgets, fresh-cut snapshot, runbook crosswalk, claims negation, C1 table, membership collision, and R7 ratification (`fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`, 2026-12-07)
+- Executed `docs/ops/prompts/WAVE-08B_FIX2.md` (`R1`–`R7`) without touching `services/`, `core/`, `app.py`, or Alembic `0001`–`0011`:
+  - **R1:** Explicit WAL switch allowance up to live `wal_segment_size` (`16,777,216` B); pre-op admission checks before every insert/switch/checkpoint/consume; remaining-time statement timeout; failure/refusal series JSON persistence.
+  - **R2:** `CREATE_REPLICATION_SLOT ... LOGICAL pgoutput (SNAPSHOT 'export')` + `SET TRANSACTION SNAPSHOT` + `pgoutput` binary decode and full source reconciliation (`population_equals_source: true`, failing closed on missing rows or zero messages).
+  - **R3:** Step-level 8-runbook crosswalk validating referenced JSON assertions, Flink `/jobs/<jid>/checkpoints`, old-accepted -> rotate/reload -> old-rejected & new-accepted across all 4 DB roles and both APIs, and marking unexecuted steps `PENDING` (`teardown` `TD-2` in Phase 3 lab).
+  - **R4:** `_CLAUSE_BOUNDARY` negation scope in `test_p6_claims_audit.py`.
+  - **R5:** C1 owner-disposition table in `G6_GATE_RECEIPT.md` with upstream no-newer-digest record and blank owner decisions.
+  - **R6:** Live `p6_writer_probe` membership collision control for `meterproof_metrics`.
+  - **R7:** `.gitleaks.toml` single-path/single-name allowlist (`0f6c094`) recorded as `advisor-ratified (WAVE-08B FIX2 R7)`.
