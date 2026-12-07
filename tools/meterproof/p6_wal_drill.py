@@ -27,6 +27,8 @@ DRILL_POSTGRES_IMAGE = (
 )
 ALERT_THRESHOLD_BYTES = 16 * 1024 * 1024  # 16 MiB (< 32MB temporary slot limit)
 MAX_WAL_GEN_BYTES = 128 * 1024 * 1024  # 128 MiB hard bound (G7)
+DRILL_BATCH_ROWS = 200
+MAX_DRILL_ROWS = 100_000
 MAX_BATCH_WAL_BYTES = 1024 * 1024  # <= 1 MiB per injection batch (G7)
 MAX_CHECKPOINT_WAL_BYTES = 256 * 1024  # empirical reservation, NOT an enforced worst-case bound
 MAX_ELAPSED_SECONDS = 120.0  # 120s hard bound (G7)
@@ -158,6 +160,61 @@ def reconcile_fresh_cut_recovery(
         "recovered_total_rows": len(recovered),
         "recovered_population_sha256": pop_hash,
     }
+
+
+def fpw_insert_wal_bound(
+    *, rows: int, payload_bytes: int, block_size: int, fpw_generations: int = 3
+) -> int:
+    """Bound this isolated append-only serial/PK fixture, including FPW generations.
+
+    Heap tuples reserve 128 bytes beyond payload and 128 bytes per page. A
+    <=100k-row ascending int PK needs at most 3 B-tree levels; reserve 16 pages
+    for boundary leaves, parent changes and splits, plus 5 sequence/FSM/VM pages.
+    Default to three full images per touched page for the observed overlapping
+    checkpoint case. The isolated drill may reserve two only after verifying
+    automatic checkpoints/vacuum are disabled. Record overhead is 256 bytes per
+    row plus 64 KiB per transaction. This is not a bound for an arbitrary DB.
+    """
+    if rows <= 0 or payload_bytes < 0 or block_size <= 128 or fpw_generations < 2:
+        raise ValueError("invalid controlled insert dimensions")
+    heap_pages = (rows * (payload_bytes + 128) + block_size - 129) // (block_size - 128)
+    touched_pages = heap_pages + 16 + 5
+    return touched_pages * block_size * fpw_generations + rows * (payload_bytes + 256) + 64 * 1024
+
+
+def reserve_insert_batch(
+    *,
+    rows: int,
+    payload_bytes: int,
+    block_size: int,
+    max_batch_wal_bytes: int,
+    isolated_checkpoint_schedule: bool = False,
+) -> int:
+    reservation = fpw_insert_wal_bound(
+        rows=rows,
+        payload_bytes=payload_bytes,
+        block_size=block_size,
+        fpw_generations=2 if isolated_checkpoint_schedule else 3,
+    )
+    if reservation > max_batch_wal_bytes:
+        raise WalBudgetRefusalError(
+            f"refusing insert BEFORE execution: FPW reservation={reservation} "
+            f"> per-batch cap={max_batch_wal_bytes}"
+        )
+    return reservation
+
+
+def _database_disk_free_bytes(conn: psycopg.Connection[Any]) -> int:
+    # Server-local df avoids starting two Docker CLI processes per admission/
+    # sample. The TEMP table produces no WAL; every measurement is still fresh.
+    conn.execute("DELETE FROM pg_temp.wal_drill_disk_free")
+    conn.execute(
+        "COPY pg_temp.wal_drill_disk_free FROM PROGRAM "
+        "'df -B1 --output=avail /var/lib/postgresql | tail -n 1'"
+    )
+    row = conn.execute("SELECT available FROM pg_temp.wal_drill_disk_free").fetchone()
+    assert row is not None
+    return int(row[0])
 
 
 def check_operation_admission(
@@ -310,7 +367,6 @@ def run_bounded_wal_drill(
     }
     dsn = f"postgresql://meterproof_local:meterproof_local_only@127.0.0.1:{port}/meterproof"
     series: list[dict[str, Any]] = []
-    container_name = f"{project}-drill-postgres-1"
 
     started = False
     run_id = uuid4().hex
@@ -351,6 +407,13 @@ def run_bounded_wal_drill(
         t0 = time.monotonic()
         deadline = t0 + max_elapsed_seconds
         wait_pg_ready(dsn, deadline=deadline)
+        # Bound the fixture's writers before migrations create analyzable tables.
+        # These settings apply ONLY to this UUID-named disposable PostgreSQL.
+        with connect_deadline(dsn, deadline=deadline) as setup_conn:
+            setup_conn.execute("ALTER SYSTEM SET autovacuum = 'off'")
+            setup_conn.execute("ALTER SYSTEM SET checkpoint_timeout = '1h'")
+            setup_conn.execute("ALTER SYSTEM SET max_wal_size = '1GB'")
+            setup_conn.execute("SELECT pg_reload_conf()")
 
         if run_alembic:
             import sys
@@ -394,7 +457,8 @@ def run_bounded_wal_drill(
                 list(row)
                 for row in conn.execute(
                     "SELECT name, setting, unit FROM pg_settings "
-                    "WHERE name IN ('max_slot_wal_keep_size', 'wal_level', 'wal_segment_size') "
+                    "WHERE name IN ('max_slot_wal_keep_size', 'wal_level', 'wal_segment_size', "
+                    "'block_size', 'full_page_writes', 'autovacuum', 'checkpoint_timeout', 'max_wal_size') "
                     "ORDER BY name"
                 ).fetchall()
             ]
@@ -403,6 +467,20 @@ def run_bounded_wal_drill(
             ).fetchone()
             assert seg_row is not None
             wal_segment_size = int(seg_row[0])
+            settings = {str(row[0]): str(row[1]) for row in pg_settings}
+            assert settings["autovacuum"] == "off"
+            assert settings["checkpoint_timeout"] == "3600"
+            assert settings["full_page_writes"] == "on"
+            block_size = int(settings["block_size"])
+            batch_reservation = reserve_insert_batch(
+                rows=DRILL_BATCH_ROWS,
+                payload_bytes=650,
+                block_size=block_size,
+                max_batch_wal_bytes=max_batch_wal_bytes,
+                isolated_checkpoint_schedule=True,
+            )
+            inserted_rows = 0
+            conn.execute("CREATE TEMP TABLE wal_drill_disk_free (available bigint)")
             wal_keep = conn.execute("SHOW max_slot_wal_keep_size").fetchone()
             assert wal_keep == ("32MB",), wal_keep
             conn.execute("CREATE TABLE IF NOT EXISTS wal_pad (id serial primary key, data text)")
@@ -421,7 +499,7 @@ def run_bounded_wal_drill(
                 target_slot: str = slot_name,
             ) -> int:
                 nonlocal last_timeout_ms
-                docker_free = docker_disk_free_bytes(container_name=container_name)
+                docker_free = _database_disk_free_bytes(conn)
                 host_free = shutil.disk_usage(out_dir).free
                 unrelated_now = snapshot_unrelated_resources()
                 unrelated_ok = unrelated_now == unrelated_before
@@ -483,7 +561,7 @@ def run_bounded_wal_drill(
 
             def _record_state(phase: str, *, target_slot: str = slot_name) -> dict[str, Any]:
                 nonlocal prev_lsn
-                docker_free = docker_disk_free_bytes(container_name=container_name)
+                docker_free = _database_disk_free_bytes(conn)
                 host_free = shutil.disk_usage(out_dir).free
                 unrelated_now = snapshot_unrelated_resources()
                 unrelated_ok = unrelated_now == unrelated_before
@@ -531,13 +609,28 @@ def run_bounded_wal_drill(
                 )
                 return entry
 
+            def _admit_batch(operation: str, rows: int, payload_bytes: int) -> None:
+                nonlocal inserted_rows
+                if inserted_rows + rows > MAX_DRILL_ROWS:
+                    raise WalBudgetRefusalError("refusing insert: controlled B-tree row limit")
+                reservation = reserve_insert_batch(
+                    rows=rows,
+                    payload_bytes=payload_bytes,
+                    block_size=block_size,
+                    max_batch_wal_bytes=max_batch_wal_bytes,
+                    isolated_checkpoint_schedule=True,
+                )
+                _admit_op(operation, reservation)
+                inserted_rows += rows
+
             _record_state("before")
 
             # 1) Negative control: healthy consumer advancing slot stays below 16 MiB
             for _ in range(3):
-                _admit_op("healthy_insert_batch", max_batch_wal_bytes)
+                _admit_batch("healthy_insert_batch", DRILL_BATCH_ROWS, 500)
                 conn.execute(
-                    "INSERT INTO wal_pad(data) SELECT repeat('h', 500) FROM generate_series(1, 300)"
+                    "INSERT INTO wal_pad(data) SELECT repeat('h', 500) FROM generate_series(1, %s)",
+                    (DRILL_BATCH_ROWS,),
                 )
                 _admit_op("healthy_slot_consume", MAX_CHECKPOINT_WAL_BYTES)
                 conn.execute(
@@ -556,9 +649,10 @@ def run_bounded_wal_drill(
             batch_idx = 0
             while True:
                 batch_idx += 1
-                _admit_op(f"paused_insert_batch_{batch_idx}", max_batch_wal_bytes)
+                _admit_batch(f"paused_insert_batch_{batch_idx}", DRILL_BATCH_ROWS, 650)
                 conn.execute(
-                    "INSERT INTO wal_pad(data) SELECT repeat('w', 650) FROM generate_series(1, 450)"
+                    "INSERT INTO wal_pad(data) SELECT repeat('w', 650) FROM generate_series(1, %s)",
+                    (DRILL_BATCH_ROWS,),
                 )
                 step = _record_state(f"paused_batch_{batch_idx}")
                 assert step["batch_wal_delta_bytes"] <= max_batch_wal_bytes, (
@@ -582,7 +676,7 @@ def run_bounded_wal_drill(
                 "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                 (slot_name,),
             )
-            _admit_op("catchup_keepalive_insert", max_batch_wal_bytes)
+            _admit_batch("catchup_keepalive_insert", 1, 32)
             conn.execute("INSERT INTO wal_pad(data) VALUES ('catchup-marker')")
             _admit_op("catchup_consume_2", MAX_CHECKPOINT_WAL_BYTES)
             conn.execute(
@@ -601,9 +695,10 @@ def run_bounded_wal_drill(
             inv_idx = 0
             while True:
                 inv_idx += 1
-                _admit_op(f"invalidation_insert_{inv_idx}", max_batch_wal_bytes)
+                _admit_batch(f"invalidation_insert_{inv_idx}", DRILL_BATCH_ROWS, 650)
                 conn.execute(
-                    "INSERT INTO wal_pad(data) SELECT repeat('x', 650) FROM generate_series(1, 450)"
+                    "INSERT INTO wal_pad(data) SELECT repeat('x', 650) FROM generate_series(1, %s)",
+                    (DRILL_BATCH_ROWS,),
                 )
                 inv_insert_step = _record_state(f"invalidation_insert_{inv_idx}")
                 assert inv_insert_step["batch_wal_delta_bytes"] <= max_batch_wal_bytes, (
@@ -647,7 +742,7 @@ def run_bounded_wal_drill(
             assert slot_lost_refused
 
             # 5) Explicit fresh exported-snapshot + cut recovery on a distinct new slot (old slot stays refused)
-            _admit_op("lost_interval_insert", max_batch_wal_bytes)
+            _admit_batch("lost_interval_insert", 5, 32)
             lost_interval_rows = conn.execute(
                 "INSERT INTO wal_pad(data) SELECT 'lost-interval-' || g::text "
                 "FROM generate_series(1, 5) AS g RETURNING id, data"
@@ -701,7 +796,7 @@ def run_bounded_wal_drill(
                 encoding="utf-8",
             )
 
-            _admit_op("fresh_cut_insert", max_batch_wal_bytes, target_slot=fresh_slot)
+            _admit_batch("fresh_cut_insert", 20, 320)
             post_cut_db_rows = conn.execute(
                 "INSERT INTO wal_pad(data) SELECT repeat('r', 300) || '-' || g::text "
                 "FROM generate_series(1, 20) AS g RETURNING id, data"
@@ -753,6 +848,10 @@ def run_bounded_wal_drill(
                 "statement_timeout_bounded_by_remaining_time": True,
                 "max_wal_gen_bytes": max_wal_gen_bytes,
                 "max_batch_wal_bytes": max_batch_wal_bytes,
+                "batch_rows": DRILL_BATCH_ROWS,
+                "fpw_batch_reservation_bytes": batch_reservation,
+                "fpw_generations_reserved": 2,
+                "controlled_fixture_row_limit": MAX_DRILL_ROWS,
                 "wal_segment_size_bytes": wal_segment_size,
                 "switch_allowance_bytes": wal_segment_size,
                 "max_elapsed_seconds": max_elapsed_seconds,

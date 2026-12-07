@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`2bce11e`
+`ddad814`
 
 ## Indexed Source Fingerprint
 
-`sha256:272:14870768a340013f36003f7ec7675147d9c9ee36344c75d5f89ba0a01bfec349`
+`sha256:273:e02edb4af14dfb460a55d69351bae210d4e632a8c6c586cbff538a6ec00ec9ea`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-07`
-- Code files indexed: 272
+- Code files indexed: 273
 - Stack: Python
 
 ## Modules
@@ -32,7 +32,7 @@ code depends on it, so changes there travel further.
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
 | `tools` | 51 | 66 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 115 | 1 | - |
+| `tests` | 116 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1638 symbols, 4558 edges (exact 1022, heuristic 2270, ambiguous 787, weak 479).
+1645 symbols, 4566 edges (exact 1025, heuristic 2275, ambiguous 787, weak 479).
 
 ### Routes
 
@@ -130,13 +130,13 @@ boundary before adding to one of these.
 | `tests/unit/test_p6_observability.py` | 1046 |
 | `tools/meterproof/p6_exporter.py` | 1043 |
 | `tests/security/test_p6_hardening.py` | 1029 |
+| `tools/meterproof/p6_wal_drill.py` | 925 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
-| `tools/meterproof/p4_identities.py` | 838 |
 
 ## Isolated Files
 
-62 file(s) have no resolved local imports in either direction.
+63 file(s) have no resolved local imports in either direction.
 They are listed only on demand -- enumerating them here would recreate the
 context bloat this map exists to prevent.
 
