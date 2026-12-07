@@ -22,7 +22,23 @@
    from tools.meterproof.p6_exporter import ensure_metrics_role
    metrics_dsn = ensure_metrics_role(admin_dsn, password=new_random_password)
    ```
-3. Rotate CDC & sink DB logins via `tools.meterproof.p4_setup.ensure_p4_database_setup(admin_dsn)` with fresh `METERPROOF_CDC_PG_PASSWORD` / `METERPROOF_SINK_PG_PASSWORD`.
+3. Rotate CDC & sink DB logins on an **owned project cluster** only. Prerequisites: the project database is already migrated to head, both roles were provisioned by the P4 setup, and the operator has verified their expected attributes, memberships, grants and ownership and confirmed both old passwords authenticate. `admin_dsn` must name that disposable METERPROOF cluster, never an unrelated database. Generate fresh passwords in memory and pass them explicitly, exactly as the verified `ROT-DB-CDC-SINK` step does:
+   ```python
+   import secrets
+   from tools.meterproof.p4_setup import ensure_p4_database_setup
+
+   new_cdc_pw = f"rcdc-new-{secrets.token_urlsafe(12)}"
+   new_sink_pw = f"rsink-new-{secrets.token_urlsafe(12)}"
+   ensure_p4_database_setup(
+       admin_dsn,
+       cdc_password=new_cdc_pw,
+       sink_password=new_sink_pw,
+       create_cdc_slot=False,
+   )
+   ```
+   This invocation updates the owned role credentials/grants without creating a CDC slot. Update/reload the consumers' local runtime credentials separately, then verify old rejection and new acceptance as below; never print the passwords. It is not a general-purpose repair command for an unowned role collision.
+
+   **Slot-recovery guard:** do not use the default `create_cdc_slot=True` invocation for role rotation. In a recovered namespace, `assert_current` may raise `RetiredCutError` before rotation. Disabling slot creation here does not authorize resuming a retired cut or bypassing slot recovery. Slot recreation and connector resume require the existing cut-binding/retired-cut checks and an explicit fresh snapshot/cut recovery procedure.
 4. Rotate HTTP client registries (`METERPROOF_API_CLIENTS_FILE`, `METERPROOF_VERIFICATION_API_CLIENTS_FILE`): store SHA-256 token hashes + explicit scopes only (`scope="read"` vs ingestion); reload/restart `verification_api` / `ingestion_api` processes so old bearer tokens are evicted.
 
 ## Verification
