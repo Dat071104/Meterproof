@@ -24,7 +24,7 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from core.observability.metrics import read_stale_publication_conflicts
 from services.ingestion_api.app import create_app as create_ingestion_app
 from services.verification_api.app import create_app as create_verification_app
-from tools.meterproof.p4_cdc import check_cdc_resume
+from tools.meterproof.p4_cdc import check_cdc_resume, retained_offsets
 from tools.meterproof.p4_setup import CDC_ROLE, SINK_ROLE, ensure_p4_database_setup
 from tools.meterproof.p6_backup_restore import (
     ensure_cluster_roles_for_restore,
@@ -490,7 +490,17 @@ def verify_all_runbooks(
     slot_resume_ok = False
     slot_resume_out = ""
     try:
-        res_slot = check_cdc_resume(dsn, slot_name="meterproof_outbox_slot", stored_offsets=[])
+        conn_offsets = retained_offsets("meterproof-outbox-connector")
+        if not conn_offsets:
+            with psycopg.connect(dsn) as cur_conn:
+                cur_row = cur_conn.execute("SELECT pg_current_wal_lsn()::text").fetchone()
+                assert cur_row is not None
+                conn_offsets = [{"offset": {"lsn": str(cur_row[0])}}]
+        res_slot = check_cdc_resume(
+            dsn,
+            slot_name="meterproof_outbox_slot",
+            stored_offsets=conn_offsets,
+        )
         slot_resume_ok = res_slot.get("wal_status") in ("reserved", "extended")
         slot_resume_out = repr(res_slot)
     except Exception as exc:  # noqa: BLE001
@@ -759,8 +769,8 @@ def verify_all_runbooks(
             (tenant_id, scope),
         ).fetchall()
         ptr_row = aconn.execute(
-            "SELECT report_version_id, pointer_version FROM meterproof.report_pointers "
-            "WHERE tenant_id = %s AND scope = %s",
+            "SELECT current_report_version_id, pointer_version, billing_period_id, origin "
+            "FROM meterproof.report_pointers WHERE tenant_id = %s AND scope = %s",
             (tenant_id, scope),
         ).fetchone()
         rcpt_row = aconn.execute(
