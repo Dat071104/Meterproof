@@ -30,12 +30,14 @@ from core.observability.metrics import (
 )
 from core.publication.publisher import StalePublication, publish
 from services.verification_api.app import create_app as create_verification_app
-from tools.meterproof.p4_cdc import SlotLostError, check_cdc_resume, deploy_outbox_connector
+from tools.meterproof.p4_cdc import deploy_outbox_connector
 from tools.meterproof.p4_cut_registry import bootstrap
 from tools.meterproof.p4_setup import ensure_p4_database_setup, ensure_p4_kafka_topics
 from tools.meterproof.p6_exporter import ensure_metrics_role, render_exporter_text
 from tools.meterproof.p6_load import _run_seeded_e2e_and_recovery
+from tools.meterproof.p6_runbook_verify import verify_all_runbooks
 from tools.meterproof.p6_trace import main as p6_trace_main
+from tools.meterproof.p6_wal_drill import run_bounded_wal_drill
 
 ROOT = Path(__file__).resolve().parents[2]
 MP_ROOT = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof")
@@ -279,13 +281,16 @@ class _MutableExporter:
 
 
 def _create_mutated_alerts_override(out_dir: Path) -> Path:
-    """Write a mutated alerts.yml with disabled/impossible thresholds for causal fail-first proof."""
+    """Write a mutated alerts.yml with disabled/impossible thresholds for all 10 rules."""
     mutated = """groups:
   - name: meterproof_p6_operational_alerts
     rules:
       - alert: MeterproofExporterDown
-        expr: up{job="meterproof-operator-exporter"} == 0
+        expr: up{job="meterproof-operator-exporter"} == -1
         for: 6s
+      - alert: MeterproofSourceUnavailable
+        expr: meterproof_source_unavailable{component!="none"} == 999 or meterproof_postgres_available == 999
+        for: 4s
       - alert: MeterproofSlotWalPressure
         expr: meterproof_pg_replication_slot_retained_wal_bytes > 999999999999
         for: 4s
@@ -299,7 +304,7 @@ def _create_mutated_alerts_override(out_dir: Path) -> Path:
         expr: meterproof_flink_last_checkpoint_age_seconds > 999999999
         for: 4s
       - alert: MeterproofDlqArrivalRate
-        expr: increase(meterproof_dlq_events_total{reason_code!="NONE"}[1m]) > 999999
+        expr: increase(meterproof_dlq_events_total{reason_code="ALL"}[1m]) > 999999
       - alert: MeterproofReportVersionConflicts
         expr: increase(meterproof_report_version_conflicts_total[1m]) > 999999
       - alert: MeterproofApi5xxRate
@@ -322,6 +327,161 @@ def _create_mutated_alerts_override(out_dir: Path) -> Path:
     override_path = out_dir / "compose.causal-override.yaml"
     override_path.write_text(json.dumps(override, indent=2), encoding="utf-8")
     return override_path
+
+
+def _assert_expected_firing_fails(alert_name: str, *, timeout_s: float = 12.0) -> dict[str, Any]:
+    """Assert that _poll_prometheus_alert(..., expect_firing=True) fails under a wrong rule."""
+    try:
+        res = _poll_prometheus_alert(alert_name, expect_firing=True, timeout_s=timeout_s)
+    except TimeoutError:
+        return {"alert": alert_name, "expected_firing_failed": True}
+    raise AssertionError(
+        f"Alert {alert_name} unexpectedly fired under mutated/disabled rule: {res}"
+    )
+
+
+def _start_held_flink_job(
+    *,
+    e2e_dir: Path,
+    wave_root: Path,
+    out_dir: Path,
+    tag: str,
+) -> tuple[str, Path]:
+    captures = json.loads((e2e_dir / "captures.json").read_text(encoding="utf-8"))
+    held = next(r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER")
+    hold_env = {
+        **os.environ,
+        "METERPROOF_P4_HOLD_EVENT": held["value"]["payload"]["source_event_id"],
+    }
+    _cmd(
+        [
+            "docker",
+            "compose",
+            "-f",
+            str(COMPOSE),
+            "--profile",
+            "stream",
+            "up",
+            "-d",
+            "--wait",
+            "flink-jobmanager",
+            "flink-taskmanager",
+        ],
+        env=hold_env,
+        log_path=out_dir / f"flink-hold-up-{tag}.log",
+    )
+    tm_deadline = time.monotonic() + 60.0
+    while time.monotonic() < tm_deadline:
+        tm_code, tm_payload = _http_json("GET", "http://127.0.0.1:8081/taskmanagers")
+        if tm_code == 200 and isinstance(tm_payload, dict) and tm_payload.get("taskmanagers"):
+            break
+        time.sleep(1.0)
+    exec_id = f"p6-cp-{tag}-{uuid4().hex[:8]}"
+    inputs = wave_root / "flink-checkpoints/inputs" / exec_id
+    inputs.mkdir(parents=True, exist_ok=True)
+    desc = json.loads((e2e_dir / "descriptor.json").read_text(encoding="utf-8"))
+    meta = json.loads((e2e_dir / "metadata.json").read_text(encoding="utf-8"))
+    sidecar = {**meta, "execution_id": exec_id, "descriptor_sha256": desc["descriptor_sha256"]}
+    from services.ingestion_api.contracts import canonical_payload_sha256
+
+    sidecar["sidecar_sha256"] = canonical_payload_sha256(sidecar)
+    (inputs / "sidecar.json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
+    (inputs / "bounds.json").write_text(json.dumps(desc["offsets"], indent=2), encoding="utf-8")
+    _cmd(["docker", "cp", str(HEALTHY_JAR), "meterproof-flink-jobmanager-1:/tmp/p6cp.jar"])
+    submit_cp = _cmd(
+        [
+            "docker",
+            "exec",
+            "meterproof-flink-jobmanager-1",
+            "/opt/flink/bin/flink",
+            "run",
+            "-d",
+            "-c",
+            "io.meterproof.flink.CandidateJob",
+            "/tmp/p6cp.jar",
+            f"/opt/meterproof/checkpoints/inputs/{exec_id}/sidecar.json",
+            f"/opt/meterproof/checkpoints/inputs/{exec_id}/bounds.json",
+            "/opt/meterproof/checkpoints/candidate-evidence",
+        ],
+        log_path=out_dir / f"flink-cp-submit-{tag}.log",
+    )
+    cp_jid = submit_cp.stdout.strip().split("JobID ")[-1].strip()
+    ev_dir = wave_root / "flink-checkpoints/candidate-evidence" / exec_id
+    for _ in range(90):
+        if (ev_dir / "COMMIT.json").is_file():
+            _, cp_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/checkpoints")
+            if isinstance(cp_info, dict) and (cp_info.get("latest") or {}).get("completed"):
+                break
+        time.sleep(0.5)
+    if not (ev_dir / "COMMIT.json").is_file():
+        _, exc_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/exceptions")
+        raise AssertionError(f"testCommitBarrier COMMIT.json did not appear: {exc_info}")
+    return cp_jid, ev_dir
+
+
+def _release_held_flink_job(cp_jid: str, ev_dir: Path) -> None:
+    (ev_dir / "release").write_text("release\n", encoding="utf-8")
+    deadline = time.monotonic() + 60.0
+    while time.monotonic() < deadline:
+        code, st = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}")
+        if (
+            code == 200
+            and isinstance(st, dict)
+            and st.get("state") in {"FINISHED", "FAILED", "CANCELED"}
+        ):
+            return
+        time.sleep(0.5)
+
+
+def _trigger_api_5xx_and_429() -> None:
+    prev_5xx = 0
+    prev_429 = 0
+    state_path_raw = os.environ.get("METERPROOF_VERIFICATION_METRICS_STATE_FILE")
+    if state_path_raw and Path(state_path_raw).is_file():
+        snap = json.loads(Path(state_path_raw).read_text(encoding="utf-8"))
+        prev_5xx = int(snap.get("errors_5xx_total", 0))
+        prev_429 = int(snap.get("rate_limited_429_total", 0))
+    need_5xx = prev_5xx + 1
+    need_429 = prev_429 + 1
+
+    saved_drill_env = {
+        k: os.environ.get(k)
+        for k in (
+            "METERPROOF_PUBLIC_DEMO_TENANT",
+            "METERPROOF_VERIFICATION_DATABASE_URL",
+            "METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS",
+            "METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS",
+        )
+    }
+    os.environ["METERPROOF_PUBLIC_DEMO_TENANT"] = ""
+    os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS"] = "2"
+    os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS"] = "60"
+    os.environ["METERPROOF_VERIFICATION_DATABASE_URL"] = (
+        "postgresql://meterproof_read:wrong@127.0.0.1:59997/missing?connect_timeout=2"
+    )
+    v_drill_app = create_verification_app()
+
+    async def _trigger_api_alerts() -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=v_drill_app), base_url="http://verify.local"
+        ) as cli:
+            for _ in range(need_5xx):
+                r503 = await cli.get("/readyz")
+                assert r503.status_code == 503
+            await cli.get("/v1/reports")
+            await cli.get("/v1/reports")
+            for _ in range(need_429):
+                r429 = await cli.get("/v1/reports")
+                assert r429.status_code == 429
+
+    try:
+        asyncio.run(_trigger_api_alerts())
+    finally:
+        for k, old_v in saved_drill_env.items():
+            if old_v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = old_v
 
 
 def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
@@ -548,7 +708,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         )
         assert rc_trace == 0
 
-        # 6. Causal control: mutated alerts.yml with wrong expressions fails expected-firing assertion
+        # 6. Causal control: mutated alerts.yml with wrong expressions fails expected-firing for ALL 10 alerts
         print("STEP_4_CAUSAL_CONTROL_START", flush=True)
         causal_override = _create_mutated_alerts_override(out_dir)
         _cmd(
@@ -571,7 +731,111 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             env=env,
             log_path=out_dir / "prom-causal-mutated-up.log",
         )
-        # Inject API 5xx + 429 + conflict + DLQ while mutated alerts are active
+        causal_results: dict[str, Any] = {}
+
+        # Inject all 10 alert causes while mutated alerts.yml is loaded and assert firing fails for every one
+        # 6.1 MeterproofExporterDown
+        exporter.stop()
+        causal_results["MeterproofExporterDown"] = _assert_expected_firing_fails(
+            "MeterproofExporterDown", timeout_s=15.0
+        )
+        exporter.start()
+        for _ in range(20):
+            if _prometheus_exporter_up():
+                break
+            time.sleep(1.0)
+        assert _prometheus_exporter_up()
+
+        # 6.2 MeterproofSourceUnavailable
+        exporter.update(
+            pg_dsn="postgresql://meterproof_metrics:wrong@127.0.0.1:59997/missing?connect_timeout=1"
+        )
+        causal_results["MeterproofSourceUnavailable"] = _assert_expected_firing_fails(
+            "MeterproofSourceUnavailable", timeout_s=12.0
+        )
+        exporter.update(pg_dsn=metrics_dsn)
+
+        # 6.3 MeterproofConnectUnavailable
+        _http_json("PUT", "http://127.0.0.1:8083/connectors/meterproof-outbox-connector/pause")
+        causal_results["MeterproofConnectUnavailable"] = _assert_expected_firing_fails(
+            "MeterproofConnectUnavailable", timeout_s=12.0
+        )
+        _http_json("PUT", "http://127.0.0.1:8083/connectors/meterproof-outbox-connector/resume")
+
+        # 6.4 MeterproofKafkaConsumerLag
+        _cmd(
+            [
+                "docker",
+                "exec",
+                "meterproof-kafka-1",
+                "/opt/kafka/bin/kafka-console-consumer.sh",
+                "--bootstrap-server",
+                "kafka:9092",
+                "--topic",
+                "meterproof.app.events.v1",
+                "--group",
+                "meterproof-p6-lag-drill",
+                "--from-beginning",
+                "--max-messages",
+                "1",
+                "--timeout-ms",
+                "10000",
+            ],
+            log_path=out_dir / "causal-kafka-lag-seed.log",
+        )
+        _cmd(
+            [
+                "docker",
+                "exec",
+                "meterproof-kafka-1",
+                "/opt/kafka/bin/kafka-consumer-groups.sh",
+                "--bootstrap-server",
+                "kafka:9092",
+                "--group",
+                "meterproof-p6-lag-drill",
+                "--topic",
+                "meterproof.app.events.v1",
+                "--reset-offsets",
+                "--to-earliest",
+                "--execute",
+            ],
+            log_path=out_dir / "causal-kafka-lag-inject.log",
+        )
+        causal_results["MeterproofKafkaConsumerLag"] = _assert_expected_firing_fails(
+            "MeterproofKafkaConsumerLag", timeout_s=12.0
+        )
+        _cmd(
+            [
+                "docker",
+                "exec",
+                "meterproof-kafka-1",
+                "/opt/kafka/bin/kafka-consumer-groups.sh",
+                "--bootstrap-server",
+                "kafka:9092",
+                "--group",
+                "meterproof-p6-lag-drill",
+                "--topic",
+                "meterproof.app.events.v1",
+                "--reset-offsets",
+                "--to-latest",
+                "--execute",
+            ],
+            log_path=out_dir / "causal-kafka-lag-resolve.log",
+        )
+
+        # 6.5 MeterproofFlinkCheckpointAgeHigh
+        c_jid, c_ev_dir = _start_held_flink_job(
+            e2e_dir=out_dir / "p6-load-20261206/e2e-0",
+            wave_root=wave_root,
+            out_dir=out_dir,
+            tag="causal",
+        )
+        causal_results["MeterproofFlinkCheckpointAgeHigh"] = _assert_expected_firing_fails(
+            "MeterproofFlinkCheckpointAgeHigh", timeout_s=22.0
+        )
+        _release_held_flink_job(c_jid, c_ev_dir)
+
+        # 6.6-6.9 MeterproofDlqArrivalRate, MeterproofReportVersionConflicts, MeterproofApi5xxRate, MeterproofApi429Rate
         record_stale_publication_conflict(scope="CAUSAL-CHECK", state_file=conflict_file)
         with psycopg.connect(DSN) as db, db.transaction():
             db.execute(
@@ -579,18 +843,60 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
                 "(execution_id, read_attempt_id, topic, partition, kafka_offset, reason_code, error_detail, raw_record) "
                 "VALUES ('causal-exec', 'att-1', 'meterproof.outbox.APP', 0, 0, 'CAUSAL_DRILL', 'test', '{}'::jsonb)"
             )
-        time.sleep(8)
-        code, mut_alerts = _http_json("GET", f"{PROM_URL}/api/v1/alerts")
-        assert code == 200
+        _trigger_api_5xx_and_429()
+        causal_results["MeterproofDlqArrivalRate"] = _assert_expected_firing_fails(
+            "MeterproofDlqArrivalRate", timeout_s=8.0
+        )
+        causal_results["MeterproofReportVersionConflicts"] = _assert_expected_firing_fails(
+            "MeterproofReportVersionConflicts", timeout_s=8.0
+        )
+        causal_results["MeterproofApi5xxRate"] = _assert_expected_firing_fails(
+            "MeterproofApi5xxRate", timeout_s=8.0
+        )
+        causal_results["MeterproofApi429Rate"] = _assert_expected_firing_fails(
+            "MeterproofApi429Rate", timeout_s=8.0
+        )
+
+        # 6.10 MeterproofSlotWalPressure (bounded disposable drill under mutated rules)
+        def _causal_setup_wal(w_dsn: str, w_slot: str) -> None:
+            w_m_dsn = ensure_metrics_role(w_dsn, password=f"wm-c-{secrets.token_urlsafe(12)}")
+            exporter.update(pg_dsn=w_m_dsn, slot_names=(w_slot,))
+
+        def _causal_check_wal() -> None:
+            causal_results["MeterproofSlotWalPressure"] = _assert_expected_firing_fails(
+                "MeterproofSlotWalPressure", timeout_s=12.0
+            )
+
+        try:
+            run_bounded_wal_drill(
+                out_dir=out_dir / "wal-causal",
+                port="54341",
+                slot_name="meterproof_obs_wal_causal",
+                run_alembic=True,
+                on_setup_dsn=_causal_setup_wal,
+                on_pressured=_causal_check_wal,
+            )
+        finally:
+            exporter.update(pg_dsn=metrics_dsn, slot_names=("meterproof_outbox_slot",))
+
+        _, mut_alerts = _http_json("GET", f"{PROM_URL}/api/v1/alerts")
         mut_firing = [
             a["labels"]["alertname"]
-            for a in mut_alerts.get("data", {}).get("alerts", [])
+            for a in (mut_alerts or {}).get("data", {}).get("alerts", [])
             if a.get("state") == "firing"
         ]
-        assert "MeterproofDlqArrivalRate" not in mut_firing
-        assert "MeterproofReportVersionConflicts" not in mut_firing
+        assert len(causal_results) == 10
+        assert all(v["expected_firing_failed"] for v in causal_results.values())
         (out_dir / "causal-wrong-expr-control.json").write_text(
-            json.dumps({"mutated_firing": mut_firing, "passed_negative_control": True}, indent=2),
+            json.dumps(
+                {
+                    "mutated_firing": mut_firing,
+                    "per_alert_causal_controls": causal_results,
+                    "all_10_rules_tested": True,
+                    "passed_negative_control": True,
+                },
+                indent=2,
+            ),
             encoding="utf-8",
         )
 
@@ -613,8 +919,8 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             env=env,
             log_path=out_dir / "prom-restored-up.log",
         )
-        # Wait 65s for causal-check 1m increase window to clear cleanly before starting live drills
-        time.sleep(65)
+        # Wait 70s for causal-check 1m increase windows to clear cleanly before starting live drills
+        time.sleep(70)
 
         alert_results: dict[str, Any] = {}
 
@@ -627,27 +933,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         a_res = _poll_prometheus_alert("MeterproofConnectUnavailable", expect_firing=False)
         alert_results["MeterproofConnectUnavailable"] = {"fired": a_fire, "resolved": a_res}
 
-        # Drill B: MeterproofKafkaConsumerLag (create lag group at offset 0 -> firing -> seek to end -> resolved)
-        _cmd(
-            [
-                "docker",
-                "exec",
-                "meterproof-kafka-1",
-                "/opt/kafka/bin/kafka-console-consumer.sh",
-                "--bootstrap-server",
-                "kafka:9092",
-                "--topic",
-                "meterproof.app.events.v1",
-                "--group",
-                "meterproof-p6-lag-drill",
-                "--from-beginning",
-                "--max-messages",
-                "1",
-                "--timeout-ms",
-                "10000",
-            ],
-            log_path=out_dir / "kafka-lag-seed-group.log",
-        )
+        # Drill B: MeterproofKafkaConsumerLag (reset to earliest -> firing -> seek to latest -> resolved)
         _cmd(
             [
                 "docker",
@@ -691,83 +977,17 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         print("ALERT_DRILL_DONE MeterproofKafkaConsumerLag", flush=True)
 
         # Drill C: MeterproofFlinkCheckpointAgeHigh (held job barrier -> firing -> release file -> resolved)
-        e2e_dir = out_dir / "p6-load-20261206/e2e-0"
-        captures = json.loads((e2e_dir / "captures.json").read_text(encoding="utf-8"))
-        held = next(r for r in captures if r["value"]["payload"]["source_kind"] == "PROVIDER")
-        hold_env = {
-            **os.environ,
-            "METERPROOF_P4_HOLD_EVENT": held["value"]["payload"]["source_event_id"],
-        }
-        _cmd(
-            [
-                "docker",
-                "compose",
-                "-f",
-                str(COMPOSE),
-                "--profile",
-                "stream",
-                "up",
-                "-d",
-                "--wait",
-                "flink-jobmanager",
-                "flink-taskmanager",
-            ],
-            env=hold_env,
-            log_path=out_dir / "flink-hold-up.log",
+        cp_jid, ev_dir = _start_held_flink_job(
+            e2e_dir=out_dir / "p6-load-20261206/e2e-0",
+            wave_root=wave_root,
+            out_dir=out_dir,
+            tag="live",
         )
-        tm_deadline = time.monotonic() + 60.0
-        while time.monotonic() < tm_deadline:
-            tm_code, tm_payload = _http_json("GET", "http://127.0.0.1:8081/taskmanagers")
-            if tm_code == 200 and isinstance(tm_payload, dict) and tm_payload.get("taskmanagers"):
-                break
-            time.sleep(1.0)
-        exec_id = "p6-cp-drill-" + uuid4().hex[:8]
-        inputs = wave_root / "flink-checkpoints/inputs" / exec_id
-        inputs.mkdir(parents=True, exist_ok=True)
-        desc = json.loads((e2e_dir / "descriptor.json").read_text(encoding="utf-8"))
-        meta = json.loads((e2e_dir / "metadata.json").read_text(encoding="utf-8"))
-        sidecar = {**meta, "execution_id": exec_id, "descriptor_sha256": desc["descriptor_sha256"]}
-        from services.ingestion_api.contracts import canonical_payload_sha256
-
-        sidecar["sidecar_sha256"] = canonical_payload_sha256(sidecar)
-        (inputs / "sidecar.json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
-        (inputs / "bounds.json").write_text(json.dumps(desc["offsets"], indent=2), encoding="utf-8")
-        _cmd(["docker", "cp", str(HEALTHY_JAR), "meterproof-flink-jobmanager-1:/tmp/p6cp.jar"])
-        submit_cp = _cmd(
-            [
-                "docker",
-                "exec",
-                "meterproof-flink-jobmanager-1",
-                "/opt/flink/bin/flink",
-                "run",
-                "-d",
-                "-c",
-                "io.meterproof.flink.CandidateJob",
-                "/tmp/p6cp.jar",
-                f"/opt/meterproof/checkpoints/inputs/{exec_id}/sidecar.json",
-                f"/opt/meterproof/checkpoints/inputs/{exec_id}/bounds.json",
-                "/opt/meterproof/checkpoints/candidate-evidence",
-            ],
-            log_path=out_dir / "flink-cp-submit.log",
-        )
-        cp_jid = submit_cp.stdout.strip().split("JobID ")[-1].strip()
-        # Wait for C0 completed checkpoint and COMMIT.json barrier (CandidateOperator blocks checkpoints up to 90s)
-        ev_dir = wave_root / "flink-checkpoints/candidate-evidence" / exec_id
-        for _ in range(90):
-            if (ev_dir / "COMMIT.json").is_file():
-                _, cp_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/checkpoints")
-                if isinstance(cp_info, dict) and (cp_info.get("latest") or {}).get("completed"):
-                    break
-            time.sleep(0.5)
-        if not (ev_dir / "COMMIT.json").is_file():
-            _, exc_info = _http_json("GET", f"http://127.0.0.1:8081/jobs/{cp_jid}/exceptions")
-            raise AssertionError(f"testCommitBarrier COMMIT.json did not appear: {exc_info}")
         c_fire = _poll_prometheus_alert(
             "MeterproofFlinkCheckpointAgeHigh", expect_firing=True, timeout_s=60.0
         )
         assert _prometheus_exporter_up()
-        # Release the hold barrier so checkpoints resume and the job finishes cleanly
-        (ev_dir / "release").write_text("release\n", encoding="utf-8")
+        _release_held_flink_job(cp_jid, ev_dir)
         c_res = _poll_prometheus_alert(
             "MeterproofFlinkCheckpointAgeHigh", expect_firing=False, timeout_s=60.0
         )
@@ -823,42 +1043,7 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         print("ALERT_DRILL_DONE MeterproofReportVersionConflicts", flush=True)
 
         # Drill F & G: MeterproofApi5xxRate & MeterproofApi429Rate
-        saved_drill_env = {
-            k: os.environ.get(k)
-            for k in (
-                "METERPROOF_PUBLIC_DEMO_TENANT",
-                "METERPROOF_VERIFICATION_DATABASE_URL",
-                "METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS",
-                "METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS",
-            )
-        }
-        os.environ["METERPROOF_PUBLIC_DEMO_TENANT"] = ""
-        os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_REQUESTS"] = "2"
-        os.environ["METERPROOF_VERIFICATION_RATE_LIMIT_WINDOW_SECONDS"] = "60"
-        os.environ["METERPROOF_VERIFICATION_DATABASE_URL"] = (
-            "postgresql://meterproof_read:wrong@127.0.0.1:59997/missing?connect_timeout=2"
-        )
-        v_drill_app = create_verification_app()
-
-        async def _trigger_api_alerts() -> None:
-            async with httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=v_drill_app), base_url="http://verify.local"
-            ) as cli:
-                r503 = await cli.get("/readyz")
-                assert r503.status_code == 503
-                await cli.get("/v1/reports")
-                await cli.get("/v1/reports")
-                r429 = await cli.get("/v1/reports")
-                assert r429.status_code == 429
-
-        try:
-            asyncio.run(_trigger_api_alerts())
-        finally:
-            for k, old_v in saved_drill_env.items():
-                if old_v is None:
-                    os.environ.pop(k, None)
-                else:
-                    os.environ[k] = old_v
+        _trigger_api_5xx_and_429()
         f5_fire = _poll_prometheus_alert("MeterproofApi5xxRate", expect_firing=True)
         f4_fire = _poll_prometheus_alert("MeterproofApi429Rate", expect_firing=True)
         f5_res = _poll_prometheus_alert("MeterproofApi5xxRate", expect_firing=False, timeout_s=90.0)
@@ -867,143 +1052,49 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         alert_results["MeterproofApi429Rate"] = {"fired": f4_fire, "resolved": f4_res}
         print("ALERT_DRILL_DONE MeterproofApi5xxRate+429Rate", flush=True)
 
-        # Drill H: MeterproofSlotWalPressure on disposable drill-postgres (128 MiB / 120s bound, 32MB slot cap)
-        wal_project = f"meterproof_p6_obs_wal_{uuid4().hex[:6]}"
-        wal_port = "54341"
-        wal_env = {
-            **os.environ,
-            "METERPROOF_DRILL_POSTGRES_PORT": wal_port,
-            "METERPROOF_DRILL_MAX_SLOT_WAL_KEEP_SIZE": "32MB",
-        }
-        wal_admin_dsn = (
-            f"postgresql://meterproof_local:meterproof_local_only@127.0.0.1:{wal_port}/meterproof"
-        )
-        wal_slot = "meterproof_obs_wal_slot"
+        # Drill H: MeterproofSlotWalPressure via G7-bounded disposable drill runner
+        wal_alert_obs: dict[str, Any] = {}
+
+        def _live_wal_setup(w_dsn: str, w_slot: str) -> None:
+            w_m_dsn = ensure_metrics_role(w_dsn, password=f"wm-live-{secrets.token_urlsafe(12)}")
+            exporter.update(pg_dsn=w_m_dsn, slot_names=(w_slot,))
+
+        def _live_wal_healthy() -> None:
+            wal_alert_obs["healthy_not_firing"] = _poll_prometheus_alert(
+                "MeterproofSlotWalPressure", expect_firing=False, timeout_s=15.0
+            )
+
+        def _live_wal_pressured() -> None:
+            wal_alert_obs["fired"] = _poll_prometheus_alert(
+                "MeterproofSlotWalPressure", expect_firing=True, timeout_s=45.0
+            )
+            assert _prometheus_exporter_up()
+
+        def _live_wal_resolved() -> None:
+            wal_alert_obs["resolved"] = _poll_prometheus_alert(
+                "MeterproofSlotWalPressure", expect_firing=False, timeout_s=45.0
+            )
+
         try:
-            _cmd(
-                [
-                    "docker",
-                    "compose",
-                    "-p",
-                    wal_project,
-                    "-f",
-                    str(DRILL_COMPOSE),
-                    "up",
-                    "-d",
-                    "--wait",
-                ],
-                env=wal_env,
-                log_path=out_dir / "wal-drill-up.log",
+            wal_summary = run_bounded_wal_drill(
+                out_dir=out_dir / "wal-live",
+                port="54341",
+                slot_name="meterproof_obs_wal_slot",
+                run_alembic=True,
+                on_setup_dsn=_live_wal_setup,
+                on_healthy_baseline=_live_wal_healthy,
+                on_pressured=_live_wal_pressured,
+                on_resolved=_live_wal_resolved,
             )
-            _cmd(
-                [
-                    sys.executable,
-                    "-B",
-                    "-m",
-                    "alembic",
-                    "-c",
-                    "infra/db/alembic.ini",
-                    "upgrade",
-                    "head",
-                ],
-                env={
-                    **wal_env,
-                    "METERPROOF_DATABASE_URL": wal_admin_dsn.replace(
-                        "postgresql://", "postgresql+psycopg://", 1
-                    ),
-                },
-                log_path=out_dir / "wal-drill-alembic.log",
-            )
-            wal_metrics_dsn = ensure_metrics_role(
-                wal_admin_dsn, password=f"wm-{secrets.token_urlsafe(14)}"
-            )
-            exporter.update(pg_dsn=wal_metrics_dsn, slot_names=(wal_slot,))
-            with psycopg.connect(wal_admin_dsn, autocommit=True) as wconn:
-                wconn.execute(
-                    "CREATE TABLE IF NOT EXISTS wal_pad (id serial primary key, data text)"
-                )
-                wconn.execute("CREATE PUBLICATION wal_pad_pub FOR TABLE wal_pad")
-                wconn.execute(
-                    "SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (wal_slot,)
-                )
-                wal_settings = wconn.execute(
-                    "SELECT name, setting, unit FROM pg_settings "
-                    "WHERE name IN ('max_slot_wal_keep_size', 'wal_level', 'wal_segment_size')"
-                ).fetchall()
-                t_wal = time.monotonic()
-                gen_bytes = 0
-                while True:
-                    assert time.monotonic() - t_wal <= 120.0
-                    assert gen_bytes <= 128 * 1024 * 1024
-                    wconn.execute(
-                        "INSERT INTO wal_pad(data) SELECT repeat('z', 900) FROM generate_series(1, 700)"
-                    )
-                    gen_bytes += 700 * 1024
-                    row = wconn.execute(
-                        "SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)::bigint "
-                        "FROM pg_replication_slots WHERE slot_name=%s",
-                        (wal_slot,),
-                    ).fetchone()
-                    if row and row[0] is not None and int(row[0]) > 16 * 1024 * 1024:
-                        break
-                wal_fire = _poll_prometheus_alert("MeterproofSlotWalPressure", expect_firing=True)
-                assert _prometheus_exporter_up()
-                wconn.execute(
-                    "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
-                    (wal_slot,),
-                )
-                wconn.execute("CHECKPOINT")
-                wal_res = _poll_prometheus_alert("MeterproofSlotWalPressure", expect_firing=False)
-                # Push past 32MB to observe wal_status='lost' & check_cdc_resume refusal
-                while True:
-                    assert time.monotonic() - t_wal <= 120.0
-                    assert gen_bytes <= 128 * 1024 * 1024
-                    wconn.execute(
-                        "INSERT INTO wal_pad(data) SELECT repeat('q', 900) FROM generate_series(1, 900)"
-                    )
-                    gen_bytes += 900 * 1024
-                    wconn.execute("SELECT pg_switch_wal()")
-                    wconn.execute("CHECKPOINT")
-                    st = wconn.execute(
-                        "SELECT wal_status FROM pg_replication_slots WHERE slot_name=%s",
-                        (wal_slot,),
-                    ).fetchone()
-                    if st and st[0] == "lost":
-                        break
-                slot_lost_refused = False
-                try:
-                    check_cdc_resume(
-                        wal_admin_dsn,
-                        slot_name=wal_slot,
-                        stored_offsets=[{"offset": {"lsn": "0/1000000"}}],
-                    )
-                except SlotLostError:
-                    slot_lost_refused = True
-                assert slot_lost_refused
-                alert_results["MeterproofSlotWalPressure"] = {
-                    "fired": wal_fire,
-                    "resolved": wal_res,
-                    "pg_settings": wal_settings,
-                    "slot_lost_refused": slot_lost_refused,
-                }
         finally:
             exporter.update(pg_dsn=metrics_dsn, slot_names=("meterproof_outbox_slot",))
-            _cmd(
-                [
-                    "docker",
-                    "compose",
-                    "-p",
-                    wal_project,
-                    "-f",
-                    str(DRILL_COMPOSE),
-                    "down",
-                    "-v",
-                    "--remove-orphans",
-                ],
-                env=wal_env,
-                check=False,
-                log_path=out_dir / "wal-drill-down.log",
-            )
+
+        alert_results["MeterproofSlotWalPressure"] = {
+            **wal_alert_obs,
+            "wal_summary": wal_summary,
+        }
+        shutil.copy2(out_dir / "wal-live/wal-drill-series.json", out_dir / "wal-drill-series.json")
+        print("ALERT_DRILL_DONE MeterproofSlotWalPressure", flush=True)
 
         # Drill I: MeterproofExporterDown (stop exporter -> firing -> restart exporter -> resolved)
         exporter.stop()
@@ -1017,18 +1108,79 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         alert_results["MeterproofExporterDown"] = {"fired": exp_fire, "resolved": exp_res}
         print("ALERT_DRILL_DONE MeterproofExporterDown", flush=True)
 
+        # Drill J: MeterproofSourceUnavailable (F05: PG outage must NOT synthesize zeros or trigger false alerts)
+        with urlopen("http://127.0.0.1:9100/metrics", timeout=5.0) as resp:
+            pre_outage_metrics = resp.read().decode("utf-8")
+        assert "meterproof_postgres_available 1" in pre_outage_metrics
+        assert "meterproof_dlq_events_total{" in pre_outage_metrics
+        exporter.update(
+            pg_dsn="postgresql://meterproof_metrics:wrong@127.0.0.1:59997/missing?connect_timeout=1"
+        )
+        src_fire = _poll_prometheus_alert(
+            "MeterproofSourceUnavailable", expect_firing=True, timeout_s=45.0
+        )
+        with urlopen("http://127.0.0.1:9100/metrics", timeout=5.0) as resp:
+            outage_metrics = resp.read().decode("utf-8")
+        assert "meterproof_postgres_available 0" in outage_metrics
+        assert (
+            'meterproof_source_unavailable{component="postgres",target="metrics_db"} 1'
+            in outage_metrics
+        )
+        assert "meterproof_dlq_events_total{" not in outage_metrics
+        assert "meterproof_pg_replication_slot_retained_wal_bytes" not in outage_metrics
+        _, outage_alerts_payload = _http_json("GET", f"{PROM_URL}/api/v1/alerts")
+        outage_firing = {
+            a["labels"]["alertname"]
+            for a in (outage_alerts_payload or {}).get("data", {}).get("alerts", [])
+            if a.get("state") == "firing"
+        }
+        assert "MeterproofDlqArrivalRate" not in outage_firing
+        assert "MeterproofSlotWalPressure" not in outage_firing
+        exporter.update(pg_dsn=metrics_dsn)
+        src_res = _poll_prometheus_alert(
+            "MeterproofSourceUnavailable", expect_firing=False, timeout_s=45.0
+        )
+        with urlopen("http://127.0.0.1:9100/metrics", timeout=5.0) as resp:
+            post_outage_metrics = resp.read().decode("utf-8")
+        assert "meterproof_postgres_available 1" in post_outage_metrics
+        assert "meterproof_dlq_events_total{" in post_outage_metrics
+        alert_results["MeterproofSourceUnavailable"] = {
+            "fired": src_fire,
+            "resolved": src_res,
+            "outage_firing_alerts": sorted(outage_firing),
+            "omitted_db_metrics_during_outage": True,
+        }
+        print("ALERT_DRILL_DONE MeterproofSourceUnavailable", flush=True)
+
+        # 7. Runbook live verification (all 8 operational runbooks, F06)
+        print("STEP_6_RUNBOOK_VERIFICATION_START", flush=True)
+        runbook_summary = verify_all_runbooks(
+            dsn=DSN,
+            metrics_dsn=metrics_dsn,
+            out_dir=out_dir / "runbooks",
+            report_version_id=ref_ver,
+            tenant_id=ref_tenant,
+            scope="P6-LOAD",
+            conflict_file=conflict_file,
+            wal_series_path=out_dir / "wal-drill-series.json",
+            artifacts_roots=(out_dir / "p6-load-20261206", wave_root),
+        )
+
         summary = {
             "alerts": alert_results,
+            "causal_controls": causal_results,
+            "runbooks": runbook_summary["crosswalk"],
             "docker_stats_output": stats_proc.stdout,
             "load_report_path": str(out_dir / "p6-load-results.json"),
             "trace_sample_path": str(out_dir / "p6-trace-sample.json"),
+            "wal_series_path": str(out_dir / "wal-drill-series.json"),
         }
         (out_dir / "phase3-drills-summary.json").write_text(
             json.dumps(summary, indent=2, default=str), encoding="utf-8"
         )
     finally:
         exporter.stop()
-        _cmd(
+        down_proc = _cmd(
             [
                 "docker",
                 "compose",
@@ -1046,6 +1198,28 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             check=False,
             log_path=out_dir / "down-after.log",
         )
+        df_proc = _cmd(
+            [
+                "docker",
+                "inspect",
+                "--format",
+                "{{.State.Status}} {{.State.Health.Status}}",
+                "dataforge-postgres",
+            ],
+            check=False,
+        )
+        teardown_log = out_dir / "runbooks/teardown.log"
+        if teardown_log.parent.is_dir():
+            prev_td = teardown_log.read_text(encoding="utf-8") if teardown_log.is_file() else ""
+            teardown_log.write_text(
+                prev_td
+                + f"\n=== POST-TEARDOWN (exit={down_proc.returncode}) ===\n"
+                + down_proc.stdout
+                + down_proc.stderr
+                + f"\n=== dataforge-postgres POST-TEARDOWN (exit={df_proc.returncode}) ===\n"
+                + df_proc.stdout,
+                encoding="utf-8",
+            )
 
     after_manifest = capture_sha256_manifest(out_dir / "after-phase3-sha256-manifest.json")
     diffs = compare_manifests(before_manifest, after_manifest)
