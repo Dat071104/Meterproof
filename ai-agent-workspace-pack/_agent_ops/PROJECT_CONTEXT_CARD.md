@@ -443,3 +443,7 @@ Offline 346 passed; fresh full-profile P6 28 passed/0 failed/0 skipped. CI Ruff/
 
 P6/G6 IN_PROGRESS; no PASS or signoff. USD 0; no provider/key/cloud calls, openrouter.env read, host JDK, push or merge. SEC-13/obs/WAL, P6.2, P6.4 and G6 packet remain pending.
 RESUME_POINT: Focused advisor FIX3 re-review, then separate owner dispatch for WAVE-08B. No cleanup retry is pending.
+
+## WAVE-08B FIX1 complete (0f6c0942507a070c6a5c98b67bdcffa84c903965, 2026-12-07)
+
+All 11 coadvisor findings (`F01`–`F11`) from `WAVE-08B_COADVISOR_REVIEW.md` are fixed and re-verified at tested source `0f6c0942507a070c6a5c98b67bdcffa84c903965` (`p6/wave-08-p6`; docs commit separate). Phase 3 10-commit round overrun recorded as advisor-ratified. Full C3 (`202 passed, 0 failed, 0 skipped`), P2 E2E (`1 passed`), MP-004 E2E (`MP004 COMPLETE`), Phase 3 live suite (`10/10` causal, `10/10` alerts, `8/8` runbooks), demo `--profile obs` (`0.1.1 -> 0.1.0`), Docker Maven (`27` + `2`), offline (`371 passed`), claims audit (`9 passed`), CI static checks, strict hygiene, and Gitleaks (`302` commits / tree clean, negative exit 1) all passed with C4 `0` diffs (`81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`). Base-image C1 disposition maps all 174 HIGH/CRITICAL rows + rebuilt `verify-api:0.1.1` using container runtime evidence (`0` `UNPROVEN`, residual risks `OPEN`). P6/G6 remain `IN_PROGRESS` / `PENDING_OWNER_SIGNOFF`. USD 0; `dataforge-postgres` healthy/untouched.

@@ -14,11 +14,12 @@ This is an unsigned evidence packet. The matrix records what was executed, at wh
 |---|---|---|
 | P6.1 / WAVE-08A FIX3 | `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` | `P6.1_receipt.md`, WAVE-08A reviews and external `wave08/fix3/` |
 | P6.3 non-observability controls / WAVE-08A FIX3 | `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` | `P6.3_receipt.md`, threat model, security matrix and external `wave08/fix3/` |
-| P6.2 / SEC-13 | `ede634f6a2de6578c474a2af72f0bf510b1d1bd8` | `P6.2_receipt.md`, Phase 3 live alert/WAL/load evidence |
-| P6.4 local demo / C3 full writer suite | `e4951010e720e22a5cb9c2020f91c3c09e840e84` | `P6.4_receipt.md`, full regression and live demo evidence |
-| Amendment 1 E2E helper / final CI and claims checks | `44abd842b47f593d528cd2e02481b0d2b853c809` | Amendment, causal mutation, corrected P2 E2E, `P6.4_receipt.md` |
+| P6.2 / SEC-13 | `ede634f6a2de6578c474a2af72f0bf510b1d1bd8` | Prior Phase 3 baseline (superseded in FIX1 below) |
+| P6.4 local demo / C3 full writer suite (Phase 4) | `e4951010e720e22a5cb9c2020f91c3c09e840e84` | Prior Phase 4 baseline (superseded in FIX1 below) |
+| Amendment 1 E2E helper (Phase 4) | `44abd842b47f593d528cd2e02481b0d2b853c809` | Amendment 1, causal mutation (retained in `P6.3_receipt.md`) |
+| WAVE-08B FIX1 (`F01`–`F11`, full P6.2/P6.4/C3/E2E) | `0f6c0942507a070c6a5c98b67bdcffa84c903965` | `P6.2_receipt.md`, `P6.3_receipt.md`, `P6.4_receipt.md`, external `wave08/wave08b/fix1/` |
 
-The ten `fix(p6.2)` commits are recorded as exceeding the planned three-round budget. The full Phase 3 evidence is preserved at its tested source SHA; no Phase 3 run was repeated for this packet.
+The ten `fix(p6.2)` commits in Phase 3 exceeded the planned three-round budget and are recorded as advisor-ratified (`docs/ops/prompts/WAVE-08B_FIX1.md`). All FIX1 remediations (`F01`–`F11`) were executed and verified at `0f6c0942507a070c6a5c98b67bdcffa84c903965` with zero unverified product source changes.
 
 ## P6 card crosswalk
 
@@ -28,9 +29,9 @@ The ten `fix(p6.2)` commits are recorded as exceeding the planned three-round bu
 | P6.1 Artifacts | `/ui`, `/v1`, OpenAPI contract, CSP, UX/security tests; `P6.1_receipt.md` | UI and contract artifacts present; escaped dynamic content | Malicious HTML and no-write-form controls | Evidence recorded; advisor review pending |
 | P6.1 Verification | Auth/RLS integration and API tests in `P6.1_receipt.md` | No anonymous write, arbitrary import, or cross-tenant read in tested scope | Real PostgreSQL own/foreign/missing/invalid/anonymous controls | Application and DB-role scope only; does not prove resistance to stolen DB credentials |
 | P6.1 Receipt | `P6.1_receipt.md`; validate-receipt hash result in WAVE-08B execution report | R9 provenance fields and Git-object bindings | Hashes read from `git show 647bf93:<path>` | Advisor review pending |
-| P6.2 Build / inspect | `P6.2_receipt.md`; `p6_trace`, exporter, load and Phase 3 drill runner | Trace graph, lag/offset/checkpoint/DLQ metrics and bounded synthetic measurements emitted | Missing data is unavailable, not zero; low sample count suppresses percentiles | Tested code SHA `ede634f`; finite local sample |
+| P6.2 Build / inspect | `P6.2_receipt.md`; bounded metric/log route labels (`F01`), cut-bound `p6_trace` (`F02`), `p6_exporter` (`F05`/`F10`), `p6_load` (`F07`), `p6_wal_drill` (`F03`), `p6_runbook_verify` (`F06`) | Trace graph binds sealed cut & P5 proof; 12 lag observations (`min=0, max=3`); bounded WAL/alert metrics emitted | Missing DB emits unavailable (no zero dip); role collision fails closed; 10,000 adversarial routes collapse to `unmatched` | Tested code SHA `0f6c0942507a070c6a5c98b67bdcffa84c903965`; finite `SYNTHETIC` sample |
 | P6.2 Artifacts | Optional digest-pinned `obs` profile, dashboard, alert rules, load output and 8 runbooks | All artifacts present; metrics use declared origin/denominator/time metadata | Wrong-expression rule does not fire; append-only DLQ rows are preserved | No uptime/SLO or external comparison claim |
-| P6.2 Verification | Live PostgreSQL/Compose, 3 recovery trials, 9 Prometheus alert drills | Alerts fired and resolved; bounded WAL behavior and local recovery observed | Causal alert and missing-metric controls; slot-loss refusal | Exact measurements and limitations are in `P6.2_receipt.md` |
+| P6.2 Verification | Live PostgreSQL/Compose, 3 recovery trials, 10 Prometheus alert drills + 10 mutated causal controls, 8 executed runbooks | 10/10 alerts fired/resolved; 8/8 runbooks verified live; bounded WAL drill + fresh-cut recovery observed | 10/10 mutated alert causal controls failed expected firing; PG outage omitted DB metrics; `SlotLostError` refusal | Exact measurements and limitations are in `P6.2_receipt.md` |
 | P6.2 Receipt | `P6.2_receipt.md`; validator run at its tested source SHA | R9 provenance and external artifact hashes recorded | Hash comparison against Git objects and external bytes | Advisor review pending |
 | P6.3 Build / inspect | `P6.3_receipt.md`; security tests, backup/restore, Gitleaks, dependency scan, SEC-13 | Auth, RLS, malicious inputs, rate/size, restore, secrets and WAL controls executed | Failing-first/casual controls recorded in subphase receipts | Base-image CVEs are explicitly OPEN in the C1 inventory |
 | P6.3 Artifacts | `THREAT_MODEL.md`, `SECURITY_MATRIX.md`, backup/restore runner and receipt | Threat boundaries, controls, tests and evidence mapped | Corrupt/altered restore and role/ACL controls | Logical DB/report recovery only |
@@ -45,14 +46,14 @@ The ten `fix(p6.2)` commits are recorded as exceeding the planned three-round bu
 
 | Release item | Evidence | Result / limitation |
 |---|---|---|
-| Local demo contains SQL/dbt reference and published SYNTHETIC reports | `phase4/demo/p6-demo-release-summary.json`; `P6.4_receipt.md` | Two admitted reports; only SYNTHETIC data |
+| Local demo contains SQL/dbt reference, `--profile obs`, and published SYNTHETIC reports | `fix1/demo-obs/p6-demo-release-summary.json`; `P6.4_receipt.md` | Two admitted reports; Prometheus target `verify-api:9101` UP + Grafana `meterproof-p6-overview` loaded; only SYNTHETIC data |
 | Full CDC/Flink lab remains separate and on demand | `compose.yaml`, ADR-004, `OPERATIONS_MANUAL.md` | Lab is not part of the isolated demo runtime |
 | Health/readiness | `/healthz` and `/readyz` in release summary at both image versions | HTTP 200, release versions 0.1.1 and 0.1.0 |
 | Rollback N to N-1 | `demo-rollback-up.log`, summary pointer/history rows | Application rollback only; report bytes, pointer and history unchanged |
 | USD 0 and runtime egress isolation | DB positive control, public-IP probes, host-controlled endpoint probes from both live release versions | DB is reachable; external/host sentinel is blocked; no cloud/provider resources or credentials used |
 | Teardown | `demo-teardown.log`, `final-teardown.log`, live C4 diff | Owned demo containers/volume/network removed; no METERPROOF containers remain; `dataforge-postgres` untouched |
-| Public claims match deployment posture | README, UI, operations manual, `test_p6_claims_audit.py` | “local demo; no public deployment; Flink lab on demand”; negative control rejects unsupported claims |
-| Base-image vulnerability disposition | `BASE_IMAGE_CVE_DISPOSITION.md`, `SECURITY_MATRIX.md`, Trivy JSON scans | Per-CVE HIGH/CRITICAL inventory; reachability remains unproven and risk OPEN, with no silent waiver |
+| Public claims match deployment posture | README, UI, operations manual, `test_p6_claims_audit.py` (9 passed incl. 6 positive affirmative mutants) | “local demo; no public deployment; Flink lab on demand”; negative controls reject unsupported claims even with valid disclosures |
+| Base-image vulnerability disposition | `BASE_IMAGE_CVE_DISPOSITION.md`, `SECURITY_MATRIX.md`, runtime inspection (`f09-runtime-details.log`), Trivy scans | All 174 rows across 4 digests + rebuilt `verify-api:0.1.1` mapped to runtime-evidenced equivalence groups + explicit `libxml2`/`ssl` unknowns (`0` `UNPROVEN`); remain OPEN pending owner action |
 
 ## INV-01..INV-12 claims crosswalk (G19)
 
