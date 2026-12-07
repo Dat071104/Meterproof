@@ -39,6 +39,7 @@ from tools.meterproof.p6_wal_drill import (
     MAX_ELAPSED_SECONDS,
     MAX_WAL_GEN_BYTES,
 )
+from tools.meterproof.p6_wal_evidence import validate_series
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPOSE = ROOT / "infra/compose/compose.yaml"
@@ -121,6 +122,11 @@ def validate_wal_drill_assertions(
         return 1, f"invalid JSON in {resolved_summary}: {exc}"
     if not isinstance(summary, dict):
         return 1, f"invalid summary object in {resolved_summary}"
+
+    try:
+        validate_series(series, summary, series_path)
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as exc:
+        return 1, f"WAL series assertion failure: {exc}"
 
     checks: list[tuple[bool, str]] = [
         (

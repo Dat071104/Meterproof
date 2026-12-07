@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`7edd485`
+`b20f299`
 
 ## Indexed Source Fingerprint
 
-`sha256:270:56a28b38ddcef255c5708c9d374f317d8ebbd35308edbd8bae2b4a05ffe6b721`
+`sha256:272:42410d0ceb50b74a091e6df5314a369110c3edd809a844d06ca8da54cebe16e0`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
 - Generated: `2026-12-07`
-- Code files indexed: 270
+- Code files indexed: 272
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 169 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 50 | 65 | - |
+| `tools` | 51 | 66 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 114 | 1 | - |
+| `tests` | 115 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1631 symbols, 4546 edges (exact 1017, heuristic 2263, ambiguous 787, weak 479).
+1638 symbols, 4558 edges (exact 1022, heuristic 2270, ambiguous 787, weak 479).
 
 ### Routes
 
@@ -123,7 +123,7 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tools/meterproof/p6_runbook_verify.py` | 1425 |
+| `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1309 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p6_load.py` | 1115 |

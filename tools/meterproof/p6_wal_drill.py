@@ -742,6 +742,8 @@ def run_bounded_wal_drill(
 
             summary = {
                 "run_id": run_id,
+                "initial_lsn": initial_lsn,
+                "terminal_lsn": after_entry["pg_current_wal_lsn"],
                 "min_free_disk_bytes": min_free_disk_bytes,
                 "checkpoint_wal_reservation_bytes": MAX_CHECKPOINT_WAL_BYTES,
                 "checkpoint_wal_bound_status": "PENDING_EMPIRICAL_RESERVATION",
