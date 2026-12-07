@@ -35,7 +35,7 @@ from tools.meterproof.p4_cut_registry import bootstrap
 from tools.meterproof.p4_setup import ensure_p4_database_setup, ensure_p4_kafka_topics
 from tools.meterproof.p6_exporter import ensure_metrics_role, render_exporter_text
 from tools.meterproof.p6_load import _run_seeded_e2e_and_recovery
-from tools.meterproof.p6_runbook_verify import verify_all_runbooks
+from tools.meterproof.p6_runbook_verify import update_teardown_crosswalk, verify_all_runbooks
 from tools.meterproof.p6_trace import main as p6_trace_main
 from tools.meterproof.p6_wal_drill import run_bounded_wal_drill
 
@@ -1152,8 +1152,20 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
         }
         print("ALERT_DRILL_DONE MeterproofSourceUnavailable", flush=True)
 
-        # 7. Runbook live verification (all 8 operational runbooks, F06)
+        # 7. Runbook live verification (all 8 operational runbooks, F06/R3)
         print("STEP_6_RUNBOOK_VERIFICATION_START", flush=True)
+        pre_runbook_summary_path = out_dir / "phase3-alerts-and-load-summary.json"
+        pre_runbook_summary_path.write_text(
+            json.dumps(
+                {
+                    "alerts": alert_results,
+                    "causal_controls": causal_results,
+                },
+                indent=2,
+                default=str,
+            ),
+            encoding="utf-8",
+        )
         runbook_summary = verify_all_runbooks(
             dsn=DSN,
             metrics_dsn=metrics_dsn,
@@ -1163,6 +1175,11 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             scope="P6-LOAD",
             conflict_file=conflict_file,
             wal_series_path=out_dir / "wal-drill-series.json",
+            wal_summary_path=out_dir / "wal-live/wal-drill-summary.json",
+            phase3_summary_path=pre_runbook_summary_path,
+            load_results_path=out_dir / "p6-load-results.json",
+            cdc_old_password=env["METERPROOF_CDC_PG_PASSWORD"],
+            sink_old_password=env["METERPROOF_SINK_PG_PASSWORD"],
             artifacts_roots=(out_dir / "p6-load-20261206", wave_root),
         )
 
@@ -1198,6 +1215,30 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             check=False,
             log_path=out_dir / "down-after.log",
         )
+        ps_proc = _cmd(
+            [
+                "docker",
+                "ps",
+                "-a",
+                "--filter",
+                "name=meterproof",
+                "--format",
+                "{{.Names}}\t{{.Status}}",
+            ],
+            check=False,
+        )
+        vol_proc = _cmd(
+            [
+                "docker",
+                "volume",
+                "ls",
+                "--filter",
+                "name=meterproof",
+                "--format",
+                "{{.Name}}",
+            ],
+            check=False,
+        )
         df_proc = _cmd(
             [
                 "docker",
@@ -1208,25 +1249,41 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             ],
             check=False,
         )
-        teardown_log = out_dir / "runbooks/teardown.log"
-        if teardown_log.parent.is_dir():
-            prev_td = teardown_log.read_text(encoding="utf-8") if teardown_log.is_file() else ""
-            teardown_log.write_text(
-                prev_td
-                + f"\n=== POST-TEARDOWN (exit={down_proc.returncode}) ===\n"
-                + down_proc.stdout
-                + down_proc.stderr
-                + f"\n=== dataforge-postgres POST-TEARDOWN (exit={df_proc.returncode}) ===\n"
-                + df_proc.stdout,
-                encoding="utf-8",
-            )
+        post_ps_ok = (
+            ps_proc.returncode == 0
+            and not ps_proc.stdout.strip()
+            and vol_proc.returncode == 0
+            and not vol_proc.stdout.strip()
+            and df_proc.returncode == 0
+            and "running healthy" in df_proc.stdout
+        )
+        post_ps_out = (
+            f"meterproof_containers={ps_proc.stdout.strip()!r}\n"
+            f"meterproof_volumes={vol_proc.stdout.strip()!r}\n"
+            f"dataforge-postgres={df_proc.stdout.strip()!r}"
+        )
 
     after_manifest = capture_sha256_manifest(out_dir / "after-phase3-sha256-manifest.json")
     diffs = compare_manifests(before_manifest, after_manifest)
-    (out_dir / "c4-manifest-diff.json").write_text(
+    c4_diff_path = out_dir / "c4-manifest-diff.json"
+    c4_diff_path.write_text(
         json.dumps({"integrity_match": len(diffs) == 0, "diffs": diffs}, indent=2),
         encoding="utf-8",
     )
+    if (out_dir / "runbooks/runbook-crosswalk.json").is_file():
+        updated_cw = update_teardown_crosswalk(
+            out_dir / "runbooks",
+            down_exit=down_proc.returncode,
+            down_output=f"{down_proc.stdout}\n{down_proc.stderr}".strip(),
+            post_ps_exit=0 if post_ps_ok else 1,
+            post_ps_output=post_ps_out,
+            c4_diffs=diffs,
+            c4_diff_path=c4_diff_path,
+        )
+        summary["runbooks"] = updated_cw
+        (out_dir / "phase3-drills-summary.json").write_text(
+            json.dumps(summary, indent=2, default=str), encoding="utf-8"
+        )
     assert len(diffs) == 0, f"Historical integrity violation: {diffs}"
     return summary
 

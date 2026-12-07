@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`7be2c89`
+`6a1ee09`
 
 ## Indexed Source Fingerprint
 
-`sha256:268:5dc745dcc41c664cbc22af6f564ce12c2c1f979c34824707fbeb0faeb8f24bc1`
+`sha256:268:7e76e8c2129d2fc9f38798f0c32207086e528150922e5aaac7237901b790e48d`
 
 ## Snapshot
 
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 169 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 49 | 63 | - |
+| `tools` | 49 | 64 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 113 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -51,16 +51,16 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tools/meterproof/freeze_manifest.py` | 20 | 5 |
 | `core/replay/sealed_bundle.py` | 19 | 1 |
 | `tools/meterproof/p4_handshake.py` | 18 | 2 |
+| `tools/meterproof/p4_setup.py` | 18 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 17 | 1 |
-| `tools/meterproof/p4_setup.py` | 17 | 2 |
 | `core/publication/verification.py` | 16 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
 | `services/ingestion_api/app.py` | 14 | 8 |
-| `services/ingestion_api/auth.py` | 13 | 0 |
+| `tools/meterproof/p4_cdc.py` | 14 | 4 |
 
 ## Symbol Graph
 
-1610 symbols, 4491 edges (exact 1000, heuristic 2231, ambiguous 781, weak 479).
+1620 symbols, 4511 edges (exact 1010, heuristic 2241, ambiguous 781, weak 479).
 
 ### Routes
 
@@ -123,16 +123,16 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
-| `tools/meterproof/p6_phase3_drills.py` | 1248 |
+| `tools/meterproof/p6_runbook_verify.py` | 1401 |
+| `tools/meterproof/p6_phase3_drills.py` | 1305 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p6_load.py` | 1115 |
 | `tools/meterproof/p6_exporter.py` | 1043 |
+| `tests/unit/test_p6_observability.py` | 1034 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tests/unit/test_p6_observability.py` | 982 |
 | `tools/meterproof/p4_cdc.py` | 923 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
-| `tools/meterproof/p6_demo_release.py` | 827 |
 
 ## Isolated Files
 

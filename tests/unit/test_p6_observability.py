@@ -980,3 +980,55 @@ def test_p6_wal_drill_fresh_cut_reconciliation_fails_on_missing_row_or_zero_mess
             expected_source_rows={**source_all, 4: _row_hash(4, "missing-post")},
             expected_post_cut_rows={**post_cut_expected, 4: _row_hash(4, "missing-post")},
         )
+
+
+def test_p6_runbook_verify_validates_json_assertions_and_marks_unexecuted_steps_pending(
+    tmp_path: Path,
+) -> None:
+    from tools.meterproof.p6_runbook_verify import (
+        validate_phase3_summary_assertions,
+        validate_trace_assertions,
+        validate_wal_drill_assertions,
+    )
+
+    # 1) Bogus/empty wal-drill-series.json MUST fail validation (not pass on file existence)
+    bad_series = tmp_path / "wal-drill-series.json"
+    bad_series.write_text("{}", encoding="utf-8")
+    bad_summary = tmp_path / "wal-drill-summary.json"
+    bad_summary.write_text("{}", encoding="utf-8")
+    rc_bad, msg_bad = validate_wal_drill_assertions(bad_series, bad_summary)
+    assert rc_bad != 0
+    assert "missing" in msg_bad.lower() or "invalid" in msg_bad.lower()
+
+    # 2) Valid trace JSON passes; tampered hash_match=False fails
+    trace_file = tmp_path / "trace.json"
+    trace_file.write_text(
+        json.dumps(
+            {
+                "cut_lineage": {"source": "app_source_cut"},
+                "p5_proof_binding": {"status": "bound"},
+                "cut_receipts": [{"source_receipt_id": "r-1", "hash_match": True}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    rc_ok, _ = validate_trace_assertions(trace_file)
+    assert rc_ok == 0
+    trace_file.write_text(
+        json.dumps(
+            {
+                "cut_lineage": {"source": "app_source_cut"},
+                "p5_proof_binding": {"status": "bound"},
+                "cut_receipts": [{"source_receipt_id": "r-1", "hash_match": False}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    rc_tampered, _ = validate_trace_assertions(trace_file)
+    assert rc_tampered != 0
+
+    # 3) Missing phase3 summary yields PENDING (not passed)
+    status_missing, _rc_m, _msg_m = validate_phase3_summary_assertions(
+        tmp_path / "does-not-exist.json", alert_names=("MeterproofSlotWalPressure",)
+    )
+    assert status_missing == "PENDING"

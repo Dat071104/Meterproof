@@ -4,8 +4,11 @@
 
 ## Initial Provisioning vs. Rotation
 
-- **Initial provisioning:** Creates `meterproof_read` / `meterproof_metrics` / `meterproof_cdc_reader` / `meterproof_stream_sink` logins on a freshly migrated cluster (`alembic upgrade head`) and seeds initial bearer client registries.
-- **Rotation:** Replaces passwords on already-managed roles (after verifying provenance comment, attributes, memberships, ownership, and ACLs) and replaces bearer token hashes in client registries, **then verifies that old credentials fail** (`OperationalError` for DB passwords; HTTP `401` for bearer tokens) while new credentials succeed.
+- **Initial provisioning:** Creates `meterproof_read` / `meterproof_metrics` / `meterproof_cdc_reader` / `meterproof_stream_sink` logins on a freshly migrated cluster (`alembic upgrade head`), seeds initial bearer client registries, and confirms the initial credentials authenticate cleanly.
+- **Rotation:** Operates on already-provisioned roles and registries:
+  1. Confirm the **old** DB password / bearer token is **accepted** before rotation;
+  2. Rotate the DB role password (after verifying provenance comment, attributes, memberships, ownership, and ACLs) or replace the SHA-256 token hash in the client registry and reload/restart the API service;
+  3. Confirm the **old** credential is **rejected** (`OperationalError` for DB passwords; HTTP `401` for bearer tokens) while the **new** credential is **accepted** (`SELECT` for DB roles; HTTP `200` on `verification_api` and `ingestion_api`).
 
 ## Rotation Commands (Executed)
 
@@ -25,9 +28,9 @@
 ## Verification
 
 - Verify `verification_api` `/readyz` returns `200` and `/healthz` returns `200` with new `METERPROOF_VERIFICATION_DATABASE_URL`, and `ingestion_api` `/healthz` returns `200` (note: `ingestion_api` exposes `/healthz`, not `/readyz`).
-- Confirm old DB passwords fail with `psycopg.OperationalError`, old bearer tokens fail with `401` on both `verification_api` and `ingestion_api`, new bearer tokens succeed (`200`/`201`), and `meterproof_metrics` denies `SELECT` on `meterproof.source_receipts` / `meterproof_read_model.v_published_reports` (`InsufficientPrivilege`).
+- Confirm pre-rotation old credentials are accepted (`SELECT` for DB roles, HTTP `200` on `/v1/reports` and `/v1/source-receipts/{id}`), then after rotation + API reload/restart, old DB passwords fail with `psycopg.OperationalError`, old bearer tokens fail with `401` on both `verification_api` and `ingestion_api`, new DB passwords and new bearer tokens succeed (`200`), and `meterproof_metrics` denies `SELECT` on `meterproof.source_receipts` / `meterproof_read_model.v_published_reports` (`InsufficientPrivilege`).
 
-## Executed Evidence (WAVE-08B Phase 3 @ `ede634f`)
+## Executed Evidence
 
-- Ephemeral password rotation for `meterproof_metrics`, `meterproof_read`, `meterproof_cdc_reader`, and `meterproof_stream_sink`: exercised live in `tools.meterproof.p6_phase3_drills` (`wave08/wave08b/phase3/p6-load-results.json`) and `tests/integration/test_p6_observability_live.py::test_p6_metrics_role_least_privilege_and_exporter_read` (`wave08/wave08b/phase3/test-obs-live.log`).
+- Step-level rotation crosswalk (`ROT-DB-READ`, `ROT-DB-METRICS`, `ROT-DB-CDC-SINK`, `ROT-API-VERIFY`, `ROT-API-INGEST`): executed live in `tools/meterproof/p6_runbook_verify.py` (`wave08/wave08b/fix2/phase3/runbooks/credential_rotation.log` & `runbook-crosswalk.json`).
 - Secret/leak hygiene checked via `JsonLogFormatter` live logging test (`test_p6_json_logging_live_apis_no_secrets_or_prompts`) and pinned Gitleaks scans (`v8.30.1`).
