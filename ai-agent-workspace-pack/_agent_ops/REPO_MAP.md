@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`f2306ef`
+`3de0b6e`
 
 ## Indexed Source Fingerprint
 
-`sha256:266:d2119cad169229e96df91ffaf08d467dea143b4c3ea898ba3354968e9e3a45f7`
+`sha256:268:7bef4991aea7f44e035fa844376c0bca32f2be9c1058a09a94eeedfd31cdaea9`
 
 ## Snapshot
 
 - Branch: `p6/wave-08-p6`
-- Generated: `2026-12-06`
-- Code files indexed: 266
+- Generated: `2026-12-07`
+- Code files indexed: 268
 - Stack: Python
 
 ## Modules
@@ -28,9 +28,9 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 23 | 168 | - |
-| `services` | 38 | 124 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 47 | 60 | - |
+| `core` | 23 | 169 | - |
+| `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
+| `tools` | 49 | 62 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 113 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -55,12 +55,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tools/meterproof/p4_setup.py` | 17 | 2 |
 | `core/publication/verification.py` | 16 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
-| `services/ingestion_api/app.py` | 13 | 8 |
+| `services/ingestion_api/app.py` | 14 | 8 |
 | `services/ingestion_api/auth.py` | 13 | 0 |
 
 ## Symbol Graph
 
-1548 symbols, 4204 edges (exact 961, heuristic 2176, ambiguous 588, weak 479).
+1599 symbols, 4476 edges (exact 991, heuristic 2225, ambiguous 781, weak 479).
 
 ### Routes
 
@@ -85,18 +85,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 75 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 74 | `tests/security/test_p6_coverage_claims.py:109` |
-| `CatalogRows.fetchall` | 55 | `tests/unit/test_p6_acl_normalization.py:22` |
-| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 55 | `tests/unit/test_p6_observability.py:343` |
-| `APIHarness.post` | 54 | `tests/integration/conftest.py:144` |
-| `Database.transaction` | 49 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 49 | `tests/unit/test_p5_verify_boundary.py:134` |
-| `_VerdictConn.transaction` | 49 | `tests/unit/test_p5_verify_boundary.py:176` |
-| `APIHarness.receipt` | 41 | `tests/integration/conftest.py:67` |
-| `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
-| `FakeClock.monotonic` | 39 | `tests/integration/test_spike_app.py:29` |
-| `FakeClock.sleep` | 34 | `tests/integration/test_spike_app.py:32` |
+| `run` | 80 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 79 | `tests/security/test_p6_coverage_claims.py:109` |
+| `CatalogRows.fetchall` | 58 | `tests/unit/test_p6_acl_normalization.py:22` |
+| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 58 | `tests/unit/test_p6_observability.py:757` |
+| `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 58 | `tests/unit/test_p6_observability.py:672` |
+| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 58 | `tests/unit/test_p6_observability.py:343` |
+| `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
+| `Database.transaction` | 52 | `tests/unit/test_p4_resume_guard.py:25` |
+| `_DummyConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:176` |
+| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 52 | `tests/unit/test_p6_observability.py:774` |
+| `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
 
 Query it instead of grepping:
 
@@ -123,16 +123,16 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
+| `tools/meterproof/p6_phase3_drills.py` | 1248 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
-| `tools/meterproof/p6_phase3_drills.py` | 1074 |
+| `tools/meterproof/p6_load.py` | 1115 |
+| `tools/meterproof/p6_exporter.py` | 1043 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tools/meterproof/p6_load.py` | 954 |
 | `tools/meterproof/p4_cdc.py` | 923 |
-| `tools/meterproof/p6_exporter.py` | 882 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
-| `tools/meterproof/p6_backup_restore.py` | 774 |
-| `tools/meterproof/p6_demo_release.py` | 726 |
+| `tests/unit/test_p6_observability.py` | 834 |
+| `tools/meterproof/p6_demo_release.py` | 827 |
 
 ## Isolated Files
 

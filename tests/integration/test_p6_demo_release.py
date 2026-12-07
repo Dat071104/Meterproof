@@ -23,3 +23,7 @@ def test_p6_local_demo_release_rollback_and_egress_isolation(tmp_path: Path) -> 
     assert summary["spend_usd"] == 0
     assert summary["release_n"]["/healthz"]["body"]["release_version"] == "0.1.1"
     assert summary["rollback_n_minus_1"]["/healthz"]["body"]["release_version"] == "0.1.0"
+    assert summary["obs"]["prometheus_target_up"] is True
+    assert summary["obs"]["prometheus_api_metric_samples"] >= 1
+    assert summary["obs"]["grafana_dashboard_uid"] == "meterproof-p6-overview"
+    assert summary["rollback_obs"]["prometheus_target_up"] is True

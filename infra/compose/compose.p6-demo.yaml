@@ -41,8 +41,10 @@ services:
       METERPROOF_VERIFICATION_DATABASE_URL: ${METERPROOF_DEMO_READ_DATABASE_URL:?set METERPROOF_DEMO_READ_DATABASE_URL}
       METERPROOF_PUBLIC_DEMO_TENANT: ${METERPROOF_PUBLIC_DEMO_TENANT:-}
       METERPROOF_VERIFICATION_API_CLIENTS_FILE: /run/meterproof/verify_clients.json
-      METERPROOF_VERIFICATION_HOST: 0.0.0.0
-      METERPROOF_VERIFICATION_PORT: 8001
+      METERPROOF_VERIFICATION_API_HOST: 0.0.0.0
+      METERPROOF_VERIFICATION_API_PORT: 8001
+      METERPROOF_VERIFICATION_METRICS_HOST: ${METERPROOF_DEMO_METRICS_HOST:-0.0.0.0}
+      METERPROOF_VERIFICATION_METRICS_PORT: ${METERPROOF_DEMO_METRICS_PORT:-9101}
       METERPROOF_JSON_LOGS: "1"
     volumes:
       - ${METERPROOF_DEMO_CLIENTS_FILE:?set METERPROOF_DEMO_CLIENTS_FILE}:/run/meterproof/verify_clients.json:ro
@@ -59,7 +61,7 @@ services:
       retries: 10
 
   prometheus:
-    image: prom/prometheus:v3.2.1@sha256:6927e0919a144aa7616fd0137d42f6b816de3af269ab065250859a62
+    image: prom/prometheus:v3.2.1@sha256:6927e0919a144aa7616fd0137d4816816d42f6b816de3af269ab065250859a62
     profiles: ["obs"]
     restart: "no"
     networks:
@@ -69,7 +71,7 @@ services:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--web.enable-lifecycle"
     volumes:
-      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../observability/prometheus/prometheus.demo.yml:/etc/prometheus/prometheus.yml:ro
       - ../observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
 
   grafana:
@@ -88,5 +90,6 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     volumes:
-      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ../observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ../observability/grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ../observability/grafana/dashboards:/etc/grafana/provisioning/dashboards/json:ro

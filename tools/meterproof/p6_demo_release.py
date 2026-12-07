@@ -390,6 +390,86 @@ print(json.dumps(out))
     return json.loads(proc.stdout.strip())
 
 
+def _in_container_obs_probe(
+    container_name: str,
+    *,
+    grafana_user: str,
+    grafana_password: str,
+) -> dict[str, Any]:
+    """Verify isolated demo Prometheus scrapes verify-api:9101 and Grafana loads the dashboard."""
+    script = f"""
+import base64, json, time, urllib.request
+
+auth = "Basic " + base64.b64encode(f"{grafana_user}:{grafana_password}".encode()).decode("ascii")
+deadline = time.monotonic() + 35.0
+prom_ok = False
+targets_payload = {{}}
+while time.monotonic() < deadline:
+    try:
+        with urllib.request.urlopen("http://prometheus:9090/api/v1/targets", timeout=3) as r:
+            targets_payload = json.loads(r.read().decode("utf-8"))
+        active = targets_payload.get("data", {{}}).get("activeTargets", [])
+        if any(
+            t.get("labels", {{}}).get("job") == "meterproof-verification-api"
+            and t.get("health") == "up"
+            for t in active
+        ):
+            prom_ok = True
+            break
+    except Exception:
+        pass
+    time.sleep(1.0)
+assert prom_ok, f"Prometheus did not scrape verify-api:9101 healthy: {{targets_payload}}"
+
+query_payload = {{}}
+q_ok = False
+while time.monotonic() < deadline:
+    with urllib.request.urlopen(
+        "http://prometheus:9090/api/v1/query?query=meterproof_api_requests_total", timeout=3
+    ) as r:
+        query_payload = json.loads(r.read().decode("utf-8"))
+    if query_payload.get("data", {{}}).get("result"):
+        q_ok = True
+        break
+    time.sleep(1.0)
+assert q_ok, f"Prometheus missing meterproof_api_requests_total series: {{query_payload}}"
+
+g_health = None
+g_ds = []
+g_dash = {{}}
+while time.monotonic() < deadline:
+    try:
+        with urllib.request.urlopen("http://grafana:3000/api/health", timeout=3) as r:
+            g_health = json.loads(r.read().decode("utf-8"))
+        req_ds = urllib.request.Request(
+            "http://grafana:3000/api/datasources", headers={{"Authorization": auth}}
+        )
+        with urllib.request.urlopen(req_ds, timeout=3) as r:
+            g_ds = json.loads(r.read().decode("utf-8"))
+        req_dash = urllib.request.Request(
+            "http://grafana:3000/api/dashboards/uid/meterproof-p6-overview",
+            headers={{"Authorization": auth}},
+        )
+        with urllib.request.urlopen(req_dash, timeout=3) as r:
+            g_dash = json.loads(r.read().decode("utf-8"))
+        if g_dash.get("dashboard", {{}}).get("uid") == "meterproof-p6-overview":
+            break
+    except Exception:
+        pass
+    time.sleep(1.0)
+assert g_dash.get("dashboard", {{}}).get("uid") == "meterproof-p6-overview", g_dash
+print(json.dumps({{
+    "prometheus_target_up": prom_ok,
+    "prometheus_api_metric_samples": len(query_payload.get("data", {{}}).get("result", [])),
+    "grafana_health": g_health,
+    "grafana_datasource_uids": [d.get("uid") for d in g_ds],
+    "grafana_dashboard_uid": g_dash.get("dashboard", {{}}).get("uid"),
+}}))
+"""
+    proc = _cmd(["docker", "exec", container_name, "python", "-c", script], timeout=60)
+    return json.loads(proc.stdout.strip())
+
+
 def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[str, Any]:
     """Execute full P6.4 local-demo lifecycle, rollback N -> N-1, egress isolation, and C4 check."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -420,6 +500,7 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
     # 2. Compose config validation (incl. optional obs profile)
     admin_pw = f"demo-admin-{secrets.token_hex(8)}"
     read_pw = f"demo-read-{secrets.token_hex(12)}"
+    grafana_pw = f"demo-graf-{secrets.token_urlsafe(10)}"
     read_token = secrets.token_urlsafe(24)
     clients_file = out_dir / "demo_verify_clients.json"
     seed_override = out_dir / "compose.p6-demo-seed.yaml"
@@ -451,6 +532,10 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
         "METERPROOF_DEMO_CLIENTS_FILE": str(clients_file),
         "METERPROOF_VERIFY_IMAGE_TAG": "0.1.1",
         "METERPROOF_VERIFY_SERVICE_VERSION": "0.1.1",
+        "METERPROOF_GRAFANA_ADMIN_USER": "meterproof_local",
+        "METERPROOF_GRAFANA_ADMIN_PASSWORD": grafana_pw,
+        "METERPROOF_DEMO_METRICS_HOST": "0.0.0.0",
+        "METERPROOF_DEMO_METRICS_PORT": "9101",
     }
 
     _cmd(
@@ -539,7 +624,7 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
         )
         base_env["METERPROOF_PUBLIC_DEMO_TENANT"] = seeded["tenant_id"]
 
-        # 4. Boot isolated local demo (N = 0.1.1) strictly on demo_internal (internal: true)
+        # 4. Boot isolated local demo (N = 0.1.1) with --profile obs strictly on demo_internal (internal: true)
         print("P64_STEP_3_ISOLATED_RELEASE_N", flush=True)
         _cmd(
             [
@@ -549,6 +634,8 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
                 demo_project,
                 "-f",
                 str(DEMO_COMPOSE),
+                "--profile",
+                "obs",
                 "up",
                 "-d",
                 "--wait",
@@ -584,6 +671,12 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
         assert n_probe["current"]["json"] == seeded["v2"]["canonical_report"]
         assert n_probe["ui"]["has_synthetic"] is True
         assert "default-src 'none'" in str(n_probe["ui"]["csp"])
+
+        obs_probe = _in_container_obs_probe(
+            verify_cname,
+            grafana_user="meterproof_local",
+            grafana_password=grafana_pw,
+        )
 
         ptr_before = _cmd(
             [
@@ -642,6 +735,12 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
         assert rb_probe["current"]["raw"] == n_probe["current"]["raw"]
         assert rb_probe["v1"]["raw"] == n_probe["v1"]["raw"]
 
+        rb_obs_probe = _in_container_obs_probe(
+            verify_cname,
+            grafana_user="meterproof_local",
+            grafana_password=grafana_pw,
+        )
+
         ptr_after = _cmd(
             [
                 "docker",
@@ -666,6 +765,8 @@ def run_p6_demo_release(out_dir: Path, *, skip_c4: bool | None = None) -> dict[s
             "spend_usd": 0,
             "network_internal": bool(net_inspect["Internal"]),
             "release_n": n_probe,
+            "obs": obs_probe,
+            "rollback_obs": rb_obs_probe,
             "rollback_n_minus_1": rb_probe,
             "pointer_before_rollback": ptr_before,
             "pointer_after_rollback": ptr_after,
