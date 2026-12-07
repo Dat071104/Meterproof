@@ -22,12 +22,27 @@ from core.observability.logging import JsonLogFormatter, contains_sensitive_log_
 from core.observability.trace import TraceNotFoundError, trace_report_version
 from services.ingestion_api.app import create_app as create_ingestion_app
 from services.verification_api.app import create_app as create_verification_app
-from tools.meterproof.p6_exporter import ensure_metrics_role, render_exporter_text
+from tools.meterproof.p6_exporter import (
+    METRICS_ROLE,
+    METRICS_ROLE_COMMENT,
+    MetricsRoleCollisionError,
+    drop_metrics_role,
+    ensure_metrics_role,
+    render_exporter_text,
+)
+from tools.meterproof.p6_read_model import provision_ephemeral_read_login
+from tools.meterproof.p6_trace import main as p6_trace_main
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(os.getenv("METERPROOF_DB_SMOKE") != "1", reason="local DB opt-in"),
 ]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup_metrics_role_after_module():
+    yield
+    drop_metrics_role(DATABASE_URL)
 
 
 def test_p6_metrics_role_least_privilege_and_exporter_read() -> None:
@@ -203,3 +218,257 @@ def test_p6_json_logging_live_apis_no_secrets_or_prompts(
         assert contains_sensitive_log_content(line) == []
         assert v_tok not in line
         assert api_harness.tokens["app"] not in line
+
+
+def test_p6_metrics_role_refuses_unowned_collision_and_inherited_writer_and_rolls_back() -> None:
+    from psycopg import sql
+
+    pw1 = f"p6-m1-{secrets.token_urlsafe(16)}"
+    pw2 = f"p6-m2-{secrets.token_urlsafe(16)}"
+
+    # Ensure clean baseline first, then simulate collisions and verify rollback/refusal
+    with psycopg.connect(DATABASE_URL, autocommit=True) as admin:
+        admin.execute(
+            sql.SQL("DROP OWNED BY {} CASCADE").format(sql.Identifier(METRICS_ROLE))
+            if admin.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (METRICS_ROLE,)).fetchone()
+            else "SELECT 1"
+        )
+        admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(METRICS_ROLE)))
+
+        # 1) Unowned role collision (no managed provenance comment)
+        admin.execute(
+            sql.SQL(
+                "CREATE ROLE {} LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT"
+            ).format(sql.Identifier(METRICS_ROLE), sql.Literal(pw1))
+        )
+        admin.execute(
+            sql.SQL("COMMENT ON ROLE {} IS 'external-unowned-owner'").format(
+                sql.Identifier(METRICS_ROLE)
+            )
+        )
+        with pytest.raises(MetricsRoleCollisionError, match="unowned or unmarked"):
+            ensure_metrics_role(DATABASE_URL, password=pw2)
+        comment_after = admin.execute(
+            "SELECT shobj_description(oid, 'pg_authid') FROM pg_roles WHERE rolname=%s",
+            (METRICS_ROLE,),
+        ).fetchone()
+        assert comment_after == ("external-unowned-owner",)
+
+        # 2) Managed comment but unsafe inherited writer membership or unexpected table grant
+        admin.execute(
+            sql.SQL("COMMENT ON ROLE {} IS {}").format(
+                sql.Identifier(METRICS_ROLE), sql.Literal(METRICS_ROLE_COMMENT)
+            )
+        )
+        admin.execute(
+            sql.SQL("GRANT SELECT ON meterproof.source_receipts TO {}").format(
+                sql.Identifier(METRICS_ROLE)
+            )
+        )
+        with pytest.raises(MetricsRoleCollisionError, match="unexpected pre-existing privileges"):
+            ensure_metrics_role(DATABASE_URL, password=pw2)
+
+        # Clean up colliding role before verifying clean provisioning + owned password rotation
+        admin.execute(
+            sql.SQL("REVOKE ALL PRIVILEGES ON meterproof.source_receipts FROM {}").format(
+                sql.Identifier(METRICS_ROLE)
+            )
+        )
+        admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(METRICS_ROLE)))
+
+    dsn1 = ensure_metrics_role(DATABASE_URL, password=pw1)
+    with psycopg.connect(dsn1) as c1:
+        c1.execute("SELECT status, row_count FROM meterproof_obs.v_outbox_backlog").fetchall()
+
+    # Valid managed reuse rotates password and rejects old password
+    dsn2 = ensure_metrics_role(DATABASE_URL, password=pw2)
+    with psycopg.connect(dsn2) as c2:
+        c2.execute("SELECT status, row_count FROM meterproof_obs.v_outbox_backlog").fetchall()
+    with pytest.raises(psycopg.OperationalError):
+        psycopg.connect(dsn1).close()
+
+
+def test_p6_exporter_live_pg_outage_omits_zeros_and_restores_nonzero_counters() -> None:
+    pw = f"p6-outage-{secrets.token_urlsafe(16)}"
+    metrics_dsn = ensure_metrics_role(DATABASE_URL, password=pw)
+    exec_id = f"outage-exec-{uuid4().hex[:8]}"
+    with psycopg.connect(DATABASE_URL) as db, db.transaction():
+        db.execute(
+            "INSERT INTO meterproof_stream.stream_dead_letters "
+            "(execution_id, read_attempt_id, topic, partition, kafka_offset, reason_code, error_detail, raw_record) "
+            "VALUES (%s, 'att-1', 'meterproof.app.events.v1', 0, 0, 'F05_OUTAGE_TEST', 'test', '{}'::jsonb)",
+            (exec_id,),
+        )
+
+    before_text = render_exporter_text(pg_dsn=metrics_dsn)
+    assert "meterproof_postgres_available 1" in before_text
+    assert 'meterproof_dlq_events_total{reason_code="F05_OUTAGE_TEST"}' in before_text
+
+    outage_text = render_exporter_text(
+        pg_dsn="postgresql://meterproof_metrics:wrong@127.0.0.1:59997/meterproof?connect_timeout=1"
+    )
+    assert "meterproof_postgres_available 0" in outage_text
+    assert (
+        'meterproof_source_unavailable{component="postgres",target="metrics_db"} 1' in outage_text
+    )
+    assert "meterproof_pg_outbox_events" not in outage_text
+    assert "meterproof_dlq_events_total" not in outage_text
+    assert "meterproof_sink_commit_receipts_total" not in outage_text
+
+    restored_text = render_exporter_text(pg_dsn=metrics_dsn)
+    assert "meterproof_postgres_available 1" in restored_text
+    assert 'meterproof_dlq_events_total{reason_code="F05_OUTAGE_TEST"}' in restored_text
+
+
+def test_p6_trace_live_db_excludes_outside_cut_and_no_artifact_cli(
+    api_harness,
+    tmp_path: Path,
+) -> None:
+    tenant_a, _v1, v2 = _seed_two_versions_for_tenant(api_harness, tmp_path / "seed_cut")
+    # Insert an extra receipt for tenant_a with first_observed_at BEFORE published_at, outside sealed cut
+    extra = api_harness.receipt(origin="SYNTHETIC")
+    extra["tenant_id"] = tenant_a
+    extra["occurred_at"] = "2026-11-01T00:00:00Z"
+    extra["first_observed_at"] = "2026-11-01T00:00:01Z"
+    resp = api_harness.post("app", extra)
+    assert resp.status_code == 201
+
+    out_file = tmp_path / "live-no-art-trace.json"
+    rc = p6_trace_main(
+        [
+            "--report-version-id",
+            v2["report_version_id"],
+            "--tenant-id",
+            tenant_a,
+            "--dsn",
+            DATABASE_URL,
+            "--out",
+            str(out_file),
+        ]
+    )
+    assert rc == 0
+    trace = json.loads(out_file.read_text(encoding="utf-8"))
+    traced_ids = {r["source_receipt_id"] for r in trace["receipts_and_deliveries"]}
+    assert extra["source_receipt_id"] not in traced_ids
+    assert trace["cut_lineage"]["source"] == "app_source_cut"
+    assert trace["p5_proof_binding"]["status"] == "unavailable"
+
+
+def test_p6_credential_rotation_rejects_old_tokens_and_passwords(
+    api_harness,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    tenant_a, _v1, _v2 = _seed_two_versions_for_tenant(api_harness, tmp_path / "rot_seed")
+    old_read_pw = f"r-old-{secrets.token_urlsafe(14)}"
+    new_read_pw = f"r-new-{secrets.token_urlsafe(14)}"
+    old_read_dsn = provision_ephemeral_read_login(DATABASE_URL, password=old_read_pw)
+
+    old_v_tok = secrets.token_urlsafe(24)
+    new_v_tok = secrets.token_urlsafe(24)
+    old_i_tok = secrets.token_urlsafe(24)
+    new_i_tok = secrets.token_urlsafe(24)
+    v_reg = tmp_path / "v-clients.json"
+    i_reg = tmp_path / "i-clients.json"
+    v_reg.write_text(
+        json.dumps(
+            {
+                "clients": [
+                    {
+                        "token_sha256": hashlib.sha256(old_v_tok.encode()).hexdigest(),
+                        "tenant_id": tenant_a,
+                        "scope": "read",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    i_reg.write_text(
+        json.dumps(
+            {
+                "clients": [
+                    {
+                        "token_sha256": hashlib.sha256(old_i_tok.encode()).hexdigest(),
+                        "tenant_id": tenant_a,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("METERPROOF_PUBLIC_DEMO_TENANT", "")
+    monkeypatch.setenv("METERPROOF_VERIFICATION_DATABASE_URL", old_read_dsn)
+    monkeypatch.setenv("METERPROOF_VERIFICATION_API_CLIENTS_FILE", str(v_reg))
+    monkeypatch.setenv("METERPROOF_API_CLIENTS_FILE", str(i_reg))
+
+    # Rotate DB password and API registries
+    new_read_dsn = provision_ephemeral_read_login(DATABASE_URL, password=new_read_pw)
+    monkeypatch.setenv("METERPROOF_VERIFICATION_DATABASE_URL", new_read_dsn)
+    v_reg.write_text(
+        json.dumps(
+            {
+                "clients": [
+                    {
+                        "token_sha256": hashlib.sha256(new_v_tok.encode()).hexdigest(),
+                        "tenant_id": tenant_a,
+                        "scope": "read",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    i_reg.write_text(
+        json.dumps(
+            {
+                "clients": [
+                    {
+                        "token_sha256": hashlib.sha256(new_i_tok.encode()).hexdigest(),
+                        "tenant_id": tenant_a,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(psycopg.OperationalError):
+        psycopg.connect(old_read_dsn).close()
+
+    v_app = create_verification_app()
+    i_app = create_ingestion_app()
+
+    async def _check() -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=v_app), base_url="http://verify.local"
+        ) as vcli:
+            assert (await vcli.get("/readyz")).status_code == 200
+            assert (
+                await vcli.get("/v1/reports", headers={"Authorization": f"Bearer {old_v_tok}"})
+            ).status_code == 401
+            assert (
+                await vcli.get("/v1/reports", headers={"Authorization": f"Bearer {new_v_tok}"})
+            ).status_code == 200
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=i_app), base_url="http://ingest.local"
+        ) as icli:
+            assert (await icli.get("/healthz")).status_code == 200
+            assert (await icli.get("/readyz")).status_code == 404
+            rcpt = api_harness.receipt(origin="SYNTHETIC")
+            rcpt["tenant_id"] = tenant_a
+            assert (
+                await icli.post(
+                    "/v1/source-receipts",
+                    headers={"Authorization": f"Bearer {old_i_tok}"},
+                    json=rcpt,
+                )
+            ).status_code == 401
+            assert (
+                await icli.post(
+                    "/v1/source-receipts",
+                    headers={"Authorization": f"Bearer {new_i_tok}"},
+                    json=rcpt,
+                )
+            ).status_code == 201
+
+    asyncio.run(_check())

@@ -11,8 +11,18 @@ groups:
           summary: Operator metrics exporter scrape is down
           description: Exporter disappearance is tracked separately and never implies workload recovery.
 
+      - alert: MeterproofSourceUnavailable
+        expr: meterproof_source_unavailable{component!="none"} == 1 or meterproof_postgres_available == 0
+        for: 4s
+        labels:
+          severity: critical
+          component: exporter
+        annotations:
+          summary: Monitored telemetry source is unavailable
+          description: Lost observation is alerted explicitly and never coerced to zero backlog, DLQ, or commits.
+
       - alert: MeterproofSlotWalPressure
-        expr: meterproof_pg_replication_slot_retained_wal_bytes > 16777216
+        expr: (meterproof_pg_replication_slot_retained_wal_bytes > 16777216) and on() (meterproof_postgres_available == 1)
         for: 4s
         labels:
           severity: warning
@@ -32,7 +42,7 @@ groups:
           description: Debezium connector or task stopped/paused; WAL retention may rise.
 
       - alert: MeterproofKafkaConsumerLag
-        expr: meterproof_kafka_consumer_group_lag > 0
+        expr: (meterproof_kafka_consumer_group_lag > 0) and on() (meterproof_kafka_available == 1)
         for: 4s
         labels:
           severity: warning
@@ -42,7 +52,7 @@ groups:
           description: One or more partitions in a monitored Kafka consumer group are lagging.
 
       - alert: MeterproofFlinkCheckpointAgeHigh
-        expr: meterproof_flink_last_checkpoint_age_seconds > 15
+        expr: (meterproof_flink_last_checkpoint_age_seconds > 15) and on() (meterproof_flink_available == 1)
         for: 4s
         labels:
           severity: warning
@@ -52,7 +62,7 @@ groups:
           description: Running Flink job has not completed a checkpoint within 15s.
 
       - alert: MeterproofDlqArrivalRate
-        expr: increase(meterproof_dlq_events_total{reason_code="ALL"}[1m]) > 0
+        expr: (increase(meterproof_dlq_events_total{reason_code="ALL"}[1m]) > 0) and on() (meterproof_postgres_available == 1)
         for: 0s
         labels:
           severity: warning

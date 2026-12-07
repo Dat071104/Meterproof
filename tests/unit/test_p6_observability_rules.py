@@ -12,6 +12,7 @@ def test_prometheus_alerts_use_bounded_windows_not_cumulative_dlq() -> None:
     alerts_text = (ROOT / "infra/observability/prometheus/alerts.yml").read_text(encoding="utf-8")
     required_alerts = (
         "MeterproofExporterDown",
+        "MeterproofSourceUnavailable",
         "MeterproofSlotWalPressure",
         "MeterproofConnectUnavailable",
         "MeterproofKafkaConsumerLag",
@@ -23,6 +24,11 @@ def test_prometheus_alerts_use_bounded_windows_not_cumulative_dlq() -> None:
     )
     for name in required_alerts:
         assert f"alert: {name}" in alerts_text
+
+    # F05: dependent alerts must gate on source availability
+    assert "meterproof_postgres_available == 1" in alerts_text
+    assert "meterproof_kafka_available == 1" in alerts_text
+    assert "meterproof_flink_available == 1" in alerts_text
 
     # G10: append-only incident counters must use bounded increase/rate, never cumulative > 0.
     assert "increase(meterproof_dlq_events_total" in alerts_text

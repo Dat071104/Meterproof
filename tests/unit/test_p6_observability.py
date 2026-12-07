@@ -656,3 +656,179 @@ def test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli(
         for d in deliveries
         if d["execution_id"] == "exec-recovery"
     )
+
+
+def test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.meterproof import p6_exporter
+
+    state = {"healthy": True}
+
+    class _FakeDbResult:
+        def __init__(self, rows: list[dict[str, Any]]) -> None:
+            self._rows = rows
+
+        def fetchall(self) -> list[dict[str, Any]]:
+            return list(self._rows)
+
+        def fetchone(self) -> dict[str, Any] | None:
+            return self._rows[0] if self._rows else None
+
+    class _FakePgConn:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def execute(self, query: str, params: tuple[Any, ...] = ()) -> _FakeDbResult:
+            del params
+            if "v_outbox_backlog" in query:
+                return _FakeDbResult([{"status": "DONE", "row_count": 12}])
+            if "v_dlq_counts" in query:
+                return _FakeDbResult([{"reason_code": "BAD_SCHEMA", "row_count": 3}])
+            if "v_sink_activity" in query:
+                return _FakeDbResult([{"sink_commit_count": 7}])
+            if "v_raw_redeliveries" in query:
+                return _FakeDbResult([{"disposition": "ADMITTED", "row_count": 15}])
+            if "pg_replication_slots" in query:
+                return _FakeDbResult(
+                    [
+                        {
+                            "slot_name": "meterproof_outbox_slot",
+                            "active": True,
+                            "wal_status": "reserved",
+                            "retained_bytes": 4096,
+                            "flush_lag_bytes": 128,
+                        }
+                    ]
+                )
+            raise AssertionError(f"unexpected SQL: {query}")
+
+    def _fake_connect(*args: Any, **kwargs: Any) -> _FakePgConn:
+        del args, kwargs
+        if not state["healthy"]:
+            raise p6_exporter.psycopg.OperationalError("simulated DB outage")
+        return _FakePgConn()
+
+    monkeypatch.setattr(p6_exporter.psycopg, "connect", _fake_connect)
+
+    # 1) Healthy baseline with non-zero counters
+    ok_before = render_exporter_text(pg_dsn="postgresql://metrics:pw@127.0.0.1:54329/meterproof")
+    assert "meterproof_postgres_available 1" in ok_before
+    assert 'meterproof_pg_outbox_events{status="DONE"} 12' in ok_before
+    assert 'meterproof_dlq_events_total{reason_code="ALL"} 3' in ok_before
+    assert "meterproof_sink_commit_receipts_total 7" in ok_before
+
+    # 2) Outage: must emit unavailable=1 / postgres_available=0 and NEVER emit zero backlog/DLQ/commits
+    state["healthy"] = False
+    outage = render_exporter_text(pg_dsn="postgresql://metrics:pw@127.0.0.1:54329/meterproof")
+    assert "meterproof_postgres_available 0" in outage
+    assert 'meterproof_source_unavailable{component="postgres",target="metrics_db"} 1' in outage
+    assert "meterproof_pg_outbox_events" not in outage
+    assert "meterproof_dlq_events_total" not in outage
+    assert "meterproof_sink_commit_receipts_total" not in outage
+    assert "meterproof_sink_redelivery_events_total" not in outage
+
+    # 3) Restoration: exact non-zero prior counters resume
+    state["healthy"] = True
+    restored = render_exporter_text(pg_dsn="postgresql://metrics:pw@127.0.0.1:54329/meterproof")
+    assert "meterproof_postgres_available 1" in restored
+    assert 'meterproof_dlq_events_total{reason_code="ALL"} 3' in restored
+    assert "meterproof_sink_commit_receipts_total 7" in restored
+
+
+def test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.meterproof import p6_exporter
+
+    executed: list[str] = []
+
+    class _FakeRes:
+        def __init__(self, row: Any = None, rows: list[Any] | None = None) -> None:
+            self._row = row
+            self._rows = rows or []
+
+        def fetchone(self) -> Any:
+            return self._row
+
+        def fetchall(self) -> list[Any]:
+            return list(self._rows)
+
+    class _FakeTx:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    class _FakeAdminConn:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def transaction(self) -> _FakeTx:
+            return _FakeTx()
+
+        def execute(self, query: Any, params: tuple[Any, ...] = ()) -> _FakeRes:
+            del params
+            q_str = query.as_string(None) if hasattr(query, "as_string") else str(query)
+            executed.append(q_str)
+            if "FROM pg_roles WHERE rolname" in q_str:
+                return _FakeRes(
+                    row=(
+                        16385,  # oid
+                        False,  # rolsuper
+                        True,  # rolinherit
+                        False,  # rolcreaterole
+                        False,  # rolcreatedb
+                        True,  # rolcanlogin
+                        False,  # rolreplication
+                        False,  # rolbypassrls
+                    )
+                )
+            if "shobj_description" in q_str:
+                return _FakeRes(row=("unowned-preexisting-comment",))
+            return _FakeRes()
+
+    monkeypatch.setattr(p6_exporter.psycopg, "connect", lambda *a, **kw: _FakeAdminConn())
+    with pytest.raises(RuntimeError, match="collision"):
+        p6_exporter.ensure_metrics_role(
+            "postgresql://admin:pw@127.0.0.1:54329/meterproof",
+            password="valid-ephemeral-password-123",
+        )
+    assert not any("ALTER ROLE" in stmt or "COMMENT ON ROLE" in stmt for stmt in executed)
+
+
+def test_p6_load_compute_execution_offset_lag_produces_timestamped_numeric_series() -> None:
+    from tools.meterproof.p6_load import compute_execution_offset_lag
+
+    bounds = [
+        {"topic": "meterproof.app.events.v1", "partition": 0, "start": 10, "end": 12},
+        {"topic": "meterproof.provider.observations.v1", "partition": 0, "start": 5, "end": 6},
+    ]
+    broker_ends = {
+        ("meterproof.app.events.v1", 0): 15,
+        ("meterproof.provider.observations.v1", 0): 6,
+    }
+    observed = {
+        ("meterproof.app.events.v1", 0): 11,
+        ("meterproof.provider.observations.v1", 0): 5,
+    }
+    sample = compute_execution_offset_lag(
+        phase="recovery_c0_pre_kill",
+        execution_id="exec-1",
+        bounds=bounds,
+        observed_offsets=observed,
+        broker_end_offsets=broker_ends,
+        timestamp_utc="2026-12-06T09:00:00+00:00",
+    )
+    assert sample["total_cut_remaining_lag"] == 2
+    assert sample["total_broker_offset_lag"] == 5
+    assert len(sample["partitions"]) == 2
+    assert all(isinstance(p["cut_remaining_lag"], int) for p in sample["partitions"])
+    assert all(isinstance(p["broker_offset_lag"], int) for p in sample["partitions"])

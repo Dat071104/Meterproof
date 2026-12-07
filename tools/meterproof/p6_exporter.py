@@ -31,6 +31,11 @@ from core.observability.metrics import (
 
 METRICS_ROLE = "meterproof_metrics"
 METRICS_SCHEMA = "meterproof_obs"
+METRICS_ROLE_COMMENT = "meterproof:managed_role:p6_metrics:v1"
+
+
+class MetricsRoleCollisionError(RuntimeError):
+    """Refused unowned or unsafe collision on the meterproof_metrics role."""
 
 
 def _normalize_dsn(database_url: str) -> str:
@@ -48,30 +53,128 @@ def ensure_metrics_role(
     dsn = _normalize_dsn(admin_dsn)
     dbname = str(conninfo_to_dict(dsn).get("dbname") or "meterproof")
     with psycopg.connect(dsn) as conn, conn.transaction():
-        exists = conn.execute(
-            "SELECT 1 FROM pg_roles WHERE rolname = %s",
+        role = conn.execute(
+            "SELECT oid, rolsuper, rolinherit, rolcreaterole, rolcreatedb, "
+            "rolcanlogin, rolreplication, rolbypassrls "
+            "FROM pg_roles WHERE rolname = %s",
             (METRICS_ROLE,),
         ).fetchone()
-        if exists is None:
+        if role is None:
             conn.execute(
                 sql.SQL(
                     "CREATE ROLE {} LOGIN PASSWORD {} "
                     "NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOREPLICATION NOBYPASSRLS"
                 ).format(sql.Identifier(METRICS_ROLE), sql.Literal(password))
             )
+            conn.execute(
+                sql.SQL("COMMENT ON ROLE {} IS {}").format(
+                    sql.Identifier(METRICS_ROLE),
+                    sql.Literal(METRICS_ROLE_COMMENT),
+                )
+            )
         else:
+            (
+                role_oid,
+                rolsuper,
+                _rolinherit,
+                rolcreaterole,
+                rolcreatedb,
+                _rolcanlogin,
+                rolreplication,
+                rolbypassrls,
+            ) = role
+            desc_row = conn.execute(
+                "SELECT shobj_description(%s, 'pg_authid')",
+                (role_oid,),
+            ).fetchone()
+            comment = desc_row[0] if desc_row else None
+            if comment != METRICS_ROLE_COMMENT:
+                raise MetricsRoleCollisionError(
+                    f"refusing unowned or unmarked role collision for {METRICS_ROLE}"
+                )
+            if rolsuper or rolcreaterole or rolcreatedb or rolreplication or rolbypassrls:
+                raise MetricsRoleCollisionError(
+                    f"unsafe existing role attributes for {METRICS_ROLE}"
+                )
+            memberships = conn.execute(
+                "SELECT r.rolname, m_role.rolname "
+                "FROM pg_auth_members m "
+                "JOIN pg_roles r ON r.oid = m.roleid "
+                "JOIN pg_roles m_role ON m_role.oid = m.member "
+                "WHERE m.member = %s OR m.roleid = %s",
+                (role_oid, role_oid),
+            ).fetchall()
+            for granted_role, member_role in memberships:
+                if not (granted_role == "pg_read_all_stats" and member_role == METRICS_ROLE):
+                    raise MetricsRoleCollisionError(
+                        f"{METRICS_ROLE} has unexpected role membership: {member_role} in {granted_role}"
+                    )
+            owned = conn.execute(
+                "SELECT 1 FROM pg_database WHERE datdba = %s "
+                "UNION ALL SELECT 1 FROM pg_namespace WHERE nspowner = %s "
+                "UNION ALL SELECT 1 FROM pg_class WHERE relowner = %s "
+                "UNION ALL SELECT 1 FROM pg_proc WHERE proowner = %s "
+                "UNION ALL SELECT 1 FROM pg_type WHERE typowner = %s",
+                (role_oid, role_oid, role_oid, role_oid, role_oid),
+            ).fetchone()
+            if owned is not None:
+                raise MetricsRoleCollisionError(f"{METRICS_ROLE} owns unexpected database objects")
+            def_acls = conn.execute(
+                "SELECT 1 FROM pg_default_acl da "
+                "WHERE da.defaclrole = %s "
+                "OR EXISTS (SELECT 1 FROM aclexplode(da.defaclacl) a WHERE a.grantee = %s)",
+                (role_oid, role_oid),
+            ).fetchone()
+            if def_acls is not None:
+                raise MetricsRoleCollisionError(f"{METRICS_ROLE} has unexpected default privileges")
+            bad_acl = conn.execute(
+                "SELECT 'db:' || d.datname || ':' || a.privilege_type "
+                "FROM pg_database d, aclexplode(d.datacl) a "
+                "WHERE d.datacl IS NOT NULL AND a.grantee = %s "
+                "AND NOT (d.datname = current_database() AND a.privilege_type = 'CONNECT') "
+                "UNION ALL "
+                "SELECT 'schema:' || n.nspname || ':' || a.privilege_type "
+                "FROM pg_namespace n, aclexplode(n.nspacl) a "
+                "WHERE n.nspacl IS NOT NULL AND a.grantee = %s "
+                "AND NOT (n.nspname = %s AND a.privilege_type = 'USAGE') "
+                "UNION ALL "
+                "SELECT 'rel:' || n.nspname || '.' || c.relname || ':' || a.privilege_type "
+                "FROM pg_class c "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace, "
+                "aclexplode(c.relacl) a "
+                "WHERE c.relacl IS NOT NULL AND a.grantee = %s "
+                "AND NOT (n.nspname = %s AND c.relkind = 'v' AND a.privilege_type = 'SELECT') "
+                "UNION ALL "
+                "SELECT 'attr:' || a.privilege_type FROM pg_attribute att, aclexplode(att.attacl) a "
+                "WHERE att.attacl IS NOT NULL AND a.grantee = %s "
+                "UNION ALL "
+                "SELECT 'proc:' || p.proname FROM pg_proc p, aclexplode(p.proacl) a "
+                "WHERE p.proacl IS NOT NULL AND a.grantee = %s "
+                "UNION ALL "
+                "SELECT 'type:' || t.typname FROM pg_type t, aclexplode(t.typacl) a "
+                "WHERE t.typacl IS NOT NULL AND a.grantee = %s "
+                "LIMIT 1",
+                (
+                    role_oid,
+                    role_oid,
+                    METRICS_SCHEMA,
+                    role_oid,
+                    METRICS_SCHEMA,
+                    role_oid,
+                    role_oid,
+                    role_oid,
+                ),
+            ).fetchone()
+            if bad_acl is not None:
+                raise MetricsRoleCollisionError(
+                    f"{METRICS_ROLE} has unexpected pre-existing privileges: {bad_acl[0]}"
+                )
             conn.execute(
                 sql.SQL(
                     "ALTER ROLE {} WITH LOGIN PASSWORD {} "
                     "NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOREPLICATION NOBYPASSRLS"
                 ).format(sql.Identifier(METRICS_ROLE), sql.Literal(password))
             )
-        conn.execute(
-            sql.SQL("COMMENT ON ROLE {} IS {}").format(
-                sql.Identifier(METRICS_ROLE),
-                sql.Literal("meterproof:managed_role:p6_metrics:v1"),
-            )
-        )
         conn.execute(sql.SQL("GRANT pg_read_all_stats TO {}").format(sql.Identifier(METRICS_ROLE)))
         conn.execute(
             sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
@@ -125,6 +228,41 @@ SELECT disposition, count(*)::bigint AS row_count
     parts["user"] = METRICS_ROLE
     parts["password"] = password
     return make_conninfo("", **{k: str(v) for k, v in parts.items() if v is not None})
+
+
+def drop_metrics_role(admin_dsn: str) -> None:
+    """Revoke ephemeral P6.2 grants and drop meterproof_metrics only if owned by meterproof."""
+    dsn = _normalize_dsn(admin_dsn)
+    with psycopg.connect(dsn) as conn, conn.transaction():
+        row = conn.execute(
+            "SELECT oid, pg_catalog.shobj_description(oid, 'pg_authid') "
+            "FROM pg_roles WHERE rolname = %s",
+            (METRICS_ROLE,),
+        ).fetchone()
+        if row is None:
+            return
+        if row[1] != METRICS_ROLE_COMMENT:
+            raise MetricsRoleCollisionError(
+                f"refusing to drop existing role {METRICS_ROLE}: missing managed comment"
+            )
+        db_row = conn.execute("SELECT current_database()").fetchone()
+        if db_row is not None:
+            conn.execute(
+                sql.SQL("REVOKE ALL PRIVILEGES ON DATABASE {} FROM {}").format(
+                    sql.Identifier(str(db_row[0])), sql.Identifier(METRICS_ROLE)
+                )
+            )
+        conn.execute(
+            sql.SQL("REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} FROM {}").format(
+                sql.Identifier(METRICS_SCHEMA), sql.Identifier(METRICS_ROLE)
+            )
+        )
+        conn.execute(
+            sql.SQL("REVOKE ALL PRIVILEGES ON SCHEMA {} FROM {}").format(
+                sql.Identifier(METRICS_SCHEMA), sql.Identifier(METRICS_ROLE)
+            )
+        )
+        conn.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(METRICS_ROLE)))
 
 
 def _http_get_json(url: str, *, timeout: float = 2.5) -> tuple[int | None, Any]:
@@ -242,6 +380,7 @@ def collect_metrics_families(
     passthrough_blocks: list[str] = []
 
     # 1. PostgreSQL metrics (using least-privilege meterproof_metrics DSN when provided)
+    pg_available: bool | None = None
     outbox_samples: list[MetricSample] = []
     slot_wal_samples: list[MetricSample] = []
     slot_avail_samples: list[MetricSample] = []
@@ -351,46 +490,68 @@ def collect_metrics_families(
                                 int(srow["flush_lag_bytes"]),
                             )
                         )
+            pg_available = True
         except psycopg.Error:
+            pg_available = False
+            outbox_samples.clear()
+            dlq_samples.clear()
+            sink_commit_samples.clear()
+            redelivery_samples.clear()
+            slot_avail_samples.clear()
+            slot_wal_samples.clear()
+            slot_flush_lag_samples.clear()
             unavailable_items.append(("postgres", "metrics_db"))
 
-    if not outbox_samples:
-        outbox_samples = [MetricSample("meterproof_pg_outbox_events", {"status": "PENDING"}, 0)]
-    if not dlq_samples:
-        dlq_samples = [MetricSample("meterproof_dlq_events_total", {"reason_code": "ALL"}, 0)]
-    if not sink_commit_samples:
-        sink_commit_samples = [MetricSample("meterproof_sink_commit_receipts_total", {}, 0)]
-    if not redelivery_samples:
-        redelivery_samples = [
-            MetricSample("meterproof_sink_redelivery_events_total", {"disposition": "ADMITTED"}, 0)
-        ]
+    if pg_available is not None:
+        families.append(
+            PrometheusMetricFamily(
+                "meterproof_postgres_available",
+                "gauge",
+                "1 when PostgreSQL metrics collection succeeded, else 0.",
+                [MetricSample("meterproof_postgres_available", {}, 1 if pg_available else 0)],
+            )
+        )
+
+    if pg_available is True:
+        if not outbox_samples:
+            outbox_samples = [MetricSample("meterproof_pg_outbox_events", {"status": "PENDING"}, 0)]
+        if not redelivery_samples:
+            redelivery_samples = [
+                MetricSample(
+                    "meterproof_sink_redelivery_events_total", {"disposition": "ADMITTED"}, 0
+                )
+            ]
+        families.extend(
+            [
+                PrometheusMetricFamily(
+                    "meterproof_pg_outbox_events",
+                    "gauge",
+                    "Outbox event row counts grouped by processing status.",
+                    outbox_samples,
+                ),
+                PrometheusMetricFamily(
+                    "meterproof_dlq_events_total",
+                    "counter",
+                    "Append-only dead-letter count grouped by reason_code.",
+                    dlq_samples,
+                ),
+                PrometheusMetricFamily(
+                    "meterproof_sink_commit_receipts_total",
+                    "counter",
+                    "Total persisted JDBC sink commit receipts.",
+                    sink_commit_samples,
+                ),
+                PrometheusMetricFamily(
+                    "meterproof_sink_redelivery_events_total",
+                    "counter",
+                    "Raw delivery audit counts grouped by disposition (recovery/redelivery tracking).",
+                    redelivery_samples,
+                ),
+            ]
+        )
 
     families.extend(
         [
-            PrometheusMetricFamily(
-                "meterproof_pg_outbox_events",
-                "gauge",
-                "Outbox event row counts grouped by processing status.",
-                outbox_samples,
-            ),
-            PrometheusMetricFamily(
-                "meterproof_dlq_events_total",
-                "counter",
-                "Append-only dead-letter count grouped by reason_code.",
-                dlq_samples,
-            ),
-            PrometheusMetricFamily(
-                "meterproof_sink_commit_receipts_total",
-                "counter",
-                "Total persisted JDBC sink commit receipts.",
-                sink_commit_samples,
-            ),
-            PrometheusMetricFamily(
-                "meterproof_sink_redelivery_events_total",
-                "counter",
-                "Raw delivery audit counts grouped by disposition (recovery/redelivery tracking).",
-                redelivery_samples,
-            ),
             PrometheusMetricFamily(
                 "meterproof_sink_jdbc_internal_retries_applicable",
                 "gauge",
