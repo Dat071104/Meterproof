@@ -30,7 +30,7 @@ All Python test runs used the external `uv-env` interpreter, `-B`, `-m pytest -p
 | same, attempt 1 | failed | 2 failed, 17 passed | `n3-after.log` |
 | same, attempt 2 | failed | 1 failed, 18 passed | `n3-after-attempt2.log` |
 
-Local Ruff format/import fixes were run on changed files; no complete CI-path static run is claimed. N3's remaining false positives are the `exactly-once` and `global completeness` terms in P6.4's existing enumerated limitations sentence. Preserve this legitimate sentence when fixing the grammar; do not weaken controls or public disclosures. No source write followed the second failed control.
+Local Ruff format/import fixes were run on changed files; no complete CI-path static run is claimed. N3's remaining false positives were two processing/coverage terms in P6.4's existing enumerated limitations sentence. Preserve this legitimate sentence when fixing the grammar; do not weaken controls or public disclosures. No source write followed the second failed control.
 
 Skills read: `ai-agent-workspace-pack/build-team/SKILL.md`, its `PONYTAIL_RULES.md` and `SELF_REVIEW_CHECKLIST.md`; `ai-agent-workspace-pack/repo-hygiene-team/SKILL.md`; `.agents/skills/meterproof-failure-drills/SKILL.md`. Governance: ordered FIX3/FIX2/FIX1/dispatch/amendments, root/pack AGENTS, START_HERE, TEAM_ROUTER, project entrypoint/status/workflow and session/handoff/REPO_MAP.
 

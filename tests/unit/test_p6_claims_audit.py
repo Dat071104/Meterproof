@@ -175,6 +175,7 @@ def _valid_base_texts() -> dict[str, str]:
 @pytest.mark.parametrize(
     "affirmative_claim",
     [
+        "No public deployment, uptime, or our service is production-ready claim.",
         "without public deploy it is production ready",
         "No public deployment, our service offers guaranteed availability.",
         "not public; production-ready",
