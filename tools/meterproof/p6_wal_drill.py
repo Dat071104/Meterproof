@@ -143,9 +143,7 @@ def reconcile_fresh_cut_recovery(
         raise RecoveryReconciliationError(
             f"recovered population has unexpected extra rows: {extra_src[:10]}"
         )
-    mismatched_src = sorted(
-        k for k, v in expected_source_rows.items() if recovered.get(k) != v
-    )
+    mismatched_src = sorted(k for k, v in expected_source_rows.items() if recovered.get(k) != v)
     if mismatched_src:
         raise RecoveryReconciliationError(
             f"recovered population hash mismatch: {mismatched_src[:10]}"
@@ -377,7 +375,9 @@ def run_bounded_wal_drill(
             on_setup_dsn(dsn, slot_name)
 
         with psycopg.connect(dsn, autocommit=True) as conn:
-            initial_timeout_ms = min(max_statement_timeout_ms, max(1, int(max_elapsed_seconds * 1000)))
+            initial_timeout_ms = min(
+                max_statement_timeout_ms, max(1, int(max_elapsed_seconds * 1000))
+            )
             conn.execute(f"SET statement_timeout = '{initial_timeout_ms}'")
             pg_settings = [
                 list(row)
@@ -512,8 +512,12 @@ def run_bounded_wal_drill(
                 assert docker_free >= min_free_disk_bytes, f"Docker disk reserve breached: {entry}"
                 assert host_free >= min_free_disk_bytes, f"Host disk reserve breached: {entry}"
                 assert unrelated_ok, f"Unrelated container change detected: {unrelated_now}"
-                assert elapsed <= max_elapsed_seconds, f"WAL drill exceeded {max_elapsed_seconds}s: {entry}"
-                assert total_wal <= max_wal_gen_bytes, f"WAL drill exceeded {max_wal_gen_bytes} bytes: {entry}"
+                assert elapsed <= max_elapsed_seconds, (
+                    f"WAL drill exceeded {max_elapsed_seconds}s: {entry}"
+                )
+                assert total_wal <= max_wal_gen_bytes, (
+                    f"WAL drill exceeded {max_wal_gen_bytes} bytes: {entry}"
+                )
                 return entry
 
             _record_state("before")
@@ -630,7 +634,7 @@ def run_bounded_wal_drill(
             fresh_slot = f"{slot_name}_fresh"
             with psycopg.connect(dsn, autocommit=True, replication="database") as repl_conn:
                 slot_row = repl_conn.execute(
-                    f'CREATE_REPLICATION_SLOT "{fresh_slot}" LOGICAL pgoutput (SNAPSHOT \'export\')'
+                    f"CREATE_REPLICATION_SLOT \"{fresh_slot}\" LOGICAL pgoutput (SNAPSHOT 'export')"
                 ).fetchone()
                 assert slot_row is not None
                 fresh_lsn = str(slot_row[1])

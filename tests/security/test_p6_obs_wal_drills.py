@@ -48,7 +48,10 @@ def test_p6_bounded_wal_pressure_drill_and_slot_loss_refusal(tmp_path: Path) -> 
     snapshot_path = Path(summary["fresh_cut_recovery"]["snapshot_path"])
     assert snapshot_path.is_file()
     snapshot_payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
-    assert snapshot_payload["snapshot_row_count"] == summary["fresh_cut_recovery"]["snapshot_row_count"]
+    assert (
+        snapshot_payload["snapshot_row_count"]
+        == summary["fresh_cut_recovery"]["snapshot_row_count"]
+    )
     assert snapshot_payload["fresh_lsn"] == summary["fresh_cut_recovery"]["fresh_lsn"]
 
     # Causal missing-row & zero-message controls against the real snapshot population

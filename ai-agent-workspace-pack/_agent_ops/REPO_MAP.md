@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`7fddb6b`
+`f52061b`
 
 ## Indexed Source Fingerprint
 
-`sha256:268:a5980f00cf62cffe0428f2bcd491b6fbee2463aa7a2c2d4eedf1acc0a4b62c48`
+`sha256:268:f23996ba5ba0d56d0118c412175dfb2ddff91968483d0c05d555eb9c92d0872e`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1620 symbols, 4513 edges (exact 1010, heuristic 2241, ambiguous 783, weak 479).
+1622 symbols, 4519 edges (exact 1012, heuristic 2241, ambiguous 787, weak 479).
 
 ### Routes
 
@@ -87,10 +87,10 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `run` | 80 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 79 | `tests/security/test_p6_coverage_claims.py:109` |
-| `CatalogRows.fetchall` | 58 | `tests/unit/test_p6_acl_normalization.py:22` |
-| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 58 | `tests/unit/test_p6_observability.py:757` |
-| `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 58 | `tests/unit/test_p6_observability.py:672` |
-| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 58 | `tests/unit/test_p6_observability.py:343` |
+| `CatalogRows.fetchall` | 59 | `tests/unit/test_p6_acl_normalization.py:22` |
+| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 59 | `tests/unit/test_p6_observability.py:757` |
+| `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 59 | `tests/unit/test_p6_observability.py:672` |
+| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 59 | `tests/unit/test_p6_observability.py:343` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 52 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:134` |
