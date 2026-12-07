@@ -220,11 +220,65 @@ def test_p6_json_logging_live_apis_no_secrets_or_prompts(
         assert api_harness.tokens["app"] not in line
 
 
+def _snapshot_metrics_role_state(admin: psycopg.Connection) -> dict[str, object]:
+    row = admin.execute("SELECT oid FROM pg_roles WHERE rolname=%s", (METRICS_ROLE,)).fetchone()
+    assert row is not None
+    role_oid = row[0]
+    comment_row = admin.execute(
+        "SELECT shobj_description(%s, 'pg_authid')",
+        (role_oid,),
+    ).fetchone()
+    memberships = sorted(
+        (str(r[0]), str(r[1]))
+        for r in admin.execute(
+            "SELECT r.rolname, m_role.rolname "
+            "FROM pg_auth_members m "
+            "JOIN pg_roles r ON r.oid = m.roleid "
+            "JOIN pg_roles m_role ON m_role.oid = m.member "
+            "WHERE m.member = %s OR m.roleid = %s",
+            (role_oid, role_oid),
+        ).fetchall()
+    )
+    grants = sorted(
+        (str(r[0]),)
+        for r in admin.execute(
+            "SELECT 'db:' || d.datname || ':' || a.privilege_type "
+            "FROM pg_database d, aclexplode(d.datacl) a "
+            "WHERE d.datacl IS NOT NULL AND a.grantee = %s "
+            "UNION ALL "
+            "SELECT 'schema:' || n.nspname || ':' || a.privilege_type "
+            "FROM pg_namespace n, aclexplode(n.nspacl) a "
+            "WHERE n.nspacl IS NOT NULL AND a.grantee = %s "
+            "UNION ALL "
+            "SELECT 'rel:' || n.nspname || '.' || c.relname || ':' || a.privilege_type "
+            "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, "
+            "aclexplode(c.relacl) a "
+            "WHERE c.relacl IS NOT NULL AND a.grantee = %s",
+            (role_oid, role_oid, role_oid),
+        ).fetchall()
+    )
+    return {
+        "comment": comment_row[0] if comment_row else None,
+        "memberships": memberships,
+        "grants": grants,
+    }
+
+
+def _metrics_conninfo(password: str) -> str:
+    from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+    parts = conninfo_to_dict(DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1))
+    parts["user"] = METRICS_ROLE
+    parts["password"] = password
+    return make_conninfo("", **{k: str(v) for k, v in parts.items() if v is not None})
+
+
 def test_p6_metrics_role_refuses_unowned_collision_and_inherited_writer_and_rolls_back() -> None:
     from psycopg import sql
 
     pw1 = f"p6-m1-{secrets.token_urlsafe(16)}"
     pw2 = f"p6-m2-{secrets.token_urlsafe(16)}"
+    writer_probe_role = "p6_writer_probe"
 
     # Ensure clean baseline first, then simulate collisions and verify rollback/refusal
     with psycopg.connect(DATABASE_URL, autocommit=True) as admin:
@@ -234,6 +288,14 @@ def test_p6_metrics_role_refuses_unowned_collision_and_inherited_writer_and_roll
             else "SELECT 1"
         )
         admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(METRICS_ROLE)))
+        admin.execute(
+            sql.SQL("DROP OWNED BY {} CASCADE").format(sql.Identifier(writer_probe_role))
+            if admin.execute(
+                "SELECT 1 FROM pg_roles WHERE rolname=%s", (writer_probe_role,)
+            ).fetchone()
+            else "SELECT 1"
+        )
+        admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(writer_probe_role)))
 
         # 1) Unowned role collision (no managed provenance comment)
         admin.execute(
@@ -254,7 +316,7 @@ def test_p6_metrics_role_refuses_unowned_collision_and_inherited_writer_and_roll
         ).fetchone()
         assert comment_after == ("external-unowned-owner",)
 
-        # 2) Managed comment but unsafe inherited writer membership or unexpected table grant
+        # 2) Managed comment but unexpected direct table grant
         admin.execute(
             sql.SQL("COMMENT ON ROLE {} IS {}").format(
                 sql.Identifier(METRICS_ROLE), sql.Literal(METRICS_ROLE_COMMENT)
@@ -268,13 +330,59 @@ def test_p6_metrics_role_refuses_unowned_collision_and_inherited_writer_and_roll
         with pytest.raises(MetricsRoleCollisionError, match="unexpected pre-existing privileges"):
             ensure_metrics_role(DATABASE_URL, password=pw2)
 
-        # Clean up colliding role before verifying clean provisioning + owned password rotation
+        # 3) Real writer-role membership collision: credentials, comment, memberships & grants stay unchanged
         admin.execute(
             sql.SQL("REVOKE ALL PRIVILEGES ON meterproof.source_receipts FROM {}").format(
                 sql.Identifier(METRICS_ROLE)
             )
         )
-        admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(METRICS_ROLE)))
+        admin.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(writer_probe_role)))
+        admin.execute(
+            sql.SQL("GRANT INSERT ON meterproof.source_receipts TO {}").format(
+                sql.Identifier(writer_probe_role)
+            )
+        )
+        admin.execute(
+            sql.SQL("GRANT {} TO {}").format(
+                sql.Identifier(writer_probe_role), sql.Identifier(METRICS_ROLE)
+            )
+        )
+        admin.execute(
+            sql.SQL("GRANT CONNECT ON DATABASE meterproof TO {}").format(
+                sql.Identifier(METRICS_ROLE)
+            )
+        )
+        before_state = _snapshot_metrics_role_state(admin)
+        with psycopg.connect(_metrics_conninfo(pw1)) as pre_conn:
+            assert pre_conn.execute("SELECT 1").fetchone() == (1,)
+
+        try:
+            with pytest.raises(MetricsRoleCollisionError, match="unexpected role membership"):
+                ensure_metrics_role(DATABASE_URL, password=pw2)
+            after_state = _snapshot_metrics_role_state(admin)
+            assert after_state == before_state
+            with psycopg.connect(_metrics_conninfo(pw1)) as post_conn:
+                assert post_conn.execute("SELECT 1").fetchone() == (1,)
+            with pytest.raises(psycopg.OperationalError):
+                psycopg.connect(_metrics_conninfo(pw2)).close()
+        finally:
+            admin.execute(
+                sql.SQL("REVOKE {} FROM {}").format(
+                    sql.Identifier(writer_probe_role), sql.Identifier(METRICS_ROLE)
+                )
+            )
+            admin.execute(
+                sql.SQL("REVOKE ALL PRIVILEGES ON meterproof.source_receipts FROM {}").format(
+                    sql.Identifier(writer_probe_role)
+                )
+            )
+            admin.execute(
+                sql.SQL("REVOKE CONNECT ON DATABASE meterproof FROM {}").format(
+                    sql.Identifier(METRICS_ROLE)
+                )
+            )
+            admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(writer_probe_role)))
+            admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(METRICS_ROLE)))
 
     dsn1 = ensure_metrics_role(DATABASE_URL, password=pw1)
     with psycopg.connect(dsn1) as c1:
