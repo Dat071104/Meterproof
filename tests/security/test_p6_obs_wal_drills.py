@@ -12,7 +12,9 @@ from tools.meterproof.p6_wal_drill import (
     MAX_ELAPSED_SECONDS,
     MAX_WAL_GEN_BYTES,
     MIN_FREE_DISK_BYTES,
+    RecoveryReconciliationError,
     WalBudgetRefusalError,
+    reconcile_fresh_cut_recovery,
     run_bounded_wal_drill,
 )
 
@@ -39,6 +41,35 @@ def test_p6_bounded_wal_pressure_drill_and_slot_loss_refusal(tmp_path: Path) -> 
     assert summary["slot_lost_refused"] is True
     assert summary["fresh_cut_recovery"]["recovered_slot_status"] == "reserved"
     assert summary["fresh_cut_recovery"]["old_slot_still_refused"] is True
+    assert summary["fresh_cut_recovery"]["population_equals_source"] is True
+    assert summary["fresh_cut_recovery"]["post_cut_expected_count"] == 20
+    assert summary["fresh_cut_recovery"]["post_cut_arrived_count"] == 20
+    assert len(summary["fresh_cut_recovery"]["lost_interval_ids"]) == 5
+    snapshot_path = Path(summary["fresh_cut_recovery"]["snapshot_path"])
+    assert snapshot_path.is_file()
+    snapshot_payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    assert snapshot_payload["snapshot_row_count"] == summary["fresh_cut_recovery"]["snapshot_row_count"]
+    assert snapshot_payload["fresh_lsn"] == summary["fresh_cut_recovery"]["fresh_lsn"]
+
+    # Causal missing-row & zero-message controls against the real snapshot population
+    snap_map = {int(r["id"]): str(r["sha256"]) for r in snapshot_payload["rows"]}
+    with pytest.raises(RecoveryReconciliationError, match="zero"):
+        reconcile_fresh_cut_recovery(
+            snapshot_rows=snap_map,
+            post_cut_decoded_rows=[],
+            expected_source_rows=snap_map,
+            expected_post_cut_rows={},
+        )
+    snap_ids = iter(snap_map)
+    dropped_id = next(snap_ids)
+    kept_id = next(snap_ids)
+    with pytest.raises(RecoveryReconciliationError, match="missing"):
+        reconcile_fresh_cut_recovery(
+            snapshot_rows={k: v for k, v in snap_map.items() if k not in (dropped_id, kept_id)},
+            post_cut_decoded_rows=[{"id": kept_id, "data_sha256": snap_map[kept_id]}],
+            expected_source_rows=snap_map,
+            expected_post_cut_rows={kept_id: snap_map[kept_id]},
+        )
 
     series_path = out_dir / "wal-drill-series.json"
     assert series_path.is_file()

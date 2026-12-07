@@ -895,3 +895,88 @@ def test_p6_wal_drill_admission_bounds_refuse_before_exceeding_budget() -> None:
         min_free_disk_bytes=2 * 1024 * 1024 * 1024,
     )
     assert 3000 <= timeout_ms <= 3400
+
+
+def test_p6_wal_drill_fresh_cut_reconciliation_fails_on_missing_row_or_zero_messages() -> None:
+    import hashlib
+
+    from tools.meterproof.p6_wal_drill import (
+        RecoveryReconciliationError,
+        decode_pgoutput_inserts,
+        reconcile_fresh_cut_recovery,
+    )
+
+    def _row_hash(row_id: int, data: str) -> str:
+        return hashlib.sha256(f"{row_id}:{data}".encode()).hexdigest()
+
+    # Build a minimal pgoutput v1 Relation ('R') + Insert ('I') frame for id=3, data='post-cut'
+    rel_frame = (
+        b"R"
+        + (16384).to_bytes(4, "big")
+        + b"public\x00wal_pad\x00d"
+        + (2).to_bytes(2, "big")
+        + b"\x00id\x00"
+        + (23).to_bytes(4, "big")
+        + (0).to_bytes(4, "big")
+        + b"\x00data\x00"
+        + (25).to_bytes(4, "big")
+        + (0).to_bytes(4, "big")
+    )
+    ins_frame = (
+        b"I"
+        + (16384).to_bytes(4, "big")
+        + b"N"
+        + (2).to_bytes(2, "big")
+        + b"t"
+        + (1).to_bytes(4, "big")
+        + b"3"
+        + b"t"
+        + (8).to_bytes(4, "big")
+        + b"post-cut"
+    )
+    decoded = decode_pgoutput_inserts([rel_frame, ins_frame])
+    assert decoded == [{"id": 3, "data_sha256": _row_hash(3, "post-cut")}]
+
+    snapshot_rows = {
+        1: _row_hash(1, "pre-loss"),
+        2: _row_hash(2, "lost-interval"),
+    }
+    post_cut_expected = {3: _row_hash(3, "post-cut")}
+    source_all = {**snapshot_rows, **post_cut_expected}
+
+    # Positive reconciliation succeeds when snapshot + post-cut inserts equal full source
+    result = reconcile_fresh_cut_recovery(
+        snapshot_rows=snapshot_rows,
+        post_cut_decoded_rows=decoded,
+        expected_source_rows=source_all,
+        expected_post_cut_rows=post_cut_expected,
+    )
+    assert result["recovered_total_rows"] == 3
+    assert result["post_cut_arrived_count"] == 1
+
+    # Negative control 1: zero decoded messages MUST fail
+    with pytest.raises(RecoveryReconciliationError, match="zero"):
+        reconcile_fresh_cut_recovery(
+            snapshot_rows=snapshot_rows,
+            post_cut_decoded_rows=[],
+            expected_source_rows=source_all,
+            expected_post_cut_rows=post_cut_expected,
+        )
+
+    # Negative control 2: missing pre-loss/lost-interval row in snapshot MUST fail
+    with pytest.raises(RecoveryReconciliationError, match="missing"):
+        reconcile_fresh_cut_recovery(
+            snapshot_rows={1: _row_hash(1, "pre-loss")},
+            post_cut_decoded_rows=decoded,
+            expected_source_rows=source_all,
+            expected_post_cut_rows=post_cut_expected,
+        )
+
+    # Negative control 3: missing post-cut row MUST fail
+    with pytest.raises(RecoveryReconciliationError, match="post-cut"):
+        reconcile_fresh_cut_recovery(
+            snapshot_rows=snapshot_rows,
+            post_cut_decoded_rows=decoded,
+            expected_source_rows={**source_all, 4: _row_hash(4, "missing-post")},
+            expected_post_cut_rows={**post_cut_expected, 4: _row_hash(4, "missing-post")},
+        )

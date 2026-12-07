@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 import psycopg
+from psycopg import sql
 
 from tools.meterproof.p4_cdc import SlotLostError, check_cdc_resume
 
@@ -34,6 +36,129 @@ MIN_OP_TIME_HEADROOM_SECONDS = 0.05
 
 class WalBudgetRefusalError(RuntimeError):
     """Raised when pre-operation admission refuses work that would exceed WAL, time, or disk budgets."""
+
+
+class RecoveryReconciliationError(RuntimeError):
+    """Raised when fresh-cut snapshot/slot recovery is incomplete or receives zero post-cut rows."""
+
+
+def _row_digest(row_id: int, data: str) -> str:
+    return hashlib.sha256(f"{row_id}:{data}".encode()).hexdigest()
+
+
+def _read_cstring(buf: bytes, pos: int) -> tuple[str, int]:
+    end = buf.index(0, pos)
+    return buf[pos:end].decode("utf-8"), end + 1
+
+
+def decode_pgoutput_inserts(frames: Sequence[bytes]) -> list[dict[str, Any]]:
+    """Decode pgoutput v1 binary Relation ('R') + Insert ('I') frames for wal_pad rows."""
+    relations: dict[int, tuple[str, list[str]]] = {}
+    inserts: list[dict[str, Any]] = []
+    for raw in frames:
+        if not raw:
+            continue
+        msg_type = chr(raw[0])
+        if msg_type == "R":
+            rel_id = int.from_bytes(raw[1:5], "big", signed=False)
+            _ns, pos = _read_cstring(raw, 5)
+            rel_name, pos = _read_cstring(raw, pos)
+            pos += 1  # replica identity
+            ncols = int.from_bytes(raw[pos : pos + 2], "big", signed=False)
+            pos += 2
+            cols: list[str] = []
+            for _ in range(ncols):
+                pos += 1  # flags
+                col_name, pos = _read_cstring(raw, pos)
+                pos += 8  # type oid + type mod
+                cols.append(col_name)
+            relations[rel_id] = (rel_name, cols)
+        elif msg_type == "I":
+            rel_id = int.from_bytes(raw[1:5], "big", signed=False)
+            if raw[5:6] != b"N":
+                continue
+            pos = 6
+            ncols = int.from_bytes(raw[pos : pos + 2], "big", signed=False)
+            pos += 2
+            rel_name, cols = relations.get(rel_id, ("wal_pad", [f"c{i}" for i in range(ncols)]))
+            values: dict[str, str | None] = {}
+            for idx in range(ncols):
+                kind = chr(raw[pos])
+                pos += 1
+                col_name = cols[idx] if idx < len(cols) else f"c{idx}"
+                if kind in ("n", "u"):
+                    values[col_name] = None
+                elif kind == "t":
+                    length = int.from_bytes(raw[pos : pos + 4], "big", signed=False)
+                    pos += 4
+                    values[col_name] = raw[pos : pos + length].decode("utf-8")
+                    pos += length
+                elif kind == "b":
+                    length = int.from_bytes(raw[pos : pos + 4], "big", signed=False)
+                    pos += 4
+                    values[col_name] = raw[pos : pos + length].hex()
+                    pos += length
+            if rel_name in ("wal_pad", "") and "id" in values and "data" in values:
+                row_id_str = values["id"]
+                row_data = values["data"]
+                if row_id_str is not None and row_data is not None:
+                    row_id = int(row_id_str)
+                    inserts.append({"id": row_id, "data_sha256": _row_digest(row_id, row_data)})
+    return inserts
+
+
+def reconcile_fresh_cut_recovery(
+    *,
+    snapshot_rows: dict[int, str],
+    post_cut_decoded_rows: Sequence[dict[str, Any]],
+    expected_source_rows: dict[int, str],
+    expected_post_cut_rows: dict[int, str],
+) -> dict[str, Any]:
+    """Verify exported-snapshot + post-cut slot inserts equal the full source population."""
+    if not post_cut_decoded_rows:
+        raise RecoveryReconciliationError(
+            "fresh-cut recovery received zero decoded post-cut messages"
+        )
+    post_cut_map = {int(r["id"]): str(r["data_sha256"]) for r in post_cut_decoded_rows}
+    missing_post = sorted(set(expected_post_cut_rows) - set(post_cut_map))
+    if missing_post:
+        raise RecoveryReconciliationError(
+            f"missing post-cut rows from fresh slot: {missing_post[:10]}"
+        )
+    mismatched_post = sorted(
+        k for k, v in expected_post_cut_rows.items() if post_cut_map.get(k) != v
+    )
+    if mismatched_post:
+        raise RecoveryReconciliationError(
+            f"mismatched post-cut row hashes from fresh slot: {mismatched_post[:10]}"
+        )
+    recovered = {**snapshot_rows, **post_cut_map}
+    missing_src = sorted(set(expected_source_rows) - set(recovered))
+    if missing_src:
+        raise RecoveryReconciliationError(
+            f"recovered population missing source rows: {missing_src[:10]}"
+        )
+    extra_src = sorted(set(recovered) - set(expected_source_rows))
+    if extra_src:
+        raise RecoveryReconciliationError(
+            f"recovered population has unexpected extra rows: {extra_src[:10]}"
+        )
+    mismatched_src = sorted(
+        k for k, v in expected_source_rows.items() if recovered.get(k) != v
+    )
+    if mismatched_src:
+        raise RecoveryReconciliationError(
+            f"recovered population hash mismatch: {mismatched_src[:10]}"
+        )
+    pop_hash = hashlib.sha256(
+        "\n".join(f"{k}:{recovered[k]}" for k in sorted(recovered)).encode("utf-8")
+    ).hexdigest()
+    return {
+        "snapshot_row_count": len(snapshot_rows),
+        "post_cut_arrived_count": len(post_cut_map),
+        "recovered_total_rows": len(recovered),
+        "recovered_population_sha256": pop_hash,
+    }
 
 
 def check_operation_admission(
@@ -494,26 +619,87 @@ def run_bounded_wal_drill(
                 slot_lost_refused = True
             assert slot_lost_refused
 
-            # 5) Explicit fresh snapshot / cut recovery on a distinct new slot (old slot stays refused)
+            # 5) Explicit fresh exported-snapshot + cut recovery on a distinct new slot (old slot stays refused)
+            _admit_op("lost_interval_insert", max_batch_wal_bytes)
+            lost_interval_rows = conn.execute(
+                "INSERT INTO wal_pad(data) SELECT 'lost-interval-' || g::text "
+                "FROM generate_series(1, 5) AS g RETURNING id, data"
+            ).fetchall()
+            lost_interval_ids = [int(r[0]) for r in lost_interval_rows]
+
             fresh_slot = f"{slot_name}_fresh"
-            snap_row = conn.execute(
-                "SELECT txid_current_snapshot()::text, pg_current_wal_lsn()::text"
-            ).fetchone()
-            assert snap_row is not None
-            fresh_snapshot_id, fresh_lsn = str(snap_row[0]), str(snap_row[1])
-            conn.execute("SELECT pg_create_logical_replication_slot(%s, 'pgoutput')", (fresh_slot,))
-            _admit_op("fresh_cut_insert", max_batch_wal_bytes, target_slot=fresh_slot)
-            conn.execute(
-                "INSERT INTO wal_pad(data) SELECT repeat('r', 300) FROM generate_series(1, 20)"
+            with psycopg.connect(dsn, autocommit=True, replication="database") as repl_conn:
+                slot_row = repl_conn.execute(
+                    f'CREATE_REPLICATION_SLOT "{fresh_slot}" LOGICAL pgoutput (SNAPSHOT \'export\')'
+                ).fetchone()
+                assert slot_row is not None
+                fresh_lsn = str(slot_row[1])
+                fresh_snapshot_id = str(slot_row[2])
+                with psycopg.connect(dsn, autocommit=True) as snap_conn:
+                    snap_conn.execute("BEGIN ISOLATION LEVEL REPEATABLE READ")
+                    snap_conn.execute(
+                        sql.SQL("SET TRANSACTION SNAPSHOT {}").format(
+                            sql.Literal(fresh_snapshot_id)
+                        )
+                    )
+                    snap_db_rows = snap_conn.execute(
+                        "SELECT id, data FROM wal_pad ORDER BY id"
+                    ).fetchall()
+                    snap_conn.execute("COMMIT")
+
+            snapshot_rows = {int(r[0]): _row_digest(int(r[0]), str(r[1])) for r in snap_db_rows}
+            assert all(lid in snapshot_rows for lid in lost_interval_ids)
+            snapshot_population_sha256 = hashlib.sha256(
+                "\n".join(f"{k}:{snapshot_rows[k]}" for k in sorted(snapshot_rows)).encode("utf-8")
+            ).hexdigest()
+            snapshot_artifact = out_dir / "wal-drill-snapshot.json"
+            snapshot_artifact.write_text(
+                json.dumps(
+                    {
+                        "retired_slot": slot_name,
+                        "recovered_slot": fresh_slot,
+                        "fresh_snapshot": fresh_snapshot_id,
+                        "fresh_lsn": fresh_lsn,
+                        "lost_interval_ids": lost_interval_ids,
+                        "snapshot_row_count": len(snapshot_rows),
+                        "snapshot_population_sha256": snapshot_population_sha256,
+                        "rows": [
+                            {"id": k, "sha256": snapshot_rows[k]} for k in sorted(snapshot_rows)
+                        ],
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
             )
+
+            _admit_op("fresh_cut_insert", max_batch_wal_bytes, target_slot=fresh_slot)
+            post_cut_db_rows = conn.execute(
+                "INSERT INTO wal_pad(data) SELECT repeat('r', 300) || '-' || g::text "
+                "FROM generate_series(1, 20) AS g RETURNING id, data"
+            ).fetchall()
+            post_cut_expected = {
+                int(r[0]): _row_digest(int(r[0]), str(r[1])) for r in post_cut_db_rows
+            }
+
             _admit_op("fresh_cut_consume", MAX_CHECKPOINT_WAL_BYTES, target_slot=fresh_slot)
-            consumed = conn.execute(
-                "SELECT count(*) FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
+            change_rows = conn.execute(
+                "SELECT lsn::text, xid::text, data FROM pg_logical_slot_get_binary_changes(%s, NULL, NULL, 'proto_version', '1', 'publication_names', 'wal_pad_pub')",
                 (fresh_slot,),
-            ).fetchone()
+            ).fetchall()
+            decoded_inserts = decode_pgoutput_inserts([bytes(r[2]) for r in change_rows])
+            source_all_rows = {
+                int(r[0]): _row_digest(int(r[0]), str(r[1]))
+                for r in conn.execute("SELECT id, data FROM wal_pad ORDER BY id").fetchall()
+            }
+            reconciliation = reconcile_fresh_cut_recovery(
+                snapshot_rows=snapshot_rows,
+                post_cut_decoded_rows=decoded_inserts,
+                expected_source_rows=source_all_rows,
+                expected_post_cut_rows=post_cut_expected,
+            )
+
             fresh_entry = _record_state("fresh_cut_recovery", target_slot=fresh_slot)
             assert fresh_entry["wal_status"] == "reserved"
-            assert consumed is not None and int(consumed[0]) >= 0
             check_cdc_resume(
                 dsn,
                 slot_name=fresh_slot,
@@ -556,6 +742,15 @@ def run_bounded_wal_drill(
                     "recovered_slot": fresh_slot,
                     "fresh_snapshot": fresh_snapshot_id,
                     "fresh_lsn": fresh_lsn,
+                    "lost_interval_ids": lost_interval_ids,
+                    "snapshot_row_count": reconciliation["snapshot_row_count"],
+                    "snapshot_population_sha256": snapshot_population_sha256,
+                    "post_cut_expected_count": len(post_cut_expected),
+                    "post_cut_arrived_count": reconciliation["post_cut_arrived_count"],
+                    "recovered_total_rows": reconciliation["recovered_total_rows"],
+                    "recovered_population_sha256": reconciliation["recovered_population_sha256"],
+                    "population_equals_source": True,
+                    "snapshot_path": str(snapshot_artifact),
                     "recovered_slot_status": fresh_entry["wal_status"],
                     "recovered_slot_retained_bytes": fresh_entry["retained_bytes"],
                     "old_slot_still_refused": old_still_refused,

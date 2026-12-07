@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`c444550`
+`7be2c89`
 
 ## Indexed Source Fingerprint
 
-`sha256:268:096389284fbdd3dc6f53242c702f6885928d4f6e8f0f94e0ef28c2fe1773412b`
+`sha256:268:5dc745dcc41c664cbc22af6f564ce12c2c1f979c34824707fbeb0faeb8f24bc1`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1603 symbols, 4481 edges (exact 993, heuristic 2228, ambiguous 781, weak 479).
+1610 symbols, 4491 edges (exact 1000, heuristic 2231, ambiguous 781, weak 479).
 
 ### Routes
 
@@ -128,8 +128,8 @@ boundary before adding to one of these.
 | `tools/meterproof/p6_load.py` | 1115 |
 | `tools/meterproof/p6_exporter.py` | 1043 |
 | `tests/security/test_p6_hardening.py` | 1029 |
+| `tests/unit/test_p6_observability.py` | 982 |
 | `tools/meterproof/p4_cdc.py` | 923 |
-| `tests/unit/test_p6_observability.py` | 897 |
 | `tools/meterproof/p5_tmatrix_live.py` | 864 |
 | `tools/meterproof/p4_identities.py` | 838 |
 | `tools/meterproof/p6_demo_release.py` | 827 |
