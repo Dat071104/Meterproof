@@ -1178,8 +1178,12 @@ def run_phase3_drills(out_dir: Path) -> dict[str, Any]:
             wal_summary_path=out_dir / "wal-live/wal-drill-summary.json",
             phase3_summary_path=pre_runbook_summary_path,
             load_results_path=out_dir / "p6-load-results.json",
-            cdc_old_password=env["METERPROOF_CDC_PG_PASSWORD"],
-            sink_old_password=env["METERPROOF_SINK_PG_PASSWORD"],
+            cdc_old_password=os.environ.get(
+                "METERPROOF_CDC_PG_PASSWORD", env["METERPROOF_CDC_PG_PASSWORD"]
+            ),
+            sink_old_password=os.environ.get(
+                "METERPROOF_SINK_PG_PASSWORD", env["METERPROOF_SINK_PG_PASSWORD"]
+            ),
             artifacts_roots=(out_dir / "p6-load-20261206", wave_root),
         )
 

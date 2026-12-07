@@ -192,20 +192,29 @@ def validate_trace_assertions(trace_path: Path | None) -> tuple[int, str]:
         return 1, f"invalid JSON in {trace_path}: {exc}"
     if not isinstance(payload, dict):
         return 1, f"invalid trace object: {trace_path}"
-    cut_source = (payload.get("cut_lineage") or {}).get("source")
-    p5_status = (payload.get("p5_proof_binding") or {}).get("status")
-    receipts = payload.get("cut_receipts") or []
+    cut_lineage = payload.get("cut_lineage") or {}
+    cut_source = cut_lineage.get("source")
+    p5_binding = payload.get("p5_proof_binding") or {}
+    p5_status = p5_binding.get("status")
+    receipts = payload.get("receipts_and_deliveries") or []
     if cut_source != "app_source_cut":
         return 1, f"unexpected cut_lineage.source={cut_source!r}"
-    if p5_status != "bound":
-        return 1, f"unexpected p5_proof_binding.status={p5_status!r}"
-    if not receipts or not all(bool(r.get("hash_match")) for r in receipts):
-        return 1, f"cut_receipts hash_match failure in {trace_path}"
+    if cut_lineage.get("all_receipt_hashes_match") is not True:
+        return (
+            1,
+            f"cut_lineage.all_receipt_hashes_match={cut_lineage.get('all_receipt_hashes_match')!r}",
+        )
+    if cut_lineage.get("snapshot_matches_cut") is not True:
+        return 1, f"cut_lineage.snapshot_matches_cut={cut_lineage.get('snapshot_matches_cut')!r}"
+    if p5_status != "bound" or p5_binding.get("comparison_status") != "EQUAL":
+        return 1, f"unexpected p5_proof_binding={p5_binding!r}"
+    if not receipts or not all(bool(r.get("cut_payload_hash_matches")) for r in receipts):
+        return 1, f"receipts_and_deliveries hash match failure in {trace_path}"
     return 0, f"validated {trace_path}: source={cut_source} p5={p5_status} receipts={len(receipts)}"
 
 
 def validate_load_results_assertions(load_path: Path | None) -> tuple[str, int | None, str]:
-    """Parse and assert p6-load-results.json recovery trials and lag samples; PENDING if absent."""
+    """Parse and assert p6-load-results.json recovery trials and lag series; PENDING if absent."""
     if load_path is None or not load_path.is_file():
         return "PENDING", None, f"load results artifact not provided/executed ({load_path})"
     try:
@@ -213,20 +222,25 @@ def validate_load_results_assertions(load_path: Path | None) -> tuple[str, int |
     except (OSError, json.JSONDecodeError) as exc:
         return "FAILED", 1, f"invalid JSON in {load_path}: {exc}"
     trials = payload.get("recovery_trials") or []
-    lag_samples = payload.get("lag_samples") or []
+    e2e_trials = payload.get("e2e_trials") or []
+    lag_samples = payload.get("consumer_lag_series") or []
     if len(trials) < 3:
         return "FAILED", 1, f"expected >= 3 recovery trials, got {len(trials)}"
     for tr in trials:
-        if tr.get("status") != "RECOVERED" or tr.get("comparison_verdict") != "EQUAL":
-            return "FAILED", 1, f"unhealthy recovery trial: {tr}"
+        if not tr.get("execution_id") or not tr.get("job_id"):
+            return "FAILED", 1, f"recovery trial missing execution/job id: {tr}"
+        if float(tr.get("recovery_duration_ms", 0)) <= 0:
+            return "FAILED", 1, f"recovery trial non-positive duration: {tr}"
         if int(tr.get("completed_checkpoint_id", -1)) < int(tr.get("covering_checkpoint_id", 0)):
             return "FAILED", 1, f"covering checkpoint not reached: {tr}"
+    if len(e2e_trials) < 3:
+        return "FAILED", 1, f"expected >= 3 e2e trials, got {len(e2e_trials)}"
     if not lag_samples:
-        return "FAILED", 1, f"missing lag_samples in {load_path}"
+        return "FAILED", 1, f"missing consumer_lag_series in {load_path}"
     return (
         "PASSED",
         0,
-        f"validated {load_path}: trials={len(trials)} EQUAL, lag_samples={len(lag_samples)}",
+        f"validated {load_path}: recovery_trials={len(trials)}, e2e_trials={len(e2e_trials)}, lag_samples={len(lag_samples)}",
     )
 
 

@@ -1000,14 +1000,20 @@ def test_p6_runbook_verify_validates_json_assertions_and_marks_unexecuted_steps_
     assert rc_bad != 0
     assert "missing" in msg_bad.lower() or "invalid" in msg_bad.lower()
 
-    # 2) Valid trace JSON passes; tampered hash_match=False fails
+    # 2) Valid trace JSON passes; tampered cut_payload_hash_matches=False fails
     trace_file = tmp_path / "trace.json"
     trace_file.write_text(
         json.dumps(
             {
-                "cut_lineage": {"source": "app_source_cut"},
-                "p5_proof_binding": {"status": "bound"},
-                "cut_receipts": [{"source_receipt_id": "r-1", "hash_match": True}],
+                "cut_lineage": {
+                    "source": "app_source_cut",
+                    "all_receipt_hashes_match": True,
+                    "snapshot_matches_cut": True,
+                },
+                "p5_proof_binding": {"status": "bound", "comparison_status": "EQUAL"},
+                "receipts_and_deliveries": [
+                    {"source_receipt_id": "r-1", "cut_payload_hash_matches": True}
+                ],
             }
         ),
         encoding="utf-8",
@@ -1017,9 +1023,15 @@ def test_p6_runbook_verify_validates_json_assertions_and_marks_unexecuted_steps_
     trace_file.write_text(
         json.dumps(
             {
-                "cut_lineage": {"source": "app_source_cut"},
-                "p5_proof_binding": {"status": "bound"},
-                "cut_receipts": [{"source_receipt_id": "r-1", "hash_match": False}],
+                "cut_lineage": {
+                    "source": "app_source_cut",
+                    "all_receipt_hashes_match": True,
+                    "snapshot_matches_cut": True,
+                },
+                "p5_proof_binding": {"status": "bound", "comparison_status": "EQUAL"},
+                "receipts_and_deliveries": [
+                    {"source_receipt_id": "r-1", "cut_payload_hash_matches": False}
+                ],
             }
         ),
         encoding="utf-8",
