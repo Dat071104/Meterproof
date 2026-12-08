@@ -1,7 +1,7 @@
 # Advisor handoff: G6 signed PASS; merge waits for green remote CI
 
 ## Status
-open - 2026-12-08. Dat signed G6 PASS, and the advisor recorded it. The previous handoff ("G6 awaiting owner decisions") is consumed.
+consumed - 2026-12-08 (absorbed at WAVE-09A1 Phase 0 on branch `p7/wave-09-p7`). Dat signed G6 PASS, and the advisor recorded it. the previous handoff ("G6 awaiting owner decisions") is consumed.
 
 ## Where things stand
 

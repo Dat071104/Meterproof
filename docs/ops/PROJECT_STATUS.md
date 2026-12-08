@@ -1,5 +1,12 @@
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
+## WAVE-09A1 started - P7.1 reproduction package and P7.2 preregistration (p7/wave-09-p7) (2026-12-08)
+
+- **Branch / Base:** p7/wave-09-p7 from main @ 2d89bc0 (G6 signed PASS); order committed unchanged at d123c84 (docs/ops/prompts/WAVE-09_P7.md Rev 2).
+- **Active Scope:** WAVE-09A1 (Phase 0, Step 0, P7.1 reproduction package + clean-clone self-reproduction, P7.2 protocol/gold/manifest/evaluators/preregistration, Phase 4A closeout). Live benchmark cohort (Phase 3b) is deferred to WAVE-09A2 after protocol review.
+- **P7 Status:** IN_PROGRESS (docs/milestones/core/P7.md, docs/milestones/milestones.json); USD 0; local Docker only.
+
+
 ## G6 signed PASS (2026-12-08)
 
 Dat signed G6 PASS. The advisor recorded it on Dat's explicit instruction in `docs/gates/G6/G6_GATE_RECEIPT.md`.
@@ -36,7 +43,7 @@ P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Release boxes, owner block and all C1 
 
 
 - **Contract revision:** v3.4 Architecture & Milestone Overlay
-- **Design status:** G6 signed PASS by Dat (2026-12-08); P6 = PASS. P7 and Lite/Atlas/Adoption need a new owner-authorized order.
+- **Design status:** G6 signed PASS by Dat (2026-12-08); P6 = PASS. P7 IN_PROGRESS under WAVE-09A1 (p7/wave-09-p7); Lite/Atlas/Adoption remain NOT_STARTED.
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `p6/wave-08-p6`; push, remote CI and fast-forward of `main` after green CI authorized by Dat (2026-12-08)
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
 - **Historical FIX3 state (superseded below):** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
