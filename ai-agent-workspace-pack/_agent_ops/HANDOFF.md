@@ -1,6 +1,9 @@
-# Current handoff: WAVE-09A1 STOPPED on missing P7.1 integrity evidence
+# Current handoff: WAVE-09A1 Amendment 1 absorbed; resuming Phase 3a / 4A
 
 ## Status
+consumed - 2026-12-08 (absorbed by AGY Gemini 4 Hydrogen under `docs/ops/prompts/WAVE-09A1_AMENDMENT_1.md` at `356caee`; A1–A4 P7.1 evidence-gap recovery completed and re-anchored at `2232ef5`).
+
+## Prior stopped handoff (consumed): WAVE-09A1 STOPPED on missing P7.1 integrity evidence
 STOPPED after quota fallback on 2026-12-08. Hydrogen stopped at 14:43 ICT because its AI credits were exhausted; Dat's authorized fallback executor Codex gpt-6-luna max continued. No surviving P7 runner was found. Branch `p7/wave-09-p7` remains at `7b3fdd7f7dcda586230642a238979c696ca00fc3`; no source files or gate receipts changed in the continuation.
 
 ## Finding
