@@ -236,11 +236,11 @@ P4.1 evidence complete (`docs/gates/G4/P4.1_receipt.md`, Tester V2 Round 2/3 PAS
 P4.2 evidence complete (`docs/gates/G4/P4.2_receipt.md`, Tester V2 PASS). Transport envelope & offset vector schemas, strict v1 receipt dead-letter rejection, duplicate raw audit without attempt inflation, Kafka expiry `OffsetUnavailableError`, capped pause/resume recovery, and transport-only probe DDL verified live. D15 canonical effect discharge deferred to P4.4. Next: P4.3. USD 0.
 
 
-## WAVE-06 takeover D11 STOP — 2026-12-03
+## WAVE-06 takeover D11 STOP â€” 2026-12-03
 HEAD remains 19c3b5e. Inherited D11 JAR submitted to pinned Flink: job df1dde535b3a0c495fbf33e57eb3ee3e FINISHED, 1 record, 7 completed checkpoints, latest 7 discarded. Terminal FINAL_COUNT=1 marker lacks execution/checkpoint/endpoint binding; no matching JDBC commit receipt. Terminal-marker binding assertion process exit 1. BLOCKED under D11 covering-completion evidence STOP; no runtime incompatibility conclusion. Source unchanged; inherited untracked pom.xml/src preserved. No P4.3 acceptance or Phase 4/5 claimed. Full commands/evidence in external reports/WAVE-06_EXECUTION_REPORT.md and wave06/p43-resume-*; USD 0, unrelated containers untouched, no cleanup/push/merge/signoff.
 RESUME_POINT: repair execution-specific terminal/endpoint evidence and actual completed-checkpoint binding in CheckpointCompatibilityProbe, rebuild using pinned Maven container and rerun D11 before proceeding. Phase 5 must include owner-requested orchestration invariants.
 
-## WAVE-06 D11 two-attempt escalation — 2026-12-03
+## WAVE-06 D11 two-attempt escalation â€” 2026-12-03
 Earlier inherited-probe BLOCKED superseded by advisor clarification. Instrumented probe now built offline twice from source in pinned Maven/1GiB cap; both live attempts fail terminal-checkpoint deadline on unchanged Flink2.2.1. Attempt2 job0e21a24d1b965125b7bf1ad27e096fda FAILED; verification exit1; no terminal commit, no acceptance. Root cause remains probe/lifecycle, not proven runtime incompatibility. HEAD19c3b5e unchanged; Java work untracked/uncommitted. Report: external reports/WAVE-06_EXECUTION_REPORT.md with full hashes/commands/logs. USD 0, no unrelated resource changes, no running probe, no cleanup/signoff.
 RESUME_POINT: advisor reviews blocking endInput wait against snapshot/notification lifecycle and saved attempt1/2 evidence before next fix; remaining P4.3/P4.4/Phase5 including orchestration invariants still due.
 
@@ -249,10 +249,10 @@ D11 lifecycle accepted at commit `5750f6b8b1fbde115114277c48370a460dfd877b` (cor
 This supersedes the D11 STOP only. P4.3 remains incomplete; no JDBC/recovery/full-cut or D15 guarantee, no gate signoff. USD 0; no key/provider/cloud/host-JDK/push/merge; existing lab retained, no running probe; unrelated workloads untouched.
 RESUME_POINT: Stop co-advisor task. Advisor reviews commit5750f6b and external evidence. A separately resumed executor must reverify live git/resources, reconcile the uncommitted P4.3 receipt and complete remaining P4.3/P4.4/Phase5 including orchestration invariants. No further implementation is authorized by this narrow fix task.
 
-## P4.3 bounded evidence checkpoint — 2026-12-03
+## P4.3 bounded evidence checkpoint â€” 2026-12-03
 P4.3 evidence complete for the declared finite lab; docs/gates/G4/P4.3_receipt.md. Advisor review pending, G4 unsigned. P4.4 descriptor/same-cut/comparison/faults and Phase5 remain required; no deletion of intended scope. USD 0.
 
-## Current authority — WAVE-06 T04 evidence STOP (2026-12-03)
+## Current authority â€” WAVE-06 T04 evidence STOP (2026-12-03)
 HEAD38ccc1c; Phase4 uncommitted work retained. Two finite-watermark instrumentation attempts produced FINISHED/EQUAL but finite0/within0/beyond0; strict verifier1. No pinned-runtime incompatibility conclusion. Required D14 acceptance missing -> escalation STOP. Read docs/gates/G4/P4.4_receipt.md and external reports/WAVE-06_EXECUTION_REPORT.md + wave06/p44-t04-stop-evidence.json. No Phase5/READY_FOR_REVIEW/signoff. USD 0, resources retained, no running probe, dataforge untouched.
 RESUME_POINT: advisor chooses corrected bounded watermark probe after checking effective interval, source-reader activity and union callbacks. Then new executed finite within/beyond+EQUAL evidence, current source/JAR revalidation, Phase4 commit and Phase5 unsigned packet including Orchestration invariants. No third fix attempt made.
 

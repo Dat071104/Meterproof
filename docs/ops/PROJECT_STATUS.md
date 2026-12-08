@@ -342,7 +342,7 @@ RESUME_POINT: /meterproof-advisor review WAVE-05 FIX3; then /meterproof-advisor 
 P4.2 CDC identities, offset vectors, schema guards, and retention evidence complete (`docs/gates/G4/P4.2_receipt.md`, `IN_PROGRESS`, advisor review pending). Added `pipelines/flink_java/contracts/{cdc_transport_envelope,offset_vector}.v1.schema.json` and `tools/meterproof/p4_identities.py`. Offline `test_p4_identities_contracts.py` (`1 passed`) and live `test_p4_identities_retention.py` (`4 passed in 61.00s`) prove raw-delivery audit + dead-letter blocking with unchanged `provider_attempts`, scratch Kafka expiry `OffsetUnavailableError`, capped pause/resume recovery (`396,896 -> 56` WAL bytes, `10` rows, `0` gaps), and transport-only probe additive DDL. D15 canonical-effect discharge deferred to P4.4. USD 0; local Docker only; unrelated workloads untouched.
 RESUME_POINT: Continue WAVE-06 Phase 3 (P4.3) independent Flink Java job, 2.2.1 checkpoint compatibility probe, and isolated JDBC sink.
 
-## WAVE-06 D11 two-attempt escalation — 2026-12-03
+## WAVE-06 D11 two-attempt escalation â€” 2026-12-03
 Earlier inherited-probe BLOCKED superseded by advisor clarification. Instrumented probe now built offline twice from source in pinned Maven/1GiB cap; both live attempts fail terminal-checkpoint deadline on unchanged Flink2.2.1. Attempt2 job0e21a24d1b965125b7bf1ad27e096fda FAILED; verification exit1; no terminal commit, no acceptance. Root cause remains probe/lifecycle, not proven runtime incompatibility. HEAD19c3b5e unchanged; Java work untracked/uncommitted. Report: external reports/WAVE-06_EXECUTION_REPORT.md with full hashes/commands/logs. USD 0, no unrelated resource changes, no running probe, no cleanup/signoff.
 RESUME_POINT: advisor reviews blocking endInput wait against snapshot/notification lifecycle and saved attempt1/2 evidence before next fix; remaining P4.3/P4.4/Phase5 including orchestration invariants still due.
 
@@ -354,7 +354,7 @@ RESUME_POINT: Stop co-advisor task. Advisor reviews commit5750f6b and external e
 ## WAVE-06 P4.3 checkpoint (2026-12-03)
 Independent finite Java candidate and isolated JDBC sink have bounded executed evidence; receipt docs/gates/G4/P4.3_receipt.md (IN_PROGRESS, advisor review pending). Seven Java/JDBC tests and offline package; strict transport negative fixed; transactional/coverage mutants detected; bounded job + completed finalized checkpoint and actual watermark; actual TaskManager commit-before-checkpoint kill/recovery; sealed raw-input replay coverage. No P4.4 source-cut/comparator or G4 approval inferred. USD 0, unchanged pins, no provider/key/push/merge/signoff. Continue Phase4 then Phase5, not a human checkpoint pause.
 
-## WAVE-06 Phase4 evidence STOP — 2026-12-03 (current)
+## WAVE-06 Phase4 evidence STOP â€” 2026-12-03 (current)
 P4.3 commit38ccc1c remains; Phase4 same-cut comparisons/T01/T03/T10/order permutations have executed evidence, but mandatory T04 finite within/beyond5second evidence remains unavailable after2bounded attempts. Latest jobFINISHED/EQUAL yet all8pre-record watermarksMIN, finite0/within0/beyond0; strict verifier process1. This is instrumentation uncertainty, not proven Flink incompatibility. No Phase4commit, no Phase5/READY_FOR_REVIEW/G4signoff. Receipt docs/gates/G4/P4.4_receipt.md; external report and wave06/p44-t04-stop-evidence.json retain exact commands/hashes/traces.
 RESUME_POINT: advisor reviews effective watermark interval and source/union callback/availability instrumentation before another attempt, then corrected bounded evidence -> finish Phase4 and Phase5 including requested Orchestration invariants. USD 0, no provider/key/push/merge/signoff; resources retained for diagnosis, dataforge untouched.
 
@@ -579,7 +579,7 @@ G5 signed PASS by Dat (recorded by the advisor on Dat's explicit instruction): d
 - **Branch / Base:** p6/wave-08-p6 from main @ a7ff5d5 (G5 PASS); order committed at 5ffded9 (docs/ops/prompts/WAVE-08_P6.md, Rev 2).
 - **Active Scope:** WAVE-08A (Phase 0 + Phase 1 P6.1 + Phase 2 non-obs P6.3), IN_PROGRESS (USD 0, local Docker only). Obs-dependent P6.3 items, P6.2, P6.4, and G6 packet are deferred to WAVE-08B after advisor review.
 - **RESUME_POINT:** Phase 0 complete; starting Phase 1 (P6.1) - pure serializer extraction in core/publication/publisher.py, migration 0011, services/verification_api, OpenAPI contract, and ADR_007.
-- **Phase 0 STOP (2026-12-05):** Stopped before Phase 1 on ALLOWED WRITES gap (	ests/integration/test_migration_smoke.py:250 and 	ests/e2e/test_p2_vertical_slice.py:204 need DROP SCHEMA IF EXISTS meterproof_read_model CASCADE when  011 creates meterproof_read_model per G3/G5/G12). See D:/DATA_ENGINEER/METERPROOF/.meterproof/wave08/phase0-allowed-writes-stop.json.
+- **Phase 0 STOP (2026-12-05):** Stopped before Phase 1 on ALLOWED WRITES gap (	ests/integration/test_migration_smoke.py:250 and 	ests/e2e/test_p2_vertical_slice.py:204 need DROP SCHEMA IF EXISTS meterproof_read_model CASCADE when 0011 creates meterproof_read_model per G3/G5/G12). See D:/DATA_ENGINEER/METERPROOF/.meterproof/wave08/phase0-allowed-writes-stop.json.
 
 
 ## WAVE-08A closeout -- READY_FOR_REVIEW (2026-12-05)
