@@ -1,6 +1,6 @@
 # Core ERD, Schema Inventory, and v1 Field Map
 
-**State: Core schema implemented through Alembic revision `0011`.** Revisions `0001`–`0011` implement the Core schemas (`meterproof`, `meterproof_stream`, `meterproof_read_model`, `meterproof_obs`), append-only source/outbox/attempt/version tables, CDC shadow candidate storage (`meterproof_stream.shadow_candidates`), raw delivery audit (`meterproof_obs`), source-cut / replay metadata, CAS `report_pointers` / `pointer_movements`, `meterproof_read_model` read views, least-privilege roles (`meterproof_api`, `meterproof_worker`, `meterproof_ingest`, `meterproof_read`, `meterproof_replay_rw`, `meterproof_stream_writer`), and tenant Row-Level Security policies. The conceptual diagram and v1 field map below remain preserved for reference; exact live tables, columns, roles, and RLS policies extracted against PostgreSQL are listed at the bottom of this file.
+**State: Core schema implemented through Alembic revision `0011`.** Revisions `0001`–`0011` implement the Core schemas (`meterproof`, `meterproof_stream`, `meterproof_read_model`), append-only source/outbox/attempt/version tables, CDC shadow storage (`meterproof_stream.stream_inbox`, `meterproof_stream.stream_candidates`, `meterproof_stream.sink_commit_receipts`, `meterproof_stream.raw_delivery_audit`, `meterproof_stream.stream_dead_letters`), source-cut / replay metadata, CAS `report_pointers` / `pointer_movements`, `meterproof_read_model` tables and read views, least-privilege roles (`meterproof_local`, `meterproof_read`, `meterproof_view_owner`), and tenant Row-Level Security policies (`p6_view_owner_tenant_select`). The conceptual diagram and v1 field map below remain preserved for reference; the exact live tables, views, columns, roles, and RLS policies extracted against PostgreSQL are listed at the bottom of this file.
 
 ```mermaid
 erDiagram
@@ -308,3 +308,58 @@ an input schema,output schema and restricted role; publication uses a separate
 Core writer. report_versions remains append-only. Its scope key includes origin;
 CAS pointer movements increment a counter and append an audit row. See G3/P3.1-
 P3.4 receipts for executed bounds; this mapping makes no stream/completeness claim.
+
+## Implemented Database Schema, Role, and Policy Inventory (Alembic 0001–0011)
+
+### Tables and views
+
+- `meterproof.batch_candidates` (BASE TABLE): `tenant_id`, `run_id`, `candidate_id`, `sql_git_sha`, `output_sha256`
+- `meterproof.candidate_payloads` (BASE TABLE): `tenant_id`, `run_id`, `candidate_id`, `canonical_payload`, `payload`, `policy_version`
+- `meterproof.coverage_evidence` (BASE TABLE): `tenant_id`, `manifest_sha256`, `scope`, `evidence`
+- `meterproof.invoice_imports` (BASE TABLE): `tenant_id`, `invoice_import_id`, `billing_period_id`, `origin`, `export_sha256`, `first_observed_at`, `coverage_evidence`
+- `meterproof.job_leases` (BASE TABLE): `tenant_id`, `job_id`, `source_kind`, `source_event_id`, `lease_owner`, `fencing_token`, `expires_at`
+- `meterproof.outbox_events` (BASE TABLE): `tenant_id`, `source_kind`, `source_event_id`, `aggregate_id`, `invoice_import_id`, `event_type`, `payload`, `payload_sha256`, `status`, `attempt_count`, `available_at`, `created_at`, `processed_at`, `error_class`
+- `meterproof.pointer_movements` (BASE TABLE): `movement_id`, `tenant_id`, `scope`, `billing_period_id`, `origin`, `from_report_version_id`, `to_report_version_id`, `pointer_version`, `movement_kind`, `moved_at`
+- `meterproof.price_policies` (BASE TABLE): `tenant_id`, `price_policy_version`, `currency`, `unit_price_usd`, `rounding_mode`, `effective_from`
+- `meterproof.provider_attempts` (BASE TABLE): `tenant_id`, `provider_attempt_id`, `logical_request_id`, `provider_id`, `provider_account_ref`, `provider_generation_id`, `created_at`
+- `meterproof.provider_generation_owners` (BASE TABLE): `provider_id`, `provider_account_ref`, `provider_generation_id`, `tenant_id`, `provider_attempt_id`, `origin`
+- `meterproof.provider_observation_revisions` (BASE TABLE): `tenant_id`, `source_receipt_id`, `provider_id`, `provider_account_ref`, `provider_generation_id`, `revision_number`, `first_observed_at`
+- `meterproof.provider_observations` (BASE TABLE): `tenant_id`, `source_receipt_id`, `provider_id`, `provider_account_ref`, `provider_generation_id`
+- `meterproof.publication_executions` (BASE TABLE): `tenant_id`, `run_id`, `scope`, `billing_period_id`, `origin`, `expected_pointer_version`, `captured_at`
+- `meterproof.replay_runs` (BASE TABLE): `tenant_id`, `run_id`, `manifest_sha256`, `state`, `started_at`, `completed_at`
+- `meterproof.report_pointers` (BASE TABLE): `tenant_id`, `scope`, `billing_period_id`, `origin`, `current_report_version_id`, `pointer_version`, `movement_kind`
+- `meterproof.report_versions` (BASE TABLE): `tenant_id`, `report_version_id`, `run_id`, `scope`, `source_manifest_sha256`, `schema_version`, `origin`, `business_verdict`, `published_at`, `billing_period_id`, `coverage_note`, `source_refs`, `known_provider_spend_usd`, `customer_charge_usd`, `invoice_amount_usd`
+- `meterproof.request_intents` (BASE TABLE): `tenant_id`, `logical_request_id`, `origin`, `created_at`
+- `meterproof.source_admissions` (BASE TABLE): `tenant_id`, `source_receipt_id`, `admitted_at`, `admission_xid`
+- `meterproof.source_manifests` (BASE TABLE): `tenant_id`, `run_id`, `schema_version`, `billing_period_id`, `origin`, `manifest_sha256`, `app_source_snapshot_sha256`, `app_source_cut`, `external_provider_scope`, `invoice_scope`, `source_exclusions`, `price_policy_version`, `money_currency`, `money_rounding_mode`, `time_zone`, `sql_git_sha`, `flink_git_sha`, `flink_artifact_sha256`, `oracle_fixture_sha256`, `correction_window_policy`, `kafka_offset_vector`, `flink_completed_checkpoint_id`, `flink_sink_commit_receipt`, `previous_publication_id`, `created_at`
+- `meterproof.source_receipts` (BASE TABLE): `tenant_id`, `source_receipt_id`, `schema_version`, `source_event_id`, `payload_sha256`, `origin`, `source_kind`, `logical_request_id`, `provider_attempt_id`, `provider_generation_id`, `occurred_at`, `source_committed_at`, `first_observed_at`, `outcome`, `known_provider_cost_usd`, `provider_amount_evidence_id`, `billing_period_id`, `source_reference`, `redaction_status`, `invoice_amount_usd`, `provider_id`, `provider_account_ref`
+- `meterproof.verification_decisions` (BASE TABLE): `tenant_id`, `run_id`, `scope`, `batch_candidate_id`, `origin`, `manifest_sha256`, `comparison_status`, `business_verdict`, `coverage_summary`, `source_exclusions`, `affected_business_keys`, `test_receipts`, `unresolved_items`, `policy_version`, `published_eligible`
+- `meterproof_read_model.incident_summaries` (BASE TABLE): `tenant_id`, `incident_id`, `run_id`, `scope`, `billing_period_id`, `origin`, `source_manifest_sha256`, `comparison_status`, `business_verdict`, `published_eligible`, `non_billing_label`, `approved_for_explorer`, `approved_by`, `approved_at`, `affected_business_keys`, `coverage_reasons`, `diff_digest`, `sanitized_slice`, `redacted_references`, `summary_note`, `created_at`
+- `meterproof_read_model.published_scope_summaries` (BASE TABLE): `tenant_id`, `report_version_id`, `run_id`, `scope`, `billing_period_id`, `origin`, `source_manifest_sha256`, `comparison_status`, `business_verdict`, `coverage_passed`, `unresolved_count`, `exclusion_count`, `receipt_count`, `evidence_state`, `profile_disclosure`, `created_at`
+- `meterproof_read_model.tenant_demo_settings` (BASE TABLE): `tenant_id`, `public_demo`, `allowed_origins`, `seeded_at`
+- `meterproof_read_model.v_approved_incidents` (VIEW): `tenant_id`, `incident_id`, `run_id`, `scope`, `billing_period_id`, `origin`, `source_manifest_sha256`, `comparison_status`, `business_verdict`, `published_eligible`, `non_billing_label`, `approved_by`, `approved_at`, `affected_business_keys`, `coverage_reasons`, `diff_digest`, `sanitized_slice`, `redacted_references`, `summary_note`, `created_at`
+- `meterproof_read_model.v_demo_tenants` (VIEW): `tenant_id`, `public_demo`, `allowed_origins`, `seeded_at`
+- `meterproof_read_model.v_pointer_movements` (VIEW): `movement_id`, `tenant_id`, `scope`, `billing_period_id`, `origin`, `from_report_version_id`, `to_report_version_id`, `pointer_version`, `movement_kind`, `moved_at`
+- `meterproof_read_model.v_published_reports` (VIEW): `tenant_id`, `report_version_id`, `run_id`, `scope`, `source_manifest_sha256`, `origin`, `business_verdict`, `published_at`, `billing_period_id`, `coverage_note`, `source_refs`, `known_provider_spend_usd`, `customer_charge_usd`, `invoice_amount_usd`, `is_current`, `current_pointer_version`, `current_movement_kind`, `previous_report_version_id`
+- `meterproof_read_model.v_published_scope_summaries` (VIEW): `tenant_id`, `report_version_id`, `run_id`, `scope`, `billing_period_id`, `origin`, `source_manifest_sha256`, `comparison_status`, `business_verdict`, `coverage_passed`, `unresolved_count`, `exclusion_count`, `receipt_count`, `evidence_state`, `profile_disclosure`, `created_at`
+- `meterproof_read_model.v_report_pointers` (VIEW): `tenant_id`, `scope`, `billing_period_id`, `origin`, `current_report_version_id`, `pointer_version`, `movement_kind`
+- `meterproof_stream.raw_delivery_audit` (BASE TABLE): `audit_id`, `execution_id`, `read_attempt_id`, `topic`, `partition`, `kafka_offset`, `tenant_id`, `source_kind`, `source_event_id`, `source_receipt_id`, `payload_sha256`, `debezium_op`, `debezium_snapshot`, `debezium_lsn`, `debezium_tx_id`, `debezium_ts_ms`, `in_scope`, `disposition`, `observed_at`
+- `meterproof_stream.sink_commit_receipts` (BASE TABLE): `execution_id`, `commit_seq`, `tenant_id`, `descriptor_sha256`, `source_manifest_sha256`, `case_count`, `canonical_digest`, `last_committed_offset_vector`, `finalized_watermark_ms`, `committed_at`, `covering_checkpoint_id`, `completed_checkpoint_id`, `flink_job_id`
+- `meterproof_stream.stream_candidates` (BASE TABLE): `execution_id`, `tenant_id`, `origin`, `billing_period_id`, `price_policy_version`, `case_id`, `descriptor_sha256`, `source_manifest_sha256`, `facts`, `candidate_sha256`, `applied_event_count`, `finalized`, `finalized_watermark_ms`, `updated_at`
+- `meterproof_stream.stream_dead_letters` (BASE TABLE): `dead_letter_id`, `execution_id`, `read_attempt_id`, `topic`, `partition`, `kafka_offset`, `tenant_id`, `source_kind`, `source_event_id`, `reason_code`, `error_detail`, `raw_record`, `recorded_at`
+- `meterproof_stream.stream_inbox` (BASE TABLE): `execution_id`, `tenant_id`, `source_kind`, `source_event_id`, `source_receipt_id`, `payload_sha256`, `first_topic`, `first_partition`, `first_offset`, `committed_at`
+
+### Roles
+
+- Role `meterproof_local` (login=True, bypassrls=True, comment=None)
+- Role `meterproof_read` (login=False, bypassrls=False, comment='meterproof:managed_role:p6_read:v1')
+- Role `meterproof_view_owner` (login=False, bypassrls=False, comment='meterproof:managed_role:p6_view_owner:v1')
+
+### Row-Level Security policies
+
+- Policy `p6_view_owner_tenant_select` on `meterproof.pointer_movements` (`SELECT` to `meterproof_view_owner`)
+- Policy `p6_view_owner_tenant_select` on `meterproof.report_pointers` (`SELECT` to `meterproof_view_owner`)
+- Policy `p6_view_owner_tenant_select` on `meterproof.report_versions` (`SELECT` to `meterproof_view_owner`)
+- Policy `p6_view_owner_tenant_select` on `meterproof_read_model.incident_summaries` (`SELECT` to `meterproof_view_owner`)
+- Policy `p6_view_owner_tenant_select` on `meterproof_read_model.published_scope_summaries` (`SELECT` to `meterproof_view_owner`)
+- Policy `p6_view_owner_tenant_select` on `meterproof_read_model.tenant_demo_settings` (`SELECT` to `meterproof_view_owner`)

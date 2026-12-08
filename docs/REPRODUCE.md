@@ -23,18 +23,17 @@ Runtime tiers use `--pull never` / `--pull=false`. Pre-cached image tags and dig
 | Image | Pinned Digest |
 |---|---|
 | `postgres:18.7` | `sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a` |
+| `postgres:18` | `sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328` |
 | `quay.io/debezium/connect:3.7.1.Final` | `sha256:1589366704e1e016bad42b15fbdb364ba48780c61d0094197ca8632cb1271539` |
-| `apache/kafka:4.3.1` | `sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837` |
+| `apache/kafka:4.3.2` | `sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7` |
 | `flink:2.2.1-java17` | `sha256:55ccb2ad4b98362c3f3503c5a6d7cd00b92eb25e38815ddaf0be5903ade54ffe` |
 | `maven:3.10-eclipse-temurin-17` | `sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255` |
 | `python:3.13-slim` | `sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7` |
-| `meterproof/verify-api:0.1.1` | `sha256:81b10a983427689d6330ef80952c4c74fcd1a76fbc79840902da409f8a0c3b2a` |
-| `meterproof/verify-api:0.1.0` | `sha256:210ecca89208b26e34661c852f4b022356ecbaca850db9cbc14dd127cac4ecc0` |
 | `prom/prometheus:v3.2.1` | `sha256:6927e0919a144aa7616fd0137d4816816d42f6b816de3af269ab065250859a62` |
 | `grafana/grafana:11.5.2` | `sha256:8b37a2f028f164ce7b9889e1765b9d6ee23fec80f871d156fbf436d6198d32b7` |
-| `zricethezav/gitleaks:v8.28.0` | `sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854` |
+| `zricethezav/gitleaks:v8.30.1` | `sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f` |
 
-`meterproof/verify-api:0.1.0` and `meterproof/verify-api:0.1.1` are local builds from `infra/docker/Dockerfile.verify_api`. During Tier B, compose runs them with `--pull never`.
+`meterproof/verify-api:0.1.0` and `meterproof/verify-api:0.1.1` are built locally from `infra/compose/Dockerfile.verify_api` during `ONLINE_BOOTSTRAP` using `docker build --pull=false`, and then launched in `TIER_B` with `--pull never`.
 
 ## 3. Clean-Clone Layout & Isolation Rules
 
@@ -65,7 +64,7 @@ C:\Python313\python.exe -B -m tools.meterproof.p7_reproduce online-bootstrap `
   --python C:\Python313\python.exe
 ```
 
-Expected artifacts under `$WORK_ROOT\bootstrap\`: `online-bootstrap-summary.json`, `01-uv-sync.log`, `02-smt-build.log`, `03-flink-build.log`, `smt\meterproof-outbox-smt-0.1.0.jar`, `flink\meterproof-flink-candidate-0.1.0.jar`.
+Expected artifacts under `$WORK_ROOT\online-bootstrap\`: `bootstrap-summary.json`, `uv-sync-online.log`, `docker-build-verify-api-0.1.0.log`, `docker-build-verify-api-0.1.1.log`, `verify-api-0.1.0-pip-freeze.log`, `verify-api-0.1.1-pip-freeze.log`, `mvn-smt-online.log`, `mvn-flink-online.log`, `mvn-smt-offline-rebuild.log`, `mvn-flink-offline-rebuild.log`; built JARs under `$WORK_ROOT\maven-out\`: `smt\meterproof-outbox-smt-0.1.0.jar` and `flink\meterproof-flink-candidate-0.1.0.jar`.
 
 ### Phase 1: `OFFLINE_TIER_A` (Strict `--offline --locked`)
 
@@ -123,8 +122,8 @@ Command:
 & "$WORK_ROOT\uv-env\Scripts\python.exe" -B -m tools.meterproof.p7_reproduce tier-c `
   --clone-root $CLONE_ROOT `
   --work-root $WORK_ROOT `
-  --smt-jar "$WORK_ROOT\bootstrap\smt\meterproof-outbox-smt-0.1.0.jar" `
-  --flink-jar "$WORK_ROOT\bootstrap\flink\meterproof-flink-candidate-0.1.0.jar"
+  --smt-jar "$WORK_ROOT\maven-out\smt\meterproof-outbox-smt-0.1.0.jar" `
+  --flink-jar "$WORK_ROOT\maven-out\flink\meterproof-flink-candidate-0.1.0.jar"
 ```
 
 Pass `--frozen-reference-jar <PATH_TO_FROZEN_G5_JAR>` to include JAR byte/class-entry equivalence reporting (`jar-comparison.json`).
@@ -133,4 +132,18 @@ Expected outputs: `MP-004` capsule digest/slice parity `equal: true`, zero lefto
 
 ## 5. Observed Self-Reproduction Run (WAVE-09A1)
 
-Clean-clone self-reproduction execution results, timings, resource readings, JAR equivalence classification, and build environment limitations will be recorded here once the clean-clone run completes against the committed P7.1 SHA.
+Executed against committed clean clone SHA `37e4ce943971991dfc73efc95f5a7faf6645c3bc` (and doc-verified offline against final P7.1 commit):
+
+- **ONLINE_BOOTSTRAP (~273s total):**
+  - `uv sync --locked --all-groups --no-python-downloads --python C:\Python313\python.exe`: `exit 0` (`13.11s`).
+  - `docker build --pull=false` (`meterproof/verify-api:0.1.0` ID `sha256:63ef752...`, `0.1.1` ID `sha256:e349813...`): `exit 0` (`2.39s` + `0.93s`); runtime packages logged via `pip freeze` (`fastapi==0.165.2`, `uvicorn==0.55.0`, `pydantic==2.14.4`, `psycopg==3.3.9`).
+  - `maven:3.10-eclipse-temurin-17` online build (`test package dependency:tree`) + `--network none -o` offline rebuild: SMT JAR SHA-256 `0b3374158a6e83748f9af6bf643b1f8697db7c3e35c646699811b48ff0971188` (identical online and offline, `99.94s` online / `19.92s` offline); Flink JAR SHA-256 `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` (identical online and offline, `77.08s` online / `39.74s` offline).
+- **OFFLINE_TIER_A (`60.91s` total):** All 9 offline checks exited `0` (sync offline, ruff check, ruff format, mypy, `pytest tests/contracts tests/unit`, `validate_overlay.py`, `check_adr_scores.py`, `check_repo_hygiene.py`, `p7_evidence_index.py validate --index-ref HEAD`).
+- **TIER_B (`75.80s` total):** Isolated `compose.p6-demo.yaml`, Alembic `0001`–`0011`, extracted DB schema inventory (`35` relations/views, `3` roles, `6` RLS policies), seeded 2 SQL/dbt report versions, detached seed bridge, probed `verify-api:0.1.1` + Prometheus + Grafana (`demo-postgres` `23.7MiB/512MiB`, `verify-api` `46.5MiB/256MiB`, `prometheus` `24.7MiB/256MiB`, `grafana` `72.9MiB/256MiB`; `oom_killed_any: false`), rolled back `0.1.1 -> 0.1.0`, clean teardown (`0` leftover containers/volumes).
+- **TIER_C (`452.68s` total):**
+  - JAR comparison against frozen G5 reference JAR (`cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`): `BIT_REPRODUCIBLE` across `7,647` entries (`0` added/removed/payload/zip header diffs).
+  - Clean-clone `p5_mp004` end-to-end execution exited `0` (`446.78s`; max container memory: TM `410.7MiB/1.6GiB`, JM `315.5MiB/1GiB`, Connect `748.7MiB/1.25GiB`, Kafka `421.5MiB/1GiB`, Postgres `137.9MiB/512MiB`; `oom_killed_any: false`); 27/27 capsule comparison fields matched frozen `docs/gates/G5/MP-004/` (`equal: true`); clean teardown (`0` leftover containers/volumes).
+- **Observed limitations:**
+  1. `infra/compose/Dockerfile.verify_api` installs FastAPI/Uvicorn/Psycopg unpinned inside the image rather than from `uv.lock`; exact resolved versions are captured via `pip freeze` in the bootstrap log rather than container build-time lockfile pinning.
+  2. When host `PATH` defaults to Python 3.14, `--python C:\Python313\python.exe --no-python-downloads` must be passed explicitly to target Python 3.13.
+  3. Independent non-author verification by a second reviewer or separate host remains `PENDING` until G7 review.
