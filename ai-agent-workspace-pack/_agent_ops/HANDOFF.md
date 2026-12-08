@@ -1,4 +1,15 @@
-# Advisor handoff: G6 signed PASS; merge waits for green remote CI
+# Current handoff: WAVE-09A1 STOPPED on missing P7.1 integrity evidence
+
+## Status
+STOPPED after quota fallback on 2026-12-08. Hydrogen stopped at 14:43 ICT because its AI credits were exhausted; Dat's authorized fallback executor Codex gpt-6-luna max continued. No surviving P7 runner was found. Branch `p7/wave-09-p7` remains at `7b3fdd7f7dcda586230642a238979c696ca00fc3`; no source files or gate receipts changed in the continuation.
+
+## Finding
+P7.1 evidence contains `c4-before.json` but no after-manifest or before/after C4 comparison. Tier B/C summaries record zero Meterproof containers/volumes after teardown, which does not establish protected wave/ledger integrity. The retained final Tier A log reports 439 passed at `4684141`, while the P7.1 receipt says 438; the separate Tier A run at `37e4ce9` (60.906s) has no retained summary. Current offline P7 tests (10 passed) and evidence-index validation pass, but do not repair those historical evidence gaps.
+
+## Resume point
+Advisor reviews whether the missing P7.1 C4 after-state and Tier A evidence can be established from existing artifacts without rerunning P7.1. Until then, do not start P7.2 Phase 3a or Phase 4A. If evidence cannot be recovered, issue a scoped recovery order. Before resuming, reverify branch/HEAD, runner identity, and project-only Docker ownership. No P7.2 files, teardown, final commit, push, merge, or signoff occurred in this continuation.
+
+## Prior consumed handoff: G6 signed PASS; merge waits for green remote CI
 
 ## Status
 consumed - 2026-12-08 (absorbed at WAVE-09A1 Phase 0 on branch `p7/wave-09-p7`). Dat signed G6 PASS, and the advisor recorded it. the previous handoff ("G6 awaiting owner decisions") is consumed.

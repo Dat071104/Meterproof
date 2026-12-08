@@ -478,3 +478,13 @@ Resolved co-advisor findings `R1`–`R7` from `WAVE-08B_FIX1_COADVISOR_REVIEW.md
 ## WAVE-08B FIX3/FIX4 and advisor acceptance (2026-12-08)
 
 FIX3 (`520f4b2`, Sol as escalated hard-bug fixer, Amendment 1 per-finding ceiling) closed N2-N5; FIX4 (`0a9c38f`) closed M1 (one absolute deadline across setup, container checks and alert waits) and M2, and showed healthy WAL acceptance twice under unchanged caps (128 MiB / one 120 s envelope / <=1 MiB paused DML / one segment per switch; 56.47 s and 52.50 s). Runbooks 34/0/0; SEC-13 live 9 passed; 283 receipt bindings, 0 errors; C4 0 diffs. D1 doc fix `a96de3d`. Advisor ACCEPTED WAVE-08B and wrote the G6 gate review (`f5bd58f`): READY_FOR_OWNER_SIGNOFF. Open for owner: N1 empirical checkpoint/query reservation (A/B), C1 8 CVE groups, two process ratifications, G6 verdict, merge/push. P6/G6 remain IN_PROGRESS / PENDING_OWNER_SIGNOFF; USD 0.
+
+## 2026-12-08 - WAVE-09A1 quota fallback STOP
+
+Branch `p7/wave-09-p7` remains at `7b3fdd7f7dcda586230642a238979c696ca00fc3`. Hydrogen stopped at 14:43 ICT because its AI credits were exhausted; Codex gpt-6-luna max continued under the owner's quota-fallback authorization. The requested branch/HEAD and clean worktree were verified before continuation writes. No surviving P7 runner, Meterproof container, or Meterproof volume was found; `dataforge-postgres` remained healthy and untouched.
+
+P7.1 implementation and author clean-clone runs are recorded at `37e4ce9` and `4684141`; receipt/index updates continue through `7b3fdd7`. Retained Tier B/C summaries show successful runs and zero Meterproof containers/volumes after their teardowns. The P7.1 evidence directory has a C4 before-manifest but no after-manifest or C4 comparison, required by D9/H17. The final Tier A log at `4684141` says 439 passed; the P7.1 receipt says 438. Current continuation checks passed: P7-only unit tests 10/10, evidence-index validator 52 receipt blobs / 81 in-repo bindings / 50 owner-local hashes, zero missing locals or errors. These current checks do not establish historical C4 integrity or reconcile the Tier A count.
+
+P7.2 Phase 3a and Phase 4A were not started. P7.1 independent verification remains PENDING; no G7 PASS or signoff is inferred. USD 0; no provider/cloud/paid calls, host JDK, image pulls, push, merge, tag, or signoff.
+
+RESUME_POINT: Advisor determines whether the missing historical C4 after-state and Tier A evidence can be recovered from existing artifacts without rerunning P7.1. Do not begin P7.2 Phase 3a or Phase 4A until that evidence gate is resolved or a scoped recovery order is issued. On resume, reverify branch/HEAD, runner identity, and project resource ownership.
