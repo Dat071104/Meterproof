@@ -1,5 +1,14 @@
 # Project Context Card / The ngu canh du an
 
+## G6 signed PASS (2026-12-08)
+
+Dat signed G6 PASS (`docs/gates/G6/G6_GATE_RECEIPT.md`). Decisions:
+- N1: Option A, a narrowed SEC-13 claim; the 256 KiB checkpoint/query cost stays empirical.
+- C1: every group as proposed.
+- Ratified: the Phase 3 round budget and the gitleaks allowlist.
+
+P6 = PASS. Sections below that say `IN_PROGRESS` or `PENDING_OWNER_SIGNOFF` are historical.
+
 ## WAVE-08B FIX4 current disposition (2026-12-08)
 
 **M1 CLOSED within the measured caller interval; M2 CLOSED; N1 PENDING for the empirical checkpoint/query reservation.** Tested source `0a9c38f766246b079b416269b1db6a196e4296b5`. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Full Phase 3 process completed native0. The 256 KiB checkpoint/query allowance remains empirical and PENDING; no universal WAL/disk worst-case bound is claimed. Earlier FIX3 timing failures remain historical evidence, superseded only by executed FIX4 observations.
@@ -24,7 +33,7 @@ English: Failure-aware, evidence-aware verification of AI-app usage, provider sp
 Vietnamese: Kiem chung usage AI, chi phi provider va tien tinh khach hang tu 3 nguon bang chung, qua 2 engine doc lap (SQL/dbt va CDC→Kafka→Flink) cong voi oracle Python doc lap; ket qua chi VERIFIED trong pham vi co du bang chung; bao cao bat bien, publish bang CAS.
 
 ## Current Phase / State
-WAVE-08B Phase 4 evidence is assembled on branch p6/wave-08-p6. Tested sources: Phase 3 observability ede634f6a2de6578c474a2af72f0bf510b1d1bd8; C3/P6.4 e4951010e720e22a5cb9c2020f91c3c09e840e84; Amendment 1 E2E helper and final offline/static checks 44abd842b47f593d528cd2e02481b0d2b853c809. P6.1-P6.4 receipts and the unsigned G6 packet are prepared; G6 remains PENDING_OWNER_SIGNOFF. C1 base-image CVEs remain OPEN in the per-CVE inventory. Phase 3 had 10 fix(p6.2) commits, above the planned 3-round budget. USD 0; no provider/key/cloud calls, host JDK, push, merge, signoff or gate PASS. Project-only teardown completed; dataforge-postgres remained healthy.
+P6 = PASS: G6 signed PASS by Dat on 2026-12-08 at reviewed head a96de3d. The final tested source is FIX4 0a9c38f; full C3 202/0/0 ran at 0f6c094. N1 is accepted as a narrowed claim (Option A). C1 is disposed as proposed: 4 accept, 4 defer with remediation triggers, none remediated. USD 0. The next milestone (P7, L0/A0/U0) needs a new owner-authorized order.
 ## Tech Stack
 
 - Language: Python 3.13 (`uv`, dbt-core 1.11.17 / dbt-postgres 1.11.0, mypy 1.19.1); Java for Flink (JDK 17 toolchain; host JDK 23 is not supported by Flink), SQL
@@ -49,10 +58,10 @@ Canonical: `docs/contracts/DOMAIN_AND_EVIDENCE_CONTRACT.md` (INV-01..INV-12), `d
 
 ## Key Decisions
 
-- DEC-0001 repo layout (repo at `Meterproof/`, source pack kept outside); DEC-0002 advisor/executor split; DEC-0003 just-in-time OSS study; DEC-0004 validator status rule; DEC-0007 overlay installer retired after first import; DEC-0017 provider binding from verified API-client config; DEC-0026 records the WAVE-08B C1 per-CVE OPEN residual-risk route. See `DECISION_LOG.md`.
+- DEC-0001 repo layout (repo at `Meterproof/`, source pack kept outside); DEC-0002 advisor/executor split; DEC-0003 just-in-time OSS study; DEC-0004 validator status rule; DEC-0007 overlay installer retired after first import; DEC-0017 provider binding from verified API-client config; DEC-0026 records the WAVE-08B C1 per-CVE OPEN residual-risk route; DEC-0033 records Dat's G6 signoff decisions (N1 A, C1 as proposed, ratifications, PASS). See `DECISION_LOG.md`.
 
 ## Current Branch / Commit
-- Branch: p6/wave-08-p6. Current tested code checkpoint: 44abd842b47f593d528cd2e02481b0d2b853c809. Phase 3 tested source: ede634f6a2de6578c474a2af72f0bf510b1d1bd8; C3/P6.4 baseline: e4951010e720e22a5cb9c2020f91c3c09e840e84. Documentation closeout is local and unmerged.
+- Branch: p6/wave-08-p6, with the signoff commit on top of 4b46b60. Dat authorized pushing the branch, running remote CI, and fast-forwarding main only after CI is green.
 ## How to Run
 
 ```bash
@@ -73,7 +82,7 @@ uv run --locked python tools/meterproof/validate_overlay.py
 See `RISK_REGISTER.md` (including RISK-0025: OPEN per-CVE HIGH/CRITICAL base-image exposure; toolchain, Docker memory, provider binding, scope, hygiene and licensing limits).
 
 ## Next Step
-Advisor reviews docs/gates/G6/P6.1_receipt.md through P6.4_receipt.md, docs/security/BASE_IMAGE_CVE_DISPOSITION.md and the unsigned docs/gates/G6/G6_GATE_RECEIPT.md. Dat alone signs G6. No push or merge.
+Push p6/wave-08-p6, dispatch remote CI, and fast-forward main once it is green. Then run `/meterproof-advisor next` and present the next-milestone options to Dat.
 ## Do Not Do
 
 - Mark any gate/test PASS without executed evidence; edit pack-managed files; push/merge as an agent; paid API or cloud calls without an approved cap; share one transformation reducer between SQL, Flink and the oracle.

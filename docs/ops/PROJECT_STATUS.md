@@ -1,5 +1,23 @@
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
+## G6 signed PASS (2026-12-08)
+
+Dat signed G6 PASS. The advisor recorded it on Dat's explicit instruction in `docs/gates/G6/G6_GATE_RECEIPT.md`.
+
+Owner decisions:
+- **N1:** Option A, a narrowed SEC-13 claim. The 256 KiB checkpoint/query WAL cost stays an empirical reservation.
+- **C1, accepted:** `EQ-PG-KRB5`, `EQ-PY-PIP-VENDORED`, `EQ-OS-PERL-SQLITE`, `EQ-OS-UNUSED-UTILS`.
+- **C1, deferred** with remediation triggers: `EQ-PG-GOSU-STDLIB`, `EQ-PG-SSL`/`EQ-PY-SSL`, `EQ-PG-LIBXML2`, `EQ-OS-COMPRESS`.
+- **Ratified:** the Phase 3 round-budget deviation and the `.gitleaks.toml` allowlist.
+
+Supporting record:
+- Advisor reviews: `docs/ops/reviews/WAVE-08A_REVIEW.md`, `WAVE-08B_REVIEW.md`, `G6_GATE_REVIEW.md`.
+- Sources: reviewed head `a96de3d`; final tested source FIX4 `0a9c38f`; full C3 202/0/0 at `0f6c094`.
+
+Merge authorization: Dat authorized pushing `p6/wave-08-p6` and running remote CI on it. `main` is fast-forwarded only after that CI is green.
+
+P6 = PASS. The next milestone (P7 and the Lite/Atlas/Adoption tracks) requires a new owner-authorized order. Sections below that say `PENDING_OWNER_SIGNOFF` or `IN_PROGRESS` are historical.
+
 ## Advisor review and G6 readiness (2026-12-08)
 
 WAVE-08B ACCEPTED at `a96de3d` with one disclosed residual (N1 empirical 256 KiB checkpoint/query WAL reservation). Advisor reviews: `docs/ops/reviews/WAVE-08B_REVIEW.md` and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF). Owner decisions pending: N1 option A/B, C1 for 8 CVE groups, ratification of the Phase 3 round-budget deviation and the gitleaks allowlist, the G6 verdict, and merge/push. G6 stays PENDING_OWNER_SIGNOFF; `p6/wave-08-p6` is local only and remote CI has not run.
@@ -18,8 +36,8 @@ P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Release boxes, owner block and all C1 
 
 
 - **Contract revision:** v3.4 Architecture & Milestone Overlay
-- **Design status:** P6 execution evidence is assembled for advisor review; P6/G6 remain IN_PROGRESS pending owner signoff. P7 and Lite/Atlas/Adoption remain outside the active milestone.
-- **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), active local branch `p6/wave-08-p6`; no push/merge authorized
+- **Design status:** G6 signed PASS by Dat (2026-12-08); P6 = PASS. P7 and Lite/Atlas/Adoption need a new owner-authorized order.
+- **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `p6/wave-08-p6`; push, remote CI and fast-forward of `main` after green CI authorized by Dat (2026-12-08)
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
 - **Historical FIX3 state (superseded below):** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
 - **Historical Core milestone entry (superseded by WAVE-06 closeout below):** P2/G2 PASS per the signed G2 receipt. P3.1-P3.4 implementation and Phase5 local verification complete; G3 IN_PROGRESS and unsigned, advisor review pending. Per owner decision DEC-0019, the G1 non-zero-cost condition applies before G3 signoff; it remains OPEN in the G3 packet. No provider/key/spend; USD 0.

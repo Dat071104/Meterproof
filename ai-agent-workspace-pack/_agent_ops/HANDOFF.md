@@ -1,30 +1,33 @@
-# Advisor handoff: G6 awaiting owner decisions
+# Advisor handoff: G6 signed PASS; merge waits for green remote CI
 
 ## Status
-open - advisor session handed off 2026-12-08. WAVE-08B ACCEPTED; G6 READY_FOR_OWNER_SIGNOFF; waiting for Dat's decisions. No agent, container or live run is active.
+open - 2026-12-08. Dat signed G6 PASS, and the advisor recorded it. The previous handoff ("G6 awaiting owner decisions") is consumed.
 
 ## Where things stand
 
-- Branch `p6/wave-08-p6` (local only, never pushed; remote CI has not run). `main` = `origin/main` = `a7ff5d5` (G5 signed) and is an ancestor of the branch, so a fast-forward merge is possible.
-- Advisor reviews (committed `f5bd58f`): `docs/ops/reviews/WAVE-08B_REVIEW.md` (ACCEPTED at `a96de3d`, one disclosed residual N1) and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF).
-- Unsigned packet `docs/gates/G6/G6_GATE_RECEIPT.md`: status `PENDING_OWNER_SIGNOFF`; release boxes, owner block and the 8 C1 decision cells are blank.
-- Tested sources: P6.1/non-obs P6.3 `647bf93`; full C3 202/0/0 at `0f6c094`; FIX4 (final source) `0a9c38f`. Advisor offline check at `16421fd`: ruff/format 260 files, mypy 240 files, 414 passed, overlay/ADR/strict hygiene exit 0.
+- Owner decisions (Dat, 2026-12-08), recorded verbatim in `docs/gates/G6/G6_GATE_RECEIPT.md`:
+  - N1: Option A (narrowed SEC-13 claim; the 256 KiB checkpoint/query WAL cost stays an empirical reservation);
+  - C1: every group as proposed (accept 4, defer 4 with remediation triggers);
+  - ratified: the Phase 3 round-budget deviation and the `.gitleaks.toml` allowlist;
+  - G6 = PASS.
+- Merge authorization (Dat):
+  - push `p6/wave-08-p6`;
+  - run remote CI on it;
+  - fast-forward `main` and push only after CI is green.
+- Signoff commit: `docs(g6): owner signoff (Dat, PASS)` on `p6/wave-08-p6`, parent `4b46b60`.
+- Push to a non-main branch does not trigger the workflows. After pushing the branch, dispatch `meterproof-ci.yml` and `meterproof-overlay-contracts.yml` on that ref (`workflow_dispatch`).
+- If remote CI fails: leave `main` untouched, report to Dat, and fix through a normal executor order.
 
-## Owner decisions pending (only Dat can make them)
+## Next milestone
 
-1. N1 empirical 256 KiB checkpoint/query WAL reservation: A = accept the narrowed SEC-13 claim (advisor recommendation), or B = one more bounded technical cycle (USD 0).
-2. C1: remediate / accept / defer for each of the 8 base-image CVE equivalence groups (executor proposal in the G6 table).
-3. Ratify or override the Phase 3 round-budget deviation and the `.gitleaks.toml` single-path allowlist.
-4. Sign G6 (PASS / CONDITIONAL / NO-GO).
-5. Authorize fast-forward merge to `main` and push (push triggers remote CI).
+P7 and the Lite/Atlas/Adoption tracks (L0/A0/U0) need a new owner-authorized order. Run `/meterproof-advisor next` and present the options to Dat before writing any order.
 
-## How to continue
+## Follow-ups noted at signoff (MINOR, not blocking)
 
-- The next advisor reads the local operating handoff `D:\DATA_ENGINEER\METERPROOF\.meterproof\advisor_tools\ADVISOR_HANDOFF.md` (tools, routing, procedures; outside the public repo), then `docs/ops/reviews/G6_GATE_REVIEW.md`.
-- Record owner decisions only on Dat's explicit instruction, verbatim, following the G5 precedent (`a7ff5d5`). Never sign, never mark PASS, never push or merge without Dat's word.
-- If N1 = B: new order `WAVE-08B_FIX5.md` on the N1 line, then co-advisor review, advisor offline check, and re-present G6.
+- `tests/unit/test_p6_claims_audit.py` checks only that the substring `IN_PROGRESS` appears in `P6.md`. It still passes after signoff because the historical sections contain it. Make it signoff-aware (read the G6 receipt status) in a future order.
+- `docs/ops/PROJECT_STATUS.md` is not valid UTF-8. Earlier commits left two cp1252 `0x97` bytes (lines ~340/352) and one NUL byte (line ~595). Clean them up in a docs chore.
 
 ## Last Verified Commit
-`f5bd58f`
+`4b46b60` (parent of the signoff commit)
 
-RESUME_POINT: Wait for Dat's N1/C1/ratification/G6/merge decisions; record them only as stated, then follow ADVISOR_HANDOFF.md section 6.
+RESUME_POINT: push branch -> dispatch remote CI -> on green ff-merge `main` and push `main` -> watch main CI; then wait for Dat on the next milestone.

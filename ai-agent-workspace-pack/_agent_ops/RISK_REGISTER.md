@@ -159,9 +159,11 @@ An abruptly terminated importer can leave a `.claim` reservation and/or staging 
 
 | Risk ID | Severity | Likelihood | Area | Description | Mitigation | Status |
 |---|---|---|---|---|---|---|
-| RISK-0025 | High | Medium | P6 base-image security | Trivy 0.71.2 found HIGH/CRITICAL OS and Go standard-library findings in the four exact P6/P6.4 image digests. Per-CVE package versions, upstream fixes when reported, reachability status and conditional impacts are in docs/security/BASE_IMAGE_CVE_DISPOSITION.md. Runtime container inspection (f09-runtime-details.log) established equivalence groups (startup-only gosu, ssl=off, unused systemd/gnupg/perl/sqlite3, pip-vendored Python tools) and eliminated generic UNPROVEN labels; dynamic-linked libxml2/ssl and ad-hoc container shell unknowns remain explicitly OPEN. | Keep local-only internal networks, no public ports and no provider/cloud credentials; retain the explicit per-CVE OPEN list; replace digests when patched and rescan, then rerun affected C3/F11 checks before any broader release. | OPEN; no waiver |
+| RISK-0025 | High | Medium | P6 base-image security | Trivy 0.71.2 found HIGH/CRITICAL OS and Go standard-library findings in the four exact P6/P6.4 image digests. Per-CVE package versions, upstream fixes when reported, reachability status and conditional impacts are in docs/security/BASE_IMAGE_CVE_DISPOSITION.md. Runtime container inspection (f09-runtime-details.log) established equivalence groups (startup-only gosu, ssl=off, unused systemd/gnupg/perl/sqlite3, pip-vendored Python tools) and eliminated generic UNPROVEN labels; dynamic-linked libxml2/ssl and ad-hoc container shell unknowns remain explicitly OPEN. | Keep local-only internal networks, no public ports and no provider/cloud credentials; retain the explicit per-CVE OPEN list; replace digests when patched and rescan, then rerun affected C3/F11 checks before any broader release. | OWNER-DISPOSED 2026-12-08 (G6, DEC-0033): 4 accept, 4 defer with remediation triggers; scanner findings remain open; no silent waiver |
 
-## RISK-0026 - FIX3 incomplete acceptance (OPEN)
+## RISK-0026 - FIX3 incomplete acceptance (CLOSED 2026-12-08)
+
+Closed: FIX4 closed M1/M2 and N2-N5 by scoped controls; Dat accepted N1 as a narrowed claim (Option A) at G6 signoff (DEC-0033). Text below is historical.
 
 N1-N5 PENDING. N1/N2 source has unit evidence only; checkpoint/query cost empirical. N3 rejects bypasses but flags legitimate P6.4 list; attempt ceiling reached, failed attempt committed inadvertently. Live/static/scanner reruns and N4/N5 pending. Mitigation: no favorable G6 review; advisor authorizes further attempts then ordered controls.
 

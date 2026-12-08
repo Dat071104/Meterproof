@@ -1,5 +1,9 @@
 # G6 Gate Receipt — P6 Local Demo, Observability, and Security
 
+Status: PASS (owner signed: Dat, 2026-12-08; reviewed head `a96de3d`; final tested source FIX4 `0a9c38f`; full C3 202/0/0 at `0f6c094`; healthy JAR `cbafb8fa…`)
+
+Advisor gate review: READY_FOR_OWNER_SIGNOFF, `docs/ops/reviews/G6_GATE_REVIEW.md`. Drafted unsigned by the executor; the owner decision in the Owner block is the gate approval. Sections below that say `PENDING_OWNER_SIGNOFF`, `IN_PROGRESS`, "owner decision pending", "C1 stays OPEN" or "advisor review pending" are historical snapshots from before signoff. By owner decision (N1 Option A) the 256 KiB checkpoint/query WAL cost stays an empirical reservation: the SEC-13 claim is narrowed, not proven.
+
 ## WAVE-08B FIX4 current disposition (2026-12-08)
 
 **M1 CLOSED within the measured caller interval; M2 CLOSED; N1 PENDING for the empirical checkpoint/query reservation.** Tested source `0a9c38f766246b079b416269b1db6a196e4296b5`. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Full Phase 3 process completed native0. The 256 KiB checkpoint/query allowance remains empirical and PENDING; no universal WAL/disk worst-case bound is claimed. Earlier FIX3 timing failures remain historical evidence, superseded only by executed FIX4 observations.
@@ -13,13 +17,13 @@ Evidence: `wave08/wave08b/fix4/`. Offline414 and CI-path Ruff/format/Mypy native
 P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Release boxes, owner block and all C1 decisions remain blank; C1 stays OPEN. USD0; no provider/key/cloud calls, openrouter.env read, host JDK, new image pulls, push, merge or signoff. See `docs/gates/G6/WAVE-08B_FIX4_receipt.md` for exact commands, bindings and limits.
 
 
-**Gate status: PENDING_OWNER_SIGNOFF**
-**P6 status: IN_PROGRESS**
+**Gate status: PASS** (owner signed: Dat, 2026-12-08)
+**P6 status: PASS**
 **Origin:** SYNTHETIC
 **Cost cap:** USD 0
 **Deployment scope:** local demo only; no public deployment; Flink lab on demand.
 
-This is an unsigned evidence packet. The matrix records what was executed, at which source SHA, and the remaining limits. It does not grant a gate decision.
+The executor drafted this evidence packet unsigned. The matrix records what was executed, at which source SHA, and the remaining limits. The gate decision is the owner's alone and is recorded in the Owner block.
 
 ## Tested source and evidence roots
 
@@ -88,34 +92,47 @@ The ten `fix(p6.2)` commits in Phase 3 exceeded the planned three-round budget a
 | INV-11 Lite local audit limitations | Lite/Atlas are out of scope; no Lite reliability or provider completeness claim appears in P6.4 UI/README/manual | Lite is not built or verified by this wave |
 | INV-12 Atlas read-only/abstain policy and no Core hash/verdict change | Atlas is not built in this wave; the API remains read-only and no LLM call is used | No Atlas grounding/non-interference evidence is claimed here |
 
-## C1 residual-risk disposition (owner decision pending)
+## C1 residual-risk disposition (owner decided 2026-12-08)
 
 Per `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`, `docker pull postgres:18` and `docker pull python:3.13-slim` (`wave08/wave08b/fix1/f09-image-pull.log`) found **no newer upstream digest** for the P6.4 local-demo base tags; all four image digests (`postgres:18.7@sha256:eb63372c...`, `python:3.13.9-slim@sha256:326df678...`, `postgres:18@sha256:64c8b0d3...`, `python:3.13-slim@sha256:168d3a5d...`) remain pinned unchanged, and all 174 HIGH/CRITICAL per-CVE rows remain `OPEN` with zero silent waivers.
 
+**Owner disposition (Dat, 2026-12-08): every group as proposed.** Accept `EQ-PG-KRB5`, `EQ-PY-PIP-VENDORED`, `EQ-OS-PERL-SQLITE` and `EQ-OS-UNUSED-UTILS`. Defer `EQ-PG-GOSU-STDLIB`, `EQ-PG-SSL` / `EQ-PY-SSL`, `EQ-PG-LIBXML2` and `EQ-OS-COMPRESS`, with the remediation triggers in the proposed-action column. Nothing was remediated. The scanner rows remain open findings under an explicit owner disposition, not silent waivers.
+
 | EQ group or image | Evidence path | Explicit unknowns | Proposed action | Owner decision |
 |---|---|---|---|---|
-| `EQ-PG-GOSU-STDLIB` (`postgres:18.7`, `postgres:18`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`ps -ef`, `/usr/local/bin/gosu` startup-only) | Cannot clear scanner alert until upstream `postgres` ships `gosu` built on Go `>=1.26.10` / `1.27.3` | **defer** (upstream `gosu` rebuild; accept for local-only demo) | __________________ |
-| `EQ-PG-SSL` / `EQ-PY-SSL` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`SHOW ssl=off`, plain HTTP `:8001` only) | Activates if an operator later enables PostgreSQL `ssl=on`, TLS listener, or QUIC client | **defer** (local plain-HTTP/loopback only; **remediate** before any TLS exposure) | __________________ |
-| `EQ-PG-KRB5` (`postgres:18.7` lab pin only) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (absent keytab; already patched `deb13u2` in `postgres:18`) | Activates only if Kerberos keytabs and GSSAPI `pg_hba` auth are enabled | **accept** (for local lab `postgres:18.7`; already patched in demo `postgres:18`) | __________________ |
-| `EQ-PG-LIBXML2` (`postgres:18.7`, `postgres:18`; incl. CRITICAL `CVE-2026-6653`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`ldd` links `libxml2.so.2`; fixed view queries only) | Reachable if future code or an authenticated DB session invokes SQL XML functions (`xmlparse`, `xpath`) on untrusted XML; no Debian 13 fix yet | **defer** (no upstream Debian fix; keep `meterproof_read` view-only & no SQL XML; **remediate** when upstream patch lands) | __________________ |
-| `EQ-PY-PIP-VENDORED` (`python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`find_spec`=`False`, `sys.modules` absent); `fix1/f09-trivy/verify-api-011.json` (`0` app dep CVEs) | Build-time `pip` runs only during offline/trusted image build; runtime worker never invokes `pip` | **accept** (for local demo; optionally strip `pip`/`ensurepip` in future hardened runtime stage) | __________________ |
-| `EQ-OS-PERL-SQLITE` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`shared_preload_libraries` empty; absent from `ldd`/`PROC_MAPS_SO`) | Ad-hoc operator CLI use of `perl` or `sqlite3` FTS5 inside a container shell | **accept** (for local demo/lab with trusted operator shell access) | __________________ |
-| `EQ-OS-COMPRESS` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`libzstd`/`libz` linked; API bounded JSON `413` + operator CSV only) | Exposure if future features decode untrusted compressed archives/streams | **defer** (remediate via base rebuild when upstream Debian fixes land) | __________________ |
-| `EQ-OS-UNUSED-UTILS` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`ps -ef` PID 1 `postgres`/`python`, unprivileged users) | Assumes container shell access remains restricted to trusted operators | **accept** (for local-only demo/lab) | __________________ |
+| `EQ-PG-GOSU-STDLIB` (`postgres:18.7`, `postgres:18`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`ps -ef`, `/usr/local/bin/gosu` startup-only) | Cannot clear scanner alert until upstream `postgres` ships `gosu` built on Go `>=1.26.10` / `1.27.3` | **defer** (upstream `gosu` rebuild; accept for local-only demo) | **defer**, as proposed (Dat, 2026-12-08) |
+| `EQ-PG-SSL` / `EQ-PY-SSL` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`SHOW ssl=off`, plain HTTP `:8001` only) | Activates if an operator later enables PostgreSQL `ssl=on`, TLS listener, or QUIC client | **defer** (local plain-HTTP/loopback only; **remediate** before any TLS exposure) | **defer**, as proposed; remediate before any TLS exposure (Dat, 2026-12-08) |
+| `EQ-PG-KRB5` (`postgres:18.7` lab pin only) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (absent keytab; already patched `deb13u2` in `postgres:18`) | Activates only if Kerberos keytabs and GSSAPI `pg_hba` auth are enabled | **accept** (for local lab `postgres:18.7`; already patched in demo `postgres:18`) | **accept**, as proposed (Dat, 2026-12-08) |
+| `EQ-PG-LIBXML2` (`postgres:18.7`, `postgres:18`; incl. CRITICAL `CVE-2026-6653`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`ldd` links `libxml2.so.2`; fixed view queries only) | Reachable if future code or an authenticated DB session invokes SQL XML functions (`xmlparse`, `xpath`) on untrusted XML; no Debian 13 fix yet | **defer** (no upstream Debian fix; keep `meterproof_read` view-only & no SQL XML; **remediate** when upstream patch lands) | **defer**, as proposed; no SQL XML; remediate when the upstream patch lands (Dat, 2026-12-08) |
+| `EQ-PY-PIP-VENDORED` (`python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`find_spec`=`False`, `sys.modules` absent); `fix1/f09-trivy/verify-api-011.json` (`0` app dep CVEs) | Build-time `pip` runs only during offline/trusted image build; runtime worker never invokes `pip` | **accept** (for local demo; optionally strip `pip`/`ensurepip` in future hardened runtime stage) | **accept**, as proposed (Dat, 2026-12-08) |
+| `EQ-OS-PERL-SQLITE` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`shared_preload_libraries` empty; absent from `ldd`/`PROC_MAPS_SO`) | Ad-hoc operator CLI use of `perl` or `sqlite3` FTS5 inside a container shell | **accept** (for local demo/lab with trusted operator shell access) | **accept**, as proposed (Dat, 2026-12-08) |
+| `EQ-OS-COMPRESS` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`libzstd`/`libz` linked; API bounded JSON `413` + operator CSV only) | Exposure if future features decode untrusted compressed archives/streams | **defer** (remediate via base rebuild when upstream Debian fixes land) | **defer**, as proposed; remediate via base rebuild when Debian fixes land (Dat, 2026-12-08) |
+| `EQ-OS-UNUSED-UTILS` (`postgres:18.7`, `postgres:18`, `python:3.13.9-slim`, `python:3.13-slim`, `verify-api:0.1.1`) | `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`; `fix1/f09-runtime-details.log` (`ps -ef` PID 1 `postgres`/`python`, unprivileged users) | Assumes container shell access remains restricted to trusted operators | **accept** (for local-only demo/lab) | **accept**, as proposed (Dat, 2026-12-08) |
 
 ## Release boxes (owner/advisor only)
 
-- [ ] All P6.1–P6.4 receipts and tested source bindings reviewed.
-- [ ] C1 residual base-image CVEs accepted or remediated by an owner-directed action.
-- [ ] Negative/failure paths, limitations, cost and scope reviewed.
-- [ ] Advisor gate review recorded.
-- [ ] G6 owner signoff recorded.
+- [x] All P6.1–P6.4 receipts and tested source bindings reviewed.
+- [x] C1 residual base-image CVEs accepted or remediated by an owner-directed action (owner disposition 2026-12-08: 4 accept, 4 defer with remediation triggers; none remediated).
+- [x] Negative/failure paths, limitations, cost and scope reviewed.
+- [x] Advisor gate review recorded.
+- [x] G6 owner signoff recorded.
 
 ## Owner block
 
-- **Decision:** ______________________________
-- **Owner:** _________________________________
-- **Signature:** _____________________________
-- **Date:** __________________________________
+- **Decision:** PASS
+- **Owner:** Dat (Đạt Nguyễn)
+- **Signature:** recorded by the advisor (Claude Code) on Dat's explicit instruction "N1 chọn A, C1 đồng ý theo đề xuất , làm tối ưu cho tôi là được, go", and on Dat's confirmation of the advisor's proposed option "PASS + CI + merge (Recommended)" (2026-12-08)
+- **Date:** 2026-12-08
+- **Signed source:** `a96de3d12e05450be5ecfd701e9527c5f2237083` (reviewed head; advisor records `f5bd58f`, `4b46b60`), branch `p6/wave-08-p6`. Final tested source: FIX4 `0a9c38f766246b079b416269b1db6a196e4296b5`. Full C3 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965`.
+- **N1:** Option A. The narrowed SEC-13 claim is accepted for this local SYNTHETIC scope. Per-batch, switch, total, time and disk bounds are admission-enforced. The 256 KiB checkpoint/query cost stays an empirical reservation and is recorded as narrowed, not proven.
+- **C1:** every equivalence group as proposed in the table above.
+- **Ratified:** the Phase 3 round-budget deviation (10 rounds against a planned 3; a process deviation only) and the `.gitleaks.toml` single-path/single-name allowlist (WAVE-08B FIX2 R7).
+- **Conditions:** none. Signed with the known limits in `docs/ops/reviews/G6_GATE_REVIEW.md`:
+  - local SYNTHETIC demo and lab; VERIFIED applies only to declared sealed scopes;
+  - restore covers logical DB/report recovery only; transport is at-least-once with idempotent effects;
+  - WAL bounds cover the drill fixture only; lag is offset-derived at phase boundaries;
+  - crash recovery of a coverage reservation is operator-driven;
+  - remote CI runs on push;
+  - process deviations are disclosed.
 
-**RESUME_POINT:** Advisor reviews P6.1–P6.4 receipts, the C1 inventory and this unsigned packet. Dat alone signs G6. No release box is checked by this executor.
+**RESUME_POINT:** G6 signed PASS by Dat on 2026-12-08. The next milestone needs a new owner-authorized order.

@@ -449,3 +449,14 @@ Propagate one absolute caller deadline; preserve default metrics-role behavior. 
 ## DEC-0032 - Advisor acceptance of WAVE-08B and G6 readiness (2026-12-08)
 
 Advisor accepts WAVE-08B at `a96de3d` with one disclosed residual: the 256 KiB checkpoint/query WAL reservation stays empirical (N1, co-advisor PARTIAL). Rationale: every other SEC-13 bound (per-batch, per-switch, total, time, disk) is admission-enforced and live-verified twice under unchanged caps; an honest PENDING beats an overclaim. Advisor recommends owner Option A (accept the narrowed claim) over Option B (one more cycle). The Phase 3 round-budget deviation and the `.gitleaks.toml` single-path allowlist remain advisor-ratified, subject to owner override. This is not owner risk acceptance; G6 stays PENDING_OWNER_SIGNOFF.
+
+## DEC-0033 - Owner G6 signoff decisions (Dat, 2026-12-08)
+
+Dat's words: "N1 chọn A, C1 đồng ý theo đề xuất , làm tối ưu cho tôi là được, go". Dat then confirmed the advisor's option "PASS + CI + merge (Recommended)". Decisions:
+- N1: Option A. The narrowed SEC-13 claim is accepted; the 256 KiB checkpoint/query WAL cost stays an empirical reservation.
+- C1: every equivalence group as proposed. Accept `EQ-PG-KRB5`, `EQ-PY-PIP-VENDORED`, `EQ-OS-PERL-SQLITE`, `EQ-OS-UNUSED-UTILS`. Defer `EQ-PG-GOSU-STDLIB`, `EQ-PG-SSL`/`EQ-PY-SSL`, `EQ-PG-LIBXML2`, `EQ-OS-COMPRESS` with remediation triggers.
+- Ratified: the Phase 3 round-budget deviation and the `.gitleaks.toml` single-path allowlist.
+- G6 = PASS, with no conditions beyond the known limits in `G6_GATE_REVIEW.md`.
+- Push and merge: push the branch, run remote CI, and fast-forward `main` only on green CI.
+
+The advisor recorded the decisions and did not make them. The verdict and the ratifications follow the advisor's recommendation under Dat's explicit delegation and confirmation.

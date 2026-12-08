@@ -1044,3 +1044,25 @@ M2 eb18ff6, M1 9d52d48, N1 candidate 0a9c38f766246b079b416269b1db6a196e4296b5. B
 - `f5bd58f`: `docs/ops/reviews/WAVE-08B_REVIEW.md` (ACCEPTED at `a96de3d`, residual N1 disclosed) and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF with owner decisions N1, C1, ratifications).
 - Advisor session handed off: durable advisor tooling and operating handoff copied to `D:\DATA_ENGINEER\METERPROOF\.meterproof\advisor_tools\` (outside the repo). No agent, container or live run active; USD 0; no push, merge or signoff.
 RESUME_POINT: wait for Dat's G6 decisions.
+
+## 2026-12-08 - Advisor: G6 owner signoff recorded (Dat, PASS)
+
+- Dat's decisions, recorded verbatim (DEC-0033):
+  - N1: Option A.
+  - C1: as proposed.
+  - Ratified: Phase 3 round budget and the gitleaks allowlist.
+  - G6: PASS.
+  - Push the branch, run remote CI, then fast-forward main only on green CI.
+- Files updated:
+  - `docs/gates/G6/G6_GATE_RECEIPT.md`: status, 8 C1 cells, 5 release boxes, owner block;
+  - `docs/milestones/core/P6.md` (PASS, release boxes) and `docs/milestones/milestones.json` (P6 PASS);
+  - `docs/ops/PROJECT_STATUS.md`;
+  - `_agent_ops`: handoff, context card, decision log, risk register (RISK-0025 owner-disposed, RISK-0026 closed).
+- Pre-commit checks in the live repo, all run:
+  - `validate_overlay.py --target .` exit 0;
+  - `pytest tests/unit/test_p6_claims_audit.py` 20 passed;
+  - strict `check_repo_hygiene.py --root .` exit 0 (883 tracked, 0 findings).
+- No source code changed. USD 0. No agent or container was run.
+- Line-ending/encoding hygiene: P6.md was normalized to LF. `PROJECT_STATUS.md` and `PROJECT_CONTEXT_CARD.md` were edited byte-safe because both already held invalid UTF-8 bytes from earlier commits. That cleanup is noted as a follow-up in the handoff.
+
+RESUME_POINT: push branch -> remote CI -> ff-merge main on green -> push main.
