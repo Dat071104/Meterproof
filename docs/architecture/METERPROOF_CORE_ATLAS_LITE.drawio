@@ -1,15 +1,15 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" agent="METERPROOF v3.4 generator" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" agent="METERPROOF v3.4 P7.1" version="24.7.17" type="device">
   <diagram id="page-core" name="1 - Core to Lite and Atlas">
     <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1700" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="METERPROOF v3.4  |  Independent verification core + two safe product surfaces" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=23;fontStyle=1;fontColor=#152C47;" vertex="1" parent="1">
-          <mxGeometry x="60" y="25" width="1500" height="45" as="geometry" />
+        <mxCell id="title" value="METERPROOF v3.4  |  Implemented Core (G0-G6): Local Demo, Lab Profile, Obs, &amp; Read Boundaries" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=23;fontStyle=1;fontColor=#152C47;" vertex="1" parent="1">
+          <mxGeometry x="60" y="25" width="1650" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Authoritative write plane • independent batch/stream • coverage-aware publication • Lite local-first • Atlas read-only" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
-          <mxGeometry x="60" y="75" width="1580" height="30" as="geometry" />
+        <mxCell id="subtitle" value="Authoritative write plane • independent batch/stream • CAS publication • read-only verification_api • demo vs lab/obs profiles • Lite/Atlas not yet built" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
+          <mxGeometry x="60" y="75" width="1750" height="30" as="geometry" />
         </mxCell>
         <mxCell id="app" value="Owner-controlled AI application&#10;Request intents • actual provider attempts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="60" y="140" width="440" height="90" as="geometry" />
@@ -20,53 +20,56 @@
         <mxCell id="invoice" value="Billing CSV / invoice export&#10;Declared period &amp; source window" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1250" y="140" width="440" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="ingest" value="Private authenticated FastAPI&#10;Append-only observations + transactional outbox" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="ingest" value="Private authenticated ingestion_api&#10;Append-only observations + transactional outbox" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="80" y="300" width="660" height="110" as="geometry" />
         </mxCell>
         <mxCell id="imports" value="Scoped provider/invoice import&#10;Validation • origin • redaction • provenance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1050" y="300" width="610" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="pg" value="PostgreSQL source of record&#10;Intents • attempts • receipts • outbox" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="pg" value="PostgreSQL 18.7 (Alembic 0001-0011)&#10;meterproof • meterproof_stream • meterproof_read_model (RLS)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="180" y="475" width="680" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="manifest" value="Frozen source manifest + provider/invoice scope&#10;SHA • source cut • unknowns/exclusions • price policy V" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="manifest" value="Source cut: source_manifests + sealed bundle&#10;SHA • snapshot/LSN • external scopes/exclusions • policy V" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1050" y="475" width="660" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="batch" value="SQL/dbt BATCH REFERENCE&#10;Independent transformations • canonical candidate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="batch" value="SQL/dbt BATCH REFERENCE&#10;Independent models (demo + lab profiles)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="100" y="660" width="470" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="debezium" value="Debezium&#10;Postgres WAL CDC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="debezium" value="Debezium 3.7.1 (Lab)&#10;WAL CDC + Outbox SMT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="690" y="660" width="260" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="kafka" value="Kafka topics&#10;Offsets / replay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="kafka" value="Kafka 4.3.2 (Lab)&#10;Offsets / audit / replay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1020" y="660" width="270" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="flink" value="Apache Flink Java&#10;Keyed event-time • checkpoint • isolated sink" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="flink" value="Apache Flink 2.2.1 (Lab --profile full)&#10;Keyed event-time • checkpoint • meterproof_stream sink" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1370" y="660" width="450" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="oracle" value="Independent Python oracle&#10;Hand-reviewed fixture &amp; mutation tests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="oracle" value="Independent Python oracle&#10;Pure stdlib/Decimal fixture &amp; mutation verification" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="60" y="865" width="490" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="compare" value="Source-aligned differential verifier&#10;Row-level differences • coverage • NOT_COMPARABLE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="compare" value="Differential verifier (P5 preflight + row/agg diff)&#10;EQUAL / DIFFERENT / NOT_COMPARABLE / ERROR + failure_slice" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="690" y="865" width="860" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="publication" value="Immutable report version + CAS publication gate&#10;VERIFIED scoped / MISMATCH / INCOMPLETE / UNDETERMINED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="publication" value="CAS Publication Gate (report_versions + report_pointers + pointer_movements)&#10;VERIFIED+EQUAL+clean only • fail closed on MISMATCH/INCOMPLETE/UNDETERMINED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="690" y="1045" width="860" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="read_api" value="Verified versioned READ API&#10;No business-writer credentials" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="read_api" value="services/verification_api (/v1, /ui, /healthz, /readyz)&#10;GET-only (405 writes) • meterproof_read + SELECT RLS • demo_internal (internal:true)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="690" y="1200" width="860" height="85" as="geometry" />
         </mxCell>
-        <mxCell id="core_ui" value="Core evidence lab&#10;Read-only incident demo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="obs_profile" value="Optional --profile obs (local only)&#10;p6_exporter (meterproof_metrics) • Prometheus v3.2.1 • Grafana 11.5.2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="1045" width="360" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="core_ui" value="Core Demo UI (/ui, compose.p6-demo.yaml)&#10;Escaped HTML + CSP • SYNTHETIC local demo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="100" y="1365" width="450" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="atlas" value="Atlas analytics + LangGraph&#10;Published version + citations only; no writes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="atlas" value="Atlas analytics + LangGraph (Planned A0-A5)&#10;Published version + citations only; no Core writes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="760" y="1365" width="510" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="lite" value="Lite local CLI / SDK / CI&#10;User exports • DuckDB • HTML • no cluster" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="lite" value="Lite local CLI / SDK / CI (Planned L0-L3)&#10;User exports • no cluster • limited guarantees" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="1380" y="1365" width="470" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="lite_note" value="Lite reuses wire contracts &amp; selected checks, NOT Flink runtime&#10;It cannot assert provider completeness absent evidence." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
-          <mxGeometry x="1355" y="1490" width="570" height="90" as="geometry" />
+        <mxCell id="lite_note" value="Demo profile (compose.p6-demo.yaml) isolates demo-postgres + verify-api (+ optional obs).&#10;Lab profile (compose.yaml --profile full) adds Debezium/Kafka/Flink on demand." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="1490" width="660" height="90" as="geometry" />
         </mxCell>
         <mxCell id="edge01" value="app receipts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="app" target="ingest">
           <mxGeometry relative="1" as="geometry" />
@@ -122,16 +125,19 @@
         <mxCell id="edge18" value="verified decision" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="compare" target="publication">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge19" value="approved only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="publication" target="read_api">
+        <mxCell id="edge19" value="RLS read views" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="publication" target="read_api">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge20" value="versioned" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="read_api" target="core_ui">
+        <mxCell id="edge20" value="HTML + CSP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="read_api" target="core_ui">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge21" value="read-only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="read_api" target="atlas">
+        <mxCell id="edge21" value="read-only /v1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="read_api" target="atlas">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="edge22" value="schema/spec only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="manifest" target="lite">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge23" value="metrics scrape (:9100/:9101)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#B98E3D;strokeWidth=2;fontSize=11;fontColor=#5B3B05;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="read_api" target="obs_profile">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
@@ -142,40 +148,40 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="Source-consistent cut and failure-aware replay | what is actually proven" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=23;fontStyle=1;fontColor=#152C47;" vertex="1" parent="1">
-          <mxGeometry x="65" y="35" width="1500" height="50" as="geometry" />
+        <mxCell id="title" value="Source-consistent cut, CAS publication, and failure-aware replay | implemented scope" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=23;fontStyle=1;fontColor=#152C47;" vertex="1" parent="1">
+          <mxGeometry x="65" y="35" width="1600" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="appcut" value="APP source snapshot&#10;Transaction-consistent receipt/outbox rows&#10;Source IDs • PG LSN • SHA" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="appcut" value="APP source snapshot (source_admissions + sealed bundle)&#10;Repeatable-read receipt/outbox rows&#10;Source IDs • PG LSN • SHA" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="85" y="165" width="515" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="extcut" value="EXTERNAL provider/invoice scope&#10;Retrieved IDs • export windows • unknowns&#10;Independent checksums and exclusions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="extcut" value="EXTERNAL provider/invoice scope&#10;provider_observation_revisions • invoice_imports&#10;Exclusions and explicit unknowns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="745" y="165" width="560" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="policy" value="Business policy + environment&#10;Pricing V • UTC period • correction rule&#10;SQL/Flink SHAs and Decimal mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="policy" value="Business policy + environment&#10;Pricing V • UTC period • correction rule&#10;SQL/Flink SHAs and ROUND_HALF_EVEN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1450" y="165" width="465" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="sealed" value="IMMUTABLE SEALED MANIFEST&#10;A hash proves retained bytes, NOT global provider completeness" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="sealed" value="IMMUTABLE SEALED MANIFEST &amp; BUNDLE (source_manifests)&#10;Hash attests retained bytes in declared scope, NOT global provider completeness" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="580" y="370" width="900" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="sql" value="BATCH: SQL/dbt&#10;Frozen population + versioned policy&#10;Stable canonical output digest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="sql" value="BATCH: SQL/dbt (isolated schema)&#10;Frozen population + versioned policy&#10;Canonical candidate_payloads" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="140" y="615" width="630" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="cdc" value="CDC handshake&#10;PG LSN → Debezium Kafka offset vector&#10;Flink checkpoint + sink commit receipt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="cdc" value="CDC + Flink handshake (P4 descriptor + ledger)&#10;PG LSN → Kafka topic/partition vectors → covering checkpoint&#10;meterproof_stream.stream_inbox/candidates + sink_commit_receipts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1050" y="600" width="780" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="compare" value="COMPARABILITY PRECHECK&#10;Same tenant/period/cut/policy/correction/finalized offsets?&#10;No → NOT_COMPARABLE (NOT MISMATCH)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="compare" value="COMPARABILITY PRECHECK &amp; VERIFIER (core/comparator/p5_*)&#10;Same tenant/period/cut/policy/correction/finalized offsets?&#10;No → NOT_COMPARABLE | Divergent → DIFFERENT + failure_slice" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="595" y="875" width="950" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="oracle" value="Independent Oracle + Mutations&#10;Small manually reviewed fixtures&#10;Negative control must fail wrong result" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="oracle" value="Independent Oracle + Mutation Suite&#10;Pure stdlib Decimal verification&#10;T06/T07/T11 negative controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="105" y="1085" width="695" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="verdict" value="Coverage-aware business verdict&#10;VERIFIED scoped | MISMATCH | INCOMPLETE | UNDETERMINED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+        <mxCell id="verdict" value="Coverage-aware decision (verification_decisions + coverage_evidence)&#10;VERIFIED scoped | MISMATCH | INCOMPLETE | UNDETERMINED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="940" y="1085" width="845" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="pub" value="Immutable version + CAS pointer&#10;Only approved scoped VERIFIED candidate published&#10;Keep old version and exact source evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
-          <mxGeometry x="640" y="1310" width="1050" height="135" as="geometry" />
+        <mxCell id="pub" value="CAS Publication &amp; Read Model (publication_executions → report_versions → report_pointers)&#10;Fenced pointer_movements audit • meterproof_read_model RLS views • verification_api (/v1, /ui)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1310" width="1210" height="135" as="geometry" />
         </mxCell>
-        <mxCell id="rule" value="Never infer unknown provider charge from timeout.&#10;Never claim checkpoint alone proves external sink exactly-once.&#10;Never call matching SQL/Flink totals scientific truth without oracle+coverage." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
+        <mxCell id="rule" value="Never infer unknown provider charge from timeout (UNDETERMINED).&#10;Never claim checkpoint alone proves external sink exactly-once (at-least-once + idempotent sink).&#10;Never call matching SQL/Flink totals scientific truth without oracle + coverage + CAS fencing." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
           <mxGeometry x="100" y="1500" width="1530" height="100" as="geometry" />
         </mxCell>
         <mxCell id="edgex101" value="app cut" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="appcut" target="sealed">

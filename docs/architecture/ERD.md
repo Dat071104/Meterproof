@@ -1,6 +1,6 @@
-# Planned Core ERD and v1 schema-field map
+# Core ERD, Schema Inventory, and v1 Field Map
 
-**State: partially implemented.** Alembic revision `0002` implements `REQUEST_INTENTS`, `PROVIDER_ATTEMPTS`, `SOURCE_RECEIPTS`, `PROVIDER_OBSERVATIONS`, `INVOICE_IMPORTS`, `PRICE_POLICIES`, `OUTBOX_EVENTS`, `JOB_LEASES`, `SOURCE_MANIFESTS`, `REPLAY_RUNS`, `BATCH_CANDIDATES`, `VERIFICATION_DECISIONS`, and `REPORT_VERSIONS`. `RAW_DELIVERY_AUDIT`, `SHADOW_CANDIDATES`, `PUBLICATION_POINTER`, and `AUDIT_LOG` remain planned. This diagram still records the planned storage names and v1 field map; the planned keys below are unchanged. Tenant-scoped keys are composite; `tenant_id` is derived by the server from verified auth.
+**State: Core schema implemented through Alembic revision `0011`.** Revisions `0001`–`0011` implement the Core schemas (`meterproof`, `meterproof_stream`, `meterproof_read_model`, `meterproof_obs`), append-only source/outbox/attempt/version tables, CDC shadow candidate storage (`meterproof_stream.shadow_candidates`), raw delivery audit (`meterproof_obs`), source-cut / replay metadata, CAS `report_pointers` / `pointer_movements`, `meterproof_read_model` read views, least-privilege roles (`meterproof_api`, `meterproof_worker`, `meterproof_ingest`, `meterproof_read`, `meterproof_replay_rw`, `meterproof_stream_writer`), and tenant Row-Level Security policies. The conceptual diagram and v1 field map below remain preserved for reference; exact live tables, columns, roles, and RLS policies extracted against PostgreSQL are listed at the bottom of this file.
 
 ```mermaid
 erDiagram

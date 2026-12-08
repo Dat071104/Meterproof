@@ -2,7 +2,7 @@
 
 Failure-aware data reconciliation for AI usage, provider spend and customer charges, with independent batch/stream verification, deterministic replay and evidence-backed release gates.
 
-> **Status:** local demo; no public deployment; Flink lab on demand (`v3.4`). Core `P0`–`P5` passed their respective gates; `P6` (`G6`) evidence packet is staged for owner signoff (`PENDING_OWNER_SIGNOFF`). Every claim in this repository is backed by an executed gate receipt in [`docs/gates/`](docs/gates/) or it is not claimed.
+> **Status:** local demo; no public deployment; Flink lab on demand (`v3.4`). Core `P0`–`P6` passed their respective gates ([`docs/gates/`](docs/gates/)); `P7` (`G7`) hardening, reproduction packaging, and benchmark preregistration are `IN_PROGRESS`. Every claim in this repository is backed by an executed gate receipt in [`docs/gates/`](docs/gates/) or it is not claimed.
 
 ## Local Demo & Operations Disclosure
 
@@ -31,8 +31,10 @@ Both are compared on a **source-consistent cut** against an **independent pure-P
 ## Start here
 
 - Project authority and reading order: [`docs/METERPROOF_START_HERE.md`](docs/METERPROOF_START_HERE.md)
+- Reproduce locally (tier-by-tier from a clean clone): [`docs/REPRODUCE.md`](docs/REPRODUCE.md)
+- Gate & test evidence index: [`docs/evidence/TEST_EVIDENCE_INDEX.md`](docs/evidence/TEST_EVIDENCE_INDEX.md)
 - Current status and resume point: [`docs/ops/PROJECT_STATUS.md`](docs/ops/PROJECT_STATUS.md)
-- Architecture: [`docs/architecture/ARCHITECTURE_DECISIONS.md`](docs/architecture/ARCHITECTURE_DECISIONS.md)
+- Architecture, ERD, and lineage: [`docs/architecture/ARCHITECTURE_DECISIONS.md`](docs/architecture/ARCHITECTURE_DECISIONS.md), [`docs/architecture/ERD.md`](docs/architecture/ERD.md), [`docs/architecture/LINEAGE_AND_TRACE.md`](docs/architecture/LINEAGE_AND_TRACE.md)
 - Milestones and gates: [`docs/milestones/MILESTONE_INDEX.md`](docs/milestones/MILESTONE_INDEX.md)
 - How the AI advisor/executor workflow runs: [`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`](docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md)
 
