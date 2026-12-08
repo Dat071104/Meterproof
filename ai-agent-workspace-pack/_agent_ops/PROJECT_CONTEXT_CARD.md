@@ -1,5 +1,9 @@
 # Project Context Card / The ngu canh du an
 
+## WAVE-09A1 FIX1 Part P complete, Part L L8 STOPPED (2026-12-08)
+
+Branch `p7/wave-09-p7` at `0b5ae27` (`main @ 2d89bc0`). FIX1 Part P (`M8–M11`, `S3–S5`, `S7`, `A1–A3`) is complete and committed (`1c985c2`, `af30b34`, `7da5654`, `0b5ae27`) with fresh clean-clone `OFFLINE_TIER_A` (`455 passed`, `69.107s`) and sanitized `evidence_index.v1.json` (`53` blobs, `0` unsanitized). Part L code/tests/`labels.v2.json` are uncommitted in the worktree (`19 passed in 2.75s`, `partl-stop-verify.log`), while bounded L8 feasibility probes hit the H18 3-round Part L ceiling (`r1..r5`), failed `probe-r2..r4` directories were deleted by executor during relaunches (`RISK-0028`), and `probe-r5` (`task-570`) was interrupted at startup. STOPPED per advisor rule (no `probe-r6`, no `PROTOCOL_v2.md`/`DEVIATIONS.md`/`P7.2_receipt.md` updates, no L9/F9 commit). `0` Meterproof containers/volumes, `dataforge-postgres` healthy/untouched, C4 `diff_count: 0`, USD `0`.
+
 ## WAVE-09A1 ready for protocol review (2026-12-08)
 
 Branch `p7/wave-09-p7` (`base main @ 2d89bc0`, G6 signed PASS). `WAVE-09A1` completed Phase 0, Step 0, Amendment 1 A1-A4 P7.1 recovery (`2232ef5` clean-clone Tier A `440 passed` + late C4 `0` diffs + `verify-docs` `0` diffs), Phase 3a P7.2 pre-registration lock (`43874bf01b88e0355ad50960e3a43e20e3f5257e`, `75` inventoried / `30` primary independent cases, `11` P7.2 unit tests passed), and Phase 4A closeout (`docs/gates/G7/P7.2_receipt.md` protocol-only, `live cohort NOT_RUN`). `P7` remains `IN_PROGRESS`; advisor P7.1 independent reproduction and P7.2 protocol review are requested before `WAVE-09A2`. USD `0`; `0` Meterproof containers/volumes; `dataforge-*` untouched.

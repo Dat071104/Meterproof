@@ -184,3 +184,9 @@ Closed per `docs/ops/prompts/WAVE-09A1_AMENDMENT_1.md` (A1–A3):
 - **A3 `verify-docs` log:** Captured `verify-docs.log` (`exit 0`, `matched: true, diff_count: 0`) at `2232ef5`.
 
 Historical STOP description: The P7.1 evidence directory initially contained `c4-before.json` without a post-teardown C4 after-manifest, and the `4684141` Tier A run overwrote the `37e4ce9` Tier A summary.
+
+## RISK-0028 - WAVE-09A1 FIX1 Part L L8 round-budget STOP and deleted probe-r2..r4 artifacts (OPEN 2026-12-08)
+
+- **Area / Severity:** P7.2 FIX1 Part L (`L8` bounded `FEASIBILITY_PROBE`) / High (process & evidence retention breach).
+- **Description:** Bounded 2-case L8 feasibility probes (`p7-sv-01-single-success`, `p7-mnv-02-sql-closed-end-covered`) exceeded H18's 3-round Part L limit (`r1..r5`), `probe-r2..r4` output directories were deleted by the executor before subsequent relaunches (violating H10/M1/S7 failed-run retention; only `r1` evidence and empty `probe-r5` dirs remain on disk), and `probe-r5` (`task-570`) was canceled during Orca interruption before executing any case. Windows Hyper-V excluded TCP range `54235-54334` after host restart also blocked default port `54329`, requiring `METERPROOF_POSTGRES_PORT=54339`.
+- **Mitigation / Disposition:** Execution halted immediately (`Result: STOPPED`, no `probe-r6` started); final C4 check confirms `integrity_match: true, diff_count: 0` across `wave06..wave08` and ledger; zero Meterproof containers/volumes; `dataforge-postgres` healthy and untouched. Exact `r1..r5` history and retained/`DELETED_BY_EXECUTOR` accounting recorded in `D:/DATA_ENGINEER/METERPROOF/.meterproof/reports/WAVE-09A1_EXECUTION_REPORT.md` (`FIX1` section). Requires explicit advisor/owner recovery authorization before rerunning L8 on `54339` and completing `L9`/`F9`. Status: OPEN.
