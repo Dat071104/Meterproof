@@ -274,3 +274,262 @@ def test_tier_outputs_use_per_sha_directory_and_refuse_overwrite(
             smt_jar=tmp_path / "smt.jar",
             flink_jar=tmp_path / "flink.jar",
         )
+
+
+def test_timeout_persists_partial_output_and_failed_attempts_keep_unique_dirs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """S7: subprocess timeouts persist partial logs; failed attempts stay in unique attempt dirs."""
+    from tools.meterproof.p7_reproduce import _run_cmd
+
+    def fake_timeout(*args: Any, **kwargs: Any) -> Any:
+        raise subprocess.TimeoutExpired(
+            cmd=args[0],
+            timeout=kwargs.get("timeout", 5),
+            output=b"partial-stdout-line\n",
+            stderr=b"partial-stderr-line\n",
+        )
+
+    with monkeypatch.context() as mp:
+        mp.setattr("tools.meterproof.p7_reproduce.subprocess.run", fake_timeout)
+        log_file = tmp_path / "timeout.log"
+        with pytest.raises(TimeoutError):
+            _run_cmd(["echo", "hi"], cwd=tmp_path, log_path=log_file, timeout=5)
+        assert log_file.is_file()
+        txt = log_file.read_text(encoding="utf-8")
+        assert "partial-stdout-line" in txt
+        assert "partial-stderr-line" in txt
+        assert "TIMEOUT" in txt
+
+    # Failed Tier A attempt leaves its own unique attempt directory untouched by subsequent retry
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    subprocess.run(["git", "init"], cwd=clone, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "config", "user.email", "t@e.com"], cwd=clone, check=True, capture_output=True
+    )
+    subprocess.run(["git", "config", "user.name", "T"], cwd=clone, check=True, capture_output=True)
+    (clone / "README.md").write_text("hi\n", encoding="utf-8")
+    subprocess.run(["git", "add", "README.md"], cwd=clone, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=clone, check=True, capture_output=True)
+    short_sha = subprocess.check_output(
+        ["git", "rev-parse", "--short=7", "HEAD"], cwd=clone, text=True
+    ).strip()
+
+    call_count = {"n": 0}
+
+    def flaky_run_cmd(
+        args: list[str],
+        *,
+        cwd: Path,
+        env: dict[str, str] | None = None,
+        log_path: Path,
+        timeout: int = 600,
+        check: bool = True,
+    ) -> dict[str, Any]:
+        call_count["n"] += 1
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text(f"call-{call_count['n']}\n", encoding="utf-8")
+        if call_count["n"] == 2:
+            raise RuntimeError("planted step 2 failure")
+        return {"command": args, "exit_code": 0, "wall_seconds": 0.01, "log": str(log_path)}
+
+    monkeypatch.setattr("tools.meterproof.p7_reproduce._run_cmd", flaky_run_cmd)
+    work_root = tmp_path / "work"
+    py_exe = tmp_path / "python.exe"
+
+    with pytest.raises(RuntimeError, match="planted step 2 failure"):
+        run_offline_tier_a(clone_root=clone, work_root=work_root, python_exe=py_exe)
+
+    attempts_dir = work_root / "tier-a" / short_sha / "attempts"
+    attempt_dirs_after_fail = sorted(p for p in attempts_dir.iterdir() if p.is_dir())
+    assert len(attempt_dirs_after_fail) == 1
+    failed_meta = json.loads(
+        (attempt_dirs_after_fail[0] / "attempt-metadata.json").read_text("utf-8")
+    )
+    assert failed_meta["status"] == "FAILED"
+
+    res_ok = run_offline_tier_a(clone_root=clone, work_root=work_root, python_exe=py_exe)
+    attempt_dirs_after_retry = sorted(p for p in attempts_dir.iterdir() if p.is_dir())
+    assert len(attempt_dirs_after_retry) == 2
+    assert (attempt_dirs_after_fail[0] / "01-uv-sync-offline.log").read_text("utf-8") == "call-1\n"
+    assert res_ok["attempt_dir"] != str(attempt_dirs_after_fail[0])
+
+
+def test_tier_b_c_supervision_step_exits_and_public_jar_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M10 + A2 + A3: C4 finally bracket, periodic resource samples, step exits, public JAR check."""
+    from tools.meterproof.p7_integrity import IntegrityError
+    from tools.meterproof.p7_reproduce import compare_jar_against_manifest
+
+    # 1. Public JAR identity manifest check without private binary (A3)
+    jar_ok = tmp_path / "flink-ok.jar"
+    jar_meta = tmp_path / "flink-meta.jar"
+    jar_bad = tmp_path / "flink-bad.jar"
+    base_dt = (2026, 12, 3, 0, 0, 0)
+    later_dt = (2026, 12, 8, 12, 0, 0)
+    _make_jar(
+        jar_ok,
+        {
+            "META-INF/MANIFEST.MF": (b"Manifest-Version: 1.0\n", base_dt),
+            "io/meterproof/Candidate.class": (b"\xca\xfe\xba\xbe\x00\x01", base_dt),
+        },
+    )
+    _make_jar(
+        jar_meta,
+        {
+            "META-INF/MANIFEST.MF": (b"Manifest-Version: 1.0\n", later_dt),
+            "io/meterproof/Candidate.class": (b"\xca\xfe\xba\xbe\x00\x01", later_dt),
+        },
+    )
+    _make_jar(
+        jar_bad,
+        {
+            "META-INF/MANIFEST.MF": (b"Manifest-Version: 1.0\n", base_dt),
+            "io/meterproof/Candidate.class": (b"\xca\xfe\xba\xbe\x00\x02", base_dt),
+        },
+    )
+    ok_sha = hashlib.sha256(jar_ok.read_bytes()).hexdigest()
+    cls_hash = hashlib.sha256(b"\xca\xfe\xba\xbe\x00\x01").hexdigest()
+    entries_digest = hashlib.sha256(
+        json.dumps(
+            [
+                [
+                    "META-INF/MANIFEST.MF",
+                    hashlib.sha256(b"Manifest-Version: 1.0\n").hexdigest(),
+                    22,
+                ],
+                ["io/meterproof/Candidate.class", cls_hash, 6],
+            ]
+        ).encode("utf-8")
+    ).hexdigest()
+    non_maven_digest = hashlib.sha256(
+        json.dumps([["io/meterproof/Candidate.class", cls_hash, 6]]).encode("utf-8")
+    ).hexdigest()
+    manifest_path = tmp_path / "jar-identity.json"
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "schema": "meterproof.jar_identity.v1",
+                "sha256": ok_sha,
+                "entry_count": 2,
+                "entries_digest_sha256": entries_digest,
+                "non_maven_entries_digest_sha256": non_maven_digest,
+                "app_entries": {"io/meterproof/Candidate.class": {"sha256": cls_hash, "size": 6}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert compare_jar_against_manifest(jar_ok, manifest_path)["status"] == "BIT_REPRODUCIBLE"
+    assert compare_jar_against_manifest(jar_meta, manifest_path)["status"] == "NOT_BIT_REPRODUCIBLE"
+    assert compare_jar_against_manifest(jar_bad, manifest_path)["status"] == "UNEXPLAINED"
+
+    # 2. Protected root + Tier B supervision + A2 step exit codes & probe assertions
+    protected_root = tmp_path / "protected"
+    for w in ("wave06", "wave07", "wave07b", "wave08"):
+        (protected_root / w).mkdir(parents=True)
+        (protected_root / w / "keep.txt").write_text("immutable\n", encoding="utf-8")
+    (protected_root / "wave06" / "cdc-cut-registry.sqlite3").write_bytes(b"sqlite")
+
+    clone = tmp_path / "clone_b"
+    clone.mkdir()
+    subprocess.run(["git", "init"], cwd=clone, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "config", "user.email", "t@e.com"], cwd=clone, check=True, capture_output=True
+    )
+    subprocess.run(["git", "config", "user.name", "T"], cwd=clone, check=True, capture_output=True)
+    (clone / "README.md").write_text("b\n", encoding="utf-8")
+    subprocess.run(["git", "add", "README.md"], cwd=clone, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=clone, check=True, capture_output=True)
+
+    tamper_during_run = {"active": False}
+
+    def fake_tier_b_cmd(
+        args: list[str],
+        *,
+        cwd: Path,
+        env: dict[str, str] | None = None,
+        log_path: Path,
+        timeout: int = 600,
+        check: bool = True,
+    ) -> dict[str, Any]:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text("ok\n", encoding="utf-8")
+        if log_path.name == "04-seed-sql-dbt.log":
+            seeded_path = log_path.parent / "seeded.json"
+            seeded_path.write_text(
+                json.dumps(
+                    {
+                        "tenant_id": "t1",
+                        "v1": {"published": {"report_version_id": "rv1"}},
+                        "v2": {"published": {"report_version_id": "rv2"}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+        elif log_path.name == "07-probe-n.log":
+            if tamper_during_run["active"]:
+                (protected_root / "wave07" / "keep.txt").write_text("TAMPERED\n", encoding="utf-8")
+            (log_path.parent / "probe-n.json").write_text(
+                json.dumps(
+                    {
+                        "n": {
+                            "/healthz": {"status": 200, "body": {"release_version": "0.1.1"}},
+                            "/readyz": {"status": 200, "body": {"release_version": "0.1.1"}},
+                            "list": {"status": 200},
+                            "ui": {"status": 200, "has_synthetic": True},
+                        },
+                        "obs": {"prometheus_target_up": True, "grafana_health": {"database": "ok"}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+        elif log_path.name == "09-probe-rollback.log":
+            (log_path.parent / "probe-n-minus-1.json").write_text(
+                json.dumps(
+                    {
+                        "/healthz": {"status": 200, "body": {"release_version": "0.1.0"}},
+                        "/readyz": {"status": 200, "body": {"release_version": "0.1.0"}},
+                        "list": {"status": 200},
+                    }
+                ),
+                encoding="utf-8",
+            )
+        return {"command": args, "exit_code": 0, "wall_seconds": 0.01, "log": str(log_path)}
+
+    monkeypatch.setattr("tools.meterproof.p7_reproduce._run_cmd", fake_tier_b_cmd)
+    monkeypatch.setattr(
+        "tools.meterproof.p7_reproduce.check_disk_reserves",
+        lambda *a, **k: {
+            "host_free_bytes": 10**11,
+            "docker_free_bytes": 10**11,
+            "min_free_bytes": 2**31,
+        },
+    )
+    monkeypatch.setattr(
+        "tools.meterproof.p7_reproduce.inspect_docker_ownership",
+        lambda: {"meterproof_containers": [], "meterproof_volumes": [], "dataforge_containers": []},
+    )
+    monkeypatch.setattr(
+        "tools.meterproof.p7_reproduce.sample_docker_stats",
+        lambda: {
+            "containers": [{"name": "c", "mem_usage": "10MiB / 1GiB", "oom_killed": False}],
+            "oom_killed_any": False,
+        },
+    )
+
+    work_root = tmp_path / "work_b"
+    res = run_tier_b(clone_root=clone, work_root=work_root, protected_root=protected_root)
+    assert len(res["steps"]) == 10
+    assert all(s["exit_code"] == 0 for s in res["steps"])
+    assert res["probe_assertions"]["n_healthz_status"] == 200
+    assert res["probe_assertions"]["rollback_release_version"] == "0.1.0"
+    assert res["c4_integrity"]["integrity_match"] is True
+    assert len(res["resource_samples"]) >= 1
+
+    # Tampered protected file inside compose interval must fail C4 bracket
+    tamper_during_run["active"] = True
+    work_root2 = tmp_path / "work_b2"
+    with pytest.raises(IntegrityError):
+        run_tier_b(clone_root=clone, work_root=work_root2, protected_root=protected_root)

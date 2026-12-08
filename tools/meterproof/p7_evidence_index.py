@@ -27,9 +27,20 @@ ADAPTER_VERSIONS: tuple[str, ...] = (
 
 _COMMIT_SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
 _SHORT_OR_FULL_SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b")
+_SHA256_HEX_RE = re.compile(r"\b[0-9a-fA-F]{64}\b")
 _BINDING_RE = re.compile(r"`([^`]+)`:\s*`([0-9a-fA-F.]+)`")
 _ABBREV_SHA256_RE = re.compile(r"(?<!@)(?:sha256:|SHA-256:\s*)([0-9a-fA-F.]+)", re.IGNORECASE)
 _OWNER_LOCAL_PREFIXES = ("wave05/", "wave06/", "wave07/", "wave07b/", "wave08/", "wave09/")
+
+_DRIVE_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\][^\s`'\")\]}>,;]*")
+_KNOWN_LOCAL_PREFIXES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"[dD]:[/\\]DATA_ENGINEER[/\\]METERPROOF[/\\]\.meterproof"), "<EVIDENCE_ROOT>"),
+    (re.compile(r"[dD]:[/\\]DATA_ENGINEER[/\\]METERPROOF[/\\]Meterproof"), "<REPO_ROOT>"),
+    (re.compile(r"[dD]:[/\\]DATA_ENGINEER[/\\]METERPROOF"), "<WORKSPACE_ROOT>"),
+    (re.compile(r"[dD]:[/\\]Research"), "<RESEARCH_ROOT>"),
+    (re.compile(r"[cC]:[/\\]Users[/\\][^/\\\s`'\")\]}>,;]+"), "<USER_HOME>"),
+    (re.compile(r"[cC]:[/\\]Python\d+[/\\]python\.exe", re.IGNORECASE), "<PYTHON_313>"),
+)
 
 _STATUS_PRECEDENCE_RE = re.compile(
     r"^[ \t]*(?:\*\*)?(?:Gate status|Status)(?:\*\*)?:(?:\*\*)?[ \t]*(.*)$",
@@ -40,9 +51,62 @@ _HISTORICAL_STATUS_RE = re.compile(
 )
 
 
-def _read_text_preserving_legacy(path: Path) -> str:
-    """Decode receipt text safely without mutating frozen legacy bytes (H14)."""
-    raw = path.read_bytes()
+def _sanitize_public_text(text: str) -> str:
+    """Replace machine-specific local drive paths with canonical placeholders (S4)."""
+
+    def _replace_drive(match: re.Match[str]) -> str:
+        raw = match.group(0)
+        for pat, placeholder in _KNOWN_LOCAL_PREFIXES:
+            m = pat.match(raw)
+            if m:
+                rest = raw[m.end() :].replace("\\", "/")
+                return f"{placeholder}{rest}"
+        return "<LOCAL_PATH>"
+
+    return _DRIVE_PATH_RE.sub(_replace_drive, text)
+
+
+def _sanitize_recursive(obj: Any) -> Any:
+    """Recursively sanitize all dict keys and string values in a JSON-compatible object."""
+    if isinstance(obj, dict):
+        return {_sanitize_public_text(str(k)): _sanitize_recursive(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_recursive(item) for item in obj]
+    if isinstance(obj, str):
+        return _sanitize_public_text(obj)
+    return obj
+
+
+def find_unsanitized_paths(obj: Any, path: str = "$") -> list[str]:
+    """Return paths to any keys or string values containing raw local drive paths (S4)."""
+    hits: list[str] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(k, str) and _DRIVE_PATH_RE.search(k):
+                hits.append(f"{path}.<key:{k}>")
+            hits.extend(find_unsanitized_paths(v, f"{path}.{k}"))
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            hits.extend(find_unsanitized_paths(item, f"{path}[{idx}]"))
+    elif isinstance(obj, str) and _DRIVE_PATH_RE.search(obj):
+        hits.append(f"{path}={obj}")
+    return hits
+
+
+def _read_text_preserving_legacy(
+    repo_root: Path, rel_path: Path, *, index_ref: str | None = None
+) -> str:
+    """Decode receipt text from index_ref git object (or disk when index_ref is None) safely."""
+    if index_ref is not None:
+        proc = _git_bytes(repo_root, "show", f"{index_ref}:{rel_path.as_posix()}")
+        if proc.returncode != 0:
+            raise FileNotFoundError(
+                f"Receipt {rel_path.as_posix()} not found at git ref {index_ref}: "
+                f"{proc.stderr.decode('utf-8', errors='replace').strip()}"
+            )
+        raw = proc.stdout
+    else:
+        raw = (repo_root / rel_path).read_bytes()
     try:
         return raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -168,49 +232,284 @@ def _parse_markdown_table_fields(lines: list[str]) -> dict[str, dict[str, Any]]:
     return fields
 
 
-def _extract_tested_shas(
+def _classify_line_scope(line: str, current_section_scope: str) -> str:
+    low = line.lower()
+    if current_section_scope == "signoff":
+        return "signoff"
+    if current_section_scope == "historical":
+        return "historical"
+    if any(
+        tok in low
+        for tok in (
+            "remains historical",
+            "historical only",
+            "prior checkpoints",
+            "prior baseline",
+            "superseded in fix",
+            "superseded by",
+            "historical;",
+        )
+    ):
+        return "historical"
+    return "current"
+
+
+def _classify_sha_role(context_before: str, context_full: str, field_key: str | None) -> str:
+    # Restrict role matching to the local clause immediately preceding this SHA
+    clause = re.split(r"[;|]", context_before)[-1].lower()
+    if any(
+        k in clause
+        for k in (
+            "original main",
+            "main sha",
+            "baseline",
+            "base commit",
+            "branched from",
+            "from main",
+            "initial state",
+            "recent history",
+            "root commit",
+        )
+    ):
+        return "baseline"
+    if any(
+        k in clause
+        for k in (
+            "packet commit",
+            "unsigned b1 packet",
+            "docs commit",
+            "receipt-only",
+            "evidence-index",
+            "evidence index",
+            "docs head",
+        )
+    ):
+        return "docs"
+    if any(k in clause for k in ("reused from", "reuse", "freeze v", "carried")):
+        return "reuse"
+    if any(
+        k in clause
+        for k in (
+            "checks ran at",
+            "self-check commit",
+            "regression",
+            "reviewed head",
+            "full c3",
+            "c3 ",
+            "verified",
+        )
+    ):
+        return "test"
+    return "implementation"
+
+
+def _infer_assertion_freshness(
+    *,
+    adapter_id: str,
+    line_text: str,
+    scope: str,
+    role: str,
+    receipt_fresh_reused: Any,
+) -> tuple[str, str | None]:
+    low = line_text.lower()
+    if scope == "signoff":
+        return "NOT_APPLICABLE", "Owner signoff or review reference"
+    if role in ("baseline", "docs"):
+        return "NOT_APPLICABLE", f"Non-execution {role} commit reference"
+    if scope == "historical":
+        if "reused" in low or "remain bound" in low or "carried" in low:
+            return "REUSED", None
+        return (
+            "NOT_STATED",
+            "Historical/superseded reference; fresh/reused status not asserted for current disposition",
+        )
+    if "fresh" in low and "reused" not in low:
+        return "FRESH", None
+    if "reused" in low and "fresh" not in low:
+        return "REUSED", None
+    if adapter_id == "g5_tmatrix.v1" and isinstance(receipt_fresh_reused, str):
+        return receipt_fresh_reused, None
+    return "NOT_STATED", "Fresh/reused classification not explicitly stated in assertion context"
+
+
+def _build_commit_lookup(repo_root: Path) -> tuple[set[str], dict[str, str | None]]:
+    """Preload reachable commit SHAs once per run to avoid spawning thousands of git subprocesses."""
+    proc = _git_cmd(repo_root, "rev-list", "--all")
+    commits = {line.strip() for line in proc.stdout.splitlines() if len(line.strip()) == 40}
+    return commits, {}
+
+
+def _resolve_commit_token(
+    repo_root: Path,
+    tok: str,
+    commits: set[str],
+    cache: dict[str, str | None],
+) -> str | None:
+    if tok in cache:
+        return cache[tok]
+    if len(tok) == 40 and tok in commits:
+        cache[tok] = tok
+        return tok
+    if 7 <= len(tok) < 40:
+        matches = [c for c in commits if c.startswith(tok)]
+        if len(matches) == 1:
+            cache[tok] = matches[0]
+            return matches[0]
+        if len(matches) > 1:
+            cache[tok] = None
+            return None
+    chk = _git_cmd(repo_root, "rev-parse", "--verify", f"{tok}^{{commit}}")
+    resolved = chk.stdout.strip() if chk.returncode == 0 else None
+    cache[tok] = resolved
+    return resolved
+
+
+def _extract_commit_references(
     lines: list[str],
-    fields: dict[str, dict[str, Any]],
     *,
     repo_root: Path | None = None,
-) -> list[dict[str, Any]]:
-    seen: set[str] = set()
-    shas: list[dict[str, Any]] = []
+    commit_lookup: tuple[set[str], dict[str, str | None]] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Extract and resolve commit SHAs with role, section scope, line span, and assertion freshness."""
+    current_refs: list[dict[str, Any]] = []
+    historical_refs: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    seen_shas: set[str] = set()
+    if repo_root is not None and commit_lookup is None:
+        commit_lookup = _build_commit_lookup(repo_root)
 
-    def _add_from_text(text: str, role: str, span: list[int]) -> None:
-        for m in _COMMIT_SHA_RE.finditer(text):
-            sha = m.group(0)
-            if sha not in seen:
-                if repo_root is not None:
-                    chk = _git_cmd(repo_root, "cat-file", "-t", sha)
-                    if chk.returncode != 0 or chk.stdout.strip() != "commit":
-                        continue
-                seen.add(sha)
-                shas.append({"sha": sha, "role": role, "line_span": span})
-
-    for key, info in fields.items():
-        lk = key.lower()
-        if any(k in lk for k in ("sha", "branch", "freeze", "source", "commit")):
-            _add_from_text(info["raw_value"], key, info["line_span"])
-
+    section_scope = "current"
     for idx, line in enumerate(lines, 1):
-        lower = line.lower()
-        if any(
-            k in lower
-            for k in (
-                "tested code sha",
-                "tested source",
-                "tested commit",
-                "current freeze commit",
-                "freeze v",
-                "final source",
-                "source sha",
-                "signed source",
-                "commit ",
-            )
+        stripped = line.strip()
+        if stripped.startswith("## "):
+            h_low = stripped.lower()
+            if any(k in h_low for k in ("historical", "prior", "superseded", "earlier")):
+                section_scope = "historical"
+            elif any(k in h_low for k in ("owner block", "owner signoff", "release boxes")):
+                section_scope = "signoff"
+            else:
+                section_scope = "current"
+
+        # Determine if line is a table row with key | val or prose
+        field_key: str | None = None
+        if stripped.startswith("|") and stripped.endswith("|"):
+            cells = [c.strip() for c in stripped.strip("|").split("|")]
+            if len(cells) == 2:
+                field_key = cells[0].strip("* ")
+
+        line_scope = _classify_line_scope(line, section_scope)
+
+        # Collect 64-hex spans and non-commit digest spans so we do not mistake SHA-256 prefixes for commits
+        ignored_spans: list[tuple[int, int]] = [
+            (m.start(), m.end()) for m in _SHA256_HEX_RE.finditer(line)
+        ]
+        for pat in (
+            r"(?:sha256|SHA-256|manifest|bundle|descriptor|blob|tree|jar|checkpoint|p44-run-)[a-zA-Z0-9_:\-` ]{0,20}[0-9a-fA-F]{7,40}",
         ):
-            _add_from_text(line, "line_reference", [idx, idx])
-    return shas
+            for dm in re.finditer(pat, line, re.IGNORECASE):
+                ignored_spans.append((dm.start(), dm.end()))
+
+        low_line = line.lower()
+        explicit_commit_ctx = bool(
+            (
+                field_key
+                and any(
+                    k in field_key.lower()
+                    for k in ("sha", "branch", "freeze", "source", "commit", "head")
+                )
+            )
+            or any(
+                k in low_line
+                for k in (
+                    "commit",
+                    "tested code sha",
+                    "tested source",
+                    "tested commit",
+                    "current freeze",
+                    "freeze v",
+                    "final source",
+                    "source sha",
+                    "signed source",
+                    "reviewed head",
+                    "fix-up",
+                    "fixed at",
+                    "branch / head",
+                    "git branch",
+                    "main sha",
+                )
+            )
+        )
+        if not explicit_commit_ctx:
+            continue
+
+        for m in _SHORT_OR_FULL_SHA_RE.finditer(line):
+            start, end = m.span()
+            if any(s <= start and end <= e for s, e in ignored_spans):
+                continue
+            tok = m.group(0)
+            if tok.isdigit():
+                continue
+            if len(tok) < 40 and not any(c.isdigit() for c in tok):
+                # Avoid matching plain hex-alphabet English words like "decaded"
+                continue
+            # Skip immediately followed by '...' for non-commit digests or preceded by '@' (URL/digest)
+            before_slice = line[max(0, start - 60) : start]
+            if before_slice.rstrip().endswith(
+                ("sha256:", "sha256", "jar", "digest", "blob", "tree")
+            ):
+                continue
+
+            resolved_sha = tok
+            if repo_root is not None and commit_lookup is not None:
+                commits_set, commit_cache = commit_lookup
+                maybe_sha = _resolve_commit_token(repo_root, tok, commits_set, commit_cache)
+                if maybe_sha is None:
+                    if len(tok) == 40 or any(
+                        w in before_slice.lower()
+                        for w in ("commit", "head", "sha", "freeze", "fix")
+                    ):
+                        unresolved.append(
+                            {
+                                "raw_ref": tok,
+                                "line_span": [idx, idx],
+                                "reason": "Unresolvable or ambiguous commit reference in repository",
+                            }
+                        )
+                    continue
+                resolved_sha = maybe_sha
+            elif len(tok) < 40:
+                unresolved.append(
+                    {
+                        "raw_ref": tok,
+                        "line_span": [idx, idx],
+                        "reason": "Abbreviated commit SHA without repository handle",
+                    }
+                )
+                continue
+
+            if resolved_sha in seen_shas:
+                continue
+            seen_shas.add(resolved_sha)
+
+            role = _classify_sha_role(before_slice, line, field_key)
+            ref_obj: dict[str, Any] = {
+                "sha": resolved_sha,
+                "role": role,
+                "raw_role": field_key or "line_reference",
+                "scope": line_scope,
+                "line_span": [idx, idx],
+                "line_text": line.strip(),
+            }
+            if tok != resolved_sha:
+                ref_obj["raw_ref"] = tok
+            if line_scope == "current":
+                current_refs.append(ref_obj)
+            else:
+                historical_refs.append(ref_obj)
+
+    ordered_all = current_refs + historical_refs
+    tested_shas = [r for r in ordered_all if r["role"] not in ("baseline", "docs")]
+    return ordered_all, tested_shas, unresolved
 
 
 def _extract_origin(text: str, fields: dict[str, dict[str, Any]]) -> Any:
@@ -265,12 +564,34 @@ def _extract_artifact_bindings(
     lines: list[str],
     *,
     default_git_ref: str | None,
+    commit_refs: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     bindings: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, str]] = set()
+    tested_refs = [r for r in (commit_refs or []) if r.get("role") not in ("baseline", "docs")]
+    section_scope = "current"
     for idx, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped.startswith("## "):
+            h_low = stripped.lower()
+            if any(k in h_low for k in ("historical", "prior", "superseded", "earlier")):
+                section_scope = "historical"
+            elif any(k in h_low for k in ("owner block", "owner signoff", "release boxes")):
+                section_scope = "signoff"
+            else:
+                section_scope = "current"
         if "Artifact SHA-256 bindings" not in line and "Git-object SHA-256 bindings" not in line:
             continue
+        line_scope = _classify_line_scope(line, section_scope)
+        # Prefer the tested SHA declared in the same section/table preceding this binding row
+        scoped_before = [
+            r for r in tested_refs if r.get("scope") == line_scope and r["line_span"][0] <= idx
+        ]
+        if scoped_before:
+            git_ref_for_line: str | None = scoped_before[0]["sha"]
+        else:
+            scoped_any = [r for r in tested_refs if r.get("scope") == line_scope]
+            git_ref_for_line = scoped_any[0]["sha"] if scoped_any else default_git_ref
         for raw_rel, digest in _BINDING_RE.findall(line):
             loc_class, public_path, rel = _sanitize_external_path(raw_rel)
             key = (loc_class, rel)
@@ -283,7 +604,7 @@ def _extract_artifact_bindings(
                     "relative_path": rel,
                     "location_class": loc_class,
                     "sha256": digest.lower(),
-                    "git_ref": default_git_ref if loc_class == "IN_REPO" else None,
+                    "git_ref": git_ref_for_line if loc_class == "IN_REPO" else None,
                     "binding_role": "owner_local" if loc_class == "OWNER_LOCAL" else "code",
                     "line_span": [idx, idx],
                 }
@@ -296,10 +617,10 @@ def parse_receipt_file(
     rel_path: Path,
     *,
     index_ref: str | None = None,
+    commit_lookup: tuple[set[str], dict[str, str | None]] | None = None,
 ) -> dict[str, Any]:
     """Parse a single gate/subphase/T-row/MP-004/fix receipt via its versioned adapter."""
-    full_path = repo_root / rel_path
-    text = _read_text_preserving_legacy(full_path)
+    text = _read_text_preserving_legacy(repo_root, rel_path, index_ref=index_ref)
     lines = text.splitlines()
     adapter_id = _select_adapter(rel_path)
 
@@ -359,8 +680,18 @@ def parse_receipt_file(
         if tok != current_status:
             historical_statuses.append({"status": tok, "line_span": [idx, idx]})
 
-    tested_shas = _extract_tested_shas(lines, raw_fields, repo_root=repo_root)
-    primary_ref = tested_shas[0]["sha"] if tested_shas else None
+    all_refs_raw, tested_shas_raw, unresolved_refs = _extract_commit_references(
+        lines, repo_root=repo_root, commit_lookup=commit_lookup
+    )
+    all_commit_references = [
+        {k: v for k, v in item.items() if k != "line_text"} for item in all_refs_raw
+    ]
+    tested_shas = [{k: v for k, v in item.items() if k != "line_text"} for item in tested_shas_raw]
+    primary_ref = (
+        tested_shas[0]["sha"]
+        if tested_shas
+        else (all_commit_references[0]["sha"] if all_commit_references else None)
+    )
 
     tier_val: Any = _not_stated("Tier not explicitly tabulated")
     for k, info in raw_fields.items():
@@ -376,26 +707,39 @@ def parse_receipt_file(
         assertion_bindings.append(
             {
                 "assertion_id": rel_path.stem.replace("_receipt", ""),
+                "assertion_scope": "current",
                 "fresh_or_reused": fresh_reused if isinstance(fresh_reused, str) else "NOT_STATED",
                 "tested_sha": primary_ref or "NOT_STATED",
                 "all_tested_shas": [s["sha"] for s in tested_shas],
             }
         )
-    elif adapter_id == "g6_amendment.v1":
-        for item in tested_shas:
-            assertion_bindings.append(
-                {
-                    "assertion_id": f"{rel_path.stem}:{item['role']}",
-                    "fresh_or_reused": "FRESH",
-                    "tested_sha": item["sha"],
-                    "line_span": item["line_span"],
-                }
+    elif adapter_id in ("g6_amendment.v1", "g7_receipt.v1"):
+        for item in all_refs_raw:
+            f_state, f_reason = _infer_assertion_freshness(
+                adapter_id=adapter_id,
+                line_text=item.get("line_text", ""),
+                scope=item["scope"],
+                role=item["role"],
+                receipt_fresh_reused=fresh_reused,
             )
+            binding_entry: dict[str, Any] = {
+                "assertion_id": f"{rel_path.stem}:{item['role']}:{item['line_span'][0]}",
+                "assertion_scope": item["scope"],
+                "role": item["role"],
+                "fresh_or_reused": f_state,
+                "tested_sha": item["sha"],
+                "line_span": item["line_span"],
+            }
+            if f_reason:
+                binding_entry["fresh_or_reused_reason"] = f_reason
+            assertion_bindings.append(binding_entry)
 
     normalized: dict[str, Any] = {
         "current_status": current_status,
         "historical_statuses": historical_statuses,
         "tested_source_shas": tested_shas,
+        "all_commit_references": all_commit_references,
+        "unresolved_sha_references": unresolved_refs,
         "origin": _extract_origin(text, raw_fields),
         "tier": tier_val,
         "fresh_or_reused": fresh_reused,
@@ -407,7 +751,9 @@ def parse_receipt_file(
         else:
             normalized["condition_status"] = "OPEN"
 
-    artifact_bindings = _extract_artifact_bindings(lines, default_git_ref=primary_ref)
+    artifact_bindings = _extract_artifact_bindings(
+        lines, default_git_ref=primary_ref, commit_refs=all_refs_raw
+    )
 
     blob_sha = ""
     if index_ref:
@@ -415,7 +761,7 @@ def parse_receipt_file(
         if proc.returncode == 0:
             blob_sha = proc.stdout.strip()
 
-    return {
+    entry = {
         "entry_id": rel_path.stem.replace("_receipt", ""),
         "adapter_id": adapter_id,
         "receipt_path": rel_path.as_posix(),
@@ -424,10 +770,38 @@ def parse_receipt_file(
         "normalized": normalized,
         "artifact_bindings": artifact_bindings,
     }
+    return _sanitize_recursive(entry)
 
 
-def discover_indexed_receipt_paths(repo_root: Path) -> list[Path]:
-    """Return deterministic list of G0-G6 gate, subphase, T01-T12, MP-004, G6 fix, and G7 receipts."""
+def _is_indexed_receipt_relpath(rel_posix: str) -> bool:
+    m = re.match(r"^docs/gates/(G[0-7])/(.+)$", rel_posix)
+    if not m:
+        return False
+    gate, tail = m.group(1), m.group(2)
+    if "/" not in tail:
+        return bool(
+            tail == f"{gate}_GATE_RECEIPT.md"
+            or re.match(r"^P\d+\.\d+_receipt\.md$", tail)
+            or re.match(r"^T\d{2}_receipt\.md$", tail)
+            or tail in ("G1C_receipt.md", "WAVE-08B_FIX3_receipt.md", "WAVE-08B_FIX4_receipt.md")
+            or (gate == "G7" and tail.endswith("_receipt.md"))
+        )
+    return gate == "G5" and tail == "MP-004/README.md"
+
+
+def discover_indexed_receipt_paths(repo_root: Path, *, index_ref: str | None = None) -> list[Path]:
+    """Return deterministic list of indexed receipts from index_ref git tree (or disk when None)."""
+    if index_ref is not None:
+        proc = _git_cmd(repo_root, "ls-tree", "-r", "--name-only", index_ref, "--", "docs/gates")
+        if proc.returncode != 0:
+            raise ValueError(f"Unable to list docs/gates at git ref {index_ref!r}: {proc.stderr}")
+        rel_paths = [
+            Path(line.strip())
+            for line in proc.stdout.splitlines()
+            if line.strip() and _is_indexed_receipt_relpath(line.strip())
+        ]
+        return sorted(rel_paths, key=lambda p: p.as_posix())
+
     gates_dir = repo_root / "docs" / "gates"
     selected: list[Path] = []
     for gate in ("G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"):
@@ -435,19 +809,12 @@ def discover_indexed_receipt_paths(repo_root: Path) -> list[Path]:
         if not gdir.is_dir():
             continue
         for p in sorted(gdir.glob("*.md")):
-            name = p.name
-            if (
-                name == f"{gate}_GATE_RECEIPT.md"
-                or re.match(r"^P\d+\.\d+_receipt\.md$", name)
-                or re.match(r"^T\d{2}_receipt\.md$", name)
-                or name
-                in ("G1C_receipt.md", "WAVE-08B_FIX3_receipt.md", "WAVE-08B_FIX4_receipt.md")
-                or (gate == "G7" and name.endswith("_receipt.md"))
-            ):
-                selected.append(p.relative_to(repo_root))
+            rel = p.relative_to(repo_root)
+            if _is_indexed_receipt_relpath(rel.as_posix()):
+                selected.append(rel)
         if gate == "G5" and (gdir / "MP-004" / "README.md").is_file():
             selected.append((gdir / "MP-004" / "README.md").relative_to(repo_root))
-    return selected
+    return sorted(selected, key=lambda p: p.as_posix())
 
 
 def build_evidence_index(
@@ -456,18 +823,24 @@ def build_evidence_index(
     index_ref: str = "HEAD",
     receipt_paths: list[Path] | None = None,
 ) -> dict[str, Any]:
-    """Build version-1 evidence index bound to index_ref."""
+    """Build version-1 evidence index bound strictly to index_ref git objects."""
     resolved = _git_cmd(repo_root, "rev-parse", "--verify", f"{index_ref}^{{commit}}")
     if resolved.returncode != 0:
         raise ValueError(f"Unresolvable commit index_ref: {index_ref!r}")
     index_commit = resolved.stdout.strip()
 
+    commit_lookup = _build_commit_lookup(repo_root)
     paths = (
-        receipt_paths if receipt_paths is not None else discover_indexed_receipt_paths(repo_root)
+        receipt_paths
+        if receipt_paths is not None
+        else discover_indexed_receipt_paths(repo_root, index_ref=index_commit)
     )
-    entries = [parse_receipt_file(repo_root, rel, index_ref=index_commit) for rel in paths]
+    entries = [
+        parse_receipt_file(repo_root, rel, index_ref=index_commit, commit_lookup=commit_lookup)
+        for rel in paths
+    ]
 
-    return {
+    doc = {
         "schema": "meterproof.evidence_index.v1",
         "version": 1,
         "index_ref": index_commit,
@@ -475,6 +848,7 @@ def build_evidence_index(
         "entry_count": len(entries),
         "entries": entries,
     }
+    return _sanitize_recursive(doc)
 
 
 def render_evidence_index_markdown(index_doc: dict[str, Any]) -> str:
@@ -516,12 +890,13 @@ def validate_evidence_index(
     index_ref: str = "HEAD",
     external_root: Path = DEFAULT_EXTERNAL_ROOT,
 ) -> dict[str, Any]:
-    """Validate receipt blobs at --index-ref, per-binding code refs, and OWNER_LOCAL hashes (H14)."""
+    """Validate receipt blobs, completeness, correspondence, tested refs, sanitization, and OWNER_LOCAL hashes (H14/M8/S4)."""
     errors: list[str] = []
     missing_local: list[str] = []
     checked_blobs = 0
     checked_in_repo = 0
     checked_owner_local = 0
+    checked_tested_refs = 0
 
     ref_chk = _git_cmd(repo_root, "cat-file", "-t", index_ref)
     if ref_chk.returncode != 0 or ref_chk.stdout.strip() != "commit":
@@ -533,10 +908,41 @@ def validate_evidence_index(
             "checked_blobs": 0,
             "checked_in_repo": 0,
             "checked_owner_local": 0,
+            "checked_tested_refs": 0,
         }
     resolved_index = _git_cmd(repo_root, "rev-parse", index_ref).stdout.strip()
+    commit_lookup = _build_commit_lookup(repo_root)
+    commits_set, commit_cache = commit_lookup
 
-    for entry in index_doc.get("entries", []):
+    # S4: reject any unsanitized raw drive path in keys or string values
+    unsanitized = find_unsanitized_paths(index_doc)
+    for hit in unsanitized[:20]:
+        errors.append(f"Unsanitized local path in evidence index: {hit}")
+
+    entries = index_doc.get("entries", [])
+    if not isinstance(entries, list):
+        errors.append("index_doc['entries'] must be a list")
+        entries = []
+
+    if index_doc.get("entry_count") != len(entries):
+        errors.append(
+            f"entry_count mismatch: declared={index_doc.get('entry_count')!r} actual={len(entries)}"
+        )
+
+    # M8: check complete receipt set discovered directly at resolved_index
+    expected_paths = {
+        p.as_posix() for p in discover_indexed_receipt_paths(repo_root, index_ref=resolved_index)
+    }
+    seen_paths: list[str] = [str(e.get("receipt_path", "")) for e in entries]
+    if len(seen_paths) != len(set(seen_paths)):
+        errors.append("Duplicate receipt_path entries in evidence index")
+    actual_paths = set(seen_paths)
+    for missing_p in sorted(expected_paths - actual_paths):
+        errors.append(f"Missing required indexed receipt at {resolved_index}: {missing_p}")
+    for extra_p in sorted(actual_paths - expected_paths):
+        errors.append(f"Unexpected extra receipt in evidence index: {extra_p}")
+
+    for entry in entries:
         rel_receipt = str(entry["receipt_path"])
         declared_blob = str(entry.get("receipt_git_blob_sha", ""))
         if not re.fullmatch(r"[0-9a-f]{40}", declared_blob):
@@ -571,6 +977,35 @@ def validate_evidence_index(
                     val = m.group(1)
                     if "." in val or len(val) != 64:
                         errors.append(f"{rel_receipt}: abbreviated SHA-256 token {val!r}")
+
+            # M8: regenerate normalized/raw metadata from receipt bytes at resolved_index and compare
+            expected_entry = parse_receipt_file(
+                repo_root, Path(rel_receipt), index_ref=resolved_index, commit_lookup=commit_lookup
+            )
+            for key in ("entry_id", "adapter_id", "raw_fields", "normalized", "artifact_bindings"):
+                if entry.get(key) != expected_entry.get(key):
+                    errors.append(
+                        f"{rel_receipt}: {key} correspondence mismatch vs receipt bytes at {resolved_index[:12]}"
+                    )
+
+        # M8: validate every declared commit ref in tested_source_shas and all_commit_references
+        norm_section = (
+            entry.get("normalized", {}) if isinstance(entry.get("normalized"), dict) else {}
+        )
+        for ref_list_name in ("tested_source_shas", "all_commit_references"):
+            for ref_item in norm_section.get(ref_list_name, []) or []:
+                ref_sha = str(ref_item.get("sha", ""))
+                if not re.fullmatch(r"[0-9a-f]{40}", ref_sha):
+                    errors.append(
+                        f"{rel_receipt}: invalid/abbreviated {ref_list_name} sha {ref_sha!r}"
+                    )
+                    continue
+                if _resolve_commit_token(repo_root, ref_sha, commits_set, commit_cache) != ref_sha:
+                    errors.append(
+                        f"{rel_receipt}: unresolvable/non-commit {ref_list_name} sha {ref_sha!r}"
+                    )
+                else:
+                    checked_tested_refs += 1
 
         for binding in entry.get("artifact_bindings", []):
             digest = str(binding.get("sha256", ""))
@@ -631,6 +1066,7 @@ def validate_evidence_index(
         "checked_blobs": checked_blobs,
         "checked_in_repo": checked_in_repo,
         "checked_owner_local": checked_owner_local,
+        "checked_tested_refs": checked_tested_refs,
         "missing_local": missing_local,
         "errors": errors,
     }

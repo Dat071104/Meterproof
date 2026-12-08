@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`27fdee5`
+`1c985c2`
 
 ## Indexed Source Fingerprint
 
-`sha256:292:9bd020bb035050b966a9fd3718f51baef6cec17adb2857e539c6dc4e41167056`
+`sha256:292:7c4e9a4dfc6ea368f9bb39bb0d18279ef55128251d3d5aca08d1b1b31fb848a5`
 
 ## Snapshot
 
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 172 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 64 | 79 | - |
+| `tools` | 64 | 80 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 122 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1795 symbols, 4856 edges (exact 1149, heuristic 2394, ambiguous 834, weak 479).
+1820 symbols, 4909 edges (exact 1181, heuristic 2407, ambiguous 842, weak 479).
 
 ### Routes
 
@@ -85,18 +85,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 92 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 91 | `tests/security/test_p6_coverage_claims.py:109` |
+| `run` | 94 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 93 | `tests/security/test_p6_coverage_claims.py:109` |
 | `CatalogRows.fetchall` | 61 | `tests/unit/test_p6_acl_normalization.py:22` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 61 | `tests/unit/test_p6_observability.py:757` |
 | `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:672` |
 | `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:343` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
+| `FakeClock.monotonic` | 53 | `tests/integration/test_spike_app.py:29` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
-| `FakeClock.monotonic` | 51 | `tests/integration/test_spike_app.py:29` |
 
 Query it instead of grepping:
 
@@ -123,16 +123,16 @@ boundary before adding to one of these.
 
 | File | Lines |
 | --- | --- |
+| `tools/meterproof/p7_reproduce.py` | 1676 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
-| `tools/meterproof/p7_reproduce.py` | 1212 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
+| `tools/meterproof/p7_evidence_index.py` | 1116 |
 | `tools/meterproof/p6_load.py` | 1115 |
 | `tools/meterproof/p6_exporter.py` | 1048 |
 | `tests/unit/test_p6_observability.py` | 1046 |
 | `tests/security/test_p6_hardening.py` | 1029 |
 | `tools/meterproof/p6_wal_drill.py` | 959 |
-| `tools/meterproof/p4_cdc.py` | 923 |
 
 ## Isolated Files
 

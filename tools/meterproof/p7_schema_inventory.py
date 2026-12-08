@@ -160,57 +160,139 @@ def verify_docs_match_inventory(
     erd_text: str,
     lineage_text: str,
 ) -> dict[str, Any]:
-    """Verify ERD.md and LINEAGE_AND_TRACE.md match the live DB inventory with 0 diffs."""
+    """Verify structured relation/column/role/policy declarations in ERD.md and read views in LINEAGE_AND_TRACE.md."""
     diffs: list[str] = []
 
-    # Parse relation lines in ERD.md: - `schema.table` (TYPE): `col1`, `col2`, ...
-    erd_rel_cols: dict[str, set[str]] = {}
+    # Parse structured relation lines in ERD.md: - `schema.table` (TYPE): `col1`, `col2`, ...
+    erd_relations: dict[str, tuple[str, set[str]]] = {}
+    # Parse structured role lines in ERD.md: - Role `name` (login=True/False, bypassrls=True/False, comment=...)
+    erd_roles: dict[str, dict[str, Any]] = {}
+    # Parse structured policy lines in ERD.md: - Policy `pol` on `schema.table` (`CMD` to `roles`)
+    erd_policies: set[tuple[str, str, str, tuple[str, ...]]] = set()
+
     for line in erd_text.splitlines():
-        m = re.match(r"^\s*-\s*`([a-z0-9_]+\.[a-z0-9_]+)`\s*\(([^)]+)\):\s*(.+)$", line)
-        if m:
-            rel_name = m.group(1)
-            cols = set(re.findall(r"`([a-z0-9_]+)`", m.group(3)))
-            erd_rel_cols[rel_name] = cols
+        m_rel = re.match(r"^\s*-\s*`([a-z0-9_]+\.[a-z0-9_]+)`\s*\(([^)]+)\):\s*(.+)$", line)
+        if m_rel:
+            rel_name = m_rel.group(1)
+            rel_type = m_rel.group(2).strip()
+            cols = set(re.findall(r"`([a-z0-9_]+)`", m_rel.group(3)))
+            erd_relations[rel_name] = (rel_type, cols)
+            continue
+
+        m_role = re.match(
+            r"^\s*-\s*Role\s+`([a-z0-9_]+)`\s*\(\s*login=(True|False)\s*,\s*bypassrls=(True|False)\s*,\s*comment=(.+?)\s*\)\s*$",
+            line,
+        )
+        if m_role:
+            rname = m_role.group(1)
+            raw_comment = m_role.group(4).strip()
+            if raw_comment == "None":
+                parsed_comment: str | None = None
+            elif (raw_comment.startswith("'") and raw_comment.endswith("'")) or (
+                raw_comment.startswith('"') and raw_comment.endswith('"')
+            ):
+                parsed_comment = raw_comment[1:-1]
+            else:
+                parsed_comment = raw_comment
+            erd_roles[rname] = {
+                "rolcanlogin": m_role.group(2) == "True",
+                "rolbypassrls": m_role.group(3) == "True",
+                "comment": parsed_comment,
+            }
+            continue
+
+        m_pol = re.match(
+            r"^\s*-\s*Policy\s+`([^`]+)`\s+on\s+`([a-z0-9_]+\.[a-z0-9_]+)`\s*\(\s*`([^`]+)`\s+to\s+`([^`]*)`\s*\)\s*$",
+            line,
+        )
+        if m_pol:
+            pname = m_pol.group(1)
+            tname = m_pol.group(2)
+            cmd = m_pol.group(3).strip()
+            pol_roles = tuple(sorted(r.strip() for r in m_pol.group(4).split(",") if r.strip()))
+            erd_policies.add((tname, pname, cmd, pol_roles))
 
     for rel_name, info in sorted(inventory.get("relations", {}).items()):
-        if rel_name not in erd_rel_cols:
-            if f"`{rel_name}`" not in erd_text:
-                diffs.append(f"ERD.md missing relation: {rel_name}")
+        if rel_name not in erd_relations:
+            diffs.append(f"ERD.md missing structured relation declaration: {rel_name}")
             continue
+        doc_type, doc_cols = erd_relations[rel_name]
+        expected_type = str(info.get("type", "")).strip()
+        if doc_type != expected_type:
+            diffs.append(
+                f"ERD.md relation type mismatch for {rel_name}: doc={doc_type!r} db={expected_type!r}"
+            )
         expected_cols = {c["name"] for c in info.get("columns", [])}
-        missing_cols = sorted(expected_cols - erd_rel_cols[rel_name])
-        extra_cols = sorted(erd_rel_cols[rel_name] - expected_cols)
+        missing_cols = sorted(expected_cols - doc_cols)
+        extra_cols = sorted(doc_cols - expected_cols)
         for col in missing_cols:
             diffs.append(f"ERD.md missing column: {rel_name}.{col}")
         for col in extra_cols:
             diffs.append(f"ERD.md extra undocumented column: {rel_name}.{col}")
 
-    for extra_rel in sorted(set(erd_rel_cols) - set(inventory.get("relations", {}))):
+    for extra_rel in sorted(set(erd_relations) - set(inventory.get("relations", {}))):
         diffs.append(f"ERD.md extra relation absent from DB: {extra_rel}")
 
-    for role_name in sorted(inventory.get("roles", {})):
-        if role_name not in erd_text:
-            diffs.append(f"ERD.md missing role: {role_name}")
+    inv_roles = inventory.get("roles", {})
+    for role_name, rinfo in sorted(inv_roles.items()):
+        if role_name not in erd_roles:
+            diffs.append(f"ERD.md missing structured role declaration: {role_name}")
+            continue
+        doc_r = erd_roles[role_name]
+        for attr in ("rolcanlogin", "rolbypassrls", "comment"):
+            exp_val = rinfo.get(attr)
+            if doc_r.get(attr) != exp_val:
+                diffs.append(
+                    f"ERD.md role attribute mismatch for {role_name}.{attr}: "
+                    f"doc={doc_r.get(attr)!r} db={exp_val!r}"
+                )
 
+    for extra_role in sorted(set(erd_roles) - set(inv_roles)):
+        diffs.append(f"ERD.md extra role absent from DB: {extra_role}")
+
+    inv_policies: set[tuple[str, str, str, tuple[str, ...]]] = set()
     for pol in inventory.get("policies", []):
-        pname = pol["policyname"]
         tname = f"{pol['schemaname']}.{pol['tablename']}"
-        if pname not in erd_text or tname not in erd_text:
-            diffs.append(f"ERD.md missing RLS policy {pname} on {tname}")
+        pname = str(pol["policyname"])
+        cmd = str(pol["cmd"])
+        pol_roles = tuple(sorted(str(r) for r in pol.get("roles", [])))
+        inv_policies.add((tname, pname, cmd, pol_roles))
 
-    # LINEAGE_AND_TRACE.md must reference key implemented read/CAS/source-cut boundaries
+    for pol_tuple in sorted(inv_policies - erd_policies):
+        diffs.append(
+            f"ERD.md missing or mismatched structured RLS policy: {pol_tuple[1]} on {pol_tuple[0]} "
+            f"({pol_tuple[2]} to {', '.join(pol_tuple[3])})"
+        )
+    for extra_pol in sorted(erd_policies - inv_policies):
+        diffs.append(
+            f"ERD.md extra RLS policy absent from DB: {extra_pol[1]} on {extra_pol[0]} "
+            f"({extra_pol[2]} to {', '.join(extra_pol[3])})"
+        )
+
+    # LINEAGE_AND_TRACE.md must reference key implemented read/CAS/source-cut boundaries and EVERY read-model view
     for required_token in ("verification_api", "report_pointers", "source_manifests"):
         if required_token not in lineage_text:
             diffs.append(f"LINEAGE_AND_TRACE.md missing implemented entity: {required_token}")
     for rel_name in sorted(inventory.get("relations", {})):
-        if (
-            rel_name.startswith("meterproof_read_model.v_")
-            and rel_name not in lineage_text
-            and "v_published_reports" not in lineage_text
-        ):
+        if rel_name.startswith("meterproof_read_model.v_") and rel_name not in lineage_text:
             diffs.append(f"LINEAGE_AND_TRACE.md missing read-model view reference: {rel_name}")
 
-    return {"matched": len(diffs) == 0, "diff_count": len(diffs), "diffs": diffs}
+    return {
+        "matched": len(diffs) == 0,
+        "diff_count": len(diffs),
+        "diffs": diffs,
+        "checked_scope": {
+            "erd_relations": "relation_name, table_type, exact column_name set (structured lines only)",
+            "erd_roles": "role_name, rolcanlogin, rolbypassrls, comment (structured lines only)",
+            "erd_policies": "schemaname.tablename, policyname, cmd, sorted roles (structured lines only)",
+            "lineage": "required boundary tokens + every meterproof_read_model.v_* view name",
+            "not_compared_in_markdown": [
+                "column data_type and is_nullable",
+                "other role flags (rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolreplication)",
+                "RLS policy USING/WITH CHECK qual expressions",
+            ],
+        },
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
