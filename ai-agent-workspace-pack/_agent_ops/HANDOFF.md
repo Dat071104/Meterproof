@@ -1,22 +1,30 @@
-# FIX4 evidence handoff
+# Advisor handoff: G6 awaiting owner decisions
 
 ## Status
-complete - READY_FOR_REVIEW; N1 empirical reservation PENDING.
+open - advisor session handed off 2026-12-08. WAVE-08B ACCEPTED; G6 READY_FOR_OWNER_SIGNOFF; waiting for Dat's decisions. No agent, container or live run is active.
 
-## WAVE-08B FIX4 current disposition (2026-12-08)
+## Where things stand
 
-**M1 CLOSED within the measured caller interval; M2 CLOSED; N1 PENDING for the empirical checkpoint/query reservation.** Tested source `0a9c38f766246b079b416269b1db6a196e4296b5`. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Full Phase 3 process completed native0. The 256 KiB checkpoint/query allowance remains empirical and PENDING; no universal WAL/disk worst-case bound is claimed. Earlier FIX3 timing failures remain historical evidence, superseded only by executed FIX4 observations.
+- Branch `p6/wave-08-p6` (local only, never pushed; remote CI has not run). `main` = `origin/main` = `a7ff5d5` (G5 signed) and is an ancestor of the branch, so a fast-forward merge is possible.
+- Advisor reviews (committed `f5bd58f`): `docs/ops/reviews/WAVE-08B_REVIEW.md` (ACCEPTED at `a96de3d`, one disclosed residual N1) and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF).
+- Unsigned packet `docs/gates/G6/G6_GATE_RECEIPT.md`: status `PENDING_OWNER_SIGNOFF`; release boxes, owner block and the 8 C1 decision cells are blank.
+- Tested sources: P6.1/non-obs P6.3 `647bf93`; full C3 202/0/0 at `0f6c094`; FIX4 (final source) `0a9c38f`. Advisor offline check at `16421fd`: ruff/format 260 files, mypy 240 files, 414 passed, overlay/ADR/strict hygiene exit 0.
 
-The verifier traversed all 8 runbooks: 34 steps PASSED, 0 PENDING, 0 FAILED. Dependent observations: WAL-3 PASSED, CONN-5 PASSED, FLINK-2 PASSED, FLINK-7 PASSED, DLQ-3 PASSED, RVC-4 PASSED. Current-job evidence, if passed, is an actual healthy CandidateJob and its checkpoint REST response. SEC-13 live tests include the positive N1 case and small-budget refusal; native0. N2-N5 and R2/R5/R6/R7 retain their reviewed scope.
+## Owner decisions pending (only Dat can make them)
 
-M1 propagates the one absolute deadline through optional metrics-role setup, container checks and HTTP alert waits. Compose startup/teardown are excluded; setup, pressure/alerts, invalidation and fresh-cut recovery share 120 s. Async exporter observation owns no caller wait; late read-only HTTP responses are discarded. N1 uses validated 225-row/973,898-byte reservations and fresh post-batch resource samples (k=1), subtracting every intervening reservation before admission. All numerical caps and recovery/alert assertions are unchanged. These controls cover the isolated fixture, not arbitrary writers or hard real-time OS scheduling.
+1. N1 empirical 256 KiB checkpoint/query WAL reservation: A = accept the narrowed SEC-13 claim (advisor recommendation), or B = one more bounded technical cycle (USD 0).
+2. C1: remediate / accept / defer for each of the 8 base-image CVE equivalence groups (executor proposal in the G6 table).
+3. Ratify or override the Phase 3 round-budget deviation and the `.gitleaks.toml` single-path allowlist.
+4. Sign G6 (PASS / CONDITIONAL / NO-GO).
+5. Authorize fast-forward merge to `main` and push (push triggers remote CI).
 
-Evidence: `wave08/wave08b/fix4/`. Offline414 and CI-path Ruff/format/Mypy native0. Complete Compose lifecycle C4 brackets rehash every historical file and ledger, 0 diffs. Project-only teardown leaves no project containers/volumes; dataforge is healthy/untouched. Full C3 is not required by the scoped tools/tests/docs exception; FIX1 202/0/0 at `0f6c0942507a070c6a5c98b67bdcffa84c903965` remains historical only.
+## How to continue
 
-P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Release boxes, owner block and all C1 decisions remain blank; C1 stays OPEN. USD0; no provider/key/cloud calls, openrouter.env read, host JDK, new image pulls, push, merge or signoff. See `docs/gates/G6/WAVE-08B_FIX4_receipt.md` for exact commands, bindings and limits.
-
+- The next advisor reads the local operating handoff `D:\DATA_ENGINEER\METERPROOF\.meterproof\advisor_tools\ADVISOR_HANDOFF.md` (tools, routing, procedures; outside the public repo), then `docs/ops/reviews/G6_GATE_REVIEW.md`.
+- Record owner decisions only on Dat's explicit instruction, verbatim, following the G5 precedent (`a7ff5d5`). Never sign, never mark PASS, never push or merge without Dat's word.
+- If N1 = B: new order `WAVE-08B_FIX5.md` on the N1 line, then co-advisor review, advisor offline check, and re-present G6.
 
 ## Last Verified Commit
-`0a9c38f766246b079b416269b1db6a196e4296b5`
+`f5bd58f`
 
-RESUME_POINT: advisor reviews WAVE-08B_FIX4_receipt.md, measured healthy headroom and residual checkpoint/query reservation. Owner alone decides C1 and G6; no further source attempt, push/merge/signoff authorized.
+RESUME_POINT: Wait for Dat's N1/C1/ratification/G6/merge decisions; record them only as stated, then follow ADVISOR_HANDOFF.md section 6.

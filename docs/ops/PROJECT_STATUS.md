@@ -1,5 +1,9 @@
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
+## Advisor review and G6 readiness (2026-12-08)
+
+WAVE-08B ACCEPTED at `a96de3d` with one disclosed residual (N1 empirical 256 KiB checkpoint/query WAL reservation). Advisor reviews: `docs/ops/reviews/WAVE-08B_REVIEW.md` and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF). Owner decisions pending: N1 option A/B, C1 for 8 CVE groups, ratification of the Phase 3 round-budget deviation and the gitleaks allowlist, the G6 verdict, and merge/push. G6 stays PENDING_OWNER_SIGNOFF; `p6/wave-08-p6` is local only and remote CI has not run.
+
 ## WAVE-08B FIX4 current disposition (2026-12-08)
 
 **M1 CLOSED within the measured caller interval; M2 CLOSED; N1 PENDING for the empirical checkpoint/query reservation.** Tested source `0a9c38f766246b079b416269b1db6a196e4296b5`. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Full Phase 3 process completed native0. The 256 KiB checkpoint/query allowance remains empirical and PENDING; no universal WAL/disk worst-case bound is claimed. Earlier FIX3 timing failures remain historical evidence, superseded only by executed FIX4 observations.

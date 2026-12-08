@@ -1036,3 +1036,11 @@ Fresh standalone candidate passed native0/C4 zero before520f4b2 commit;37 target
 ## 2026-12-08 WAVE-08B FIX4
 
 M2 eb18ff6, M1 9d52d48, N1 candidate 0a9c38f766246b079b416269b1db6a196e4296b5. Before controls native1 -> after native0; offline414/CI green. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Runbooks{'PASSED': 34, 'PENDING': 0, 'FAILED': 0}; dependent{'WAL-3': 'PASSED', 'CONN-5': 'PASSED', 'FLINK-2': 'PASSED', 'FLINK-7': 'PASSED', 'DLQ-3': 'PASSED', 'RVC-4': 'PASSED'}. SEC13 positive N1 included; real slow setup abort persists series. N1 checkpoint/query empirical/PENDING. C4zero; project teardown; dataforge healthy. Receipt docs/gates/G6/WAVE-08B_FIX4_receipt.md. No gate decision or cost.
+
+## 2026-12-08 - Advisor: WAVE-08B accepted, G6 gate review, session handoff
+
+- D1 doc fix (Hydrogen) `a96de3d`: post-FIX4 current-status wording in P6.2/P6.3 receipts and `G6_GATE_RECEIPT.md`; FIX4 tested-source row added.
+- Advisor offline check at `16421fd` from a `git archive` export: ruff check/format 260 files, mypy 240 files, contracts+unit 414 passed, overlay/ADR/hygiene exit 0; strict hygiene in the live repo exit 0. Verified with `git diff --stat` that FIX2-FIX4 changed nothing under `services/`, `core/`, `app.py` or migrations (scoped C3 exemption holds).
+- `f5bd58f`: `docs/ops/reviews/WAVE-08B_REVIEW.md` (ACCEPTED at `a96de3d`, residual N1 disclosed) and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF with owner decisions N1, C1, ratifications).
+- Advisor session handed off: durable advisor tooling and operating handoff copied to `D:\DATA_ENGINEER\METERPROOF\.meterproof\advisor_tools\` (outside the repo). No agent, container or live run active; USD 0; no push, merge or signoff.
+RESUME_POINT: wait for Dat's G6 decisions.

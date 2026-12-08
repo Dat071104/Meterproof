@@ -445,3 +445,7 @@ DEC-0030 - retain the one FPW scoped improvement after valid commit controls, bu
 ## DEC-0031 - FIX4 unchanged-cap single attempt (advisor-directed)
 
 Propagate one absolute caller deadline; preserve default metrics-role behavior. Validate225-row FPW reservation973898B; reuse fresh per-batch disk observations only while charging every intervening reservation. Scope startup/teardown out; all setup/alerts/recovery share120s. Retain empirical256KiB checkpoint/query PENDING regardless of healthy outcomes. This is the FIX4 advisor order, not owner risk acceptance.
+
+## DEC-0032 - Advisor acceptance of WAVE-08B and G6 readiness (2026-12-08)
+
+Advisor accepts WAVE-08B at `a96de3d` with one disclosed residual: the 256 KiB checkpoint/query WAL reservation stays empirical (N1, co-advisor PARTIAL). Rationale: every other SEC-13 bound (per-batch, per-switch, total, time, disk) is admission-enforced and live-verified twice under unchanged caps; an honest PENDING beats an overclaim. Advisor recommends owner Option A (accept the narrowed claim) over Option B (one more cycle). The Phase 3 round-budget deviation and the `.gitleaks.toml` single-path allowlist remain advisor-ratified, subject to owner override. This is not owner risk acceptance; G6 stays PENDING_OWNER_SIGNOFF.
