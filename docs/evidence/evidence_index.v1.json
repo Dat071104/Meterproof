@@ -10070,51 +10070,51 @@
           "sha256": "244db45ab27bc94b0f5db42a6934e2d121cd4395f505d04ec2617f63dab7f6dc"
         },
         {
-          "binding_role": "code",
-          "git_ref": "2232ef5169463a920fbb60feb4a763de8c8bc6cb",
+          "binding_role": "owner_local",
+          "git_ref": null,
           "line_span": [
             12,
             12
           ],
-          "location_class": "IN_REPO",
+          "location_class": "OWNER_LOCAL",
           "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-after-late.json",
-          "relative_path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-after-late.json",
+          "relative_path": "wave09/09a/p7.1/c4-after-late.json",
           "sha256": "57b88e5cf5d4967e7ea62a4c7935b052e1d1faa75e42a6d8b8f63c58f7940bfe"
         },
         {
-          "binding_role": "code",
-          "git_ref": "2232ef5169463a920fbb60feb4a763de8c8bc6cb",
+          "binding_role": "owner_local",
+          "git_ref": null,
           "line_span": [
             12,
             12
           ],
-          "location_class": "IN_REPO",
+          "location_class": "OWNER_LOCAL",
           "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-compare-late.json",
-          "relative_path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-compare-late.json",
+          "relative_path": "wave09/09a/p7.1/c4-compare-late.json",
           "sha256": "d664b27d1ad7216fc0a6f8f17391026e162bf3d8ead5a11ec0a2bb0d47cb1622"
         },
         {
-          "binding_role": "code",
-          "git_ref": "2232ef5169463a920fbb60feb4a763de8c8bc6cb",
+          "binding_role": "owner_local",
+          "git_ref": null,
           "line_span": [
             12,
             12
           ],
-          "location_class": "IN_REPO",
+          "location_class": "OWNER_LOCAL",
           "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/verify-docs/verify-docs.log",
-          "relative_path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/verify-docs/verify-docs.log",
+          "relative_path": "wave09/09a/p7.1/verify-docs/verify-docs.log",
           "sha256": "999d9c58ae7af027adc2a8a6a9ef99de7358edc14d0e7fa0f339a89f46a37052"
         },
         {
-          "binding_role": "code",
-          "git_ref": "2232ef5169463a920fbb60feb4a763de8c8bc6cb",
+          "binding_role": "owner_local",
+          "git_ref": null,
           "line_span": [
             12,
             12
           ],
-          "location_class": "IN_REPO",
+          "location_class": "OWNER_LOCAL",
           "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json",
-          "relative_path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json",
+          "relative_path": "wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json",
           "sha256": "8090ef75e939dfe66209afad4a4a978284787b6178d9dcdc1fd61fe6ffda6378"
         }
       ],
@@ -10174,7 +10174,7 @@
             12,
             12
           ],
-          "raw_value": "`docs/REPRODUCE.md`: `a8d19694b2b3607a810ae3aeeec12ab89be87d08292e5abf5d1fc58b2a51b142`; `docs/architecture/ERD.md`: `de37c266bf4675dbcfc0af20f90c4d87c2661e9db12e24f4a3e4c0f98ef71578`; `docs/architecture/LINEAGE_AND_TRACE.md`: `94145aacda1c82f25259853a8b36d936d8836ff7c14aaab0baaba9fe52967d6a`; `docs/architecture/METERPROOF_CORE_ATLAS_LITE.drawio`: `61c14a95d13d64a5cf9beb51283a75e1db04d7daf30fcc9616322ab6eb1c0d09`; `tools/meterproof/p7_integrity.py`: `570e468c357dd142712537dc5c8a2750ba1a7586202f4ea5ce6230478bbe8325`; `tools/meterproof/p7_evidence_index.py`: `28ac3af8c4efeba83745c6ba5a673a65b76810bc6c2aef6f4cac0996fd234173`; `tools/meterproof/p7_schema_inventory.py`: `f3f851935270b771b16abccbf90c22eb7cf11c501d59da584cf58458d51901a1`; `tools/meterproof/p7_reproduce.py`: `9b4cda5e1396203541930326dff9877d115904ffff4c509e9bc1a687c2caa492`; `tests/unit/test_p7_integrity.py`: `6ae99a568369db96c7a58cd9a53bfe4a3905bf309801630bdec0d63d23270dea`; `tests/unit/test_p7_evidence_index.py`: `c1bd9eb25c5ee905282501c400a6b38ad5bad369187ea8d05059e552178f990d`; `tests/unit/test_p7_schema_inventory.py`: `492c27f08cac11ecf5fac91626088710daa17b91a35d502e9877c102b6ea917c`; `tests/unit/test_p7_reproduce.py`: `244db45ab27bc94b0f5db42a6934e2d121cd4395f505d04ec2617f63dab7f6dc`; `<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-after-late.json`: `57b88e5cf5d4967e7ea62a4c7935b052e1d1faa75e42a6d8b8f63c58f7940bfe`; `<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-compare-late.json`: `d664b27d1ad7216fc0a6f8f17391026e162bf3d8ead5a11ec0a2bb0d47cb1622`; `<EVIDENCE_ROOT>/wave09/09a/p7.1/verify-docs/verify-docs.log`: `999d9c58ae7af027adc2a8a6a9ef99de7358edc14d0e7fa0f339a89f46a37052`; `<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json`: `8090ef75e939dfe66209afad4a4a978284787b6178d9dcdc1fd61fe6ffda6378`"
+          "raw_value": "`docs/REPRODUCE.md`: `a8d19694b2b3607a810ae3aeeec12ab89be87d08292e5abf5d1fc58b2a51b142`; `docs/architecture/ERD.md`: `de37c266bf4675dbcfc0af20f90c4d87c2661e9db12e24f4a3e4c0f98ef71578`; `docs/architecture/LINEAGE_AND_TRACE.md`: `94145aacda1c82f25259853a8b36d936d8836ff7c14aaab0baaba9fe52967d6a`; `docs/architecture/METERPROOF_CORE_ATLAS_LITE.drawio`: `61c14a95d13d64a5cf9beb51283a75e1db04d7daf30fcc9616322ab6eb1c0d09`; `tools/meterproof/p7_integrity.py`: `570e468c357dd142712537dc5c8a2750ba1a7586202f4ea5ce6230478bbe8325`; `tools/meterproof/p7_evidence_index.py`: `28ac3af8c4efeba83745c6ba5a673a65b76810bc6c2aef6f4cac0996fd234173`; `tools/meterproof/p7_schema_inventory.py`: `f3f851935270b771b16abccbf90c22eb7cf11c501d59da584cf58458d51901a1`; `tools/meterproof/p7_reproduce.py`: `9b4cda5e1396203541930326dff9877d115904ffff4c509e9bc1a687c2caa492`; `tests/unit/test_p7_integrity.py`: `6ae99a568369db96c7a58cd9a53bfe4a3905bf309801630bdec0d63d23270dea`; `tests/unit/test_p7_evidence_index.py`: `c1bd9eb25c5ee905282501c400a6b38ad5bad369187ea8d05059e552178f990d`; `tests/unit/test_p7_schema_inventory.py`: `492c27f08cac11ecf5fac91626088710daa17b91a35d502e9877c102b6ea917c`; `tests/unit/test_p7_reproduce.py`: `244db45ab27bc94b0f5db42a6934e2d121cd4395f505d04ec2617f63dab7f6dc`; `<EVIDENCE_ROOT>/` placeholder in commands; relative owner-local bindings: `wave09/09a/p7.1/c4-after-late.json`: `57b88e5cf5d4967e7ea62a4c7935b052e1d1faa75e42a6d8b8f63c58f7940bfe`; `wave09/09a/p7.1/c4-compare-late.json`: `d664b27d1ad7216fc0a6f8f17391026e162bf3d8ead5a11ec0a2bb0d47cb1622`; `wave09/09a/p7.1/verify-docs/verify-docs.log`: `999d9c58ae7af027adc2a8a6a9ef99de7358edc14d0e7fa0f339a89f46a37052`; `wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json`: `8090ef75e939dfe66209afad4a4a978284787b6178d9dcdc1fd61fe6ffda6378`"
         },
         "Commands & exit codes": {
           "line_span": [
@@ -10282,12 +10282,12 @@
           "raw_value": "`2232ef5169463a920fbb60feb4a763de8c8bc6cb` (Amendment 1 A2 per-SHA reproduction fix + re-anchored clean-clone `OFFLINE_TIER_A` + A3 `verify-docs`), building on `4684141f6b80200e3c6eec7d7f23024a038cb2e5` (doc parity + clean-clone `OFFLINE_TIER_A`) and `37e4ce943971991dfc73efc95f5a7faf6645c3bc` (clean-clone `ONLINE_BOOTSTRAP` + `TIER_B` + `TIER_C`)"
         }
       },
-      "receipt_git_blob_sha": "5de4e550ee9c65d11082397a113b94f460e2f822",
+      "receipt_git_blob_sha": "18d9f692b8eb7a3afa76fcaf5dab450e648a73d6",
       "receipt_path": "docs/gates/G7/P7.1_receipt.md"
     }
   ],
   "entry_count": 52,
-  "index_ref": "dc270a950695574ca09def16dd5a003a24666012",
+  "index_ref": "062ce0d3ea5a0e95a366c7df5430699009fb19c2",
   "schema": "meterproof.evidence_index.v1",
   "version": 1
 }
