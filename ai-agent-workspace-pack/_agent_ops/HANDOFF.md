@@ -1,4 +1,25 @@
-# Current handoff: WAVE-09A1 Amendment 1 absorbed; resuming Phase 3a / 4A
+# Current handoff: WAVE-09A1 PROTOCOL_REVIEW_REQUESTED (P7.1 recovery + P7.2 pre-registration lock)
+
+## Status
+active - 2026-12-08 (`WAVE-09A1` Phase 3a + Phase 4A ready for advisor/reviewer inspection on branch `p7/wave-09-p7`).
+
+## Where things stand
+- **A1-A4 (P7.1 evidence-gap recovery, completed at `2232ef5`, receipt updated at `062ce0d`, index rebuilt at `27fdee5`):**
+  - Captured late C4 after-manifest `wave09/09a/p7.1/c4-after-late.json` + comparison `c4-compare-late.json` against `c4-before.json` (`integrity_match: true, diff_count: 0`, ledger SHA-256 unchanged, `0` Meterproof containers/volumes).
+  - Added failing-first test + fixed `tools/meterproof/p7_reproduce.py` and `docs/REPRODUCE.md` (`2232ef5`) so all 4 tiers write under per-SHA subdirectories (`<tier>/<short-sha>/`) and refuse silent overwrite (`4 passed` unit tests).
+  - Re-anchored clean-clone `OFFLINE_TIER_A` at `2232ef5` (`73.058s`, `440 passed`, offline reusing `wave09` uv cache) and offline `verify-docs` against retained Tier B inventory (`matched: true, diff_count: 0`).
+  - Updated `docs/gates/G7/P7.1_receipt.md` (marking pre-`37e4ce9` / `37e4ce9` as `NOT_RETAINED`, `4684141` = `439 passed`, `2232ef5` = `440 passed`, independent verification `PENDING` per H19), closed `RISK-0027`, and validated `docs/evidence/evidence_index.v1.json`.
+- **Phase 3a (P7.2 pre-registration lock committed at `43874bf01b88e0355ad50960e3a43e20e3f5257e`, tree `20158bbea6a23298be1d006f4ff738d6a85afa9a`):**
+  - Created `docs/benchmark/PROTOCOL.md`, `docs/benchmark/labels.v1.json` (`75` inventoried, `30` primary independent = `10 SHOULD_VERIFY + 4 MUST_NOT_VERIFY + 3 SHADOW_DIVERGENT_REPORT_CORRECT + 12 MUST_ABSTAIN + 1 NOT_COMPARABLE`, `45` deduplicated/auxiliary/not-run per H8), `tools/meterproof/p7_bench_{baselines,meterproof,sql,collect,score,metrics,manifest}.py`, and unit tests (`tests/unit/test_p7_bench_{evaluators,protocol}.py`: `11 passed in 0.73s`).
+  - Protocol-only receipt written to `docs/gates/G7/P7.2_receipt.md` (live benchmark cohort `NOT_RUN (pending WAVE-09A2)`).
+  - **Flagged for advisor pre-09A2 review (`PROTOCOL.md` §6 & `P7.2_receipt.md`):** frozen `tests/mutation/{mutants,p5_mutants}.json` pin CRLF SHA-256s for 7 SQL/Flink mutants while `.gitattributes` checks out LF; `labels.v1.json` records both `expected_patch_sha256` and `expected_patch_lf_sha256`, and `p7_bench_sql.py:materialize_p7_mutant` handles both deterministically without altering frozen catalogs.
+
+## Next step (for advisor / owner before WAVE-09A2)
+1. Advisor independent verification of `P7.1` clean-clone reproduction (`docs/gates/G7/P7.1_receipt.md` remains `PENDING` until checked).
+2. Advisor protocol review of `P7.2` pre-registration lock (`43874bf01b88e0355ad50960e3a43e20e3f5257e`) and LF/CRLF mutation catalog compatibility note.
+3. Authorize `WAVE-09A2` to execute Phase 3b live benchmark cohort (`B0`/`B1`/`B2`/`MP`). Do not push, merge, tag, or mark G7/P7 PASS in `WAVE-09A1`.
+
+## Prior consumed handoff: WAVE-09A1 Amendment 1 absorbed; resuming Phase 3a / 4A
 
 ## Status
 consumed - 2026-12-08 (absorbed by AGY Gemini 4 Hydrogen under `docs/ops/prompts/WAVE-09A1_AMENDMENT_1.md` at `356caee`; A1–A4 P7.1 evidence-gap recovery completed and re-anchored at `2232ef5`).

@@ -1,5 +1,15 @@
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
+## WAVE-09A1 ready for protocol review - P7.1 self-reproduction and P7.2 pre-registration lock (p7/wave-09-p7) (2026-12-08)
+
+- **Branch / Pre-reg SHA:** `p7/wave-09-p7` (`P7.1` clean-clone re-anchored at `2232ef5`; `P7.2` pre-registration lock committed at `43874bf01b88e0355ad50960e3a43e20e3f5257e`, tree `20158bbea6a23298be1d006f4ff738d6a85afa9a`).
+- **Completed Scope (`WAVE-09A1`):**
+  - P7.1 reproduction package (`docs/REPRODUCE.md`, `tools/meterproof/p7_reproduce.py`, per-SHA tier directories + no-overwrite guard, `440 passed` clean-clone Tier A at `2232ef5`, offline `verify-docs` `0` diffs against retained Tier B inventory; `docs/gates/G7/P7.1_receipt.md` updated; independent verification `PENDING`).
+  - P7.2 protocol pre-registration (`docs/benchmark/PROTOCOL.md`, `docs/benchmark/labels.v1.json` with `75` inventoried / `30` primary independent cases, `B0`/`B1`/`B2`/`MP` collectors, H2 gold scorer, H6/H7/H9 metrics, unit tests `11 passed`; `docs/gates/G7/P7.2_receipt.md` protocol-only, live cohort `NOT_RUN` pending `WAVE-09A2`).
+  - Evidence index (`tools/meterproof/p7_evidence_index.py`, `docs/evidence/evidence_index.v1.json`, `docs/evidence/TEST_EVIDENCE_INDEX.md`) and C4 read-only integrity preserved (`diff_count: 0` against `c4-before.json`).
+- **Next:** Advisor P7.1 independent reproduction + P7.2 protocol review (`Stage: WAVE-09A1 PROTOCOL_REVIEW_REQUESTED`), then `WAVE-09A2` live cohort authorization.
+- **P7 Status:** IN_PROGRESS (docs/milestones/core/P7.md, docs/milestones/milestones.json); USD 0; 0 Meterproof containers/volumes.
+
 ## WAVE-09A1 started - P7.1 reproduction package and P7.2 preregistration (p7/wave-09-p7) (2026-12-08)
 
 - **Branch / Base:** p7/wave-09-p7 from main @ 2d89bc0 (G6 signed PASS); order committed unchanged at d123c84 (docs/ops/prompts/WAVE-09_P7.md Rev 2).

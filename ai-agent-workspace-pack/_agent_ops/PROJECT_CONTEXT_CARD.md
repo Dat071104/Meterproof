@@ -1,5 +1,9 @@
 # Project Context Card / The ngu canh du an
 
+## WAVE-09A1 ready for protocol review (2026-12-08)
+
+Branch `p7/wave-09-p7` (`base main @ 2d89bc0`, G6 signed PASS). `WAVE-09A1` completed Phase 0, Step 0, Amendment 1 A1-A4 P7.1 recovery (`2232ef5` clean-clone Tier A `440 passed` + late C4 `0` diffs + `verify-docs` `0` diffs), Phase 3a P7.2 pre-registration lock (`43874bf01b88e0355ad50960e3a43e20e3f5257e`, `75` inventoried / `30` primary independent cases, `11` P7.2 unit tests passed), and Phase 4A closeout (`docs/gates/G7/P7.2_receipt.md` protocol-only, `live cohort NOT_RUN`). `P7` remains `IN_PROGRESS`; advisor P7.1 independent reproduction and P7.2 protocol review are requested before `WAVE-09A2`. USD `0`; `0` Meterproof containers/volumes; `dataforge-*` untouched.
+
 ## G6 signed PASS (2026-12-08)
 
 Dat signed G6 PASS (`docs/gates/G6/G6_GATE_RECEIPT.md`). Decisions:
