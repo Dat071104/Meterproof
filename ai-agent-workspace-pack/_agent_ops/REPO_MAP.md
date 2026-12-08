@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`5d0e3f6`
+`356caee`
 
 ## Indexed Source Fingerprint
 
-`sha256:283:c04d8234d773eeb1d42dcbd73ef97a96654057491732a8e0eefc942105d3e837`
+`sha256:283:238af1fe4a5f7a6114de07acd62368c3d2e92be5779b2c63d819de8afcffab4d`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1746 symbols, 4757 edges (exact 1111, heuristic 2350, ambiguous 817, weak 479).
+1750 symbols, 4772 edges (exact 1119, heuristic 2355, ambiguous 819, weak 479).
 
 ### Routes
 
@@ -85,8 +85,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 89 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 88 | `tests/security/test_p6_coverage_claims.py:109` |
+| `run` | 90 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 89 | `tests/security/test_p6_coverage_claims.py:109` |
 | `CatalogRows.fetchall` | 60 | `tests/unit/test_p6_acl_normalization.py:22` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 60 | `tests/unit/test_p6_observability.py:757` |
 | `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 60 | `tests/unit/test_p6_observability.py:672` |
@@ -125,7 +125,7 @@ boundary before adding to one of these.
 | --- | --- |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
-| `tools/meterproof/p7_reproduce.py` | 1173 |
+| `tools/meterproof/p7_reproduce.py` | 1212 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p6_load.py` | 1115 |
 | `tools/meterproof/p6_exporter.py` | 1048 |

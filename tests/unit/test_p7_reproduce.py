@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import zipfile
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 from tools.meterproof.p7_reproduce import (
     build_isolated_env,
     compare_jar_artifacts,
     install_smt_plugin,
+    run_offline_tier_a,
+    run_online_bootstrap,
+    run_tier_b,
+    run_tier_c,
     verify_mp004_against_capsule,
 )
 
@@ -166,3 +174,103 @@ def test_isolated_env_and_smt_plugin_install(tmp_path: Path) -> None:
         hashlib.sha256(installed.read_bytes()).hexdigest()
         == hashlib.sha256(b"clean-smt-jar").hexdigest()
     )
+
+
+def test_tier_outputs_use_per_sha_directory_and_refuse_overwrite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone_a = tmp_path / "clone-a"
+    clone_b = tmp_path / "clone-b"
+    for idx, clone in enumerate((clone_a, clone_b), start=1):
+        clone.mkdir(parents=True)
+        subprocess.run(["git", "init"], cwd=clone, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "config", "user.email", "test@example.com"],
+            cwd=clone,
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "Test"],
+            cwd=clone,
+            check=True,
+            capture_output=True,
+        )
+        (clone / "README.md").write_text(f"clone {idx}\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=clone, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "commit", "-m", f"init {idx}"],
+            cwd=clone,
+            check=True,
+            capture_output=True,
+        )
+
+    sha_a = subprocess.check_output(
+        ["git", "rev-parse", "--short=7", "HEAD"], cwd=clone_a, text=True
+    ).strip()
+    sha_b = subprocess.check_output(
+        ["git", "rev-parse", "--short=7", "HEAD"], cwd=clone_b, text=True
+    ).strip()
+    assert sha_a != sha_b
+
+    def fake_run_cmd(
+        args: list[str],
+        *,
+        cwd: Path,
+        env: dict[str, str] | None = None,
+        log_path: Path,
+        timeout: int = 600,
+        check: bool = True,
+    ) -> dict[str, Any]:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text("ok\n", encoding="utf-8")
+        return {
+            "command": args,
+            "exit_code": 0,
+            "wall_seconds": 0.01,
+            "log": str(log_path),
+        }
+
+    monkeypatch.setattr("tools.meterproof.p7_reproduce._run_cmd", fake_run_cmd)
+    work_root = tmp_path / "work"
+    py_exe = tmp_path / "python.exe"
+
+    res_a = run_offline_tier_a(clone_root=clone_a, work_root=work_root, python_exe=py_exe)
+    summary_a = work_root / "tier-a" / sha_a / "tier-a-summary.json"
+    assert summary_a.is_file()
+    assert res_a["short_sha"] == sha_a
+    original_bytes = summary_a.read_bytes()
+
+    # Re-running Tier A at the same SHA must refuse to overwrite the retained summary
+    with pytest.raises(FileExistsError):
+        run_offline_tier_a(clone_root=clone_a, work_root=work_root, python_exe=py_exe)
+    assert summary_a.read_bytes() == original_bytes
+
+    # Running Tier A at a different SHA writes to its own per-SHA directory without clobbering A
+    res_b = run_offline_tier_a(clone_root=clone_b, work_root=work_root, python_exe=py_exe)
+    summary_b = work_root / "tier-a" / sha_b / "tier-a-summary.json"
+    assert summary_b.is_file()
+    assert res_b["short_sha"] == sha_b
+    assert summary_a.read_bytes() == original_bytes
+
+    # Pre-existing summaries for online-bootstrap, tier-b, and tier-c also refuse overwrite
+    for tier_name, fname in (
+        ("online-bootstrap", "bootstrap-summary.json"),
+        ("tier-b", "tier-b-summary.json"),
+        ("tier-c", "tier-c-summary.json"),
+    ):
+        existing = work_root / tier_name / sha_a / fname
+        existing.parent.mkdir(parents=True, exist_ok=True)
+        existing.write_text('{"keep": true}\n', encoding="utf-8")
+
+    with pytest.raises(FileExistsError):
+        run_online_bootstrap(clone_root=clone_a, work_root=work_root, python_exe=py_exe)
+    with pytest.raises(FileExistsError):
+        run_tier_b(clone_root=clone_a, work_root=work_root)
+    with pytest.raises(FileExistsError):
+        run_tier_c(
+            clone_root=clone_a,
+            work_root=work_root,
+            smt_jar=tmp_path / "smt.jar",
+            flink_jar=tmp_path / "flink.jar",
+        )

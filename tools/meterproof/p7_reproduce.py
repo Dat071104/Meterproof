@@ -343,6 +343,40 @@ def verify_mp004_against_capsule(
     }
 
 
+def _resolve_clone_shas(clone_root: Path) -> tuple[str, str]:
+    """Return (full_sha, 7-char short_sha) for the checked-out clean clone."""
+    full_sha = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"],
+        cwd=clone_root,
+        text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    ).strip()
+    short_sha = subprocess.check_output(
+        ["git", "rev-parse", "--short=7", "HEAD"],
+        cwd=clone_root,
+        text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    ).strip()
+    return full_sha, short_sha
+
+
+def _prepare_tier_dir(
+    work_root: Path,
+    tier_name: str,
+    short_sha: str,
+    summary_filename: str,
+) -> tuple[Path, Path]:
+    """Create per-SHA tier directory and fail closed if its summary already exists."""
+    tier_dir = work_root / tier_name / short_sha
+    summary_path = tier_dir / summary_filename
+    if summary_path.exists():
+        raise FileExistsError(
+            f"Refusing to overwrite existing {tier_name} summary at {summary_path}"
+        )
+    tier_dir.mkdir(parents=True, exist_ok=True)
+    return tier_dir, summary_path
+
+
 def run_online_bootstrap(
     *,
     clone_root: Path,
@@ -350,8 +384,10 @@ def run_online_bootstrap(
     python_exe: Path,
 ) -> dict[str, Any]:
     """Execute ONLINE_BOOTSTRAP: inventory images, uv sync, docker build verify-api, Maven online+offline."""
-    boot_dir = work_root / "online-bootstrap"
-    boot_dir.mkdir(parents=True, exist_ok=True)
+    full_sha, short_sha = _resolve_clone_shas(clone_root)
+    boot_dir, summary_path = _prepare_tier_dir(
+        work_root, "online-bootstrap", short_sha, "bootstrap-summary.json"
+    )
     disk = check_disk_reserves(work_root)
     images = inventory_local_images()
 
@@ -365,7 +401,7 @@ def run_online_bootstrap(
     uv_env = work_root / "uv-env"
     mypy_cache = work_root / "mypy-cache"
     m2_dir = work_root / "m2"
-    maven_out = work_root / "maven-out"
+    maven_out = work_root / "maven-out" / short_sha
     m2_dir.mkdir(parents=True, exist_ok=True)
     maven_out.mkdir(parents=True, exist_ok=True)
 
@@ -510,9 +546,8 @@ def run_online_bootstrap(
     summary = {
         "schema": "meterproof.p7.online_bootstrap.v1",
         "executed_at": datetime.now(UTC).isoformat(),
-        "clone_sha": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=clone_root, text=True
-        ).strip(),
+        "clone_sha": full_sha,
+        "short_sha": short_sha,
         "python_exe": str(python_exe),
         "disk_reserves": disk,
         "local_images": images,
@@ -527,9 +562,7 @@ def run_online_bootstrap(
         },
         "steps": steps,
     }
-    (boot_dir / "bootstrap-summary.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8"
-    )
+    summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
     return summary
 
 
@@ -541,8 +574,8 @@ def run_offline_tier_a(
     external_root: Path | None = None,
 ) -> dict[str, Any]:
     """Execute OFFLINE_TIER_A strictly --offline using the wave09 uv cache/env (H11)."""
-    ta_dir = work_root / "tier-a"
-    ta_dir.mkdir(parents=True, exist_ok=True)
+    full_sha, short_sha = _resolve_clone_shas(clone_root)
+    ta_dir, summary_path = _prepare_tier_dir(work_root, "tier-a", short_sha, "tier-a-summary.json")
     env = build_isolated_env(
         wave_root=work_root,
         uv_cache_dir=work_root / "uv-cache",
@@ -696,10 +729,12 @@ def run_offline_tier_a(
     summary = {
         "schema": "meterproof.p7.tier_a.v1",
         "executed_at": datetime.now(UTC).isoformat(),
+        "clone_sha": full_sha,
+        "short_sha": short_sha,
         "total_wall_seconds": round(sum(s["wall_seconds"] for s in steps), 3),
         "steps": steps,
     }
-    (ta_dir / "tier-a-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
 
@@ -709,8 +744,8 @@ def run_tier_b(
     work_root: Path,
 ) -> dict[str, Any]:
     """Execute TIER_B local demo from clean clone without rebuilding images (H11 + D3e schema inventory)."""
-    tb_dir = work_root / "tier-b"
-    tb_dir.mkdir(parents=True, exist_ok=True)
+    full_sha, short_sha = _resolve_clone_shas(clone_root)
+    tb_dir, summary_path = _prepare_tier_dir(work_root, "tier-b", short_sha, "tier-b-summary.json")
     disk = check_disk_reserves(work_root)
 
     ownership_before = inspect_docker_ownership()
@@ -962,6 +997,8 @@ def run_tier_b(
 
     summary = {
         "schema": "meterproof.p7.tier_b.v1",
+        "clone_sha": full_sha,
+        "short_sha": short_sha,
         "demo_project": demo_project,
         "wall_seconds": round(time.monotonic() - t0, 3),
         "disk_reserves": disk,
@@ -969,7 +1006,7 @@ def run_tier_b(
         "ownership_after": ownership_after,
         "schema_inventory_path": str(tb_dir / "schema-inventory.v1.json"),
     }
-    (tb_dir / "tier-b-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
 
@@ -982,10 +1019,10 @@ def run_tier_c(
     frozen_reference_jar: Path | None = None,
 ) -> dict[str, Any]:
     """Execute TIER_C MP-004 failure demo using clean-built SMT & Flink JAR (H12/H13)."""
-    tc_dir = work_root / "tier-c"
+    full_sha, short_sha = _resolve_clone_shas(clone_root)
+    tc_dir, summary_path = _prepare_tier_dir(work_root, "tier-c", short_sha, "tier-c-summary.json")
     mp_wave_root = tc_dir / "mp004-wave"
     mp_out_dir = tc_dir / "mp004-out"
-    tc_dir.mkdir(parents=True, exist_ok=True)
     mp_wave_root.mkdir(parents=True, exist_ok=True)
     disk = check_disk_reserves(work_root)
 
@@ -1085,6 +1122,8 @@ def run_tier_c(
 
     summary = {
         "schema": "meterproof.p7.tier_c.v1",
+        "clone_sha": full_sha,
+        "short_sha": short_sha,
         "wall_seconds": round(time.monotonic() - t0, 3),
         "run_step": res,
         "disk_reserves": disk,
@@ -1093,7 +1132,7 @@ def run_tier_c(
         "jar_comparison": jar_comparison,
         "capsule_comparison": capsule_cmp,
     }
-    (tc_dir / "tier-c-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
 

@@ -64,7 +64,7 @@ C:\Python313\python.exe -B -m tools.meterproof.p7_reproduce online-bootstrap `
   --python C:\Python313\python.exe
 ```
 
-Expected artifacts under `$WORK_ROOT\online-bootstrap\`: `bootstrap-summary.json`, `uv-sync-online.log`, `docker-build-verify-api-0.1.0.log`, `docker-build-verify-api-0.1.1.log`, `verify-api-0.1.0-pip-freeze.log`, `verify-api-0.1.1-pip-freeze.log`, `mvn-smt-online.log`, `mvn-flink-online.log`, `mvn-smt-offline-rebuild.log`, `mvn-flink-offline-rebuild.log`; built JARs under `$WORK_ROOT\maven-out\`: `smt\meterproof-outbox-smt-0.1.0.jar` and `flink\meterproof-flink-candidate-0.1.0.jar`.
+Expected artifacts under `$WORK_ROOT\online-bootstrap\<short-sha>\`: `bootstrap-summary.json`, `uv-sync-online.log`, `docker-build-verify-api-0.1.0.log`, `docker-build-verify-api-0.1.1.log`, `verify-api-0.1.0-pip-freeze.log`, `verify-api-0.1.1-pip-freeze.log`, `mvn-smt-online.log`, `mvn-flink-online.log`, `mvn-smt-offline-rebuild.log`, `mvn-flink-offline-rebuild.log`; built JARs under `$WORK_ROOT\maven-out\<short-sha>\`: `smt\meterproof-outbox-smt-0.1.0.jar` and `flink\meterproof-flink-candidate-0.1.0.jar`.
 
 ### Phase 1: `OFFLINE_TIER_A` (Strict `--offline --locked`)
 
@@ -89,7 +89,7 @@ Command:
   --python C:\Python313\python.exe
 ```
 
-Expected outputs: all steps exit `0`, zero lint/format/type/test/overlay/hygiene findings; summary at `$WORK_ROOT\tier-a\tier-a-summary.json`.
+Expected outputs: all steps exit `0`, zero lint/format/type/test/overlay/hygiene findings; summary at `$WORK_ROOT\tier-a\<short-sha>\tier-a-summary.json`. Re-running an already completed SHA refuses to overwrite its summary.
 
 ### Phase 2: `TIER_B` (Local Demo Stack, Schema Inventory, Release/Rollback Probe)
 
@@ -103,18 +103,18 @@ Command:
   --work-root $WORK_ROOT
 ```
 
-Expected outputs: exit `0`, zero leftover METERPROOF containers/volumes, zero `OOMKilled` samples, summary at `$WORK_ROOT\tier-b\tier-b-summary.json`, extracted DB inventory at `$WORK_ROOT\tier-b\schema-inventory.v1.json`.
+Expected outputs: exit `0`, zero leftover METERPROOF containers/volumes, zero `OOMKilled` samples, summary at `$WORK_ROOT\tier-b\<short-sha>\tier-b-summary.json`, extracted DB inventory at `$WORK_ROOT\tier-b\<short-sha>\schema-inventory.v1.json`.
 
 Verify documentation schema parity:
 
 ```powershell
 & "$WORK_ROOT\uv-env\Scripts\python.exe" -B -m tools.meterproof.p7_schema_inventory verify-docs `
-  --inventory "$WORK_ROOT\tier-b\schema-inventory.v1.json"
+  --inventory "$WORK_ROOT\tier-b\<short-sha>\schema-inventory.v1.json"
 ```
 
 ### Phase 3: `TIER_C` (Clean-Clone Differential MP-004 Failure Capsule Reproduction)
 
-Compares the clean-built `meterproof-flink-candidate-0.1.0.jar` against the reference JAR (`compare_jar_artifacts`), installs the clean-built `meterproof-outbox-smt-0.1.0.jar` into `$WORK_ROOT\tier-c\mp004-wave\connect-plugins\meterproof-outbox-smt\`, executes `tools/meterproof/p5_mp004.py` end-to-end (PostgreSQL WAL -> Debezium -> Kafka -> Flink Java -> dbt/SQL -> Python Oracle -> Source Cut -> Quarantine -> Replay), asserts exact parity against the frozen capsule `docs/gates/G5/MP-004/facts_and_digests.json` and `diff_and_slice.json`, and tears down `--profile full` with `-v --remove-orphans`.
+Compares the clean-built `meterproof-flink-candidate-0.1.0.jar` against the reference JAR (`compare_jar_artifacts`), installs the clean-built `meterproof-outbox-smt-0.1.0.jar` into `$WORK_ROOT\tier-c\<short-sha>\mp004-wave\connect-plugins\meterproof-outbox-smt\`, executes `tools/meterproof/p5_mp004.py` end-to-end (PostgreSQL WAL -> Debezium -> Kafka -> Flink Java -> dbt/SQL -> Python Oracle -> Source Cut -> Quarantine -> Replay), asserts exact parity against the frozen capsule `docs/gates/G5/MP-004/facts_and_digests.json` and `diff_and_slice.json`, and tears down `--profile full` with `-v --remove-orphans`.
 
 Command:
 
@@ -122,13 +122,13 @@ Command:
 & "$WORK_ROOT\uv-env\Scripts\python.exe" -B -m tools.meterproof.p7_reproduce tier-c `
   --clone-root $CLONE_ROOT `
   --work-root $WORK_ROOT `
-  --smt-jar "$WORK_ROOT\maven-out\smt\meterproof-outbox-smt-0.1.0.jar" `
-  --flink-jar "$WORK_ROOT\maven-out\flink\meterproof-flink-candidate-0.1.0.jar"
+  --smt-jar "$WORK_ROOT\maven-out\<short-sha>\smt\meterproof-outbox-smt-0.1.0.jar" `
+  --flink-jar "$WORK_ROOT\maven-out\<short-sha>\flink\meterproof-flink-candidate-0.1.0.jar"
 ```
 
 Pass `--frozen-reference-jar <PATH_TO_FROZEN_G5_JAR>` to include JAR byte/class-entry equivalence reporting (`jar-comparison.json`).
 
-Expected outputs: `MP-004` capsule digest/slice parity `equal: true`, zero leftover METERPROOF containers/volumes, zero `OOMKilled` samples, summary at `$WORK_ROOT\tier-c\tier-c-summary.json`.
+Expected outputs: `MP-004` capsule digest/slice parity `equal: true`, zero leftover METERPROOF containers/volumes, zero `OOMKilled` samples, summary at `$WORK_ROOT\tier-c\<short-sha>\tier-c-summary.json`.
 
 ## 5. Observed Self-Reproduction Run (WAVE-09A1)
 
