@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`356caee`
+`27fdee5`
 
 ## Indexed Source Fingerprint
 
-`sha256:283:238af1fe4a5f7a6114de07acd62368c3d2e92be5779b2c63d819de8afcffab4d`
+`sha256:292:9bd020bb035050b966a9fd3718f51baef6cec17adb2857e539c6dc4e41167056`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
 - Generated: `2026-12-08`
-- Code files indexed: 283
+- Code files indexed: 292
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 23 | 169 | - |
+| `core` | 23 | 172 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 57 | 72 | - |
+| `tools` | 64 | 79 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 120 | 1 | - |
+| `tests` | 122 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -44,7 +44,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `core/comparator/__init__.py` | 31 | 0 |
 | `tests/integration/conftest.py` | 28 | 3 |
-| `core/replay/isolated.py` | 25 | 4 |
+| `core/replay/isolated.py` | 26 | 4 |
 | `core/publication/publisher.py` | 24 | 0 |
 | `services/durable_worker/worker.py` | 23 | 1 |
 | `services/ingestion_api/contracts.py` | 20 | 0 |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1750 symbols, 4772 edges (exact 1119, heuristic 2355, ambiguous 819, weak 479).
+1795 symbols, 4856 edges (exact 1149, heuristic 2394, ambiguous 834, weak 479).
 
 ### Routes
 
@@ -85,17 +85,17 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 90 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 89 | `tests/security/test_p6_coverage_claims.py:109` |
-| `CatalogRows.fetchall` | 60 | `tests/unit/test_p6_acl_normalization.py:22` |
-| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 60 | `tests/unit/test_p6_observability.py:757` |
-| `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 60 | `tests/unit/test_p6_observability.py:672` |
-| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 60 | `tests/unit/test_p6_observability.py:343` |
+| `run` | 92 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 91 | `tests/security/test_p6_coverage_claims.py:109` |
+| `CatalogRows.fetchall` | 61 | `tests/unit/test_p6_acl_normalization.py:22` |
+| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 61 | `tests/unit/test_p6_observability.py:757` |
+| `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:672` |
+| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:343` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
-| `Database.transaction` | 52 | `tests/unit/test_p4_resume_guard.py:25` |
-| `_DummyConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:134` |
-| `_VerdictConn.transaction` | 52 | `tests/unit/test_p5_verify_boundary.py:176` |
-| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 52 | `tests/unit/test_p6_observability.py:774` |
+| `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
+| `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
+| `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
+| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
 | `FakeClock.monotonic` | 51 | `tests/integration/test_spike_app.py:29` |
 
 Query it instead of grepping:
