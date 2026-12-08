@@ -10346,7 +10346,7 @@
           "location_class": "IN_REPO",
           "path": "tools/meterproof/p7_bench_sql.py",
           "relative_path": "tools/meterproof/p7_bench_sql.py",
-          "sha256": "3dbcedb00e1af998713134bc1f9961398bfcf5de9ec9ecd89eb75713361d6d95"
+          "sha256": "3dbcedb00e1af998713134bc1f9961398bfcf5de9ec9ecd89eb57513361d6d95"
         },
         {
           "binding_role": "code",
@@ -10418,7 +10418,7 @@
           "location_class": "IN_REPO",
           "path": "tests/unit/test_p7_bench_protocol.py",
           "relative_path": "tests/unit/test_p7_bench_protocol.py",
-          "sha256": "2a75bc4a36b869e46d11d3174434443a249f8588d508efc2f7dd6bdd0289f0"
+          "sha256": "2a75bc4a36b36869e46d11d3174434443a249f8588d508efc2f7dd6bdd0289f0"
         },
         {
           "binding_role": "owner_local",
@@ -10541,12 +10541,12 @@
           "raw_value": "IN_PROGRESS (protocol pre-registered at `43874bf01b88e0355ad50960e3a43e20e3f5257e`; live benchmark cohort NOT_RUN pending WAVE-09A2)"
         }
       },
-      "receipt_git_blob_sha": "b32206a848c4cfbec49c5e15ac206c8cdadca895",
+      "receipt_git_blob_sha": "81dbe1d7f5dd114e645b262a01001cc15692c488",
       "receipt_path": "docs/gates/G7/P7.2_receipt.md"
     }
   ],
   "entry_count": 53,
-  "index_ref": "fc49b6f9db7b9dbbf41d95166f1a987a3130adcd",
+  "index_ref": "85187eddb0a5bcff4a83fa2b19dc8f3e3c6f9edc",
   "schema": "meterproof.evidence_index.v1",
   "version": 1
 }
