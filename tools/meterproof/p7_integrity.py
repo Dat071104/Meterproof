@@ -39,15 +39,29 @@ def is_excluded_secret_path(path: Path) -> bool:
 
 
 def _hash_non_secret_file(path: Path) -> dict[str, Any]:
+    try:
+        lstat = os.lstat(path)
+    except OSError as exc:
+        raise IntegrityError(f"Unable to stat protected file {path}: {exc}") from exc
+
+    reparse_tag = int(getattr(lstat, "st_reparse_tag", 0) or 0)
+    if reparse_tag != 0:
+        return {
+            "kind": "reparse_link",
+            "reparse_tag": hex(reparse_tag),
+            "bytes": lstat.st_size,
+            "mtime_ns": lstat.st_mtime_ns,
+        }
+
     digest = hashlib.sha256()
     try:
         with path.open("rb") as handle:
             while chunk := handle.read(1024 * 1024):
                 digest.update(chunk)
-        stat = path.stat()
+        stat_res = path.stat()
     except OSError as exc:
         raise IntegrityError(f"Unable to read protected file {path}: {exc}") from exc
-    return {"sha256": digest.hexdigest(), "bytes": stat.st_size}
+    return {"sha256": digest.hexdigest(), "bytes": stat_res.st_size}
 
 
 def _scan_dir(base: Path) -> tuple[list[Path], list[Path]]:
@@ -127,7 +141,8 @@ def capture_protected_manifest(
         "excluded_secret_count": len(excluded_secrets),
         "excluded_secret_paths": excluded_secrets,
         "integrity_scope": (
-            "Covers all regular files under wave06, wave07, wave07b, wave08 and wave06/cdc-cut-registry.sqlite3; "
+            "Covers all regular files (SHA-256) and OS/WSL reparse symlinks (lstat tag/mtime/bytes) "
+            "under wave06, wave07, wave07b, wave08 and wave06/cdc-cut-registry.sqlite3; "
             "secret/key files (openrouter.env, *.key, *.pem, *.p12, *.pfx, .env*) are excluded without reading "
             "and listed by relative path and count only."
         ),

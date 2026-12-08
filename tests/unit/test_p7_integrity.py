@@ -126,3 +126,29 @@ def test_c4_bracket_runs_finally_teardown_and_after_manifest_on_failure(tmp_path
         )
     diff_text = (tmp_path / "out2" / "unit-mut-c4-diff.json").read_text(encoding="utf-8")
     assert hashlib.sha256(b"mutated\n").hexdigest() not in diff_text or "modified" in diff_text
+
+
+def test_c4_manifest_records_wsl_reparse_link_without_opening(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from types import SimpleNamespace
+
+    _seed_protected_tree(tmp_path)
+    target_path = tmp_path / "wave08" / "wave08-sample.txt"
+    real_lstat = os.lstat
+
+    def fake_lstat(path: object, *args: Any, **kwargs: Any) -> Any:
+        if Path(str(path)) == target_path:
+            return SimpleNamespace(st_reparse_tag=0xA000001D, st_size=0, st_mtime_ns=123456789)
+        return real_lstat(path, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(os, "lstat", fake_lstat)
+    manifest = capture_protected_manifest(tmp_path)
+    entry = manifest["roots"]["wave08"]["files"]["wave08-sample.txt"]
+    assert entry == {
+        "kind": "reparse_link",
+        "reparse_tag": "0xa000001d",
+        "bytes": 0,
+        "mtime_ns": 123456789,
+    }
