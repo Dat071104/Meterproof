@@ -10284,10 +10284,269 @@
       },
       "receipt_git_blob_sha": "18d9f692b8eb7a3afa76fcaf5dab450e648a73d6",
       "receipt_path": "docs/gates/G7/P7.1_receipt.md"
+    },
+    {
+      "adapter_id": "g7_receipt.v1",
+      "artifact_bindings": [
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "docs/benchmark/PROTOCOL.md",
+          "relative_path": "docs/benchmark/PROTOCOL.md",
+          "sha256": "b759e25f2463515cde6bc64fbb9b4b823392fcb1507209ca02952640e3bd9008"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "docs/benchmark/labels.v1.json",
+          "relative_path": "docs/benchmark/labels.v1.json",
+          "sha256": "40ba3b9e35486173adb7c6f47bbda1381a2a7a8706f66f6efa25ae22cd6bbaf7"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_baselines.py",
+          "relative_path": "tools/meterproof/p7_bench_baselines.py",
+          "sha256": "ecaab4109b40faf44e4933e35b989185f6f77daa001bd508ca2b832828097165"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_meterproof.py",
+          "relative_path": "tools/meterproof/p7_bench_meterproof.py",
+          "sha256": "efb19a00e92d9fd02bb0738b2d21b1116a5ec881088936ed140b6a0a42a737c2"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_sql.py",
+          "relative_path": "tools/meterproof/p7_bench_sql.py",
+          "sha256": "3dbcedb00e1af998713134bc1f9961398bfcf5de9ec9ecd89eb75713361d6d95"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_collect.py",
+          "relative_path": "tools/meterproof/p7_bench_collect.py",
+          "sha256": "2b328ba0240289cdf0e1489424049c24b42d3cee0e21334fc4ae359ddd4a5894"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_score.py",
+          "relative_path": "tools/meterproof/p7_bench_score.py",
+          "sha256": "de4c123c74cf60abef223812a2f0d3de837eb13e26e1dfcede94f1fa69f3c259"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_metrics.py",
+          "relative_path": "tools/meterproof/p7_bench_metrics.py",
+          "sha256": "2c088cd02e10b9ae66cd9591fc4f11ef3f8b724138c2eed0487a48b25f58cfe0"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tools/meterproof/p7_bench_manifest.py",
+          "relative_path": "tools/meterproof/p7_bench_manifest.py",
+          "sha256": "a8ec3a55bb87782b170f7bca84c5faf35cfd914935cb050d9133b83df7f47205"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tests/unit/test_p7_bench_evaluators.py",
+          "relative_path": "tests/unit/test_p7_bench_evaluators.py",
+          "sha256": "760161865efa96101d30050a041b316592d3eea728a64a5593a403a697788eaf"
+        },
+        {
+          "binding_role": "code",
+          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
+          "line_span": [
+            57,
+            57
+          ],
+          "location_class": "IN_REPO",
+          "path": "tests/unit/test_p7_bench_protocol.py",
+          "relative_path": "tests/unit/test_p7_bench_protocol.py",
+          "sha256": "2a75bc4a36b869e46d11d3174434443a249f8588d508efc2f7dd6bdd0289f0"
+        },
+        {
+          "binding_role": "owner_local",
+          "git_ref": null,
+          "line_span": [
+            58,
+            58
+          ],
+          "location_class": "OWNER_LOCAL",
+          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.2/p72-unit-tests.log",
+          "relative_path": "wave09/09a/p7.2/p72-unit-tests.log",
+          "sha256": "30361f5ae15b2be2e994aff93eee88e48d568800e204b030788347a0344874b3"
+        }
+      ],
+      "entry_id": "P7.2",
+      "normalized": {
+        "assertion_bindings": [],
+        "current_status": "IN_PROGRESS",
+        "fresh_or_reused": "FRESH",
+        "historical_statuses": [],
+        "origin": "SYNTHETIC",
+        "tested_source_shas": [
+          {
+            "line_span": [
+              11,
+              11
+            ],
+            "role": "Pre-registration commit SHA",
+            "sha": "43874bf01b88e0355ad50960e3a43e20e3f5257e"
+          }
+        ],
+        "tier": {
+          "reason": "Tier not explicitly tabulated",
+          "status": "NOT_STATED"
+        }
+      },
+      "raw_fields": {
+        "Advisor / Reviewer status": {
+          "line_span": [
+            19,
+            19
+          ],
+          "raw_value": "`PENDING` (`NOT_REVIEWED` \u2014 advisor pre-09A2 protocol review required before live cohort execution)"
+        },
+        "Branch": {
+          "line_span": [
+            13,
+            13
+          ],
+          "raw_value": "`p7/wave-09-p7`"
+        },
+        "Data origin scope": {
+          "line_span": [
+            17,
+            17
+          ],
+          "raw_value": "`SYNTHETIC` benchmark corpus design (`wave06` / `wave07` / `wave07b` / `wave08` frozen; no live/provider/paid calls; USD `0`)"
+        },
+        "Dispatch scope": {
+          "line_span": [
+            10,
+            10
+          ],
+          "raw_value": "`WAVE-09A1` (Phase 3a protocol lock only; Phase 3b live cohort is explicitly deferred to `WAVE-09A2`)"
+        },
+        "Execution mode": {
+          "line_span": [
+            16,
+            16
+          ],
+          "raw_value": "Fresh offline unit/manifest validation (`p72-unit-tests.log`, manifest validator); **live cohort `NOT_RUN` in WAVE-09A1**"
+        },
+        "External test claims": {
+          "line_span": [
+            18,
+            18
+          ],
+          "raw_value": "None; no competitive or live benchmark claims are made prior to `WAVE-09A2`"
+        },
+        "Label manifest version": {
+          "line_span": [
+            15,
+            15
+          ],
+          "raw_value": "`labels.v1` (`docs/benchmark/labels.v1.json`)"
+        },
+        "Milestone / Subphase": {
+          "line_span": [
+            9,
+            9
+          ],
+          "raw_value": "`P7.2` (Benchmark Evaluation Protocol, Gold Corpus, Evaluators & Pre-Registration)"
+        },
+        "Pre-registration commit SHA": {
+          "line_span": [
+            11,
+            11
+          ],
+          "raw_value": "`43874bf01b88e0355ad50960e3a43e20e3f5257e`"
+        },
+        "Pre-registration git tree SHA": {
+          "line_span": [
+            12,
+            12
+          ],
+          "raw_value": "`20158bbea6a23298be1d006f4ff738d6a85afa9a`"
+        },
+        "Protocol version": {
+          "line_span": [
+            14,
+            14
+          ],
+          "raw_value": "`p7.2-protocol.v1`"
+        },
+        "Status": {
+          "line_span": [
+            3,
+            3
+          ],
+          "raw_value": "IN_PROGRESS (protocol pre-registered at `43874bf01b88e0355ad50960e3a43e20e3f5257e`; live benchmark cohort NOT_RUN pending WAVE-09A2)"
+        }
+      },
+      "receipt_git_blob_sha": "b32206a848c4cfbec49c5e15ac206c8cdadca895",
+      "receipt_path": "docs/gates/G7/P7.2_receipt.md"
     }
   ],
-  "entry_count": 52,
-  "index_ref": "062ce0d3ea5a0e95a366c7df5430699009fb19c2",
+  "entry_count": 53,
+  "index_ref": "fc49b6f9db7b9dbbf41d95166f1a987a3130adcd",
   "schema": "meterproof.evidence_index.v1",
   "version": 1
 }
