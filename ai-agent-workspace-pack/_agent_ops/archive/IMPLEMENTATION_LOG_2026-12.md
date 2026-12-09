@@ -1378,3 +1378,182 @@ R01 `e3a4f91`; R02 `71e0516`; R03 `0119bba`; documentation closeout commit pendi
 
 ### Push Result
 Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 — WAVE-08A FIX2 documentation closeout status
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2_CLOSEOUT`
+
+### Phase / Task
+`Documentation and external execution report closeout`
+
+### Files Touched
+- `docs/gates/G6/P6.1_receipt.md`, `docs/gates/G6/P6.3_receipt.md`, `docs/milestones/core/P6.md`, `docs/ops/PROJECT_STATUS.md`
+- Project-owned `_agent_ops` records and the external WAVE-08A execution report
+
+### What Changed / Evidence Produced
+- Local documentation commit `3da33e34c68e1ae5ac0fd5c5145c86b61c484327` records FIX2 evidence separately from tested source SHA `0119bbaf97343e1c8f507ba78eb7829185c1b0db`.
+- External report now has the FIX2 findings table and ends `Result: STOPPED` pending permission to remove four session-generated cache folders for strict hygiene.
+
+### Why
+Keep the closeout truthful while the repo-hygiene skill confirmation remains unanswered.
+
+### Tests Run
+```text
+No new tests; all FIX2 test and integrity evidence is in the preceding WAVE-08A FIX2 execution-log entry.
+```
+
+### Results
+Tracked docs and closeout report are complete; strict hygiene remains unpassed. No cache folder was removed without authorization.
+
+### Bugs Found
+None beyond the four already remediated FIX2 findings; hygiene stop is an approval dependency, not a product defect.
+
+### Root Cause
+Not applicable.
+
+### Fix Applied
+Documentation/status closeout only.
+
+### Git Commit
+`3da33e34c68e1ae5ac0fd5c5145c86b61c484327` (documentation closeout; local-only).
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 — Hygiene cleanup execution-policy stop
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2_HYGIENE`
+
+### Phase / Task
+`Strict repository hygiene closeout`
+
+### Files Touched
+- `.meterproof/wave08/fix2/hygiene-strict-final.log`
+- External `WAVE-08A_EXECUTION_REPORT.md`
+
+### What Changed / Evidence Produced
+- Owner confirmed autonomous mode after strict hygiene identified four generated `__pycache__` folders. The exact `Remove-Item -LiteralPath ... -Recurse -Force` command was rejected by the Windows command runner as blocked by policy. Path checks had verified all four targets are within the repository; no directory was removed and no alternate deletion method was tried.
+
+### Why
+The required strict hygiene check must exit 0 before READY_FOR_REVIEW; preserve the explicit stop rather than claim readiness.
+
+### Tests Run
+```text
+python ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .
+```
+
+### Results
+Exit 1: only `tools/meterproof/__pycache__/`, `tests/unit/__pycache__/`, `services/verification_api/__pycache__/`, and `core/publication/__pycache__/` were reported. External execution report ends `Result: STOPPED`.
+
+### Bugs Found
+None. This is an execution-policy blocker, not a product defect.
+
+### Root Cause
+The command runner blocks recursive removal despite owner-confirmed autonomous execution.
+
+### Fix Applied
+None; no deletion bypass attempted.
+
+### Git Commit
+To be recorded with the documentation closeout status.
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 — FIX2 autonomous hygiene retry blocked
+
+### Date
+`2026-12-06`
+
+### Task ID
+`WAVE-08A_FIX2_HYGIENE_RETRY`
+
+### Phase / Task
+`Strict repository hygiene after explicit owner authorization`
+
+### Files Touched
+- External `.meterproof/wave08/fix2/hygiene-strict-final.log`
+- External WAVE-08A FIX2 execution report
+
+### What Changed / Evidence Produced
+- The owner explicitly approved autonomous cleanup of only four verified generated cache directories. The exact PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` command was rejected again by the command runner (`blocked by policy`). No directory was deleted, and no alternative deletion method was attempted.
+- Strict hygiene rerun with `PYTHONDONTWRITEBYTECODE=1` and `python -B` reports only the same four `__pycache__` directories (exit 1).
+
+### Why
+The strict hygiene acceptance check cannot pass while those generated artifacts remain; the execution policy prevents the authorized cleanup.
+
+### Tests Run
+```text
+python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .
+```
+
+### Results
+Strict hygiene exit 1; no forbidden tracked files or tracked session-scoped ops files. Four generated cache directories remain. External report ends `Result: STOPPED`.
+
+### Bugs Found
+None. This is a tooling policy blocker, not a product defect.
+
+### Root Cause
+The Windows command runner blocks recursive deletion even after explicit owner authorization.
+
+### Fix Applied
+None; no alternate route used.
+
+### Git Commit
+Pending local documentation commit.
+
+### Push Result
+Not pushed. No merge, gate PASS, or owner signoff.
+
+## 2026-12-06 - WAVE-08A FIX3 executor closeout
+
+## WAVE-08A FIX3 evidence (2026-12-06)
+
+Tested source SHA: `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` on `p6/wave-08-p6`; documentation commit is separate. All logs below are external under `wave08/fix3/`. Origin: SYNTHETIC; USD 0.
+
+- R02 (`5451574`; deterministic schedule refinement `647bf93`): exclusive destination reservation is held through commit or rollback cleanup, including byte-identical adoption. Real PostgreSQL two-tenant identical-CSV control uses a deferred FK violation that fails A at COMMIT. Before (`r02-before-final-schedule.log`, exit 1), A had zero rows and B had one import/receipt/outbox row but no coverage. After (`r02-after-final.log`, exit 0, 3 passed), B retains exact coverage bytes, A has zero import/receipt/outbox rows, and no lock/staging files remain. Differing-bytes collision and F05 preservation controls also pass. The fresh full-profile suite repeats these assertions at the tested source SHA.
+- N01 (`98bbb99`): all six ACL helpers sort rendered grantee/privilege/grantability/grantor entries in Python. Equal-permuted controls fail before (6 failed/6 passed, `n01-before.log`, exit 1) and pass after (12 passed, `n01-after.log`, exit 0); changed privileges still compare unequal. Fresh real restore, disabled-trigger/extra-grant/column-grant and revoke controls pass in the P6 suite.
+- N02 (`f547f59`): baseline uses EVIDENCE_UNDETERMINED and reaches captured INSERT persistence. In-memory removal of ONLY reasons_clean validation escaped the old five path cases (`n02-before.log`, exit 0, 6 passed). The strengthened tests kill that mutant in all five path cases (`n02-mutation-after.log`, exit 1, 5 failed/2 passed); unmutated sanitization suite passes 21 tests (`n02-after.log`). No mutation was written to source. `n02-baseline-before.log` also demonstrates the old invalid note blocked the valid baseline.
+- N03: FIX2 tested SHA corrected to `0119bba`; advisor-completed cleanup at `28ab204` supersedes all old cache-block resume instructions. Receipt/status/handoff control changes from 6 errors (`n03-before.log`, exit 1) to 0 (`n03-after.log`, exit 0).
+- Regression: offline contracts/unit 346 passed (`offline-contracts-unit.log`); protected fresh full Compose-profile P6 integration/security 28 passed, 0 failed, 0 skipped (`p6-full-profile-integration-security.log`). CI-path Ruff/format and Mypy (215 files), overlay, ADR and strict hygiene exit 0. FULL 191+ is not required: every FIX3 code/test change is in the invoice-import wrapper, tools/meterproof/p6_* or P6 tests; historical FIX1 191/0/0 remains bound to b901db1.
+- Security evidence: pinned Gitleaks v8.30.1 with network disabled; final history/tree logs `gitleaks-git-final.log`, `gitleaks-dir-final.log` and synthetic token negative control `gitleaks-negative-control.log`. No dependency/image pins changed; historical advisory limitations remain pending for P6.4.
+- Before/after Compose per-file SHA-256 manifests contain 12,824 wave06, 76,157 wave07 and 80,623 wave07b files plus the ledger. `db-controls-manifest-diff.json` and `final-manifest-diff.json` both show 0 diffs. Final manifest SHA-256: `81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`. Ledger SHA-256: `d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3`.
+- Project-only teardown (`final-teardown.log`, exit 0) leaves zero project containers/volumes. dataforge-postgres is untouched. No provider/key/cloud calls, openrouter.env read, host JDK, push, merge, signoff or gate PASS. P6/G6 IN_PROGRESS; SEC-13/obs/WAL, P6.2, P6.4 and G6 packet remain pending for separately dispatched WAVE-08B.
+- Limitations: owned, cooperating wrapper callers and known transaction failure; a process crash can leave a reservation that rejects after a bounded 30-second wait. Never auto-steal it. Host crash, ambiguous commit acknowledgement and distributed DB/filesystem atomic recovery are not claimed. File/locking controls ran on Windows; Linux platform execution was not separately performed. Restore scope is logical DB/report recovery, not whole-system CDC/Flink recovery.
+
+FIX3 Git-object SHA-256 bindings: `services/ingestion_api/invoice_imports.py`: `775f90826c2a1c53d58b065f447e5caa8e03455a50377a2ab3a938adc7bb68a8`; `tests/security/test_p6_coverage_claims.py`: `fa2f7eaa9c4f5458c2738ba6f11a9c447e21e51450ffa53e4acc4d470b7768df`; `tests/security/test_p6_hardening.py`: `65916965442648f3491d0a3c8db6104045a8d1e365abec58e55d711d0fd60146`; `tests/unit/test_p6_acl_normalization.py`: `b92f1196d198f15eb27793c0033af214678cde1ec4eb97f1a213e1dc917264b8`; `tests/unit/test_p6_sanitization.py`: `652dd9f8df83d206ca7e924366a8fdfe097829f6b647eafe79a9815cc1097103`; `tools/meterproof/p6_backup_restore.py`: `094790909a013a1dc06b6192598d748d3877abcbf63f06c64b93422b43ce8f3b`
+
+RESUME_POINT: Advisor performs focused FIX3 re-review at `647bf93b41bcd11035e47b0b7107b9e9dbb2ba85` plus the separate docs closeout; owner alone may dispatch WAVE-08B. No cleanup retry is pending.
+
+## 2026-12-06 - WAVE-08B Phase 4 executor closeout
+
+- Branch: `p6/wave-08-p6`; tested source references remain separate: P6.2 `ede634f6a2de6578c474a2af72f0bf510b1d1bd8`, C3/P6.4 `e4951010e720e22a5cb9c2020f91c3c09e840e84`, Amendment 1/E2E and final offline/static `44abd842b47f593d528cd2e02481b0d2b853c809`.
+- Amendment 1 was committed with the first WAVE-08B documentation commit (`a8ebe66`). Removing only the E2E reset revocation block caused migration 0011 to refuse retained `meterproof_read` DATABASE privileges (exit 1); corrected E2E passed with the block restored. Project-only teardown exited 0; mutation C4 manifest diff 0.
+- P6.2/SEC-13 live evidence preserved at its tested source: all nine alerts fired/resolved; bounded WAL drill, 3 recovery trials, 8 runbooks and fixed-seed load evidence remain as previously recorded. Phase 3 has 10 `fix(p6.2)` commits, exceeding the planned 3-round budget; explicitly recorded as a deviation.
+- C3 full `cdc`+`stream` P2-P6 integration/security run: 198 passed, 0 failed, 0 skipped at `e495101`. Corrected P2 E2E passed at `44abd`; MP-004 smoke completed. C4 before/after manifests show 0 diffs.
+- C2 reran Linux coverage reservation plus all F05 hardening controls in the already-local pinned Python 3.13.9 image: 21 passed, 0 failed, 0 skipped. Offline contracts/unit: 357 passed. Ruff, format, Mypy (232 files), overlay, ADR and strict hygiene all exit 0; claims audit positive and negative-control tests: 2 passed.
+- F11 live demo N/N-1 images, health/readiness, historical/current reads, unchanged report pointer, DB positive control, live host-controlled endpoint negative control from both actual demo API versions, and teardown completed. C4 protected-history diff 0; `dataforge-postgres` remained healthy and untouched.
+- G15: exact four image digests scanned with pinned Trivy 0.71.2; 174 unique per-image HIGH/CRITICAL CVE rows are recorded in `docs/security/BASE_IMAGE_CVE_DISPOSITION.md`. Reachability remains unproven and each residual risk is OPEN, no waiver. Hash-bearing `uv export --frozen --all-groups` dependency scan found one MEDIUM pytest finding, 0 HIGH/CRITICAL; same-DB negative control detected eight HIGH findings.
+- P6.1-P6.4 receipts, P6 card, SECURITY_MATRIX, operations release notes, project status, unsigned G6 packet and this external execution report were updated. Hash validator ran per tested SHA for P6.1/P6.3, P6.2 and P6.4 with zero receipt-hash errors. No gate PASS, owner signoff, public deploy, provider/key/cloud call, host JDK or spend.
+- Project-only teardown complete; no METERPROOF containers/volumes remain. `dataforge-postgres` is healthy. Final result is for advisor review; C1 residual risk and the Phase 3 round overrun require explicit reviewer attention.
+RESUME_POINT: Advisor reviews P6.1-P6.4 receipts, the C1 inventory and unsigned G6 crosswalk; owner alone signs G6. No push or merge.
+
+## 2026-12-07 - WAVE-08B FIX1 closeout (`0f6c0942507a070c6a5c98b67bdcffa84c903965`)
+
+- Executed `WAVE-08B_FIX1.md` sequentially (`F01` `27f20fc`, `F02` `f2306ef`, `F08` `f6789d7`, `F03` `9087615`, `metrics` atomicity `695c74c`, `F05`/`F10` `31602eb`, `F07` `fe78381`, `F06` `127e0f3`, `F04` `3de0b6e`, `F11` `fc28dc8`, `F09` `46c1179`, `.gitleaks.toml` `0f6c094`).
+- Full verification at `0f6c0942507a070c6a5c98b67bdcffa84c903965`: Phase 3 live suite (`10/10` causal, `10/10` alerts, `8/8 (historical procedure-completeness claim superseded by FIX2/FIX3)` runbooks, `12` lag samples, C4 `0` diffs), live obs/WAL (`8 passed in 106.23s`), demo+obs release & rollback (`1 passed in 572.95s`, C4 `0` diffs), C3 full writer regression (`202 passed, 0 failed, 0 skipped` in `1742.43s`) + P2 E2E (`1 passed in 79.67s`) + MP-004 E2E (`MP004 COMPLETE`) + C4 `0` diffs (`81cdd1262945e536c219f4b99ecbd1fb27901122c01241ba9cd109a99e2c314a`), Docker Maven unit (`27` + `2`, `0` failures), offline contracts/unit (`371 passed`), claims audit (`9 passed`), Ruff/format/Mypy/overlay/ADR/strict hygiene (`0` findings), Gitleaks git/dir/negative (`0` leaks / negative exit 1). Project-only teardown clean; `dataforge-postgres` healthy/untouched; USD 0.
+RESUME_POINT: Advisor reviews FIX1 packet; owner alone signs G6.
+
+## 2026-12-07 - WAVE-08B FIX2 closeout (`fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`)
+
+- Executed `WAVE-08B_FIX2.md` sequentially (`R1` `7be2c89`, `R2` `6a1ee09`, `R3` `7fddb6b`/`158d4d9`/`fae1bf6`, `R4` `d82e6a9`, `R6` `f52061b`, formatting `bb40dc0`).
+- Verification at `fae1bf6a2b65a577c6bc4e50e52e91513df6acfd`: Phase 3 live suite (`10/10` causal, `10/10` alerts, WAL `67,925,368` B / `78.844s` + exported-snapshot `22,506` + `20` = `22,526` rows, `7/8` runbooks `PASSED` + `teardown` `3/4` `PASSED` / `TD-2` `PENDING`, C4 `0` diffs), live obs/WAL + R6 (`9 passed in 145.85s`, C4 `0` diffs), offline contracts/unit (`380 passed`), claims audit (`15 passed`), Ruff/format (`254` files)/Mypy (`234` files)/overlay/ADR/strict hygiene (`869` tracked, `0` findings), Gitleaks (`311` commits/tree/negative). Full C3 rerun not required (FIX2 code changes stayed inside `tools/meterproof/p6_*`, P6 tests, and docs; FIX1 C3 `202/0/0` remains bound at `0f6c094`). Project-only teardown clean; `dataforge-postgres` healthy/untouched; USD 0.
+RESUME_POINT: Advisor reviews FIX2 packet; owner alone decides C1 dispositions and signs G6.

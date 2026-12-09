@@ -1,3 +1,8 @@
+# WAVE-09A1 FIX1 latest continuation state (2026-12-09)
+
+Branch p7/wave-09-p7 is at 22374d442dde6969ea9ebff7817a7b074cdb605f. Part P remains complete and committed. Part L/H18 changes remain uncommitted WIP. Offline controls previously passed (32 unit tests; Ruff, format, Mypy exit 0), but the sole Amendment 1-authorized probe-r6 exited 1: SV01 attempt 1 and 2 failed collector validation; the authorized MNV02 case never started. Both attempt artifacts show PUBLISHED while the collector returned NOT_MEASURED and no candidate payload due to a run-ID join mismatch. M7 is live FAILED/STOPPED; M1 remains OPEN/BLOCKER with 16 unsupported primary routes. C4 diff_count is 0, no Meterproof containers/volumes remain, dataforge-postgres is healthy/untouched, and USD is 0. L9/P7.2 receipt reconciliation/F9/READY_FOR_REVIEW were not reached. RISK-0029 records the live collector and route blockers; RISK-0028 remains open for the earlier retention breach. The current authorization is spent; no r7 or cohort is authorized.
+RESUME_POINT: Wait for a new scoped work order covering the collector binding defect and all 16 unsupported routes. Preserve probe-r6. Reverify branch, runner/process identity, protected evidence, C4, and resource ownership before any future authorized run.
+
 # Project Context Card / The ngu canh du an
 
 ## WAVE-09A1 FIX1 Part P complete, Part L L8 STOPPED (2026-12-08)
@@ -496,3 +501,7 @@ P7.1 implementation and author clean-clone runs are recorded at `37e4ce9` and `4
 P7.2 Phase 3a and Phase 4A were not started. P7.1 independent verification remains PENDING; no G7 PASS or signoff is inferred. USD 0; no provider/cloud/paid calls, host JDK, image pulls, push, merge, tag, or signoff.
 
 RESUME_POINT: Advisor determines whether the missing historical C4 after-state and Tier A evidence can be recovered from existing artifacts without rerunning P7.1. Do not begin P7.2 Phase 3a or Phase 4A until that evidence gate is resolved or a scoped recovery order is issued. On resume, reverify branch/HEAD, runner identity, and project resource ownership.
+
+## WAVE-09A1 FIX1 Luna continuation in progress (2026-12-08)
+
+Branch `p7/wave-09-p7` at `22374d4` (amendment + STOP records committed). Part L WIP is uncommitted. Offline Part L/H18 controls pass (`32 passed`, Ruff/format/Mypy exit 0); fresh preflight C4 comparison is `diff_count: 0`. One `probe-r6` pair is authorized but not yet run. The full cohort preflight currently reports 16 unsupported primary routes, so M1 remains OPEN; no lock/review-ready claim is made. `P7` remains `IN_PROGRESS`; USD 0; no Meterproof stack started; dataforge untouched.
