@@ -1,7 +1,7 @@
-# Current handoff: WAVE-09A1 FIX1 Amendment 4 (K1 committed; K2 pending)
-## Current continuation status (2026-12-09 22:10 +07)
+# Current handoff: WAVE-09A1 FIX1 Amendment 4 (K2 complete; attempt4 r7a prelaunch)
+## Current continuation status (2026-12-09 22:42 +07)
 
-Owner-ratified Amendment 4 supersedes the prior E4 STOP for its authorized continuation. K1 runtime guard is committed at 8c3c49da; failing-first controls, all 100 P7 unit tests, Ruff/format/Mypy/diff-check and actual locked-uv admission pass. The prior r7a-attempt-3 SV01 environment refusal stays non-acceptance and consumes no matrix slot. K2 is next; its five-hour active clock starts at the beginning of the fresh attempt4 cache copy. Prior E4 active time 02:29:24 and cumulative H18 monitored time 00:13:49 remain recorded. No K2 sync or attempt4 runner has begun.
+Owner-ratified Amendment 4 supersedes the prior E4 STOP for its authorized continuation. K1 runtime guard is committed at 8c3c49da. K2 passed in a fresh attempt4 root: P7.1 cache copy verified identical (7,446 files / 155,754,208 bytes); locked offline all-groups uv sync native0; actual Python3.13.9 H16/runtime admission native0 for 11 exact locked distributions. K2 clock began at 22:25:56 +07; at 22:42:07 elapsed 00:16:11 and 04:43:49 remained. Prior E4 active time 02:29:24 and cumulative H18 monitored-live 00:13:49 remain recorded. No attempt4 runner has started.
 ## Historical STOP under Amendment 2 (2026-12-09 21:15 +07)
 
 STOPPED under Amendment 2 after the single corrected r7a retry exited native1: p7-sv-01-single-success failed before DBT execution because the Python 3.13 environment reported no package metadata for dbt-core. No further retry, source/Core change or package download is authorized. C4 diff is 0, protocol lock matched, and independent post-run resources are clean. No other r7 group, L9, F9, cohort, PASS or review request is authorized. Amendment 4 was subsequently owner-ratified at approximately 21:30 +07 and committed at 5fd527e; K1 is now complete.
@@ -13,7 +13,7 @@ The first actual runner start used the file-path form and exited 1 before any ca
 The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.
 
 ## Status
-active - 2026-12-09 (Amendment 4 ratified; K1 committed; K2 offline environment pending)
+active - 2026-12-09 (Amendment 4 ratified; K1/K2 committed and verified; attempt4 r7a prelaunch)
 
 ## Where things stand
 - Branch p7/wave-09-p7; HEAD 8c3c49da9e933570d2a9222eb2277cbe2684d0c7; route implementation/source SHA 53a81363ae4f91451cb6debb0f6d8173058313ec; K1 source commit 8c3c49d.
@@ -23,7 +23,7 @@ active - 2026-12-09 (Amendment 4 ratified; K1 committed; K2 offline environment 
 - No new attempt4 runner has started. Earlier attempt3 remains a non-accepting environment-refusal case attempt; P7.2 cohort, L9, F9, PASS and signoff have not occurred. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
 
 ## RESUME_POINT
-K1 is complete and committed; do not edit K1 again absent a new failing-first cause. Start K2 under fresh probe-r7/r7a-attempt-4: copy the retained P7.1 wave09 uv cache (never use in place), verify source/copy identity, then run uv sync --locked --offline --all-groups --python C:\Users\ADMIN\miniconda3\python.exe with UV_PROJECT_ENVIRONMENT and UV_CACHE_DIR under attempt4. The fresh five-hour E4 clock begins at the start of that invocation-specific copy. Any missing cache artifact/network requirement/nonzero sync is STOP. After sync, do fresh H16/H17/H18/port/C4 admission and launch exactly one attempt4 r7a pair with the uv-env Scripts/python.exe. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; stop after r7g if nine shapes remain.
+K1/K2 are complete. Do fresh H17/H18/port/image/JAR checks and capture/compare C4 immediately before launch. Re-export H16 with the admitted attempt4 uv-env as UV_PROJECT_ENVIRONMENT, copied attempt4 uv-cache as UV_CACHE_DIR, and fresh non-cache outputs/temp roots. Then launch exactly one r7a pair using attempt4 uv-env Scripts/python.exe from the repo root. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; stop after r7g if nine shapes remain.
 ## Prior consumed handoff: WAVE-09A1 FIX1 continuation 2 E2 STOP
 
 ## Status

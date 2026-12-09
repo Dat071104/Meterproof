@@ -366,3 +366,12 @@ RESUME_POINT: Authorization consumed. Preserve all E4 evidence. A future owner-a
 - Counters retained: prior E4 active02:29:24; H18 monitored-live00:13:49; attempt3 is one executed non-accepting environment-refusal case attempt, zero matrix slots. No new live runner.
 
 RESUME_POINT: Begin K2 with fresh attempt4 cache copy; that copy starts new 5-hour active budget. Sync locked/offline/all groups with explicit Python3.13.9. Any unavailable cached artifact, network need or nonzero sync is STOP. Then fresh H16/H17/H18/port/C4 before exactly one r7a-attempt-4 using uv-env Python; no launcher/environment retry.
+## Closure Receipt - Amendment 4 K2 attempt4 offline environment (2026-12-09)
+
+- K2 new outer budget began 2026-12-09 22:25:56 +07 at the attempt4-specific cache copy. Copy status robocopy1 means successful copied files; 7,446 files /155,754,208 B; source and destination content manifests match SHA 8f7f5f9015f06c231704af4c89800b65a34ba005b4a364ee5fbb6ffacd83d421.
+- Required command uv sync --locked --offline --all-groups --python C:\Users\ADMIN\miniconda3\python.exe exited0; 77 resolved, 76 installed, 6.019s. No network/download. Sync log 346c066f5bd6d89d26a6caafd4102809cd8b88fbc828f8e48e980f0b36d2504b7.
+- Actual attempt4 H16/runtime admission exited0 under h16/uv-env/Scripts/python.exe; sys.prefix equals UV_PROJECT_ENVIRONMENT; Python3.13.9; 11 exact locked distributions; local DB 127.0.0.1:54339/meterproof; API-client override absent. Admission receipt SHA 3dd24709d21c27098ee85e7b197c81bb79bb8c506cc394507d3f5301d52cbec8.
+- A first post-sync shell path assertion reported the venv interpreter missing before calling the guard. The runner remained unstarted; direct path inspection subsequently confirmed the file exists and reports Python3.13.9, then full H16/guard validation passed in a fresh evidence directory. Preserve the earlier empty post-sync-admission directory. No launcher retry has been consumed because K3 has not launched.
+- At 22:38:20, K2 elapsed00:12:24, remaining04:47:36. Prior E4 active02:29:24 and monitored-live00:13:49 remain. No matrix slot or case executed; no Docker/C4/runner action yet.
+
+RESUME_POINT: Fresh prelaunch resource/ownership/port/image/JAR and C4 bracket, H16 export under attempt4; then exactly one r7a attempt using the active uv-env Python. No launcher/environment retry.

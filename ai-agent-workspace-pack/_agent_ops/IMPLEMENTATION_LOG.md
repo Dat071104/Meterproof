@@ -846,17 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-09 - WAVE-09A1 FIX1 Luna continuation: probe-r6 STOP
-
-- Recovered after Orca restart by checking process metadata first: no p7_bench_run Python/UV runner remained. Branch is p7/wave-09-p7 at 22374d442dde6969ea9ebff7817a7b074cdb605f; Part L source and test work remains uncommitted. Read-only Docker ownership shows no Meterproof containers or volumes; dataforge-postgres remains healthy and untouched.
-- The sole authorized probe-r6 ran FEASIBILITY_PROBE for p7-sv-01-single-success and p7-mnv-02-sql-closed-end-covered using the fresh offline H16 environment at probe-r6-h16-attempt-2, protected root .meterproof, port 54339, local pinned images, and P2/C4 supervision. Native runner exit was 1. Only SV01 started; attempts 1 and 2 failed collected-bundle validation after 132.790s and 117.082s; MNV02 was never started.
-- Both attempts retained dbt exit 0, SQL comparison EQUAL, Flink candidate output, and actual publication-attempt.json outcome PUBLISHED. Collection returned no Core decision row because p5_mp004_support captures the source manifest with run_label while core/publication/publisher.py assigns execution_<uuid>; p7_bench_collect.py joins source_manifests.run_id to verification_decisions.run_id plus manifest SHA. The no-row path returns candidate_payload null and publication_outcome NOT_MEASURED and omits attempt-log binding. Validation errors were MISSING_CORE_CANDIDATE_PAYLOAD, MISSING_OR_INVALID_ATTEMPT_LOG_SHA256, UNBOUND_PUBLICATION_ATTEMPT_LOG, PUBLICATION_ATTEMPT_BINDING_MISMATCH, and INVALID_OR_UNMEASURED_PUBLICATION_OUTCOME:NOT_MEASURED.
-- Retained attempt manifest SHAs: 418d07dac144cd250b100882933592376f6e5ce9f0539a0989341d07da36366b (attempt 1) and d520355067026430a66507c205baf7456199fc0ff79cfef3f18fef8b22dd1c6b (attempt 2). Partial summary protocol_end_check matched=true. C4 before/after/diff SHA-256 values are cc4970b3bbfe01ab7217251e10cd2d1f8e561fd744b7650f8b9cf124fe1bb4ab, 72cbeaaf8c630ab73b53304a38556bee1943c62980cfeccda0ac7f8e628d7128, and d664b27d1ad7216fc0a6f8f17391026e162bf3d8ead5a11ec0a2bb0d47cb1622; diff_count=0.
-- Postflight showed no Meterproof containers/volumes, dataforge-postgres healthy, host free 74,298,998,784 B, Docker free 909,311,750,144 B, and 31.67 MiB sampled dataforge memory with no OOM. USD 0; no provider/cloud/paid call, new image pull, or package download. No live cohort or r7 was run.
-- M7 is FAILED live and STOPPED for this order; M1 remains OPEN/BLOCKER because 16 of 30 primary cases have unsupported routes. No L9, P7.2 receipt reconciliation, F9, or READY_FOR_REVIEW claim was made.
-
-RESUME_POINT: The current authorization is consumed and probe-r6 failed. Do not launch r7 or the P7.2 cohort. A new scoped work order must address the M7 collector run-identity/no-row behavior and implement or explicitly adjudicate the 16 unsupported primary routes before any L9 lock or review-ready claim. On future authorization, reverify branch/HEAD, H17 runner/process identity, evidence roots, C4, resource ownership, ports, and local offline cache; preserve probe-r6 unchanged.
-
 ## 2026-12-09 - WAVE-09A1 FIX1 continuation 2 E2 STOP
 
 - Verified expected r6 STOP WIP, branch `p7/wave-09-p7`, HEAD `22374d4`, no surviving p7_bench_run, and no Meterproof containers/volumes before writes. Committed Amendment 2 plus r6 STOP records (`47f6b00`), offline Part L pre-lock WIP (`de57bbd`), E1 M7 identity correction (`8c152740`), and E2 30-case route capability table (`eb995f2`), all explicit local paths with Codex trailers.
@@ -936,3 +925,11 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - Controls cover base prefix, missing dbt-core, version drift, Python patch drift, admitted environment, CLI refusal receipt/no C4-Docker hooks, and H16 seeded cache plus active environment.
 - Verification: 100 P7 tests/10 modules; Ruff/format/Mypy/diff exit0. Separate verifier copied the retained P7.1 UV cache, manifest matched 7446 files/155754208 bytes, and locked offline all-groups sync exited0 in 7.132s. Actual admission recorded 3.13.9 and 11 exact locked versions.
 - K2 NOT_STARTED. Its five-hour clock begins at the fresh attempt4 cache copy. Prior E4 active02:29:24 and H18 live00:13:49 remain. No live runner or matrix slot.
+
+## 2026-12-09 - WAVE-09A1 FIX1 Amendment 4 K2 offline attempt4 environment
+
+- New Amendment4 five-hour outer clock began 22:25:56 +07 with the fresh attempt4 UV-cache copy. Robocopy native1 is a successful copied-files status; 7446 files /155754208 B; source/copy manifest matched SHA 8f7f5f9015f06c231704af4c89800b65a34ba005b4a364ee5fbb6ffacd83d421.
+- K2 locked offline all-groups uv sync with explicit Python3.13.9 exited0 in6.019s, 77 resolved /76 installed; no package/network acquisition. Sync log SHA 346c066f5bd6d89d26a6caafd4102809cd8b88fbc828f8e48e980f0b36d2504b7.
+- Fresh attempt4 H16 and K1 guard admission native0 under uv-env Python: prefix match, 3.13.9, 11 pinned distributions, local DB binding, API-client override absent. Receipt SHA 3dd24709d21c27098ee85e7b197c81bb79bb8c506cc394507d3f5301d52cbec8.
+- One preliminary PowerShell path assertion falsely said the venv interpreter was missing; no runner or case invoked. Direct check found python.exe and version3.13.9; later full H16/guard check passed. No launch retry has occurred because K3 launch has not started.
+- K2 elapsed at22:38:20 00:12:24; remaining04:47:36. Prior E4 time02:29:24 and H18 live00:13:49 remain. Next is fresh H17/H18/port/image/JAR/C4 then exactly one K3 r7a-attempt-4.
