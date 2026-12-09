@@ -385,3 +385,12 @@ RESUME_POINT: Fresh prelaunch resource/ownership/port/image/JAR and C4 bracket, 
 - At 23:00:26, new K2 outer elapsed00:34:30/5h, remaining04:25:30; prior E4 active02:29:24 remains separate and H18 monitored-live00:13:49 is cumulative. Exactly one K3 attempt4 r7a is authorized, with no launcher/environment retry.
 
 RESUME_POINT: Commit the current K2 ops closeout. Immediately before K3, recheck clean branch/head, runner/C4 absence, resources, port, local images and JAR, and re-export H16 in the launch shell. Use attempt4 uv-env Python -B -m tools.meterproof.p7_bench_run and only the committed r7a pair, explicit healthy JAR, bootstrap/teardown and P2/C4/H18. Any launcher/environment/M7/C4/path/resource failure is STOP. If r7a passes, continue r7b-r7g serially; after r7g, uncovered shapes require STOP before L9.
+## Closure Receipt - Amendment 4 K3 STOP at attempt4 launch (2026-12-09)
+
+- K1/K2 passed under owner-ratified Amendment4. Attempt4's one K3 launch began23:29:43 +07 and exited native2 after1.447s. Launch script passed null $root for --protected-root instead of initialized $protectedRoot. Argparse stopped before run_benchmark/K1 admission/C4 supervisor/Compose/cases. Console SHA AF23EEBAF63AC44BBADA4580E9EE6D6EACD1C6B332FDDAD3618C221D7AEAC08D8; journal shows protected_root null; runner output absent.
+- K3 allowance1/1 consumed, no retry. Attempt4 cases0; attempt3's earlier SV01 environment-refusal remains non-acceptance, no matrix slot. No K4, r7b-r7g, cohort, L9, F9, PASS or review.
+- Post-failure H17 capture/compare native0, C4 diff0; after-manifest SHA 777DC3065E079AC0828664A6D15F604020F89AD9190BAFD918E9A3A7D0B9ED98; diff SHA D664B27D1AD7216FC0A6F8F17391026E162BF3D8EAD5A11EC0A2BB0D47CB1622. Independent resource/memory checks native0, Meterproof resources0, dataforge healthy untouched, OOM false.
+- At23:38:24 K2 outer elapsed01:12:28, remaining03:47:32. Prior E4 active02:29:24; H18 monitored-live00:13:49.
+- Execution report Checkpoint2.32 ends Result: STOPPED.
+
+RESUME_POINT: K3 consumed and STOPPED. Preserve all attempt4 launch helpers/logs and post-failure C4/resources. Do not run another group or cohort. A new owner-ratified scope is required.

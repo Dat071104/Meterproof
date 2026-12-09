@@ -1,6 +1,6 @@
 ## WAVE-09A1 FIX1 Amendment 4 current state (2026-12-09)
 
-Owner-ratified Amendment 4 supersedes the previous E4 STOP for the explicitly authorized K1/K2/K3/K4 continuation. K1 guard is committed at `8c3c49d`; 100 P7 unit tests, Ruff check/format, Mypy and diff-check pass. K2 passed in fresh attempt4: copied cache matched 7,446 files / 155,754,208 bytes; locked offline all-groups sync native0; actual venv Python3.13.9 admission passed for all 11 exact runtime pins. K2 clock began at 22:25:56 +07; at 23:00:26 elapsed 00:34:30, 04:25:30 remained. Prior E4 active `02:29:24` and cumulative H18 live `00:13:49` remain. Fresh C4 diff0 and final prelaunch resources/port/images/JAR pass. Attempt4 runner has not launched.
+Owner-ratified Amendment 4 supersedes the prior STOP through K3. K1 guard is committed at `8c3c49d`; 100 P7 tests and Ruff/format/Mypy/diff-check pass. K2 passed: copied cache matched 7,446 files /155,754,208 bytes; locked offline all-groups sync native0; actual Python3.13.9 admission passed for all11 pins. K3 sole attempt4 launch exited native2 after1.447s: wrapper supplied null protected-root to argparse, before p7_bench_run initialization. No case, K1 runtime receipt, C4 supervisor or Compose. K3 allowance consumed, no retry. Post-failure C4 diff0/resources pass; dataforge healthy. K2 clock at23:38:24 elapsed01:12:28, remaining03:47:32. Prior E4 active02:29:24 and H18 live00:13:49 remain.
 
 ## Historical r7a environment STOP (superseded by Amendment 4)
 
@@ -9,7 +9,7 @@ At 21:10:50 +07, attempt3 failed before DBT because the base Python interpreter 
 Route code source commit 53a81363ae4f91451cb6debb0f6d8173058313ec on branch p7/wave-09-p7`. Amendment 3 adjudicated E2-POP-1; G1 changed only the seven derived `batch_population_keys` and the all-manifest validator passed. E3 route implementation and runtime lock are committed (`acc7a0c`, `1260b13`, `53a8136`); final offline suite is 92 P7 tests plus Ruff/format/Mypy/diff exit 0. Registration-only full-primary dry-run: 30 in order, 0 unsupported; no live route/cohort qualification. Eight unique mutation entries materialized; three Java variants built offline from the copied wave09 Maven cache.
 
 The E4 matrix `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md` locks seven 2-case invocations (14 total) and lists nine incompatible shapes left outside the authorization. E4 remains 0/7, 0/14, 0/4 monitored hours. Preflight: port 54339 excluded-range clear and listener-free; pinned local images/JAR valid; disk reserve healthy; no Meterproof resources; dataforge-postgres healthy/untouched. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN; USD 0.
-RESUME_POINT: K2 passed. Do fresh H17/H18/port/image/JAR checks and capture/compare C4 before attempt4 launch. Re-export H16 in that runner shell with attempt4 uv-env, copied attempt4 cache and fresh output/temp paths. Run exactly one r7a pair using attempt4 uv-env Python, with no launcher/environment retry. If it passes, continue r7b-r7g serially; STOP before L9 if nine shapes remain.
+RESUME_POINT: STOPPED at K3; preserve attempt4 scripts/logs/C4/resource receipts. Do not run K4/r7b-r7g, cohort or L9 under this order. Any further attempt needs a new owner-ratified scope.
 
 ## Prior checkpoint: WAVE-09A1 FIX1 continuation 2 E2 STOP (adjudicated by Amendment 3)
 

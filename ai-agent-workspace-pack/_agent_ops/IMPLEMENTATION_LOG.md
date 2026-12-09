@@ -846,27 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-09 - WAVE-09A1 FIX1 continuation 2 E2 STOP
-
-- Verified expected r6 STOP WIP, branch `p7/wave-09-p7`, HEAD `22374d4`, no surviving p7_bench_run, and no Meterproof containers/volumes before writes. Committed Amendment 2 plus r6 STOP records (`47f6b00`), offline Part L pre-lock WIP (`de57bbd`), E1 M7 identity correction (`8c152740`), and E2 30-case route capability table (`eb995f2`), all explicit local paths with Codex trailers.
-- E0 offline verification: 33 Part L/H18 tests; Ruff check/format; Mypy 13 files. E1 failing-first logs reproduce freeze-label join loss, hidden multiplicity/attempt evidence, swapped SQL artifact acceptance and METERPROOF NOT_ATTEMPTED fallback. Final E1 offline verification: 38 Part L/H18 tests; Ruff check/format; Mypy 13 files; repo map refreshed before code commit.
-- E1 source audit: collector joins source manifests by tenant+manifest SHA, retains exact publication run and full cut filters, uses all matching rows to distinguish BOUND/NOT_MEASURED/AMBIGUOUS, retains attempt log on no decision, and records exact candidate payload/policy/pointer/stream evidence. Runner now binds distinct freeze/publication/b0 SQL/p44 stream IDs and hashes SQL meta/candidate, Flink completion/descriptors/P5 proof/sink receipt plus publication result/exception. Offline only; r7a live check is still NOT_RUN.
-- E2 table covers 30 primary observations. Frozen `prepare_manual` selects 12 `.05` cases and one `.025` case, while seven T06/T07 labels require the 13-key union; `p7_bench_score` marks missing batch keys WRONG. A route would need a case projection/population change or frozen multi-cut semantics, so E2 immediately STOPPED with seven ROUTE_INFEASIBLE observations. No label/gold/Core/P5/catalogue edits, no other route implementation, no E3/E4, r7 or cohort.
-- Current read-only C4 capture/compare against retained P7.1 baseline exited 0 with `integrity_match=true`, `diff_count=0`; counts 12,824/76,157/80,623/113,867 and ledger SHA unchanged; one secret path was listed but not read. No Meterproof containers/volumes, dataforge-postgres untouched; USD 0.
-
-RESUME_POINT: Preserve `probe-r6`, E2 table, all failed-first logs and C4 manifests. Await a new scoped owner/advisor order adjudicating T06/T07 population/projection. No r7/P7.2 cohort until then.
-
-## 2026-12-09 - WAVE-09A1 FIX1 G2 E3 route compositions and E4 matrix
-
-- Amendment 3 unchanged plus E2 STOP status records are committed at `a3b367e`; G1 derived-field-only correction at `103c9a6`; corrected capability table at `c2692f8`.
-- E3 route compositions, family evidence contracts, M7 route identity binding, path guards and executable lock inventory are committed at `acc7a0c626fd01c39b5940688b37e4639873c1f2`; repo map refresh `--stage` exited 0. Capability table is updated offline-only. Matrix commit `38a5105a975c4152e043f8544936a6f134ac48a3` records the r7 cap.
-- E3 checks: 88 P7 unit tests passed; Ruff, Ruff format, Mypy 12 source files, `git diff --check` all native 0 (logs `wave09/09a/fix1-continuation-2/g2/offline-checks-12/`). Registration-only full cohort dry-run: 30 primary IDs, exact order, 0 unsupported, native 0 (`g2/full-cohort-preflight-2/`). No actual cohort case ran.
-- Offline actual mutation controls: eight unique catalogue members materialized, three Java mutations built offline with pinned Maven image, copied wave09 m2 (2,113 files / 162,434,715 bytes), network none / `-o` / pull never; all exits 0. Summary SHA-256 `44e3a6bc938f42c2c6d481c06842e961aeec0517678e634ab942afb9cb143a01`. No Compose services or Meterproof resources; dataforge-postgres untouched.
-- E4 matrix r7a-r7g lists exactly 14 cases; legacy P5 outputs are incompatible with the P7 B0/identity/publication-attempt bundle. Nine non-compatible shapes remain after the cap. No live invocation or case has started; counters `0/7`, `0/14`, retry 0; outer E4 clock began at `2026-12-09 15:40:37 +07:00` for offline setup, monitored live clock 0.
-- No push, merge, tag, signoff, PASS, provider/cloud/paid call, image pull, or package download. USD 0.
-
-RESUME_POINT: Before r7a, reverify runner/process, Meterproof/dataforge ownership, C4, disk/memory, local images and TCP exclusions. Export fresh per-invocation H16 paths. Run only the matrix, one attempt per case, under P2/C4 and H18 limits. If r7g leaves the documented shapes uncovered, record STOP before L9 and request scoped supplemental authorization.
-
 ## 2026-12-09 - WAVE-09A1 FIX1 E4 preflight and runtime coverage lock
 
 - Added `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md` in commit `38a5105`, with exactly seven two-case invocations and nine non-compatible shapes left outside the 14-case cap. Commit `1260b13` adds the matrix bytes to `LOCKED_PROTOCOL_RELPATHS`; failing-first control: `g2/offline-controls-26/matrix-lock-failing-first.log` (native 1 because matrix absent from inventory); final control `g2/offline-controls-27/matrix-lock-tests.log` (native 0), Ruff/format/Mypy native 0.
@@ -941,3 +920,11 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - Fresh C4 capture/compare native0 and diff0; host/Docker reserves >2GiB, aggregate memory31666995B, OOM false, port54339 free/outside exclusions; all pinned local Compose/Maven/disk-probe images and frozen JAR verified; no Meterproof resources, dataforge healthy/untouched.
 - Initial post-sync PowerShell computed-path guard failed to find python.exe before runtime admission; direct path check succeeded, and complete admission subsequently native0. No runner/C4/Docker/case was started by that wrapper; evidence retained and K3 allowance remains unused.
 - At23:00:26, K2 elapsed00:34:30, remaining04:25:30. Prior E4 active02:29:24 and cumulative H18 live00:13:49 remain. Exactly one attempt4 r7a launch, no environment/launcher retry.
+
+## 2026-12-09 - WAVE-09A1 FIX1 Amendment4 K3 STOP
+
+- The one K3 attempt4 launch started23:29:43 +07 and exited native2 in1.447s before runner initialization. k3-attempt4-launch-v3.ps1 used the undefined $root variable as --protected-root; argparse reported the required argument missing. runner-launch.json records protected_root null; the runner output directory and K1 admission receipt were not created. No case or Compose startup.
+- K3 allowance1/1 consumed; no launcher/environment retry. No attempt4 case. Attempt3 retains one prior non-accepting environment-refusal attempt; matrix slots accepted remain0.
+- Post-failure C4 capture/compare native0, diff0, no secret reads. Independent resource/memory check native0, no Meterproof containers/volumes, >2GiB disk reserves, OOM false; dataforge-postgres healthy untouched. No teardown needed because no stack started.
+- At stop23:38:24, new K2 clock elapsed01:12:28 /5h, remaining03:47:32; prior E4 active02:29:24 and H18 monitored-live00:13:49 preserved. STOP before any K4 group, cohort or L9.
+- Full evidence is in external WAVE-09A1_EXECUTION_REPORT.md Checkpoint2.32 and probe-r7/r7a-attempt-4. USD0; no downloads/pulls/provider calls.

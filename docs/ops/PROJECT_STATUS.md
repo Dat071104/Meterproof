@@ -1,4 +1,4 @@
-## WAVE-09A1 FIX1 Amendment 4 K1/K2 complete; K3 r7a-attempt-4 prelaunch (2026-12-09)
+## WAVE-09A1 FIX1 Amendment 4 STOPPED at K3 attempt4 launch (2026-12-09)
 
 - **Owner ratification:** Dat approved Amendment 4 at approximately 21:30 +07; no Sol critique. Amendment 4 is committed at 5fd527e; the previous E4 STOP remains historical.
 - **Branch / HEAD:** p7/wave-09-p7 / 8c3c49da9e933570d2a9222eb2277cbe2684d0c7. K1 source commit 8c3c49d; route source/runtime lock remains 53a8136.
@@ -6,10 +6,11 @@
 - **K1 verification:** baseline fail-first controls native1; after change all 100 P7 unit tests pass, Ruff/format/Mypy/diff all native0. Separate verifier copied the retained cache and offline uv sync exited0; actual uv guard admitted all 11 locked distributions. No live run.
 - **E4 inherited counters:** prior E4 active time 02:29:24; H18 monitored time 00:13:49; attempt-3 environment refusal is one non-accepting case attempt and consumes zero matrix slots. Accepted bundles 0/14, accepted groups 0/7.
 - **K2:** complete. Fresh K2 outer clock began 2026-12-09 22:25:56 +07 with attempt4 P7.1 uv-cache copy. Source/copy manifests match (7,446 files / 155,754,208 bytes); locked offline all-groups sync native0 in 6.019s; actual venv admission native0 at Python3.13.9, 11 exact locked distributions.
-- **K3:** exactly one attempt4 r7a launch; no launcher/environment retry. At 23:00:26, fresh outer elapsed was 00:34:30 with 04:25:30 remaining. Fresh C4 diff0, H18 resources, port, local images and frozen JAR pass. If r7a passes, K4 permits r7b-r7g serially.
-- **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS/signoff. RISK-0028 OPEN; RISK-0029 OPEN; RISK-0030 CLOSED; USD0.
+- **K3 STOP:** the sole attempt4 launch exited native2 after 1.447s because the launch helper passed a null protected-root argument. Argparse exited before run_benchmark, K1 admission, C4 bracket, Compose or cases. K3 allowance1/1 consumed; attempt4 cases0; attempt3 remains one non-accepting environment-refusal attempt. No retry/K4 group authorized.
+- **Post-failure:** external H17 C4 compare diff0; no Meterproof resources; disk/memory/OOM checks pass; dataforge-postgres healthy/untouched. K2 outer elapsed at 23:38:24 was 01:12:28, remaining 03:47:32. Prior E4 active02:29:24 and H18 live00:13:49 remain.
+- **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS/signoff/review. RISK-0028 OPEN; RISK-0029 OPEN; RISK-0030 CLOSED; USD0.
 
-RESUME_POINT: K2 passed. Do final fresh H17/H18/port/image/JAR checks and capture/compare C4; then re-export H16 in the launch shell and make exactly one attempt4 r7a launch using uv-env Scripts/python.exe. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; if nine shapes remain, STOP before L9.
+RESUME_POINT: STOPPED. Preserve attempt4 launch artifacts and post-failure C4/resource receipts. Do not run K4, r7b-r7g, cohort, L9 or F9 under this order. Further work requires a new owner-ratified scope.
 
 ---
 ## Historical Amendment 2 STOP at r7a (2026-12-09)

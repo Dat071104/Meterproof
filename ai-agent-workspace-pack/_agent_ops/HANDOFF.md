@@ -1,7 +1,7 @@
-# Current handoff: WAVE-09A1 FIX1 Amendment 4 (K2 complete; attempt4 r7a prelaunch)
-## Current continuation status (2026-12-09 23:00 +07)
+# Current handoff: WAVE-09A1 FIX1 Amendment 4 (STOPPED at K3 attempt4 launch)
+## Current continuation status (2026-12-09 23:38 +07)
 
-Owner-ratified Amendment 4 supersedes the prior E4 STOP for its authorized continuation. K1 runtime guard is committed at 8c3c49da. K2 passed in a fresh attempt4 root: P7.1 cache copy verified identical (7,446 files / 155,754,208 bytes); locked offline all-groups uv sync native0; actual Python3.13.9 H16/runtime admission native0 for 11 exact locked distributions. K2 clock began at 22:25:56 +07; at 23:00:26 elapsed 00:34:30 and 04:25:30 remained. Fresh C4 diff0, H18 resources, port, local images and frozen JAR pass. Prior E4 active time 02:29:24 and cumulative H18 monitored-live 00:13:49 remain recorded. No attempt4 runner has started.
+Owner-ratified Amendment 4 K1/K2 passed. K3's single attempt4 launch exited native2 in1.447s before p7_bench_run initialization: the launch helper passed an unset protected-root variable to argparse. No case, K1 runtime receipt, C4 runner bracket, Compose startup or M7 call occurred. K3 has no launcher/environment retry; this order is STOPPED. Post-failure C4 diff0 and independent resources are clean. Prior E4 active time02:29:24 and H18 cumulative live00:13:49 remain recorded.
 ## Historical STOP under Amendment 2 (2026-12-09 21:15 +07)
 
 STOPPED under Amendment 2 after the single corrected r7a retry exited native1: p7-sv-01-single-success failed before DBT execution because the Python 3.13 environment reported no package metadata for dbt-core. No further retry, source/Core change or package download is authorized. C4 diff is 0, protocol lock matched, and independent post-run resources are clean. No other r7 group, L9, F9, cohort, PASS or review request is authorized. Amendment 4 was subsequently owner-ratified at approximately 21:30 +07 and committed at 5fd527e; K1 is now complete.
@@ -13,17 +13,17 @@ The first actual runner start used the file-path form and exited 1 before any ca
 The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.
 
 ## Status
-active - 2026-12-09 (Amendment 4 ratified; K1/K2 committed and verified; attempt4 r7a prelaunch)
+stopped - 2026-12-09 (Amendment 4 K3 launch failed before runner initialization; no retry)
 
 ## Where things stand
 - Branch p7/wave-09-p7; HEAD 8c3c49da9e933570d2a9222eb2277cbe2684d0c7; route implementation/source SHA 53a81363ae4f91451cb6debb0f6d8173058313ec; K1 source commit 8c3c49d.
 - E3: 92 P7 unit tests, Ruff, format, Mypy, diff check native 0; exact full-primary registration-only dry-run 30/30, `unsupported=[]`.
 - Offline actual mutation controls: 8 entries materialized; all 3 Java variants built via pinned local Maven, copied wave09 cache, network disabled, pulls disabled, `-o`. No Compose service operation.
 - Matrix r7a-r7g is exactly 14 cases; it identifies nine incompatible shapes outside authorization and requires STOP before L9 if they remain after r7g.
-- No new attempt4 runner has started. Earlier attempt3 remains a non-accepting environment-refusal case attempt; P7.2 cohort, L9, F9, PASS and signoff have not occurred. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
+- K3 launch allowance1/1 consumed; runner native2 before initialization because the wrapper supplied null protected-root. No attempt4 case or collector ran. Attempt3 remains one non-accepting environment-refusal case attempt and consumes zero matrix slots. P7.2 cohort, K4 groups, L9, F9, PASS and signoff not performed. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge healthy/untouched; USD0.
 
 ## RESUME_POINT
-K1/K2 are complete. Commit the current K2 ops checkpoint, then recheck clean HEAD and absence of runner/C4 processes immediately before launch. Re-export H16 in the launch shell, revalidate with attempt4 uv-env Scripts/python.exe, capture/compare fresh C4, and recheck H17/H18/port/images/JAR. Launch exactly one r7a pair from the repo root using -B -m tools.meterproof.p7_bench_run, explicit healthy JAR, feasibility_probe, bootstrap and teardown. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; stop after r7g if nine shapes remain.
+STOPPED. Preserve attempt4 launch files, post-failure C4 and resource receipts. The sole K3 launch exited2 before p7_bench_run initialization because the launch wrapper passed an unset protected-root variable; no case or K1 runtime admission ran. K3 retry allowance is exhausted. Do not run K4, r7b-r7g, cohort, L9 or F9 under this authorization. Further work requires a new owner-ratified scope.
 ## Prior consumed handoff: WAVE-09A1 FIX1 continuation 2 E2 STOP
 
 ## Status
