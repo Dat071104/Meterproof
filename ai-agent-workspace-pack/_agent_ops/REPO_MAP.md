@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`5fd527e`
+`e0f48f3`
 
 ## Indexed Source Fingerprint
 
-`sha256:304:ade239ccd0d1a3e6942450e16374e6c8ede068f311b6d30a69121b127de8eb8e`
+`sha256:306:617b13e12c1321dcc49cc2aa6334be67d6e7b79f581e691ecb4982161bcd0838`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
-- Generated: `2026-12-09`
-- Code files indexed: 304
+- Generated: `2026-12-10`
+- Code files indexed: 306
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 72 | 90 | - |
+| `tools` | 73 | 92 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 126 | 1 | - |
+| `tests` | 127 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2001 symbols, 5054 edges (exact 1298, heuristic 2661, ambiguous 609, weak 486).
+2052 symbols, 5174 edges (exact 1361, heuristic 2704, ambiguous 623, weak 486).
 
 ### Routes
 
@@ -85,17 +85,17 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 97 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 96 | `tests/security/test_p6_coverage_claims.py:109` |
-| `FakeClock.monotonic` | 62 | `tests/integration/test_spike_app.py:29` |
+| `run` | 101 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 100 | `tests/security/test_p6_coverage_claims.py:109` |
+| `FakeClock.monotonic` | 63 | `tests/integration/test_spike_app.py:29` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 45 | `tests/security/test_p6_coverage_claims.py:79` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 51 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
-| `FakeClock.sleep` | 42 | `tests/integration/test_spike_app.py:32` |
+| `FakeClock.sleep` | 43 | `tests/integration/test_spike_app.py:32` |
 | `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
 
 Query it instead of grepping:

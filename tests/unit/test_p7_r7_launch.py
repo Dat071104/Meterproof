@@ -1,0 +1,251 @@
+"""Fail-closed controls for committed Amendment 5 r7 launch assembly."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tools.meterproof import p7_r7_launch as launcher
+from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
+from tools.meterproof.p7_bench_run import H16_PATH_ENV_VARS, H16_REQUIRED_ENV_VARS
+
+
+@pytest.fixture
+def launch_context(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Path]:
+    protected_root = tmp_path / "protected"
+    probe_root = protected_root / "wave09" / "09a" / "p7.2" / "feasibility" / "probe-r7"
+    probe_root.mkdir(parents=True)
+    repo_root = tmp_path / "repo"
+    repo_root.mkdir()
+    cache_source = tmp_path / "p7.1-uv-cache"
+    cache_source.mkdir()
+    (cache_source / "cache-control.json").write_text("{}\n", encoding="utf-8")
+    healthy_jar = tmp_path / "healthy.jar"
+    healthy_jar.write_bytes(b"frozen-healthy-jar")
+    pinned_python = tmp_path / "miniconda" / "python.exe"
+    pinned_python.parent.mkdir()
+    pinned_python.write_bytes(b"test executable placeholder")
+    uv_executable = tmp_path / "uv.exe"
+    uv_executable.write_bytes(b"test executable placeholder")
+    values = {
+        "PROTECTED_ROOT": protected_root,
+        "PROBE_ROOT": probe_root,
+        "REPO_ROOT": repo_root,
+        "P71_UV_CACHE_SOURCE": cache_source,
+        "HEALTHY_JAR": healthy_jar,
+        "PINNED_PYTHON": pinned_python,
+        "UV_EXECUTABLE": uv_executable,
+    }
+    for name, value in values.items():
+        monkeypatch.setattr(launcher, name, value)
+    return {**values, "attempt_root": probe_root / "r7a-attempt-5"}
+
+
+def test_plan_uses_single_registered_pair_and_attempt_owned_paths(
+    launch_context: dict[str, Path],
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+
+    assert plan.case_ids == R7_CASE_PAIRS["r7a"]
+    assert plan.invocation_root == launch_context["attempt_root"] / "r7a"
+    assert plan.out_dir == plan.invocation_root / "runner"
+    assert plan.h16_root == plan.invocation_root / "h16"
+    assert plan.runner_python == plan.uv_environment / "Scripts" / "python.exe"
+    assert plan.protected_root == launch_context["PROTECTED_ROOT"]
+
+
+def test_unknown_invocation_is_refused_before_subprocess(launch_context: dict[str, Path]) -> None:
+    with pytest.raises(launcher.LaunchRefused, match="not in the committed r7 matrix"):
+        launcher.build_invocation_plan("r7h", launch_context["attempt_root"])
+
+
+def test_missing_protected_root_is_refused_before_subprocess(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(launcher, "PROTECTED_ROOT", None)
+
+    def unexpected_subprocess(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a missing protected root must be rejected before subprocess")
+
+    monkeypatch.setattr(launcher.subprocess, "run", unexpected_subprocess)
+    monkeypatch.setattr(launcher.subprocess, "Popen", unexpected_subprocess)
+
+    with pytest.raises(launcher.LaunchRefused, match="protected root"):
+        launcher.launch_invocation("r7a", launch_context["attempt_root"])
+
+
+def test_empty_required_cache_path_is_refused_before_subprocess(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(launcher, "P71_UV_CACHE_SOURCE", "")
+
+    def unexpected_subprocess(*args: object, **kwargs: object) -> None:
+        raise AssertionError("an empty cache path must be rejected before subprocess")
+
+    monkeypatch.setattr(launcher.subprocess, "run", unexpected_subprocess)
+    monkeypatch.setattr(launcher.subprocess, "Popen", unexpected_subprocess)
+
+    with pytest.raises(launcher.LaunchRefused, match="uv cache source"):
+        launcher.launch_invocation("r7a", launch_context["attempt_root"])
+
+
+def test_attempt_root_outside_authorized_probe_root_is_refused(
+    launch_context: dict[str, Path], tmp_path: Path
+) -> None:
+    with pytest.raises(launcher.LaunchRefused, match="outside authorized probe root"):
+        launcher.build_invocation_plan("r7a", tmp_path / "outside" / "r7a-attempt-5")
+
+
+def test_probe_root_outside_protected_root_is_refused(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    outside_probe = tmp_path / "unprotected-probe"
+    outside_probe.mkdir()
+    monkeypatch.setattr(launcher, "PROBE_ROOT", outside_probe)
+
+    with pytest.raises(launcher.LaunchRefused, match="outside the protected evidence root"):
+        launcher.build_invocation_plan("r7a", outside_probe / "r7a-attempt-5")
+
+
+def test_runner_uses_locked_uv_python_in_module_form(launch_context: dict[str, Path]) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    argv = launcher.build_runner_argv(plan)
+
+    assert argv[:4] == [str(plan.runner_python), "-B", "-m", "tools.meterproof.p7_bench_run"]
+    assert str(launch_context["PINNED_PYTHON"]) not in argv
+
+
+def test_admission_argv_differs_from_live_argv_by_only_one_flag(
+    launch_context: dict[str, Path],
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    live = launcher.build_runner_argv(plan)
+    admission = launcher.build_runner_argv(plan, admission_only=True)
+
+    assert admission.count("--admission-only") == 1
+    assert [arg for arg in admission if arg != "--admission-only"] == live
+
+
+def test_h16_exports_all_required_fresh_paths_and_drops_api_client_override(
+    launch_context: dict[str, Path],
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    env = launcher.build_h16_environment(plan, base={"METERPROOF_API_CLIENTS_FILE": "outside.json"})
+
+    assert set(H16_REQUIRED_ENV_VARS) <= set(env)
+    assert "METERPROOF_API_CLIENTS_FILE" not in env
+    for name in H16_PATH_ENV_VARS:
+        if name in env:
+            assert Path(env[name]).resolve().is_relative_to(plan.invocation_root.resolve()), name
+    assert env["UV_PROJECT_ENVIRONMENT"] == str(plan.uv_environment)
+    assert env["UV_CACHE_DIR"] == str(plan.uv_cache)
+    assert env["PYTHONDONTWRITEBYTECODE"] == "1"
+
+
+def test_h16_rejects_empty_path_and_path_outside_attempt(
+    launch_context: dict[str, Path],
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    env = launcher.build_h16_environment(plan, base={})
+    empty = dict(env, METERPROOF_P5_ARTIFACTS="")
+    with pytest.raises(launcher.LaunchRefused, match="METERPROOF_P5_ARTIFACTS is empty"):
+        launcher.validate_h16_environment(plan, empty)
+
+    outside = dict(env, METERPROOF_P5_ARTIFACTS=str(launch_context["attempt_root"].parent))
+    with pytest.raises(launcher.LaunchRefused, match="outside invocation root"):
+        launcher.validate_h16_environment(plan, outside)
+
+    wrong_uv = dict(env, UV_PROJECT_ENVIRONMENT=str(plan.h16_root / "other-env"))
+    with pytest.raises(launcher.LaunchRefused, match="differs from the derived invocation path"):
+        launcher.validate_h16_environment(plan, wrong_uv)
+
+
+def test_base_interpreter_is_refused_even_at_python_3139(launch_context: dict[str, Path]) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+
+    with pytest.raises(launcher.LaunchRefused, match="must be the invocation uv environment"):
+        launcher.validate_uv_runtime(
+            plan,
+            executable=launch_context["PINNED_PYTHON"],
+            prefix=launch_context["PINNED_PYTHON"].parent,
+            version=(3, 13, 9),
+        )
+
+
+def test_exact_invocation_uv_python_is_admitted(launch_context: dict[str, Path]) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+
+    launcher.validate_uv_runtime(
+        plan,
+        executable=plan.runner_python,
+        prefix=plan.uv_environment,
+        version=(3, 13, 9),
+    )
+
+
+def test_uv_sync_command_is_locked_offline_and_uses_explicit_python(
+    launch_context: dict[str, Path],
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    argv = launcher.build_uv_sync_argv(plan)
+
+    assert argv[1:5] == ["sync", "--locked", "--offline", "--all-groups"]
+    assert argv[5:] == ["--python", str(plan.pinned_python)]
+    launcher.validate_uv_sync_argv(plan, argv)
+
+
+def test_uv_sync_rejects_an_online_command_before_execution(
+    launch_context: dict[str, Path],
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    argv = launcher.build_uv_sync_argv(plan)
+    argv.remove("--offline")
+
+    with pytest.raises(launcher.LaunchRefused, match="must include --offline"):
+        launcher.validate_uv_sync_argv(plan, argv)
+
+
+def test_uv_cache_manifest_skips_secret_paths_without_reading_them(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cache = tmp_path / "cache-with-secrets"
+    cache.mkdir()
+    (cache / "package.whl").write_bytes(b"package")
+    (cache / "openrouter.env").write_text("DO_NOT_READ\n", encoding="utf-8")
+    (cache / ".env.local").write_text("DO_NOT_READ\n", encoding="utf-8")
+    (cache / "private.key").write_text("DO_NOT_READ\n", encoding="utf-8")
+    original_read_bytes = Path.read_bytes
+
+    def guarded_read_bytes(path: Path) -> bytes:
+        if launcher._sensitive_file(path):
+            raise AssertionError(f"sensitive file was read: {path.name}")
+        return original_read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", guarded_read_bytes)
+    manifest = launcher._tree_manifest(cache)
+
+    assert manifest["files"] == 1
+    assert manifest["bytes"] == len(b"package")
+    assert manifest["excluded_sensitive_paths"] == 3
+
+
+def test_nonzero_uv_sync_refuses_before_admission_or_live_launch(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    calls: list[list[str]] = []
+
+    def failed_sync(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 1, stdout="", stderr="offline package unresolved")
+
+    monkeypatch.setattr(launcher.subprocess, "run", failed_sync)
+
+    with pytest.raises(launcher.LaunchRefused, match="uv sync exited 1"):
+        launcher.prepare_uv_environment(plan)
+
+    assert len(calls) == 1
+    assert "--offline" in calls[0]
+    assert not plan.out_dir.exists()
