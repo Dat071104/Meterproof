@@ -7,8 +7,6 @@ import hashlib
 import json
 import os
 import re
-import secrets
-import shutil
 import subprocess
 import time
 import urllib.parse
@@ -16,68 +14,30 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import psycopg
-
-from core.publication.publisher import (
-    PublicationDenied,
-    StalePublication,
-    begin_execution,
-    publish,
-)
-from tools.meterproof.p4_handshake import seal_descriptor
-from tools.meterproof.p5_execute import run_one
-from tools.meterproof.p5_mp004_support import (
-    COMPOSE,
-    bootstrap_clean_stack,
-    build_ephemeral_clients,
-    capture_and_seal,
-    ingest_invoice_scope,
-    make_api_app,
-    post_and_drain,
-    run_step_cmd,
-)
-from tools.meterproof.p5_prepare import write
-from tools.meterproof.p5_verify import verify_execution
-from tools.meterproof.p7_bench_baselines import evaluate_b0, evaluate_b1, evaluate_b2
-from tools.meterproof.p7_bench_collect import (
-    fetch_core_decision_readonly,
-    parse_dbt_build_artifacts,
-    validate_case_bundle,
-    write_case_bundle,
-)
-from tools.meterproof.p7_bench_manifest import validate_case_manifest
-from tools.meterproof.p7_bench_meterproof import evaluate_meterproof
-from tools.meterproof.p7_bench_metrics import compute_benchmark_metrics
-from tools.meterproof.p7_bench_score import score_case_against_gold
-from tools.meterproof.p7_bench_sql import materialize_p7_mutant, replay_sql_with_dbt_build
-from tools.meterproof.p7_integrity import (
-    DOCKER_DISK_PROBE_IMAGE,
-    check_disk_reserves,
-    inspect_docker_ownership,
-    sample_docker_stats,
-)
-from tools.meterproof.p7_reproduce import (
-    LIVE_TIMEOUT_S,
-    MAVEN_IMAGE,
-    run_supervised_compose_interval,
-)
-
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LABELS_V2 = ROOT / "docs" / "benchmark" / "labels.v2.json"
 DEFAULT_HEALTHY_JAR_MANIFEST = ROOT / "docs" / "evidence" / "frozen_flink_jar_identity.v1.json"
-DEFAULT_M2_DIR = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/m2")
 DEFAULT_HEALTHY_JAR = Path(
     "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave09/09a/p7.1/repro-work/maven-out/flink-offline/meterproof-flink-candidate-0.1.0.jar"
 )
-MUTANTS_PATH = ROOT / "tests" / "mutation" / "mutants.json"
-P5_MUTANTS_PATH = ROOT / "tests" / "mutation" / "p5_mutants.json"
+COMPOSE = "infra/compose/compose.yaml"
+LIVE_TIMEOUT_S = 3600
+MAVEN_IMAGE = (
+    "maven:3.10-eclipse-temurin-17"
+    "@sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255"
+)
 
 FEASIBILITY_MAX_CASES = 2
 SUPPORTED_RUNNER_NAMES: frozenset[str] = frozenset(
     {
         "p7_new_fullstack",
         "p7_new_fullstack_sql_mutant",
+        "p7_new_fullstack_flink_mutant",
         "p7_new_fullstack_not_comparable",
+        "p5_tmatrix",
+        "p5_tmatrix_with_b0_build",
+        "p5_mp004",
+        "p5_mp004_with_b0_build",
     }
 )
 FROZEN_WAVE_SEGMENTS: tuple[str, ...] = ("wave06", "wave07", "wave07b", "wave08")
@@ -95,10 +55,40 @@ H16_REQUIRED_ENV_VARS: tuple[str, ...] = (
     "METERPROOF_P6_REDIRECT_WRITES",
     "METERPROOF_FLINK_CHECKPOINTS_DIR",
     "METERPROOF_POSTGRES_PORT",
+    "METERPROOF_CONNECT_PLUGINS_DIR",
+    "METERPROOF_M2_DIR",
+    "MYPY_CACHE_DIR",
+    "DBT_TARGET_PATH",
+    "DBT_LOG_PATH",
+    "TMP",
+    "TEMP",
+    "TMPDIR",
+)
+
+H16_PATH_ENV_VARS: tuple[str, ...] = (
+    "UV_PROJECT_ENVIRONMENT",
+    "UV_CACHE_DIR",
+    "METERPROOF_P5_ARTIFACTS",
+    "METERPROOF_P4_CUT_REGISTRY",
+    "METERPROOF_WAVE06_ARTIFACTS",
+    "METERPROOF_P6_ARTIFACT_ROOT",
+    "METERPROOF_FLINK_CHECKPOINTS_DIR",
+    "METERPROOF_CONNECT_PLUGINS_DIR",
+    "METERPROOF_M2_DIR",
+    "METERPROOF_API_CLIENTS_FILE",
+    "MYPY_CACHE_DIR",
+    "DBT_TARGET_PATH",
+    "DBT_LOG_PATH",
+    "TMP",
+    "TEMP",
+    "TMPDIR",
 )
 
 LOCKED_PROTOCOL_RELPATHS: tuple[str, ...] = (
+    "docs/benchmark/PROTOCOL.md",
+    "docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md",
     "docs/benchmark/labels.v2.json",
+    "docs/evidence/frozen_flink_jar_identity.v1.json",
     "tools/meterproof/p7_bench_baselines.py",
     "tools/meterproof/p7_bench_meterproof.py",
     "tools/meterproof/p7_bench_collect.py",
@@ -107,7 +97,109 @@ LOCKED_PROTOCOL_RELPATHS: tuple[str, ...] = (
     "tools/meterproof/p7_bench_sql.py",
     "tools/meterproof/p7_bench_manifest.py",
     "tools/meterproof/p7_bench_run.py",
+    "tools/meterproof/p7_bench_routes.py",
+    "tools/meterproof/p7_bench_route_inputs.py",
+    "tools/meterproof/p7_bench_route_setup.py",
+    "tools/meterproof/p7_bench_route_stream.py",
+    "tools/meterproof/p7_bench_route_exec.py",
+    "tools/meterproof/p7_bench_route_evidence.py",
+    "tools/meterproof/p7_bench_route_contract.py",
+    "tools/meterproof/p5_manual.py",
+    "tools/meterproof/p5_prepare.py",
+    "tools/meterproof/p5_tmatrix_live.py",
+    "tools/meterproof/p5_mp004_support.py",
+    "tools/meterproof/p5_execute.py",
+    "tools/meterproof/p5_verify.py",
+    "tools/meterproof/p4_cdc.py",
+    "tools/meterproof/p4_t04_verify.py",
+    "tools/meterproof/p4_handshake.py",
+    "tools/meterproof/p4_setup.py",
+    "tools/meterproof/p4_wave_lab.py",
+    "tools/meterproof/p4_candidate_lab.py",
+    "tools/meterproof/p4_identities.py",
+    "tools/meterproof/freeze_manifest.py",
+    "tools/meterproof/p7_reproduce.py",
+    "tools/meterproof/p7_integrity.py",
+    "core/publication/publisher.py",
+    "core/replay/sealed_bundle.py",
+    "core/replay/seal_snapshot.py",
+    "services/durable_worker/worker.py",
+    "services/ingestion_api/auth.py",
+    "services/ingestion_api/storage.py",
+    "services/ingestion_api/invoice_imports.py",
+    "core/evidence/adapters/invoice_csv.py",
+    "tests/fault/p5_manual_reference.json",
+    "tests/fixtures/p5_mp004/mp004_incident.json",
+    "tests/mutation/mutants.json",
+    "tests/mutation/p5_mutants.json",
+    "tests/mutation/sql-bill-attempt.patch",
+    "tests/mutation/sql-round-half-up.patch",
+    "tests/mutation/sql-closed-end.patch",
+    "tests/mutation/sql-wrong-revision-key.patch",
+    "tests/mutation/mp004-sql-pricing.patch",
+    "tests/mutation/flink-skip-supersede.patch",
+    "tests/mutation/flink-reverse-anchor.patch",
+    "tests/mutation/flink-drop-late-admitted.patch",
+    "pipelines/dbt/models/facts/fct_billable_units.sql",
+    "pipelines/dbt/models/facts/fct_customer_charge.sql",
+    "pipelines/dbt/models/staging/stg_source_receipts.sql",
 )
+
+
+def locked_protocol_paths(repo_root: Path, route_paths: tuple[str, ...] = ()) -> list[Path]:
+    """Include route code plus every source/model file its frozen runtimes can execute."""
+    relative: set[str] = set(LOCKED_PROTOCOL_RELPATHS) | set(route_paths)
+    dynamic_roots = (
+        "contracts/jsonschema",
+        "infra/db",
+        "independent_oracle",
+        "pipelines/dbt",
+        "pipelines/flink_java",
+        "contracts/jsonschema",
+        "core/comparator",
+        "core/replay",
+        "core/publication",
+        "services/ingestion_api",
+        "services/durable_worker",
+    )
+    extensions = {
+        ".ini",
+        ".py",
+        ".sql",
+        ".java",
+        ".xml",
+        ".yaml",
+        ".yml",
+        ".json",
+        ".jsonschema",
+    }
+    excluded_names = {".user.yml", ".env", "openrouter.env"}
+    excluded_tokens = ("secret", "credential", "password", "token", "api_key")
+    for root_rel in dynamic_roots:
+        root = repo_root / root_rel
+        if not root.is_dir():
+            raise FileNotFoundError(f"Missing route dependency root {root}")
+        for path in root.rglob("*"):
+            if not path.is_file():
+                continue
+            parts = {part.casefold() for part in path.relative_to(root).parts}
+            name = path.name.casefold()
+            if any(part in {"target", "logs", "__pycache__", ".mypy_cache"} for part in parts):
+                continue
+            if name in excluded_names or any(token in name for token in excluded_tokens):
+                continue
+            if path.suffix.casefold() in extensions:
+                relative.add(path.relative_to(repo_root).as_posix())
+
+    meterproof_tools = repo_root / "tools" / "meterproof"
+    for path in meterproof_tools.iterdir():
+        if path.is_file() and path.suffix == ".py" and path.name.startswith(("p4_", "p5_")):
+            relative.add(path.relative_to(repo_root).as_posix())
+    for rel in ("infra/compose/compose.yaml", "pyproject.toml", "uv.lock"):
+        if not (repo_root / rel).is_file():
+            raise FileNotFoundError(f"Missing locked route dependency {repo_root / rel}")
+        relative.add(rel)
+    return [repo_root / rel for rel in sorted(relative)]
 
 
 def _sha256_file(path: Path) -> str:
@@ -118,8 +210,41 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def bootstrap_clean_stack(**kwargs: Any) -> Any:
+    """Load the frozen bootstrap only after H16 path validation."""
+    from tools.meterproof.p5_mp004_support import bootstrap_clean_stack as bootstrap
+
+    return bootstrap(**kwargs)
+
+
+def check_disk_reserves(*args: Any, **kwargs: Any) -> Any:
+    from tools.meterproof.p7_integrity import check_disk_reserves as check
+
+    return check(*args, **kwargs)
+
+
+def inspect_docker_ownership(*args: Any, **kwargs: Any) -> Any:
+    from tools.meterproof.p7_integrity import inspect_docker_ownership as inspect
+
+    return inspect(*args, **kwargs)
+
+
+def sample_docker_stats(*args: Any, **kwargs: Any) -> Any:
+    from tools.meterproof.p7_integrity import sample_docker_stats as sample
+
+    return sample(*args, **kwargs)
+
+
+def run_supervised_compose_interval(**kwargs: Any) -> Any:
+    from tools.meterproof.p7_reproduce import run_supervised_compose_interval as supervise
+
+    return supervise(**kwargs)
+
+
 def verify_local_images(repo_root: Path, *, include_maven: bool = False) -> list[str]:
     """Inventory pinned compose images without reading env/key files or pulling images."""
+    from tools.meterproof.p7_integrity import DOCKER_DISK_PROBE_IMAGE
+
     compose_path = repo_root / COMPOSE
     compose_text = compose_path.read_text(encoding="utf-8")
     images = sorted(set(re.findall(r"^\s*image:\s*([^\s#]+)", compose_text, re.MULTILINE)))
@@ -159,8 +284,8 @@ def _path_has_frozen_wave(raw_path: str) -> str | None:
     return None
 
 
-def validate_h16_env(work_root: Path | None = None) -> dict[str, str]:
-    """Validate H16 routing and require fresh isolated outputs under non-frozen paths."""
+def validate_h16_env(work_root: Path | None = None) -> dict[str, Any]:
+    """Validate every writable environment path before any P4/P5/P7 import or setup call."""
     missing = [var for var in H16_REQUIRED_ENV_VARS if not os.environ.get(var, "").strip()]
     if missing:
         raise ValueError(f"H16 missing required env vars: {', '.join(missing)}")
@@ -169,39 +294,36 @@ def validate_h16_env(work_root: Path | None = None) -> dict[str, str]:
     if os.environ.get("METERPROOF_P6_REDIRECT_WRITES") != "1":
         raise ValueError("H16 requires METERPROOF_P6_REDIRECT_WRITES=1")
 
-    art_dir = os.environ["METERPROOF_P5_ARTIFACTS"].strip()
-    cut_reg = os.environ["METERPROOF_P4_CUT_REGISTRY"].strip()
-    ckpt_dir = os.environ["METERPROOF_FLINK_CHECKPOINTS_DIR"].strip()
-    wave06_dir = os.environ["METERPROOF_WAVE06_ARTIFACTS"].strip()
-    p6_dir = os.environ["METERPROOF_P6_ARTIFACT_ROOT"].strip()
-    for label, val in (
-        ("METERPROOF_P5_ARTIFACTS", art_dir),
-        ("METERPROOF_P4_CUT_REGISTRY", cut_reg),
-        ("METERPROOF_FLINK_CHECKPOINTS_DIR", ckpt_dir),
-        ("METERPROOF_WAVE06_ARTIFACTS", wave06_dir),
-        ("METERPROOF_P6_ARTIFACT_ROOT", p6_dir),
-    ):
-        hit = _path_has_frozen_wave(val)
-        if hit:
-            raise ValueError(f"H16 {label} points into frozen {hit}: {val}")
-        if Path(val).exists():
-            raise FileExistsError(f"H16 refuses existing evidence destination {label}: {val}")
-
-    if Path(cut_reg).exists():
-        raise FileExistsError(f"H16 refuses existing cut registry: {cut_reg}")
-    if work_root is not None:
-        allowed_root = work_root.resolve().parent
-        for label, val in (
-            ("METERPROOF_P5_ARTIFACTS", art_dir),
-            ("METERPROOF_P4_CUT_REGISTRY", cut_reg),
-            ("METERPROOF_FLINK_CHECKPOINTS_DIR", ckpt_dir),
-            ("METERPROOF_WAVE06_ARTIFACTS", wave06_dir),
-            ("METERPROOF_P6_ARTIFACT_ROOT", p6_dir),
-        ):
+    allowed_root = work_root.resolve().parent if work_root is not None else None
+    normalized_paths: dict[str, Path] = {}
+    for name in H16_PATH_ENV_VARS:
+        if name not in H16_REQUIRED_ENV_VARS and not os.environ.get(name, "").strip():
+            continue
+        raw = os.environ[name].strip()
+        path = Path(raw).expanduser().resolve(strict=False)
+        if allowed_root is not None:
             try:
-                Path(val).expanduser().resolve().relative_to(allowed_root)
+                path.relative_to(allowed_root)
             except ValueError as exc:
-                raise ValueError(f"H16 {label} is outside the fresh run evidence root") from exc
+                raise ValueError(
+                    f"H16 {name} resolves outside the fresh invocation root: {path}"
+                ) from exc
+        frozen = _path_has_frozen_wave(str(path))
+        if frozen:
+            raise ValueError(f"H16 {name} points into frozen {frozen}: {path}")
+        parts = [part.casefold() for part in path.parts]
+        if any(
+            parts[index] == ".meterproof" and parts[index + 1] == "m2"
+            for index in range(len(parts) - 1)
+        ):
+            raise ValueError(f"H16 {name} points into the read-only shared Maven cache: {path}")
+        if "advisor-repro" in parts:
+            raise ValueError(f"H16 {name} points into the read-only advisor-repro evidence root")
+        if path.exists() and (
+            name not in {"TMP", "TEMP", "TMPDIR"} or not path.is_dir() or any(path.iterdir())
+        ):
+            raise FileExistsError(f"H16 refuses existing destination {name}: {path}")
+        normalized_paths[name] = path
 
     dsn = os.environ["METERPROOF_P5_DATABASE_URL"].strip()
     port_text = os.environ["METERPROOF_POSTGRES_PORT"].strip()
@@ -211,21 +333,24 @@ def validate_h16_env(work_root: Path | None = None) -> dict[str, str]:
         parsed_port = int(urllib.parse.urlsplit(dsn).port or 0)
     except ValueError as exc:
         raise ValueError("H16 database URL has an invalid port") from exc
+    parsed_dsn = urllib.parse.urlsplit(dsn)
+    if (parsed_dsn.hostname or "").casefold() not in {"localhost", "127.0.0.1", "::1"}:
+        raise ValueError("H16 database URL must point to the local P7.2 compose database")
     if parsed_port != int(port_text):
         raise ValueError("H16 database URL port differs from METERPROOF_POSTGRES_PORT")
     os.environ["METERPROOF_DATABASE_URL"] = dsn.replace("postgresql://", "postgresql+psycopg://", 1)
 
-    art_path = Path(art_dir).expanduser().resolve()
-
     return {
-        "artifacts_dir": str(art_path),
+        "artifacts_dir": str(normalized_paths["METERPROOF_P5_ARTIFACTS"]),
         "dsn": dsn,
         "connector": os.environ["METERPROOF_P5_CONNECTOR"].strip(),
         "slot": os.environ["METERPROOF_P5_SLOT"].strip(),
-        "cut_registry": str(Path(cut_reg).expanduser().resolve()),
-        "wave06_artifacts": str(Path(wave06_dir).expanduser().resolve()),
-        "p6_artifact_root": str(Path(p6_dir).expanduser().resolve()),
-        "flink_checkpoints_dir": str(Path(ckpt_dir).expanduser().resolve()),
+        "cut_registry": str(normalized_paths["METERPROOF_P4_CUT_REGISTRY"]),
+        "wave06_artifacts": str(normalized_paths["METERPROOF_WAVE06_ARTIFACTS"]),
+        "p6_artifact_root": str(normalized_paths["METERPROOF_P6_ARTIFACT_ROOT"]),
+        "flink_checkpoints_dir": str(normalized_paths["METERPROOF_FLINK_CHECKPOINTS_DIR"]),
+        "invocation_root": str(allowed_root or Path.cwd().resolve()),
+        "effective_write_paths": {name: str(path) for name, path in normalized_paths.items()},
     }
 
 
@@ -347,16 +472,18 @@ def build_setup_conformance(
         payload["patch_lf_sha256"] = materialization["patch_lf_sha256"]
         payload["executed_tree_sha256"] = materialization["executed_tree_sha256"]
         payload["executed_file_sha256"] = materialization["executed_file_sha256"]
+        payload["mutant_identity"] = {
+            key: materialization[key]
+            for key in (
+                "catalogue_path",
+                "catalogue_sha256",
+                "entry_sha256",
+                "parent_file_sha256",
+                "patch_path",
+                "patch_sha256",
+            )
+        }
     return payload
-
-
-def _load_mutant_spec(name: str, repo_root: Path) -> dict[str, Any]:
-    for rel in ("tests/mutation/mutants.json", "tests/mutation/p5_mutants.json"):
-        doc = json.loads((repo_root / rel).read_text(encoding="utf-8"))
-        for entry in doc.get("mutants", []):
-            if entry["name"] == name:
-                return dict(entry)
-    raise ValueError(f"Unknown mutant spec: {name!r}")
 
 
 def _git_shas(repo_root: Path) -> tuple[str, str]:
@@ -381,45 +508,61 @@ def _ensure_healthy_jar(
         return jar_path
     if DEFAULT_HEALTHY_JAR.is_file():
         return DEFAULT_HEALTHY_JAR
+    from tools.meterproof.p7_bench_route_stream import (
+        _run_logged,
+        build_java_maven_command,
+        seed_invocation_maven_cache,
+    )
+    from tools.meterproof.p7_bench_routes import (
+        current_environment_write_paths,
+        validate_invocation_paths,
+    )
 
-    m2_dir = Path(os.environ.get("METERPROOF_M2_DIR", str(DEFAULT_M2_DIR)))
-    if not m2_dir.is_dir():
-        raise FileNotFoundError(f"Offline m2 directory missing: {m2_dir}")
+    invocation_root = work_root.resolve().parent
+    m2_dir = Path(os.environ["METERPROOF_M2_DIR"]).expanduser().resolve()
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={
+            **current_environment_write_paths(),
+            "healthy_build": work_root / "clean-jar-build",
+            "METERPROOF_M2_DIR": m2_dir,
+        },
+        allow_existing_owned=True,
+    )
+    cache_receipt = seed_invocation_maven_cache(
+        invocation_root=invocation_root,
+        source_cache=Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave09/09a/p7.1/repro-work/m2"),
+        destination=m2_dir,
+    )
     build_dir = work_root / "clean-jar-build"
-    build_dir.mkdir(parents=True, exist_ok=True)
-    run_step_cmd(
-        [
-            "docker",
-            "run",
-            "--pull=never",
-            "--rm",
-            "--network",
-            "none",
-            "--memory=1g",
-            "--memory-swap=1g",
-            "-v",
-            f"{repo_root.as_posix()}:/repo:ro",
-            "-v",
-            f"{m2_dir.as_posix()}:/root/.m2",
-            "-v",
-            f"{build_dir.as_posix()}:/build",
-            "-w",
-            "/repo/pipelines/flink_java",
-            MAVEN_IMAGE,
-            "mvn",
-            "-B",
-            "-o",
-            "-Dflink.build.dir=/build",
-            "-Dmaven.test.skip=true",
-            "package",
-        ],
+    build_dir.mkdir(parents=True, exist_ok=False)
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={
+            **current_environment_write_paths(),
+            "healthy_build": build_dir,
+            "METERPROOF_M2_DIR": m2_dir,
+            "healthy_build_logs": logs_dir,
+        },
+        allow_existing_owned=True,
+    )
+    command = build_java_maven_command(
+        source_root=repo_root,
+        build_dir=build_dir,
+        m2_dir=m2_dir,
+        image=MAVEN_IMAGE,
+    )
+    build = _run_logged(
+        command,
         cwd=repo_root,
         log_path=logs_dir / "healthy-jar-build.log",
-        timeout=300,
+        timeout_seconds=600,
     )
     out_jar = build_dir / "meterproof-flink-candidate-0.1.0.jar"
     if not out_jar.is_file():
         raise FileNotFoundError(f"Clean JAR build succeeded without jar at {out_jar}")
+    if build["native_exit"] != 0 or not cache_receipt["offline_only"]:
+        raise RuntimeError("Healthy JAR build was not proven offline")
     return out_jar
 
 
@@ -428,477 +571,30 @@ def _run_new_fullstack_attempt(
     case_spec: dict[str, Any],
     attempt_dir: Path,
     repo_root: Path,
-    env_cfg: dict[str, str],
+    env_cfg: dict[str, Any],
     healthy_jar: Path,
     source_binding: dict[str, Any],
     protocol_hashes_matched: bool,
     jar_build_provenance: dict[str, Any],
     deadline_monotonic: float,
 ) -> dict[str, Any]:
-    """Execute one P7 synthetic case across Postgres -> FastAPI -> CDC/Kafka -> dbt -> Flink -> Core."""
-    t_case_start = time.perf_counter()
+    """Dispatch one registered case to its route-owned setup and common execution path."""
+    from tools.meterproof.p7_bench_route_exec import run_route_attempt
 
-    def check_deadline(step: str) -> None:
-        if time.monotonic() >= deadline_monotonic:
-            raise TimeoutError(f"H18 60-minute group deadline reached before {step}")
-
-    check_deadline("case start")
-    trial_in = case_spec["trial_input"]
-    scope = str(trial_in["scope"])
-    run_hex = secrets.token_hex(4)
-    short = case_spec["case_id"][:10]
-    tenant_id = f"{short}-{run_hex}"
-    dsn = env_cfg["dsn"]
-    wave_root = Path(env_cfg["artifacts_dir"])
-    connector = env_cfg["connector"]
-    slot = env_cfg["slot"]
-
-    raw_acct = trial_in.get("provider_account_ref")
-    acct_ref = f"{tenant_id}-{raw_acct}" if raw_acct else f"{tenant_id}-acct-1"
-    policy_ver = f"pol-{short}-{run_hex}"
-    unit_price = str(trial_in.get("unit_price_usd", "0.05"))
-    period = dict(trial_in["billing_period"])
-
-    materialization: dict[str, Any] | None = None
-    mutant_name = case_spec.get("mutant_name")
-    active_source_root = repo_root
-    allow_mutation_tree = False
-    active_jar = healthy_jar
-
-    if mutant_name:
-        os.environ["METERPROOF_MUTATION_SMOKE"] = "1"
-        spec = _load_mutant_spec(str(mutant_name), repo_root)
-        mat_dir = attempt_dir / "mutant-trial"
-        materialization = materialize_p7_mutant(repository=repo_root, trial=mat_dir, spec=spec)
-        if spec["kind"] == "sql":
-            active_source_root = Path(materialization["source_root"])
-            allow_mutation_tree = True
-        else:
-            raise NotImplementedError(
-                f"Use Flink mutant rebuild path for kind={spec['kind']!r} ({mutant_name})"
-            )
-
-    case_dir = attempt_dir / "case-work"
-    case_dir.mkdir(parents=True, exist_ok=False)
-    clients_file = case_dir / "api-clients.json"
-    tokens = build_ephemeral_clients(
-        clients_file,
-        tenant_id,
-        {"provider_id": "openrouter", "provider_account_ref": acct_ref},
-    )
-    app = make_api_app(clients_file)
-
-    with psycopg.connect(dsn) as db:
-        check_deadline("price-policy insert")
-        db.execute(
-            "INSERT INTO meterproof.price_policies(tenant_id,price_policy_version,currency,"
-            "unit_price_usd,rounding_mode,effective_from) VALUES (%s,%s,%s,%s,%s,%s) "
-            "ON CONFLICT DO NOTHING",
-            (
-                tenant_id,
-                policy_ver,
-                "USD",
-                unit_price,
-                "ROUND_HALF_EVEN",
-                period["start"],
-            ),
-        )
-        db.commit()
-
-    receipt_ids: list[str] = []
-    for item in trial_in.get("receipts", []):
-        check_deadline("receipt ingestion")
-        body = dict(item["body"])
-        body.setdefault("tenant_id", tenant_id)
-        post_and_drain(app, tokens[item["token_role"]], body)
-        receipt_ids.append(str(body["source_receipt_id"]))
-
-    inv_spec = trial_in.get("invoice")
-    if isinstance(inv_spec, dict) and inv_spec.get("rows"):
-        check_deadline("invoice ingestion")
-        inv_rec = ingest_invoice_scope(
-            dsn=dsn, tenant_id=tenant_id, invoice_spec=inv_spec, work_dir=case_dir
-        )
-        receipt_ids.extend(str(r["source_receipt_id"]) for r in inv_rec)
-
-    check_deadline("source-cut sealing")
-    seal_info = capture_and_seal(
-        dsn=dsn,
-        root=repo_root,
-        directory=case_dir,
-        tenant_id=tenant_id,
-        case_id=scope,
-        billing_period=period,
-        price_policy_version=policy_ver,
-        as_known_at=str(trial_in["as_known_at"]),
-        receipt_ids=receipt_ids,
-        jar=active_jar,
-        connector=connector,
-        run_label=f"p7-{short}-{run_hex}",
-    )
-    manifest = seal_info["manifest"]
-    manifest_run_label = str(manifest["run_id"])
-    sealed_bundle_digest = str(seal_info["bundle_digest"])
-
-    with psycopg.connect(dsn) as db:
-        run_id = begin_execution(db, manifest, scope)
-        db.commit()
-
-    check_deadline("SQL/dbt build")
-    sql_res = replay_sql_with_dbt_build(
-        case_dir / "sealed",
-        repo_root,
-        dsn,
-        case_dir / "sql-replay",
-        source_root=active_source_root,
-        run_id=run_id,
-        allow_mutation_tree=allow_mutation_tree,
-    )
-    batch = sql_res["candidate"]
-    if batch is None:
-        raise RuntimeError(f"SQL replay failed to export candidate: {sql_res['meta']}")
-    sql_meta = sql_res["meta"]
-    sql_execution_id = bind_sql_execution_identity(
-        meta=sql_meta,
-        candidate=batch,
-        publication_run_id=run_id,
-        manifest_run_label=manifest_run_label,
-        manifest_sha256=str(manifest["manifest_sha256"]),
-        price_policy_version=policy_ver,
-        sealed_bundle_digest=sealed_bundle_digest,
-    )
-    write(case_dir / "batch.json", batch)
-
-    check_deadline("Flink execution")
-    flink_exec = run_one(
-        case_dir,
-        batch=batch,
-        jar_path=active_jar,
-        artifact_root=wave_root,
-        dsn=dsn,
-        connector_name=connector,
-        slot_name=slot,
-    )
-
-    verify_dir = case_dir
-    if trial_in.get("runner") == "p7_new_fullstack_not_comparable":
-        mismatch_dir = case_dir / "mismatched-descriptor"
-        mismatch_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(case_dir / "sealed", mismatch_dir / "sealed")
-        shutil.copyfile(case_dir / "metadata.json", mismatch_dir / "metadata.json")
-        desc = json.loads((case_dir / "descriptor.json").read_text(encoding="utf-8"))
-        desc["postgres_lsn"] = "0/DEADBEEF"
-        write(mismatch_dir / "descriptor.json", seal_descriptor(desc))
-        verify_dir = mismatch_dir
-
-    check_deadline("Core verification")
-    with psycopg.connect(dsn) as db:
-        decision = verify_execution(
-            directory=verify_dir,
-            run=case_dir / flink_exec["execution_id"],
-            jar=active_jar,
-            connection=db,
-            candidate=batch,
-            run_id=run_id,
-            scope=scope,
-            mutation_parent_root=repo_root if mutant_name else None,
-        )
-        db.commit()
-    write(case_dir / "decision.json", decision)
-
-    attempt_log_path = case_dir / "publication-attempt.json"
-    publication_call_started_at = datetime.now(UTC).isoformat()
-    attempt_binding = {
-        "tenant_id": tenant_id,
-        "manifest_run_label": manifest_run_label,
-        "run_id": run_id,
-        "scope": scope,
-        "billing_period_id": str(period["billing_period_id"]),
-        "origin": "SYNTHETIC",
-        "manifest_sha256": str(manifest["manifest_sha256"]),
-        "price_policy_version": policy_ver,
-        "sealed_bundle_digest": sealed_bundle_digest,
-        "sql_execution_id": sql_execution_id,
-        "stream_execution_id": str(flink_exec["execution_id"]),
-    }
-
-    def _write_publication_attempt(
-        outcome: str,
-        error: str | None = None,
-        exception_type: str | None = None,
-    ) -> None:
-        payload: dict[str, Any] = {
-            "schema": "meterproof.p7.publication_attempt.v1",
-            **attempt_binding,
-            "call": "core.publication.publisher.publish",
-            "call_started_at": publication_call_started_at,
-            "call_completed_at": datetime.now(UTC).isoformat(),
-            "result": outcome,
-            "outcome": outcome,
-            "recorded_at": datetime.now(UTC).isoformat(),
-        }
-        if error is not None:
-            payload["exception"] = {"message": error, "type": exception_type or "Exception"}
-        attempt_log_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
-
-    pub_attempt_outcome: str
-    check_deadline("publication attempt")
-    with psycopg.connect(dsn) as db:
-        try:
-            publish(db, tenant_id=tenant_id, run_id=run_id, scope=scope)
-            db.commit()
-            pub_attempt_outcome = "PUBLISHED"
-            _write_publication_attempt(pub_attempt_outcome)
-        except StalePublication as exc:
-            db.rollback()
-            pub_attempt_outcome = "STALE"
-            _write_publication_attempt(pub_attempt_outcome, str(exc))
-        except PublicationDenied as exc:
-            db.rollback()
-            pub_attempt_outcome = "DENIED"
-            _write_publication_attempt(pub_attempt_outcome, str(exc), type(exc).__name__)
-        except Exception as exc:  # retain the actual failed call before surfacing it
-            db.rollback()
-            pub_attempt_outcome = "EXCEPTION"
-            _write_publication_attempt(pub_attempt_outcome, str(exc), type(exc).__name__)
-            raise
-
-    check_deadline("read-only collection")
-    sql_art = parse_dbt_build_artifacts(
-        manifest_path=Path(sql_meta["manifest_path"]) if sql_meta.get("manifest_path") else None,
-        run_results_path=(
-            Path(sql_meta["run_results_path"]) if sql_meta.get("run_results_path") else None
-        ),
-        dbt_exit_code=sql_meta.get("dbt_exit_code"),
-        dbt_command=sql_meta.get("dbt_command"),
-    )
-    sql_art["candidate_rows"] = list(batch.get("rows") or [])
-    sql_art["execution_id"] = sql_execution_id
-    sql_art["run_id"] = run_id
-    sql_art["manifest_sha256"] = str(manifest["manifest_sha256"])
-    sql_art["price_policy_version"] = policy_ver
-    sql_art["sealed_bundle_digest"] = sealed_bundle_digest
-    sql_art["candidate_digest"] = str(batch["candidate_digest"])
-
-    exec_dir = case_dir / flink_exec["execution_id"]
-    flink_cand_path = exec_dir / "sink-candidates.json"
-    flink_rows = (
-        json.loads(flink_cand_path.read_text(encoding="utf-8"))
-        if flink_cand_path.is_file()
-        else None
-    )
-    if not flink_rows:
-        # Read finalized stream_candidates directly from read-only collector query below if needed
-        flink_rows = None
-
-    sql_meta_path = Path(sql_meta["meta_path"])
-    sql_candidate_path = Path(sql_meta["candidate_path"])
-    sql_meta_doc = json.loads(sql_meta_path.read_text(encoding="utf-8"))
-    sql_candidate_doc = json.loads(sql_candidate_path.read_text(encoding="utf-8"))
-    if sql_meta_doc != sql_meta or sql_candidate_doc != batch:
-        raise RuntimeError("SQL meta/candidate artifact bytes do not match the returned execution")
-    completion_path = exec_dir / "completion.json"
-    verification_path = exec_dir / "p5-verification.json"
-    execution_descriptor_path = case_dir / "descriptor.json"
-    verification_descriptor_path = verify_dir / "descriptor.json"
-    completion_doc = json.loads(completion_path.read_text(encoding="utf-8"))
-    p5_verification_doc = json.loads(verification_path.read_text(encoding="utf-8"))
-    execution_descriptor_doc = json.loads(execution_descriptor_path.read_text(encoding="utf-8"))
-    verification_descriptor_doc = json.loads(
-        verification_descriptor_path.read_text(encoding="utf-8")
-    )
-    if completion_doc.get("execution_id") != flink_exec["execution_id"]:
-        raise RuntimeError("Flink completion artifact execution ID differs from run_one result")
-    if p5_verification_doc.get("proof") != decision.get("proof"):
-        raise RuntimeError("Persisted P5 proof differs from verify_execution result")
-
-    core_dec = fetch_core_decision_readonly(
-        dsn,
-        tenant_id=tenant_id,
-        manifest_run_label=manifest_run_label,
-        run_id=run_id,
-        scope=scope,
-        billing_period_id=str(period["billing_period_id"]),
-        origin="SYNTHETIC",
-        manifest_sha256=manifest["manifest_sha256"],
-        price_policy_version=policy_ver,
-        sql_execution_id=sql_execution_id,
-        sealed_bundle_digest=sealed_bundle_digest,
-        stream_execution_id=flink_exec["execution_id"],
-        publication_attempt_outcome=pub_attempt_outcome,
-        publication_attempt_log_path=attempt_log_path,
-    )
-    if core_dec.get("binding_status") == "BOUND":
-        if core_dec.get("candidate_payload") != batch.get("rows"):
-            raise RuntimeError(
-                "Persisted Core candidate rows differ from the SQL execution artifact"
-            )
-        if core_dec.get("candidate_payload_sha256") != batch.get("candidate_digest"):
-            raise RuntimeError(
-                "Persisted Core candidate digest differs from the SQL execution artifact"
-            )
-        if core_dec.get("candidate_policy_version") != policy_ver:
-            raise RuntimeError("Persisted Core candidate policy differs from the sealed source cut")
-
-    sink_commit_seq = completion_doc.get("sink_commit_seq")
-    selected_sink_receipts = [
-        receipt
-        for receipt in core_dec.get("sink_commit_receipts", [])
-        if receipt.get("commit_seq") == sink_commit_seq
-    ]
-    if len(selected_sink_receipts) != 1:
-        raise RuntimeError(
-            f"Expected one selected Flink sink receipt for commit {sink_commit_seq}, got {len(selected_sink_receipts)}"
-        )
-    selected_sink_receipt = selected_sink_receipts[0]
-    if flink_rows is None and core_dec.get("stream_candidates"):
-        flink_rows = [
-            {
-                "origin": r["origin"],
-                "case_id": r["case_id"],
-                "facts": r["facts"],
-            }
-            for r in core_dec["stream_candidates"]
-        ]
-
-    healthy_jar_sha = _sha256_file(healthy_jar)
-    setup_conf = build_setup_conformance(
+    return run_route_attempt(
         case_spec=case_spec,
+        attempt_dir=attempt_dir,
+        repo_root=repo_root,
+        env_cfg=env_cfg,
+        healthy_jar=healthy_jar,
         source_binding=source_binding,
-        jar_path=active_jar,
-        healthy_jar_sha256=healthy_jar_sha,
         protocol_hashes_matched=protocol_hashes_matched,
-        materialization=materialization,
         jar_build_provenance=jar_build_provenance,
+        deadline_monotonic=deadline_monotonic,
+        build_setup_conformance=build_setup_conformance,
+        sha256_file=_sha256_file,
+        bind_sql_execution_identity=bind_sql_execution_identity,
     )
-
-    bundle = {
-        "schema": "meterproof.p7.case_bundle.v1",
-        "case_id": case_spec["case_id"],
-        "protocol_commit_sha": source_binding["source_git_sha"],
-        "protocol_tree_sha": source_binding["source_tree_sha"],
-        "source_binding": source_binding,
-        "shared_case_wall_seconds": round(time.perf_counter() - t_case_start, 3),
-        "binding": {
-            "tenant_id": tenant_id,
-            "manifest_run_label": manifest_run_label,
-            "run_id": run_id,
-            "scope": scope,
-            "billing_period_id": str(period["billing_period_id"]),
-            "origin": "SYNTHETIC",
-            "manifest_sha256": str(manifest["manifest_sha256"]),
-            "price_policy_version": policy_ver,
-            "sealed_bundle_digest": sealed_bundle_digest,
-            "sql_execution_id": sql_execution_id,
-            "stream_execution_id": str(flink_exec["execution_id"]),
-            "currency": "USD",
-            "unit": "billable_unit",
-            "namespace_prefixes": [tenant_id],
-        },
-        "setup_conformance": setup_conf,
-        "sql_artifacts": sql_art,
-        "flink_artifacts": {
-            "execution_id": flink_exec["execution_id"],
-            "manifest_sha256": str(manifest["manifest_sha256"]),
-            "price_policy_version": policy_ver,
-            "jar_sha256": _sha256_file(active_jar),
-            "candidate_rows": flink_rows or [],
-        },
-        "execution_evidence": {
-            "sql": {
-                "meta": sql_meta_doc,
-                "meta_sha256": _sha256_file(sql_meta_path),
-                "candidate": sql_candidate_doc,
-                "candidate_sha256": _sha256_file(sql_candidate_path),
-            },
-            "flink": {
-                "execution_id": flink_exec["execution_id"],
-                "manifest_sha256": str(manifest["manifest_sha256"]),
-                "price_policy_version": policy_ver,
-                "completion": completion_doc,
-                "completion_sha256": _sha256_file(completion_path),
-                "descriptor": verification_descriptor_doc,
-                "descriptor_file_sha256": _sha256_file(verification_descriptor_path),
-                "execution_descriptor": execution_descriptor_doc,
-                "execution_descriptor_file_sha256": _sha256_file(execution_descriptor_path),
-                "p5_proof": p5_verification_doc["proof"],
-                "p5_proof_sha256": _sha256_file(verification_path),
-                "sink_commit_receipt": selected_sink_receipt,
-                "sink_commit_receipt_sha256": hashlib.sha256(
-                    json.dumps(
-                        selected_sink_receipt,
-                        ensure_ascii=False,
-                        sort_keys=True,
-                        separators=(",", ":"),
-                    ).encode("utf-8")
-                ).hexdigest(),
-            },
-        },
-        "core_decision": core_dec,
-    }
-
-    bundle_validation = validate_case_bundle(bundle)
-    score = score_case_against_gold(case_spec, bundle)
-    evaluations = {
-        "B0": evaluate_b0(bundle),
-        "B1": evaluate_b1(bundle),
-        "B2": evaluate_b2(bundle),
-        "METERPROOF": evaluate_meterproof(bundle),
-    }
-    result_path = attempt_dir / "evaluation-results.json"
-    result_path.write_text(
-        json.dumps(
-            {
-                "bundle_validation": bundle_validation,
-                "score": score,
-                "evaluations": evaluations,
-            },
-            indent=2,
-            sort_keys=True,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    written = write_case_bundle(
-        out_dir=attempt_dir,
-        bundle=bundle,
-        artifact_paths={
-            "descriptor": verify_dir / "descriptor.json",
-            "decision": case_dir / "decision.json",
-            "publication_attempt": attempt_log_path,
-            "sql_meta": sql_meta_path,
-            "sql_candidate": sql_candidate_path,
-            "flink_completion": completion_path,
-            "flink_verification_descriptor": verification_descriptor_path,
-            "flink_execution_descriptor": execution_descriptor_path,
-            "p5_verification": verification_path,
-            "evaluation_results": result_path,
-        },
-    )
-    if not bundle_validation["valid"]:
-        raise RuntimeError(f"Invalid collected bundle: {bundle_validation['errors']}")
-    if (
-        score.get("setup_status") != "VALID"
-        or score.get("realized_sql_fact_correctness") in (None, "NOT_MEASURED")
-        or score.get("realized_sql_flink_agreement") in (None, "NOT_MEASURED")
-    ):
-        raise RuntimeError(f"Non-measured/invalid gold score: {score}")
-    invalid_arms = {
-        name: result
-        for name, result in evaluations.items()
-        if result.get("decision") in (None, "NOT_MEASURED", "ERROR")
-    }
-    if invalid_arms:
-        raise RuntimeError(f"Non-measured/defective evaluator outputs: {invalid_arms}")
-    return {
-        "case_id": case_spec["case_id"],
-        "manifest_entry": case_spec,
-        "bundle": bundle,
-        "bundle_manifest": written,
-        "bundle_validation": bundle_validation,
-        "score": score,
-        "evaluations": evaluations,
-    }
 
 
 def run_benchmark(
@@ -918,6 +614,34 @@ def run_benchmark(
         raise ValueError(f"Unsupported mode {mode!r}")
     if out_dir.exists():
         raise FileExistsError(f"Refusing to reuse existing evidence directory {out_dir}")
+
+    # Validate every nested write path before importing any P4/P5/P7 execution module.
+    env_cfg = validate_h16_env(out_dir)
+    from tools.meterproof.p7_bench_manifest import validate_case_manifest
+    from tools.meterproof.p7_bench_metrics import compute_benchmark_metrics
+    from tools.meterproof.p7_bench_routes import (
+        current_environment_write_paths,
+        feasibility_attempt_limit,
+        preflight_primary_routes,
+        resolve_compose_mounts,
+        route_lock_inventory,
+        validate_invocation_paths,
+    )
+
+    def routing_snapshot() -> dict[str, Any]:
+        resolved = validate_invocation_paths(
+            allowed_root=Path(env_cfg["invocation_root"]),
+            paths=current_environment_write_paths(),
+            allow_existing_owned=True,
+        )
+        return {
+            "effective_write_paths": resolved,
+            "cut_ledger_path": resolved.get("METERPROOF_P4_CUT_REGISTRY"),
+            "connector": env_cfg["connector"],
+            "slot": env_cfg["slot"],
+            "project_directory": str(ROOT.resolve()),
+            "compose_mounts": resolve_compose_mounts(ROOT),
+        }
 
     manifest_doc = json.loads(labels_path.read_text(encoding="utf-8"))
     manifest_validation = validate_case_manifest(manifest_doc, repo_root=ROOT)
@@ -954,22 +678,45 @@ def run_benchmark(
         if len(route_specs) != len(selected_ids):
             raise ValueError("FEASIBILITY_PROBE contains unknown case_id")
 
-    unsupported: dict[str, list[str]] = {}
-    for spec in route_specs:
-        runner_name = str((spec.get("trial_input") or {}).get("runner", ""))
-        if runner_name not in SUPPORTED_RUNNER_NAMES:
-            unsupported.setdefault(runner_name or "<missing>", []).append(str(spec["case_id"]))
-    if unsupported:
-        reason = json.dumps(
-            {key: sorted(value) for key, value in sorted(unsupported.items())}, sort_keys=True
+    route_preflight = preflight_primary_routes(route_specs)
+    if not route_preflight["valid"]:
+        reason = json.dumps(route_preflight["unsupported"], sort_keys=True)
+        category = (
+            "UNSUPPORTED_PRIMARY_ROUTES" if mode == "cohort" else "UNSUPPORTED_FEASIBILITY_ROUTE"
         )
-        if mode == "cohort":
-            raise ValueError(f"UNSUPPORTED_PRIMARY_ROUTES: {reason}")
-        raise ValueError(f"UNSUPPORTED_FEASIBILITY_ROUTE: {reason}")
+        raise ValueError(f"{category}: {reason}")
+    unregistered_runners = sorted(
+        {str(route["runner"]) for route in route_preflight["routes"]} - SUPPORTED_RUNNER_NAMES
+    )
+    if unregistered_runners:
+        raise ValueError(f"UNSUPPORTED_PRIMARY_RUNNER_NAMES: {unregistered_runners}")
+    if mode == "cohort" and route_preflight["primary_count"] != 30:
+        raise ValueError(
+            f"UNSUPPORTED_PRIMARY_ROUTES: expected exact 30-case registration, "
+            f"got {route_preflight['primary_count']}"
+        )
 
     if not dry_run and (bootstrap or teardown) and protected_root is None:
         raise ValueError("H17 requires --protected-root for every live P7.2 compose interval")
     resource_postflight: dict[str, Any] | None = None
+    live_jar: Path | None = None
+    if not dry_run and protected_root is not None:
+        if jar_path is None:
+            raise ValueError("H16 live runs require an explicit --jar path")
+        live_jar = jar_path.expanduser().resolve(strict=True)
+        if not live_jar.is_file():
+            raise FileNotFoundError(f"H16 explicit JAR is not a file: {live_jar}")
+        if "advisor-repro" in {part.casefold() for part in live_jar.parts}:
+            raise ValueError("The advisor-repro evidence directory is read-only")
+        real_protected_root = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof").resolve()
+        if protected_root.resolve() == real_protected_root:
+            if live_jar != DEFAULT_HEALTHY_JAR.resolve():
+                raise ValueError("WAVE-09A1 requires the explicit frozen P7.1 healthy JAR")
+            manifest = json.loads(DEFAULT_HEALTHY_JAR_MANIFEST.read_text(encoding="utf-8"))
+            if _sha256_file(live_jar) != manifest.get("sha256"):
+                raise ValueError(
+                    "The explicit healthy JAR differs from its frozen identity manifest"
+                )
     if protected_root is not None:
         evidence_root = (protected_root.resolve() / "wave09").resolve()
         try:
@@ -986,10 +733,9 @@ def run_benchmark(
             f"L8 forbids > {FEASIBILITY_MAX_CASES} cases in FEASIBILITY_PROBE, got {len(selected_ids)}"
         )
 
-    env_cfg = validate_h16_env(out_dir)
     selected_specs = [by_id[cid] for cid in selected_ids]
 
-    locked_paths = [ROOT / rel for rel in LOCKED_PROTOCOL_RELPATHS]
+    locked_paths = locked_protocol_paths(ROOT, route_lock_inventory())
     start_hashes = capture_locked_hashes(locked_paths)
     source_git_sha, source_tree_sha = _git_shas(ROOT)
     source_binding = build_source_binding(source_git_sha, source_tree_sha, start_hashes)
@@ -1002,16 +748,36 @@ def run_benchmark(
             "excluded_from_confirmatory": mode == "feasibility_probe",
             "selected_case_ids": selected_ids,
             "expected_primary_case_ids": primary_ids if mode == "cohort" else selected_ids,
-            "env": env_cfg,
+            "env": {
+                **{key: value for key, value in env_cfg.items() if key != "dsn"},
+                "dsn": "<redacted local DSN>",
+            },
             "manifest_validation": manifest_validation["summary"],
             "start_protocol_hashes": start_hashes,
+            "route_preflight": route_preflight,
+            "routing_preflight": routing_snapshot(),
         }
 
+    for temp_name in ("TMP", "TEMP", "TMPDIR"):
+        temp_path = Path(os.environ[temp_name])
+        if temp_path.exists() and any(temp_path.iterdir()):
+            raise FileExistsError(
+                f"H16 {temp_name} stopped being empty after preflight: {temp_path}"
+            )
+        temp_path.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=False)
     logs_dir = out_dir / "stack-logs"
     logs_dir.mkdir(parents=True, exist_ok=False)
     wave_root = Path(env_cfg["artifacts_dir"])
     resource_preflight: dict[str, Any] = {}
+    resource_preflight["route_preflight"] = route_preflight
+    resource_preflight["routing_preflight"] = routing_snapshot()
+    if live_jar is not None:
+        resource_preflight["healthy_jar"] = {
+            "path": str(live_jar),
+            "sha256": _sha256_file(live_jar),
+            "reference_manifest": str(DEFAULT_HEALTHY_JAR_MANIFEST),
+        }
     if protected_root is not None:
         resource_preflight["disk_before"] = check_disk_reserves(out_dir)
         resource_preflight["docker_ownership_before"] = inspect_docker_ownership()
@@ -1025,8 +791,13 @@ def run_benchmark(
         local_jar_available = bool(
             (jar_path and jar_path.is_file()) or DEFAULT_HEALTHY_JAR.is_file()
         )
+        java_routes = {
+            "p7_java_mutant",
+            "t07_manual_java",
+        }
+        needs_java_build = any(item["family"] in java_routes for item in route_preflight["routes"])
         resource_preflight["local_images"] = verify_local_images(
-            ROOT, include_maven=not local_jar_available
+            ROOT, include_maven=(not local_jar_available or needs_java_build)
         )
         resource_preflight["shared_memory_before"] = sample_docker_stats()
 
@@ -1071,16 +842,25 @@ def run_benchmark(
                     ledger_path=Path(env_cfg["cut_registry"]),
                     logs_dir=logs_dir,
                 )
+            from tools.meterproof.p7_bench_routes import (
+                current_environment_write_paths,
+                validate_invocation_paths,
+            )
+
+            validate_invocation_paths(
+                allowed_root=Path(env_cfg["invocation_root"]),
+                paths={
+                    **current_environment_write_paths(),
+                    "runner_output": out_dir,
+                    "stack_logs": logs_dir,
+                },
+                allow_existing_owned=True,
+            )
+            resource_preflight["routing_after_bootstrap"] = routing_snapshot()
 
             for spec in selected_specs:
                 cid = spec["case_id"]
-                runner_name = str((spec.get("trial_input") or {}).get("runner", ""))
-                if runner_name not in SUPPORTED_RUNNER_NAMES:
-                    raise NotImplementedError(
-                        f"Runner {runner_name!r} for {cid} requires full cohort adapter"
-                    )
-
-                max_attempts = 2
+                max_attempts = feasibility_attempt_limit(mode)
                 last_exc: Exception | None = None
                 for attempt_idx in range(1, max_attempts + 1):
                     check_deadline(f"{cid} attempt {attempt_idx}")
@@ -1163,7 +943,7 @@ def run_benchmark(
                         )
                 if last_exc is not None:
                     raise RuntimeError(
-                        f"Case {cid} exhausted {max_attempts} attempts: {last_exc}"
+                        f"Case {cid} exhausted {max_attempts} attempt(s): {last_exc}"
                     ) from last_exc
 
             check_deadline("protocol end check")
@@ -1187,6 +967,10 @@ def run_benchmark(
                 "source_binding": source_binding,
                 "protocol_lock_verified": end_check["matched"],
                 "manifest_validation": manifest_validation["summary"],
+                "route_preflight": route_preflight,
+                "runner_invocation_count": 1,
+                "case_execution_count": len(attempt_history),
+                "case_attempt_limit": feasibility_attempt_limit(mode),
                 "selected_case_ids": selected_ids,
                 "expected_primary_case_ids": primary_ids if mode == "cohort" else selected_ids,
                 "attempt_history": attempt_history,

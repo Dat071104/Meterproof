@@ -1,0 +1,462 @@
+"""Transport, Java build, and stream-input adapters for P7.2 route compositions."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+import time
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from tools.meterproof.p7_bench_routes import validate_invocation_paths
+
+
+def build_java_maven_command(
+    *, source_root: Path, build_dir: Path, m2_dir: Path, image: str
+) -> list[str]:
+    """Build one already-materialized Java mutant with no network or image pull."""
+    return [
+        "docker",
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network",
+        "none",
+        "--memory=1g",
+        "--memory-swap=1g",
+        "-v",
+        f"{source_root.resolve(strict=False)}:/repo:ro",
+        "-v",
+        f"{m2_dir.resolve(strict=False)}:/root/.m2",
+        "-v",
+        f"{build_dir.resolve(strict=False)}:/build",
+        "-w",
+        "/repo/pipelines/flink_java",
+        image,
+        "mvn",
+        "-B",
+        "-o",
+        "-Dflink.build.dir=/build",
+        "-Dmaven.test.skip=true",
+        "package",
+    ]
+
+
+def build_project_services_command(*, compose_file: Path, action: str) -> list[str]:
+    """Construct project-scoped stop/resume commands for the Maven resource window."""
+    compose_path = compose_file.resolve()
+    project_root = compose_path.parents[2]
+    command = [
+        "docker",
+        "compose",
+        "--project-directory",
+        str(project_root),
+        "-f",
+        str(compose_path),
+    ]
+    if action == "stop":
+        return [
+            *command,
+            "--profile",
+            "full",
+            "stop",
+            "flink-taskmanager",
+            "flink-jobmanager",
+            "connect",
+            "kafka",
+        ]
+    if action == "resume":
+        return [
+            *command,
+            "--profile",
+            "cdc",
+            "up",
+            "-d",
+            "--wait",
+            "--pull",
+            "never",
+        ]
+    raise ValueError(f"Unsupported project service action {action!r}")
+
+
+def create_stream_input(
+    *,
+    source_dir: Path,
+    target_dir: Path,
+    invocation_root: Path,
+    effective_paths: Mapping[str, str | Path],
+    jar_sha256: str | None = None,
+    flink_code_sha: str | None = None,
+) -> dict[str, Any]:
+    """Copy the sealed P4 inputs to a fresh execution path and optionally rebind a Java JAR."""
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths=effective_paths,
+        allow_existing_owned=True,
+    )
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={"stream_input": target_dir},
+        allow_existing_owned=False,
+    )
+    if target_dir.exists():
+        raise FileExistsError(f"Refusing to reuse stream input directory {target_dir}")
+    target_dir.mkdir(parents=True, exist_ok=False)
+    sealed = source_dir / "sealed"
+    if not sealed.is_dir():
+        raise FileNotFoundError(f"Missing sealed input directory {sealed}")
+    shutil.copytree(sealed, target_dir / "sealed")
+    for name in ("metadata.json", "captures.json", "topology.json", "identity-reconciliation.json"):
+        source = source_dir / name
+        if source.is_file():
+            shutil.copy2(source, target_dir / name)
+    descriptor_path = source_dir / "descriptor.json"
+    descriptor = json.loads(descriptor_path.read_text(encoding="utf-8"))
+    if jar_sha256 is not None:
+        descriptor["jar_sha256"] = jar_sha256
+    if flink_code_sha is not None:
+        descriptor["flink_code_sha"] = flink_code_sha
+    if jar_sha256 is not None or flink_code_sha is not None:
+        from tools.meterproof.p4_handshake import seal_descriptor
+
+        descriptor = seal_descriptor(descriptor)
+    target_descriptor = target_dir / "descriptor.json"
+    target_descriptor.write_text(
+        json.dumps(descriptor, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return {"directory": target_dir, "descriptor": descriptor}
+
+
+def create_t01_duplicate_input(
+    *,
+    source_dir: Path,
+    target_dir: Path,
+    invocation_root: Path,
+    effective_paths: Mapping[str, str | Path],
+    deadline_monotonic: float,
+) -> dict[str, Any]:
+    """Duplicate one provider Kafka delivery and preserve the raw duplicate before B0."""
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={**effective_paths, "stream_input": target_dir},
+        allow_existing_owned=True,
+    )
+    if target_dir.exists():
+        raise FileExistsError(f"Refusing to reuse T01 stream input directory {target_dir}")
+    source_captures = json.loads((source_dir / "captures.json").read_text(encoding="utf-8"))
+    provider = next(
+        (
+            row
+            for row in source_captures
+            if row.get("value", {}).get("payload", {}).get("source_kind") == "PROVIDER"
+        ),
+        None,
+    )
+    if provider is None:
+        raise ValueError("T01 source cut has no provider capture to duplicate")
+
+    from tools.meterproof.p4_cdc import consume_topic_records
+    from tools.meterproof.p4_recovery_lab import produce
+    from tools.meterproof.p5_tmatrix_live import COMPOSE
+
+    produce(provider)
+    tenant_id = str(provider["value"]["source_identity"]["tenant_id"])
+    topic = str(provider["topic"])
+    original_topic_count = sum(1 for row in source_captures if row.get("topic") == topic)
+    deadline = min(deadline_monotonic, time.monotonic() + 30)
+    matched: list[dict[str, Any]] = []
+    while True:
+        if time.monotonic() >= deadline:
+            raise TimeoutError(
+                "T01 duplicate Kafka record was not observed before the route deadline"
+            )
+        records = consume_topic_records(COMPOSE, topic, timeout_ms=2000)
+        matched = [
+            row
+            for row in records
+            if row.get("value")
+            and row["value"].get("source_identity", {}).get("tenant_id") == tenant_id
+        ]
+        if len(matched) > original_topic_count:
+            break
+        time.sleep(0.25)
+
+    expanded = [row for row in source_captures if row.get("topic") != topic] + matched
+    descriptor = json.loads((source_dir / "descriptor.json").read_text(encoding="utf-8"))
+    for position in descriptor["offsets"]:
+        values = [
+            row["offset"]
+            for row in expanded
+            if row["topic"] == position["topic"] and row["partition"] == position["partition"]
+        ]
+        if values:
+            position["start"] = min(values)
+            position["end"] = max(values) + 1
+    from tools.meterproof.p4_handshake import seal_descriptor
+
+    descriptor = seal_descriptor(descriptor)
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={**effective_paths, "stream_input": target_dir},
+        allow_existing_owned=True,
+    )
+    target_dir.mkdir(parents=True, exist_ok=False)
+    shutil.copytree(source_dir / "sealed", target_dir / "sealed")
+    for name in ("metadata.json", "topology.json", "identity-reconciliation.json"):
+        source = source_dir / name
+        if source.is_file():
+            shutil.copy2(source, target_dir / name)
+    (target_dir / "captures.json").write_text(
+        json.dumps(expanded, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (target_dir / "descriptor.json").write_text(
+        json.dumps(descriptor, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return {
+        "directory": target_dir,
+        "descriptor": descriptor,
+        "duplicate_event_id": provider["value"]["payload"]["source_event_id"],
+        "original_topic_records": original_topic_count,
+        "observed_topic_records": len(matched),
+        "capture_count": len(expanded),
+    }
+
+
+def prepare_t01_transport(
+    *,
+    case_dir: Path,
+    attempt_dir: Path,
+    invocation_root: Path,
+    effective_paths: Mapping[str, str | Path],
+    deadline_monotonic: float,
+) -> tuple[Path, dict[str, Any] | None, Path | None]:
+    """Create a new stream cut with one retained provider Kafka redelivery."""
+    stream_dir = attempt_dir / "t01-stream-input"
+    evidence_path = attempt_dir / "t01-transport-evidence.json"
+    evidence = create_t01_duplicate_input(
+        source_dir=case_dir,
+        target_dir=stream_dir,
+        invocation_root=invocation_root,
+        effective_paths=effective_paths,
+        deadline_monotonic=deadline_monotonic,
+    )
+    evidence["directory"] = str(evidence["directory"])
+    if evidence_path.exists():
+        raise FileExistsError(f"Refusing to overwrite T01 transport evidence {evidence_path}")
+    evidence_path.write_text(
+        json.dumps(evidence, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return stream_dir, evidence, evidence_path
+
+
+def _run_logged(
+    command: list[str], *, cwd: Path, log_path: Path, timeout_seconds: int
+) -> dict[str, Any]:
+    if log_path.exists():
+        raise FileExistsError(f"Refusing to overwrite command log {log_path}")
+    try:
+        result = subprocess.run(
+            command,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=timeout_seconds,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        output = result.stdout + result.stderr
+        log_path.write_text(output, encoding="utf-8")
+        if result.returncode != 0:
+            raise RuntimeError(f"Command exited {result.returncode}: {command[0]} {command[1:]}")
+        return {"native_exit": result.returncode, "log_path": str(log_path)}
+    except subprocess.TimeoutExpired as exc:
+        out = (
+            exc.stdout.decode(errors="replace")
+            if isinstance(exc.stdout, bytes)
+            else exc.stdout or ""
+        )
+        err = (
+            exc.stderr.decode(errors="replace")
+            if isinstance(exc.stderr, bytes)
+            else exc.stderr or ""
+        )
+        if not log_path.exists():
+            log_path.write_text(
+                out + err + f"\nTIMEOUT after {timeout_seconds}s\n", encoding="utf-8"
+            )
+        raise TimeoutError(f"Command timed out after {timeout_seconds}s: {command[0]}") from exc
+
+
+def _tree_digest(root: Path) -> tuple[str, int, int]:
+    entries: list[tuple[str, str]] = []
+    total_bytes = 0
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            while chunk := handle.read(1024 * 1024):
+                total_bytes += len(chunk)
+                digest.update(chunk)
+        entries.append((path.relative_to(root).as_posix(), digest.hexdigest()))
+    payload = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest(), len(entries), total_bytes
+
+
+def seed_invocation_maven_cache(
+    *, invocation_root: Path, source_cache: Path, destination: Path
+) -> dict[str, Any]:
+    """Copy the existing wave09 P7.1 Maven cache into a new invocation-owned path."""
+    source = source_cache.expanduser().resolve()
+    expected_root = Path(
+        "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave09/09a/p7.1/repro-work/m2"
+    ).resolve()
+    if (
+        source != expected_root
+        or source.name.casefold() == "m2"
+        and ".meterproof/m2" in source.as_posix()
+    ):
+        raise ValueError(f"Maven cache source is not the authorized wave09 cache: {source}")
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={"METERPROOF_M2_DIR": destination},
+        allow_existing_owned=False,
+    )
+    if not source.is_dir():
+        raise FileNotFoundError(f"Offline Maven cache is missing: {source}")
+    shutil.copytree(source, destination, copy_function=shutil.copy2)
+    digest, files, size = _tree_digest(destination)
+    if files == 0:
+        raise ValueError("Offline Maven cache is empty")
+    return {
+        "source": str(source),
+        "destination": str(destination.resolve()),
+        "files": files,
+        "bytes": size,
+        "tree_sha256": digest,
+        "offline_only": True,
+    }
+
+
+def seed_maven_cache_for_invocation(
+    *, invocation_root: Path, m2_dir: Path, evidence_path: Path
+) -> dict[str, Any]:
+    """Seed or reuse only the invocation-owned copy of the existing wave09 Maven cache."""
+    if m2_dir.exists():
+        if not evidence_path.is_file():
+            raise FileExistsError(
+                f"Invocation Maven destination exists without its seed receipt: {m2_dir}"
+            )
+        receipt = json.loads(evidence_path.read_text(encoding="utf-8"))
+        if Path(receipt.get("destination", "")).resolve() != m2_dir.resolve():
+            raise ValueError("Invocation Maven cache seed receipt points to another destination")
+        validate_invocation_paths(
+            allowed_root=invocation_root,
+            paths={"METERPROOF_M2_DIR": m2_dir},
+            allow_existing_owned=True,
+        )
+        return receipt
+    receipt = seed_invocation_maven_cache(
+        invocation_root=invocation_root,
+        source_cache=Path("D:/DATA_ENGINEER/METERPROOF/.meterproof/wave09/09a/p7.1/repro-work/m2"),
+        destination=m2_dir,
+    )
+    if evidence_path.exists():
+        raise FileExistsError(f"Refusing to overwrite Maven cache seed receipt {evidence_path}")
+    evidence_path.write_text(
+        json.dumps(receipt, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return receipt
+
+
+def build_java_mutant_jar(
+    *,
+    materialization: dict[str, Any],
+    invocation_root: Path,
+    build_dir: Path,
+    m2_dir: Path,
+    log_dir: Path,
+    compose_file: Path,
+    maven_image: str,
+    effective_paths: Mapping[str, str | Path],
+    deadline_monotonic: float,
+) -> dict[str, Any]:
+    """Build one selected Java mutant offline while only project stream services are stopped."""
+    source_root = Path(str(materialization["source_root"])).resolve()
+    stop_log = log_dir / "heavy-services-stop.log"
+    build_log = log_dir / "maven-build.log"
+    resume_log = log_dir / "cdc-services-resume.log"
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={
+            **effective_paths,
+            "mutant_source": source_root,
+            "mutant_build": build_dir,
+            "METERPROOF_M2_DIR": m2_dir,
+            "stop_log": stop_log,
+            "build_log": build_log,
+            "resume_log": resume_log,
+        },
+        allow_existing_owned=True,
+    )
+    if time.monotonic() >= deadline_monotonic:
+        raise TimeoutError("H18 group deadline reached before Java mutant build")
+    if not m2_dir.is_dir():
+        raise FileNotFoundError(f"Invocation Maven cache has not been seeded: {m2_dir}")
+    build_dir.mkdir(parents=True, exist_ok=False)
+    validate_invocation_paths(
+        allowed_root=invocation_root,
+        paths={
+            **effective_paths,
+            "mutant_source": source_root,
+            "mutant_build": build_dir,
+            "METERPROOF_M2_DIR": m2_dir,
+            "stop_log": stop_log,
+            "build_log": build_log,
+            "resume_log": resume_log,
+        },
+        allow_existing_owned=True,
+    )
+    project_root = compose_file.resolve().parents[2]
+    stop_command = build_project_services_command(compose_file=compose_file, action="stop")
+    build_command = build_java_maven_command(
+        source_root=source_root,
+        build_dir=build_dir,
+        m2_dir=m2_dir,
+        image=maven_image,
+    )
+    try:
+        stop_result = _run_logged(
+            stop_command, cwd=project_root, log_path=stop_log, timeout_seconds=180
+        )
+        build_result = _run_logged(
+            build_command, cwd=invocation_root, log_path=build_log, timeout_seconds=600
+        )
+    finally:
+        resume_command = build_project_services_command(compose_file=compose_file, action="resume")
+        _run_logged(resume_command, cwd=project_root, log_path=resume_log, timeout_seconds=240)
+    jar_path = build_dir / "meterproof-flink-candidate-0.1.0.jar"
+    if not jar_path.is_file():
+        raise FileNotFoundError(f"Offline Maven build did not produce {jar_path}")
+    return {
+        "jar_path": str(jar_path),
+        "jar_sha256": hashlib.sha256(jar_path.read_bytes()).hexdigest(),
+        "image": maven_image,
+        "command": build_command,
+        "native_exit": build_result["native_exit"],
+        "stop_native_exit": stop_result["native_exit"],
+        "stop_log": str(stop_log),
+        "build_log": str(build_log),
+        "resume_log": str(resume_log),
+        "m2_dir": str(m2_dir.resolve()),
+        "network_disabled": True,
+        "package_downloads_disabled": True,
+    }

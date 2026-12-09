@@ -25,6 +25,11 @@ from tools.meterproof.p7_bench_run import (
 
 
 def _set_h16_env(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
+    import tempfile
+
+    pytest_temp = root.parent / "pytest-private-temp"
+    pytest_temp.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(tempfile, "tempdir", str(pytest_temp))
     paths = {
         "METERPROOF_P5_ARTIFACTS": root / "p5-artifacts",
         "METERPROOF_P4_CUT_REGISTRY": root / "cut-registry.sqlite3",
@@ -33,6 +38,14 @@ def _set_h16_env(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
         "METERPROOF_FLINK_CHECKPOINTS_DIR": root / "flink-checkpoints",
         "UV_PROJECT_ENVIRONMENT": root / "uv-env",
         "UV_CACHE_DIR": root / "uv-cache",
+        "METERPROOF_CONNECT_PLUGINS_DIR": root / "connect-plugins",
+        "METERPROOF_M2_DIR": root / "m2",
+        "MYPY_CACHE_DIR": root / "mypy-cache",
+        "DBT_TARGET_PATH": root / "dbt-target",
+        "DBT_LOG_PATH": root / "dbt-logs",
+        "TMP": root / "tmp",
+        "TEMP": root / "temp",
+        "TMPDIR": root / "tmpdir",
     }
     for name, path in paths.items():
         monkeypatch.setenv(name, str(path))
@@ -63,6 +76,14 @@ def test_h16_env_rejects_missing_or_frozen_wave_roots(
         "UV_PROJECT_ENVIRONMENT",
         "UV_CACHE_DIR",
         "PYTHONDONTWRITEBYTECODE",
+        "METERPROOF_CONNECT_PLUGINS_DIR",
+        "METERPROOF_M2_DIR",
+        "MYPY_CACHE_DIR",
+        "DBT_TARGET_PATH",
+        "DBT_LOG_PATH",
+        "TMP",
+        "TEMP",
+        "TMPDIR",
     ):
         monkeypatch.delenv(var, raising=False)
 
@@ -215,7 +236,7 @@ def test_feasibility_probe_cap_and_setup_conformance(tmp_path: Path) -> None:
     assert "MATERIALIZATION" in bad_setup["reason"]
 
 
-def test_run_benchmark_retry_retains_failed_attempt_and_enforces_l8_cap(
+def test_run_benchmark_retains_single_failed_attempt_and_enforces_l8_cap(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import tools.meterproof.p7_bench_run as mod
@@ -241,59 +262,57 @@ def test_run_benchmark_retry_retains_failed_attempt_and_enforces_l8_cap(
             teardown=False,
         )
 
-    # Mock attempt 1 failing -> retained under attempts/attempt-1/failure.log; attempt 2 succeeds
     calls = {"n": 0}
-    labels = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
-    sv01 = next(c for c in labels["cases"] if c["case_id"] == "p7-sv-01-single-success")
 
-    def fake_attempt(**kwargs: Any) -> dict[str, Any]:
+    def fake_attempt(**_kwargs: Any) -> dict[str, Any]:
         calls["n"] += 1
-        if calls["n"] == 1:
-            raise RuntimeError("transient docker flap")
-        return {
-            "case_id": sv01["case_id"],
-            "manifest_entry": sv01,
-            "bundle": {"binding": {"origin": "SYNTHETIC"}, "shared_case_wall_seconds": 1.2},
-            "score": {
-                "setup_status": "VALID",
-                "realized_sql_fact_correctness": "CORRECT",
-                "realized_sql_flink_agreement": "AGREE",
-                "predicted_vs_realized_match": True,
-            },
-            "evaluations": {
-                "B0": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
-                "B1": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
-                "B2": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
-                "METERPROOF": {
-                    "decision": "ACCEPT",
-                    "publication_outcome": "PUBLISHED",
-                    "defect_detected": False,
-                    "localized_tuples": [],
-                    "core_db_lookup_ms": 0.5,
-                    "eval_wall_ms": 0.1,
-                },
-            },
-        }
+        raise RuntimeError("deterministic orchestration failure")
 
     monkeypatch.setattr(mod, "_run_new_fullstack_attempt", fake_attempt)
     out = tmp_path / "probe-out"
-    summary = mod.run_benchmark(
+    with pytest.raises(RuntimeError, match="exhausted 1 attempt"):
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=out,
+            mode="feasibility_probe",
+            case_ids=["p7-sv-01-single-success"],
+            jar_path=jar,
+            bootstrap=False,
+            teardown=False,
+        )
+    assert calls["n"] == 1
+    attempt_root = out / "cases" / "p7-sv-01-single-success" / "attempts"
+    assert (attempt_root / "attempt-1" / "failure.log").is_file()
+    assert not (attempt_root / "attempt-2").exists()
+    partial = json.loads((out / "run_summary.partial.json").read_text(encoding="utf-8"))
+    assert len(partial["attempt_history"]) == 1
+    assert partial["attempt_history"][0]["status"] == "FAILED"
+
+
+def test_full_primary_dry_run_registers_all_cases_in_exact_manifest_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.meterproof.p7_bench_run as mod
+
+    _set_h16_env(monkeypatch, tmp_path / "env")
+    labels = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    primary_ids = [
+        case["case_id"]
+        for case in labels["cases"]
+        if case.get("primary_cohort_eligible") and case.get("independent_accuracy_unit")
+    ]
+    result = mod.run_benchmark(
         labels_path=Path("docs/benchmark/labels.v2.json"),
-        out_dir=out,
-        mode="feasibility_probe",
-        case_ids=["p7-sv-01-single-success"],
-        jar_path=jar,
+        out_dir=tmp_path / "cohort-preflight",
+        mode="cohort",
+        case_ids=primary_ids,
         bootstrap=False,
         teardown=False,
+        dry_run=True,
     )
-    assert calls["n"] == 2
-    assert summary["excluded_from_confirmatory"] is True
-    assert (
-        out / "cases" / "p7-sv-01-single-success" / "attempts" / "attempt-1" / "failure.log"
-    ).is_file()
-    assert len(summary["attempt_history"]) == 2
-    assert summary["attempt_history"][0]["status"] == "FAILED"
-    assert summary["attempt_history"][1]["status"] == "PASSED"
+    assert result["route_preflight"]["registration_only"] is True
+    assert result["route_preflight"]["unsupported"] == []
+    assert result["selected_case_ids"] == primary_ids
 
 
 def test_runner_refuses_existing_evidence_directory_without_overwrite(
@@ -326,7 +345,7 @@ def test_runner_refuses_existing_evidence_directory_without_overwrite(
     assert sentinel.read_text(encoding="utf-8") == "retained evidence"
 
 
-def test_cohort_preflight_rejects_unimplemented_primary_routes_before_bootstrap(
+def test_cohort_preflight_registers_all_routes_without_bootstrap(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import tools.meterproof.p7_bench_run as mod
@@ -347,17 +366,19 @@ def test_cohort_preflight_rejects_unimplemented_primary_routes_before_bootstrap(
         bootstrap_called = True
 
     monkeypatch.setattr(mod, "bootstrap_clean_stack", fake_bootstrap)
-    with pytest.raises(ValueError, match="UNSUPPORTED_PRIMARY_ROUTES"):
-        mod.run_benchmark(
-            labels_path=Path("docs/benchmark/labels.v2.json"),
-            out_dir=tmp_path / "cohort-out",
-            mode="cohort",
-            case_ids=primary_ids,
-            jar_path=jar,
-            bootstrap=True,
-            teardown=False,
-        )
+    result = mod.run_benchmark(
+        labels_path=Path("docs/benchmark/labels.v2.json"),
+        out_dir=tmp_path / "cohort-out",
+        mode="cohort",
+        case_ids=primary_ids,
+        jar_path=jar,
+        bootstrap=True,
+        teardown=False,
+        dry_run=True,
+    )
     assert bootstrap_called is False
+    assert result["route_preflight"]["unsupported"] == []
+    assert result["route_preflight"]["primary_count"] == 30
 
 
 def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(

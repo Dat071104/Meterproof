@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`a3b367e`
+`c2692f8`
 
 ## Indexed Source Fingerprint
 
-`sha256:294:5502ef1a9c85778bbb61cc4fb68a61e5da0c328286dffe86a7d2e1f5491724d3`
+`sha256:304:0957deda86b915a92b78a14d1d99aeeba09d6329c8d98c150a15dbe445f3c012`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
 - Generated: `2026-12-09`
-- Code files indexed: 294
+- Code files indexed: 304
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 65 | 82 | - |
+| `tools` | 72 | 90 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 123 | 1 | - |
+| `tests` | 126 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -49,18 +49,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `services/durable_worker/worker.py` | 23 | 1 |
 | `services/ingestion_api/contracts.py` | 20 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 20 | 5 |
+| `tools/meterproof/p4_handshake.py` | 20 | 2 |
 | `core/replay/sealed_bundle.py` | 19 | 1 |
-| `tools/meterproof/p4_handshake.py` | 19 | 2 |
 | `tools/meterproof/p4_setup.py` | 18 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 17 | 1 |
 | `core/publication/verification.py` | 16 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
+| `tools/meterproof/p4_cdc.py` | 15 | 4 |
 | `services/ingestion_api/app.py` | 14 | 8 |
-| `tools/meterproof/p4_cdc.py` | 14 | 4 |
 
 ## Symbol Graph
 
-1907 symbols, 4854 edges (exact 1244, heuristic 2513, ambiguous 611, weak 486).
+1981 symbols, 5026 edges (exact 1283, heuristic 2648, ambiguous 609, weak 486).
 
 ### Routes
 
@@ -85,18 +85,18 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 96 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 95 | `tests/security/test_p6_coverage_claims.py:109` |
-| `FakeClock.monotonic` | 58 | `tests/integration/test_spike_app.py:29` |
+| `run` | 97 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 96 | `tests/security/test_p6_coverage_claims.py:109` |
+| `FakeClock.monotonic` | 62 | `tests/integration/test_spike_app.py:29` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 45 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
-| `FakeClock.sleep` | 41 | `tests/integration/test_spike_app.py:32` |
+| `FakeClock.sleep` | 42 | `tests/integration/test_spike_app.py:32` |
 | `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 34 | `tests/security/test_p6_coverage_claims.py:79` |
 
 Query it instead of grepping:
 
@@ -125,8 +125,8 @@ boundary before adding to one of these.
 | --- | --- |
 | `tools/meterproof/p7_reproduce.py` | 1676 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
-| `tools/meterproof/p7_bench_run.py` | 1365 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
+| `tools/meterproof/p7_bench_run.py` | 1149 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p7_evidence_index.py` | 1116 |
 | `tools/meterproof/p6_load.py` | 1115 |
