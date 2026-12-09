@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import errno
 import hashlib
 import json
 import os
@@ -585,34 +584,17 @@ def _check_no_python_or_uv_process() -> None:
 
 
 def _check_port(plan: InvocationPlan) -> None:
-    result = subprocess.run(
-        ["netsh.exe", "interface", "ipv4", "show", "excludedportrange", "protocol=tcp"],
-        capture_output=True,
-        text=True,
-        timeout=15,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise LaunchRefused("cannot verify Windows TCP excluded port ranges")
-    excluded = []
-    for line in result.stdout.splitlines():
-        match = re.match(r"^\s*(\d+)\s+(\d+)\s*\*?\s*$", line)
-        if match:
-            excluded.append((int(match.group(1)), int(match.group(2))))
-    if not excluded:
-        raise LaunchRefused("TCP excluded port ranges could not be parsed")
-    if any(start <= plan.port <= end for start, end in excluded):
-        raise LaunchRefused(f"P7.2 port {plan.port} is in an excluded TCP range")
-    for address in ("127.0.0.1", "::1"):
-        family = socket.AF_INET6 if ":" in address else socket.AF_INET
-        with socket.socket(family, socket.SOCK_STREAM) as probe:
-            code = probe.connect_ex((address, plan.port))
-        if code == 0:
-            raise LaunchRefused(f"P7.2 port {plan.port} already has a listener on {address}")
-        if code not in {errno.ECONNREFUSED, 10061}:
+    for address, family in (("127.0.0.1", socket.AF_INET), ("::1", socket.AF_INET6)):
+        try:
+            with socket.socket(family, socket.SOCK_STREAM) as probe:
+                if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                probe.bind((address, plan.port))
+        except OSError as exc:
             raise LaunchRefused(
-                f"P7.2 listener probe for {address}:{plan.port} was inconclusive: {code}"
-            )
+                f"P7.2 port {plan.port} cannot be exclusively bound on {address}; "
+                "it may be excluded or occupied"
+            ) from exc
 
 
 def _next_runner_log(plan: InvocationPlan, stem: str) -> Path:

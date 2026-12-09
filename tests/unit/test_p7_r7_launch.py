@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -205,6 +206,42 @@ def test_uv_sync_rejects_an_online_command_before_execution(
 
     with pytest.raises(launcher.LaunchRefused, match="must include --offline"):
         launcher.validate_uv_sync_argv(plan, argv)
+
+
+def test_port_guard_uses_exclusive_socket_bind_without_netsh_subprocess(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    bound: list[tuple[str, int]] = []
+    options: list[tuple[int, int, int]] = []
+
+    class FakeSocket:
+        def __init__(self, family: int, _socket_type: int) -> None:
+            self.address = "127.0.0.1" if family == launcher.socket.AF_INET else "::1"
+
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def setsockopt(self, level: int, option: int, value: int) -> None:
+            options.append((level, option, value))
+
+        def bind(self, address: tuple[str, int]) -> None:
+            bound.append(address)
+
+    def unexpected_subprocess(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("port admission must not spawn netsh")
+
+    monkeypatch.setattr(launcher.socket, "socket", FakeSocket)
+    monkeypatch.setattr(launcher.subprocess, "run", unexpected_subprocess)
+
+    launcher._check_port(plan)
+
+    assert bound == [("127.0.0.1", 54339), ("::1", 54339)]
+    if hasattr(launcher.socket, "SO_EXCLUSIVEADDRUSE"):
+        assert all(option[1] == launcher.socket.SO_EXCLUSIVEADDRUSE for option in options)
 
 
 def test_uv_cache_manifest_skips_secret_paths_without_reading_them(
