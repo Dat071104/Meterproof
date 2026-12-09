@@ -1,6 +1,6 @@
 ## WAVE-09A1 FIX1 Amendment 4 current state (2026-12-09)
 
-Owner-ratified Amendment 4 supersedes the previous E4 STOP for the explicitly authorized K1/K2/K3/K4 continuation. K1 guard is committed at `8c3c49d`; 100 P7 unit tests, Ruff check/format, Mypy and diff-check pass. K2 passed in fresh attempt4: copied cache matched 7,446 files / 155,754,208 bytes; locked offline all-groups sync native0; actual venv Python3.13.9 admission passed for all 11 exact runtime pins. K2 clock began at 22:25:56 +07; at 22:42:07 elapsed 00:16:11, 04:43:49 remained. Prior E4 active `02:29:24` and cumulative H18 live `00:13:49` remain. Attempt3 is retained as one non-accepting environment-refusal attempt and consumes no matrix slot. Attempt4 runner has not launched.
+Owner-ratified Amendment 4 supersedes the previous E4 STOP for the explicitly authorized K1/K2/K3/K4 continuation. K1 guard is committed at `8c3c49d`; 100 P7 unit tests, Ruff check/format, Mypy and diff-check pass. K2 passed in fresh attempt4: copied cache matched 7,446 files / 155,754,208 bytes; locked offline all-groups sync native0; actual venv Python3.13.9 admission passed for all 11 exact runtime pins. K2 clock began at 22:25:56 +07; at 23:00:26 elapsed 00:34:30, 04:25:30 remained. Prior E4 active `02:29:24` and cumulative H18 live `00:13:49` remain. Fresh C4 diff0 and final prelaunch resources/port/images/JAR pass. Attempt4 runner has not launched.
 
 ## Historical r7a environment STOP (superseded by Amendment 4)
 

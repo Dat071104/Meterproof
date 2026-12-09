@@ -6,7 +6,7 @@
 - **K1 verification:** baseline fail-first controls native1; after change all 100 P7 unit tests pass, Ruff/format/Mypy/diff all native0. Separate verifier copied the retained cache and offline uv sync exited0; actual uv guard admitted all 11 locked distributions. No live run.
 - **E4 inherited counters:** prior E4 active time 02:29:24; H18 monitored time 00:13:49; attempt-3 environment refusal is one non-accepting case attempt and consumes zero matrix slots. Accepted bundles 0/14, accepted groups 0/7.
 - **K2:** complete. Fresh K2 outer clock began 2026-12-09 22:25:56 +07 with attempt4 P7.1 uv-cache copy. Source/copy manifests match (7,446 files / 155,754,208 bytes); locked offline all-groups sync native0 in 6.019s; actual venv admission native0 at Python3.13.9, 11 exact locked distributions.
-- **K3:** exactly one attempt4 r7a launch; no launcher/environment retry. At 22:42:07, fresh outer elapsed was 00:16:11 with 04:43:49 remaining. If r7a passes, K4 permits r7b-r7g serially.
+- **K3:** exactly one attempt4 r7a launch; no launcher/environment retry. At 23:00:26, fresh outer elapsed was 00:34:30 with 04:25:30 remaining. Fresh C4 diff0, H18 resources, port, local images and frozen JAR pass. If r7a passes, K4 permits r7b-r7g serially.
 - **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS/signoff. RISK-0028 OPEN; RISK-0029 OPEN; RISK-0030 CLOSED; USD0.
 
 RESUME_POINT: K2 passed. Do final fresh H17/H18/port/image/JAR checks and capture/compare C4; then re-export H16 in the launch shell and make exactly one attempt4 r7a launch using uv-env Scripts/python.exe. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; if nine shapes remain, STOP before L9.

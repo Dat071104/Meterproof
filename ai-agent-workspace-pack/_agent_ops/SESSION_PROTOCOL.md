@@ -375,3 +375,13 @@ RESUME_POINT: Begin K2 with fresh attempt4 cache copy; that copy starts new 5-ho
 - At 22:38:20, K2 elapsed00:12:24, remaining04:47:36. Prior E4 active02:29:24 and monitored-live00:13:49 remain. No matrix slot or case executed; no Docker/C4/runner action yet.
 
 RESUME_POINT: Fresh prelaunch resource/ownership/port/image/JAR and C4 bracket, H16 export under attempt4; then exactly one r7a attempt using the active uv-env Python. No launcher/environment retry.
+## Closure Receipt - Amendment 4 K2 passed; K3 r7a prelaunch (2026-12-09)
+
+- K2 cache copy/sync passed: 7,446 files /155,754,208 bytes with exact source/copy SHA identity; locked offline all-groups uv sync native0 in6.019s, no download/network.
+- Actual H16/K1 runtime admission in attempt4 venv passed native0 for Python3.13.9, sys.prefix=UV_PROJECT_ENVIRONMENT and 11 exact uv.lock distribution pins. Database is local, unique connector/slot are bound, H16 write paths are within fresh attempt4, temp dirs are fresh/empty and API-client override absent.
+- Fresh attempt4 C4 capture/compare native0, integrity_match=true, diff_count0; secret path count1 excludes openrouter.env without reading. H18 resource helper native0: host/Docker disk reserves hold; aggregate memory31,666,995B, OOM false; no Meterproof containers/volumes; dataforge-postgres healthy untouched.
+- TCP54339 is outside current excluded ranges and listener-free; local pinned Compose, Maven and disk-probe images verify, frozen healthy JAR identity matches.
+- One H16 shell assertion briefly reported missing venv Python before guard invocation; direct verification found the expected interpreter, and the later complete H16/runtime admission passed. This did not invoke the runner, C4, Docker or a case; the directory/log is retained and no K3 launch/retry was consumed.
+- At 23:00:26, new K2 outer elapsed00:34:30/5h, remaining04:25:30; prior E4 active02:29:24 remains separate and H18 monitored-live00:13:49 is cumulative. Exactly one K3 attempt4 r7a is authorized, with no launcher/environment retry.
+
+RESUME_POINT: Commit the current K2 ops closeout. Immediately before K3, recheck clean branch/head, runner/C4 absence, resources, port, local images and JAR, and re-export H16 in the launch shell. Use attempt4 uv-env Python -B -m tools.meterproof.p7_bench_run and only the committed r7a pair, explicit healthy JAR, bootstrap/teardown and P2/C4/H18. Any launcher/environment/M7/C4/path/resource failure is STOP. If r7a passes, continue r7b-r7g serially; after r7g, uncovered shapes require STOP before L9.

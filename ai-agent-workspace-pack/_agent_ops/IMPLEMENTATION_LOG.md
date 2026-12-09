@@ -933,3 +933,11 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - Fresh attempt4 H16 and K1 guard admission native0 under uv-env Python: prefix match, 3.13.9, 11 pinned distributions, local DB binding, API-client override absent. Receipt SHA 3dd24709d21c27098ee85e7b197c81bb79bb8c506cc394507d3f5301d52cbec8.
 - One preliminary PowerShell path assertion falsely said the venv interpreter was missing; no runner or case invoked. Direct check found python.exe and version3.13.9; later full H16/guard check passed. No launch retry has occurred because K3 launch has not started.
 - K2 elapsed at22:38:20 00:12:24; remaining04:47:36. Prior E4 time02:29:24 and H18 live00:13:49 remain. Next is fresh H17/H18/port/image/JAR/C4 then exactly one K3 r7a-attempt-4.
+
+## 2026-12-09 - WAVE-09A1 FIX1 Amendment 4 K2 and r7a prelaunch
+
+- K2 began at22:25:56 +07; cache copy identity matched 7446 files /155754208 B. Locked offline all-groups uv sync with explicit Python3.13.9 exited0 in6.019s and required no download/network.
+- Attempt4 H16 and K1 runtime guard admission native0 under uv-env Python: prefix matches UV_PROJECT_ENVIRONMENT, patch3.13.9, 11 exact locked distributions; local DB/connector/slot binding is attempt-specific, path roots fresh under H16, API-client override absent.
+- Fresh C4 capture/compare native0 and diff0; host/Docker reserves >2GiB, aggregate memory31666995B, OOM false, port54339 free/outside exclusions; all pinned local Compose/Maven/disk-probe images and frozen JAR verified; no Meterproof resources, dataforge healthy/untouched.
+- Initial post-sync PowerShell computed-path guard failed to find python.exe before runtime admission; direct path check succeeded, and complete admission subsequently native0. No runner/C4/Docker/case was started by that wrapper; evidence retained and K3 allowance remains unused.
+- At23:00:26, K2 elapsed00:34:30, remaining04:25:30. Prior E4 active02:29:24 and cumulative H18 live00:13:49 remain. Exactly one attempt4 r7a launch, no environment/launcher retry.

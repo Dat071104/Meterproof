@@ -1,7 +1,7 @@
 # Current handoff: WAVE-09A1 FIX1 Amendment 4 (K2 complete; attempt4 r7a prelaunch)
-## Current continuation status (2026-12-09 22:42 +07)
+## Current continuation status (2026-12-09 23:00 +07)
 
-Owner-ratified Amendment 4 supersedes the prior E4 STOP for its authorized continuation. K1 runtime guard is committed at 8c3c49da. K2 passed in a fresh attempt4 root: P7.1 cache copy verified identical (7,446 files / 155,754,208 bytes); locked offline all-groups uv sync native0; actual Python3.13.9 H16/runtime admission native0 for 11 exact locked distributions. K2 clock began at 22:25:56 +07; at 22:42:07 elapsed 00:16:11 and 04:43:49 remained. Prior E4 active time 02:29:24 and cumulative H18 monitored-live 00:13:49 remain recorded. No attempt4 runner has started.
+Owner-ratified Amendment 4 supersedes the prior E4 STOP for its authorized continuation. K1 runtime guard is committed at 8c3c49da. K2 passed in a fresh attempt4 root: P7.1 cache copy verified identical (7,446 files / 155,754,208 bytes); locked offline all-groups uv sync native0; actual Python3.13.9 H16/runtime admission native0 for 11 exact locked distributions. K2 clock began at 22:25:56 +07; at 23:00:26 elapsed 00:34:30 and 04:25:30 remained. Fresh C4 diff0, H18 resources, port, local images and frozen JAR pass. Prior E4 active time 02:29:24 and cumulative H18 monitored-live 00:13:49 remain recorded. No attempt4 runner has started.
 ## Historical STOP under Amendment 2 (2026-12-09 21:15 +07)
 
 STOPPED under Amendment 2 after the single corrected r7a retry exited native1: p7-sv-01-single-success failed before DBT execution because the Python 3.13 environment reported no package metadata for dbt-core. No further retry, source/Core change or package download is authorized. C4 diff is 0, protocol lock matched, and independent post-run resources are clean. No other r7 group, L9, F9, cohort, PASS or review request is authorized. Amendment 4 was subsequently owner-ratified at approximately 21:30 +07 and committed at 5fd527e; K1 is now complete.
@@ -23,7 +23,7 @@ active - 2026-12-09 (Amendment 4 ratified; K1/K2 committed and verified; attempt
 - No new attempt4 runner has started. Earlier attempt3 remains a non-accepting environment-refusal case attempt; P7.2 cohort, L9, F9, PASS and signoff have not occurred. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
 
 ## RESUME_POINT
-K1/K2 are complete. Do fresh H17/H18/port/image/JAR checks and capture/compare C4 immediately before launch. Re-export H16 with the admitted attempt4 uv-env as UV_PROJECT_ENVIRONMENT, copied attempt4 uv-cache as UV_CACHE_DIR, and fresh non-cache outputs/temp roots. Then launch exactly one r7a pair using attempt4 uv-env Scripts/python.exe from the repo root. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; stop after r7g if nine shapes remain.
+K1/K2 are complete. Commit the current K2 ops checkpoint, then recheck clean HEAD and absence of runner/C4 processes immediately before launch. Re-export H16 in the launch shell, revalidate with attempt4 uv-env Scripts/python.exe, capture/compare fresh C4, and recheck H17/H18/port/images/JAR. Launch exactly one r7a pair from the repo root using -B -m tools.meterproof.p7_bench_run, explicit healthy JAR, feasibility_probe, bootstrap and teardown. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; stop after r7g if nine shapes remain.
 ## Prior consumed handoff: WAVE-09A1 FIX1 continuation 2 E2 STOP
 
 ## Status
