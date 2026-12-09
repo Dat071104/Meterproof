@@ -1,3 +1,13 @@
+## WAVE-09A1 FIX1 continuation 2 STOPPED at E2 ROUTE_INFEASIBLE (2026-12-09)
+
+- **Branch / HEAD:** `p7/wave-09-p7` / `eb995f29b15957f1d2e65934ff53cec5323593d1`.
+- **Commits:** Amendment 2 `47f6b00`; Part L offline pre-lock checkpoint `de57bbd`; E1 M7 identity correction `8c152740`; E2 primary capability table `eb995f2`.
+- **E2 finding:** seven T06/T07 observations declare 13 batch keys while frozen `prepare_manual` selects 12 `.05` rows or one `.025` row. The scorer rejects missing batch keys. Correcting the labels would change the locked population/projection; combining cuts would require frozen semantics. See `docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md` and the external execution report.
+- **Status:** P7 remains IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; r7 NOT_RUN; G7 no PASS/signoff. The order STOPPED before E3/E4. USD 0, no paid/provider/cloud/image/package activity.
+- **Integrity:** current C4 vs retained baseline `integrity_match=true`, `diff_count=0`; no Meterproof resources; dataforge-postgres untouched.
+- **RESUME_POINT:** Await a new scoped owner/advisor order to adjudicate the case contract. Preserve r6, route table and C4 evidence; reverify runtime state before any newly authorized run.
+
+---
  METERPROOF project status (project-specific; pack still owns generic handoff)
 
 ## WAVE-09A1 ready for protocol review - P7.1 self-reproduction and P7.2 pre-registration lock (p7/wave-09-p7) (2026-12-08)

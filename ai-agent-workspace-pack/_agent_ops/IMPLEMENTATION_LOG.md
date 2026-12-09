@@ -846,10 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-07 - WAVE-08B FIX3 STOP
-
-Start matched 7edd485 and only untracked order. N1 3 failing tests -> 19 passing units; N2 10 failed/3 passed -> 29 passing units. N3 before 2 failed/17 passed; attempt1 2 failed/17 passed; attempt2 1 failed/18 passed. Commits b20f299, 126ee36, 9e5a445: maps refreshed with --stage, explicit paths, Codex trailers. N3 was committed despite failed scan (process deviation). Two-attempt ceiling requires STOP. No Compose/resources/external calls/host JDK/keys/pulls/push/merge. All findings PENDING; checkpoint reservation empirical. Live/static/scanner acceptance not claimed. Packet and handoff qualified; further N3 attempt needs advisor authorization.
-
 ## 2026-12-08 FIX3 final partial disposition
 
 Fresh standalone candidate passed native0/C4 zero before520f4b2 commit;37 targeted/406 offline/CI passed. Full healthy-rule Phase3 later failed at shared deadline before fresh cut. No second N1 fix. Remaining verifier traversed8 books with actual pending dependencies; independent live8 passed; C4 zero and project-only teardown complete. Current packet N1PENDING, N2-N5CLOSED by scoped controls; source520f4b2. Final checks/report record exact results.
@@ -939,3 +935,13 @@ RESUME_POINT: Before any live action, recheck fresh `probe-r6`/H16 destinations,
 - M7 is FAILED live and STOPPED for this order; M1 remains OPEN/BLOCKER because 16 of 30 primary cases have unsupported routes. No L9, P7.2 receipt reconciliation, F9, or READY_FOR_REVIEW claim was made.
 
 RESUME_POINT: The current authorization is consumed and probe-r6 failed. Do not launch r7 or the P7.2 cohort. A new scoped work order must address the M7 collector run-identity/no-row behavior and implement or explicitly adjudicate the 16 unsupported primary routes before any L9 lock or review-ready claim. On future authorization, reverify branch/HEAD, H17 runner/process identity, evidence roots, C4, resource ownership, ports, and local offline cache; preserve probe-r6 unchanged.
+
+## 2026-12-09 - WAVE-09A1 FIX1 continuation 2 E2 STOP
+
+- Verified expected r6 STOP WIP, branch `p7/wave-09-p7`, HEAD `22374d4`, no surviving p7_bench_run, and no Meterproof containers/volumes before writes. Committed Amendment 2 plus r6 STOP records (`47f6b00`), offline Part L pre-lock WIP (`de57bbd`), E1 M7 identity correction (`8c152740`), and E2 30-case route capability table (`eb995f2`), all explicit local paths with Codex trailers.
+- E0 offline verification: 33 Part L/H18 tests; Ruff check/format; Mypy 13 files. E1 failing-first logs reproduce freeze-label join loss, hidden multiplicity/attempt evidence, swapped SQL artifact acceptance and METERPROOF NOT_ATTEMPTED fallback. Final E1 offline verification: 38 Part L/H18 tests; Ruff check/format; Mypy 13 files; repo map refreshed before code commit.
+- E1 source audit: collector joins source manifests by tenant+manifest SHA, retains exact publication run and full cut filters, uses all matching rows to distinguish BOUND/NOT_MEASURED/AMBIGUOUS, retains attempt log on no decision, and records exact candidate payload/policy/pointer/stream evidence. Runner now binds distinct freeze/publication/b0 SQL/p44 stream IDs and hashes SQL meta/candidate, Flink completion/descriptors/P5 proof/sink receipt plus publication result/exception. Offline only; r7a live check is still NOT_RUN.
+- E2 table covers 30 primary observations. Frozen `prepare_manual` selects 12 `.05` cases and one `.025` case, while seven T06/T07 labels require the 13-key union; `p7_bench_score` marks missing batch keys WRONG. A route would need a case projection/population change or frozen multi-cut semantics, so E2 immediately STOPPED with seven ROUTE_INFEASIBLE observations. No label/gold/Core/P5/catalogue edits, no other route implementation, no E3/E4, r7 or cohort.
+- Current read-only C4 capture/compare against retained P7.1 baseline exited 0 with `integrity_match=true`, `diff_count=0`; counts 12,824/76,157/80,623/113,867 and ledger SHA unchanged; one secret path was listed but not read. No Meterproof containers/volumes, dataforge-postgres untouched; USD 0.
+
+RESUME_POINT: Preserve `probe-r6`, E2 table, all failed-first logs and C4 manifests. Await a new scoped owner/advisor order adjudicating T06/T07 population/projection. No r7/P7.2 cohort until then.

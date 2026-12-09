@@ -1,4 +1,21 @@
-# Current handoff: WAVE-09A1 FIX1 STOPPED at L8 probe-r6
+# Current handoff: WAVE-09A1 FIX1 continuation 2 STOPPED at E2 ROUTE_INFEASIBLE
+
+## Status
+consumed - 2026-12-09 (Amendment 2 authorized E1-E4 as one integrated cycle; the E2 capability record found a case-contract conflict and triggered the order's immediate STOP)
+
+## Where things stand
+- Branch `p7/wave-09-p7`, HEAD `eb995f29b15957f1d2e65934ff53cec5323593d1`.
+- Amendment 2 `47f6b00`; Part L offline pre-lock checkpoint `de57bbd`; M7 exact identity correction `8c152740`; 30-case E2 capability table `eb995f2`.
+- M7 failing-first controls cover freeze/publication/SQL/stream IDs, two runs per manifest, zero/multiple selection, wrong policy, swapped artifacts, and missing decision with an attempt log. Offline verification passes 38 tests, Ruff check/format, Mypy (13 files), and `git diff --check`.
+- E2 STOP: T06/T07 labels require 13 batch keys, while frozen `prepare_manual` yields 12 rows at `.05` and one at `.025`; satisfying the union would redefine the declared population/projection or require frozen multi-cut semantics. The seven cases are recorded ROUTE_INFEASIBLE in `docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md`.
+- No route modules, E3 lock verification, E4 r7 invocation, P7.2 cohort, L9 or F9. Current C4 comparison is 0 diffs; no Meterproof containers/volumes; dataforge-postgres untouched; USD 0.
+- RISK-0028 remains open for retention breach, RISK-0029 for r6/M7 and incomplete cohort, and RISK-0030 for the T06/T07 projection conflict.
+
+## Resume point
+Do not implement other routes or start r7/cohort. A new scoped owner/advisor order must adjudicate the case projection/population contract and authorize the next step. Preserve all existing evidence and reverify git, surviving process, protected roots, C4, resources, port and offline caches.
+
+## Prior consumed handoff: r6 STOP
+## Prior consumed handoff: WAVE-09A1 FIX1 STOPPED at L8 probe-r6
 
 ## Status
 consumed - 2026-12-09 (Amendment 1 authorized exactly one probe-r6; the run completed with native exit 1 and triggered the order's STOP condition)

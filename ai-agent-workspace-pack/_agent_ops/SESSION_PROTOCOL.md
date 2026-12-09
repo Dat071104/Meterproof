@@ -262,3 +262,20 @@ it understood, identify missing context, recommend the least risky useful path,
 and ask one focused question when an answer would materially change scope,
 risk, or cost. It should suggest a work mode and explain its benefit/cost; the
 user may accept, change, or decline that suggestion.
+
+## Closure Receipt - WAVE-09A1 FIX1 continuation 2 E2 STOP (2026-12-09)
+
+- HANDOFF.md: updated current handoff to E2 ROUTE_INFEASIBLE STOP; r6 history preserved.
+- CURRENT_TASK.md: updated with the four continuation commits, exact seven-case blocker and RESUME_POINT.
+- IMPLEMENTATION_LOG.md: appended E0/E1/E2 verification, commits, C4 result, STOP reason and RESUME_POINT; rotated to the newest 10 active entries.
+- archive/IMPLEMENTATION_LOG_2026-12.md: received the one older active entry through the documented rotation helper; prior archive bytes were preserved and appended.
+- LOG_SUMMARY.md: regenerated after rotation; the prior local summary was copied to the fresh E2 audit evidence directory before overwrite.
+- SESSION_BRIEF.md: updated state, constraints, Last Verified Commit and RESUME_POINT to `eb995f2`.
+- PROJECT_CONTEXT_CARD.md: prepended the current E2 STOP and durable evidence state.
+- DECISION_LOG.md: not needed; no discretionary decision was made. Owner/advisor adjudication is required before any case-contract change.
+- RISK_REGISTER.md: updated RISK-0029's remediation status and added RISK-0030 for the T06/T07 population/projection conflict; RISK-0028 remains OPEN.
+- REPO_MAP.md: not needed after the E1 code commit; the E2 table and closeout edits are documentation/ops only. Repo map refresh at `8c152740` remains valid for code.
+- SESSION_PROTOCOL.md: appended this closure receipt.
+- PROJECT_STATUS.md: updated current P7 execution status and exact next step; P7 remains IN_PROGRESS, with no G7 PASS/signoff.
+
+RESUME_POINT: No further route work under this authorization. A new scoped order must resolve the T06/T07 case contract and authorize any revised route scope.
