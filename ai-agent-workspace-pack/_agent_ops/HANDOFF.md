@@ -1,18 +1,20 @@
-# Current handoff: WAVE-09A1 FIX1 continuation 2 (E3 committed; E4 coverage pending)
+# Current handoff: WAVE-09A1 FIX1 continuation 2 (E3 committed; r7a pending)
+## Latest recovery (2026-12-09 20:26 +07)
+
+The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.
 
 ## Status
-active - 2026-12-09 (Amendment 3 adjudicated E2; G1 and E3 passed; r7 feasibility authorization is bounded)
+active - 2026-12-09 (Amendment 3 adjudicated E2; E3 complete; bounded r7 matrix preflighted)
 
 ## Where things stand
-- Branch `p7/wave-09-p7`, HEAD `38a5105a975c4152e043f8544936a6f134ac48a3`; E3 route compositions committed at `acc7a0c626fd01c39b5940688b37e4639873c1f2`.
-- Amendment 3 plus E2 STOP records: `a3b367e`; G1 label correction: `103c9a6`; corrected capability table: `c2692f8`; E3 route implementation: `acc7a0c`; r7 coverage matrix: `38a5105`.
-- E3: 88 P7 unit tests, Ruff/format/Mypy/diff check all native 0; registration-only full-cohort dry-run reports 30 in manifest order, 0 unsupported. This is registration, not live capability.
-- All 8 unique mutation entries materialized offline; all 3 Java variants built with the pinned local image, Maven offline, network disabled and pull disabled. No Compose services were started/stopped by this offline build control.
-- E4 matrix schedules r7a-r7g / 14 cases and explicitly records 9 non-compatible shapes outside the cap. After the bounded probes, an uncovered route shape requires STOP before L9 and supplemental authorization.
-- No r7 invocation, P7.2 cohort, L9, F9, PASS or signoff has occurred. M7 r7a check is pending; RISK-0029 remains OPEN; RISK-0030 is CLOSED. Dataforge is untouched; USD 0.
+- Branch `p7/wave-09-p7`, HEAD `53a81363ae4f91451cb6debb0f6d8173058313ec`; E3 route code `acc7a0c626fd01c39b5940688b37e4639873c1f2`; E4 matrix `38a5105a975c4152e043f8544936a6f134ac48a3`; runtime matrix/H16 gate `1260b13750c5402d3fcb05aaf8e67136692768d5`, `53a8136`.
+- E3: 92 P7 unit tests, Ruff, format, Mypy, diff check native 0; exact full-primary registration-only dry-run 30/30, `unsupported=[]`.
+- Offline actual mutation controls: 8 entries materialized; all 3 Java variants built via pinned local Maven, copied wave09 cache, network disabled, pulls disabled, `-o`. No Compose service operation.
+- Matrix r7a-r7g is exactly 14 cases; it identifies nine incompatible shapes outside authorization and requires STOP before L9 if they remain after r7g.
+- No live r7 invocation, P7.2 cohort, L9, F9, PASS or signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
 
 ## RESUME_POINT
-Before r7a, verify surviving runner/process, Meterproof/dataforge ownership, C4/resources, local pinned images and TCP excluded ranges. Create fresh per-invocation H16 exports under `probe-r7/<invocation>/`; use one attempt per case and the explicit matrix only. Stop immediately on the Amendment 2 E4 STOP conditions. If r7g leaves the matrix's nine shapes uncovered, stop before L9.
+Reverify no surviving runner/Meterproof resources, dataforge health, C4/reserves and TCP exclusions immediately before r7a. Export each H16 variable to a fresh r7a invocation root; remove any inherited API-clients path. Run only the committed pair under P2/C4/H18 supervision with one attempt per case and project-only teardown. M7/C4/path/resource STOP ends the order. After r7g, unresolved matrix shapes require supplemental authorization before L9.
 
 ## Prior consumed handoff: WAVE-09A1 FIX1 continuation 2 E2 STOP
 

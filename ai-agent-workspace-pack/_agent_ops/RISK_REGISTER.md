@@ -213,3 +213,14 @@ E1 remediation note (2026-12-09): the M7 identity/join/no-row behavior is correc
 
 
 E3/E4 continuation note (2026-12-09): the all-30 route dispatcher and offline route contracts are committed at `acc7a0c`; 88 P7 unit controls and the registration-only preflight pass. G1 closes the derived projection conflict (RISK-0030). Amendment 3 authorizes r7a-r7g only (7 invocations/14 cases), and the committed coverage matrix identifies nine non-compatible shapes still unproven after that budget. The next M7 live failure, C4 diff, protected-path attempt, resource breach, or uncovered shape at cap requires STOP before L9; RISK-0029 remains OPEN until live recheck and the supplemental route shortfall is resolved.
+
+
+E4 preflight note (2026-12-09): the 30-case route registry and coverage matrix are runtime-locked at `1260b13`; E3 and offline Java builds pass. r7a-r7g remain NOT_RUN. The authorized fourteen cases do not cover nine distinct shapes listed in `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md`; RISK-0029 remains OPEN until r7a M7 recheck and the uncovered-route supplemental decision are resolved.
+
+
+E4 preflight/lock note (2026-12-09): route and matrix bytes are locked at `53a8136`; the 14-case matrix selects r7a-r7g and explicitly records nine incompatible shapes outside the cap. Final dry-run remains registration-only; no live route is accepted. Port 54339 is currently outside exclusions and listener-free; local pinned images/JAR and disk reserves preflight. RISK-0029 stays OPEN; any remaining matrix gap after r7g is a STOP before L9.
+
+
+E4 final preflight note (2026-12-09): at HEAD `53a8136`, route adapters and the seven-pair matrix are runtime-locked. Preflight confirms port 54339 outside exclusions/free, local pinned images and frozen JAR valid, >2 GiB disk reserve, no Meterproof resources, and dataforge-postgres healthy. r7a-r7g remain not run; the matrix records nine shapes outside the 14-case cap. RISK-0029 remains OPEN until r7a M7 recheck and supplemental route shortfall resolution.
+
+E4 restart recovery (2026-12-09): r7a attempt 1 was interrupted during C4 preflight; H17 confirms no surviving runner/process, no C4 manifest, no case execution and no retry consumed. Per advisor ruling, the inactive 17:05–20:05 +07 window is excluded; active budget at 20:26:02 was 01:44:36 / 05:00 with 03:15:23 remaining. Fresh r7a-attempt-2 passes C4 diff_count 0 and H16. r7 remains 0/7, 0/14; M7 live check pending. Nine matrix shapes still block L9 after the authorized cap.

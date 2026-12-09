@@ -295,3 +295,46 @@ RESUME_POINT: No further route work under this authorization. A new scoped order
 - Git: E3 code commit `acc7a0c` and matrix commit `38a5105`, both explicit-path commits with Codex trailers; no remote action.
 
 RESUME_POINT: Start with the exact `P7.2_R7_COVERAGE_MATRIX.md`, check runner/process and resources, then decide live admission using the unchanged cap and stop rules.
+
+
+## Closure Receipt - E4 coverage lock and live preflight (2026-12-09)
+
+- `HANDOFF.md`, `CURRENT_TASK.md`, `SESSION_BRIEF.md`, `PROJECT_CONTEXT_CARD.md`, `RISK_REGISTER.md` and `docs/ops/PROJECT_STATUS.md` now point to `1260b13`, E4 r7 pending, and the explicit nine-shape post-budget shortfall.
+- `IMPLEMENTATION_LOG.md`: appended preflight evidence. The previous active `LOG_SUMMARY.md` was copied to `g2/e3-closeout-7/LOG_SUMMARY-before-rotation.md` before the documented rotation helper; rotate to newest 10 and archive any displaced entry without deleting history.
+- `DECISION_LOG.md`: no new discretionary decision. The nine-shape shortfall and supplemental STOP are an evidence-based application of Amendment 2's fixed cap.
+- `REPO_MAP.md`: matrix runtime-lock code commit `1260b13` refreshed the map with `--stage`; later mutations are ops/docs only.
+- Git remains local on `p7/wave-09-p7`; no push, merge, tag, signoff or PASS.
+
+RESUME_POINT: Only the seven committed matrix invocations are authorized. Before each, verify runner identity/ownership and fresh H16 paths; after each, retain P2/C4/resource and teardown results. Any immediate STOP blocks the next group. No L9 before coverage completion; the documented residual shapes require STOP after r7g.
+
+
+## Closure Receipt - final E3 lock / E4 r7 admission preflight (2026-12-09)
+
+- HEAD is `53a81363ae4f91451cb6debb0f6d8173058313ec`; route hardening/coverage runtime lock committed explicitly and tested.
+- `HANDOFF.md`, `CURRENT_TASK.md`, `SESSION_BRIEF.md`, `PROJECT_CONTEXT_CARD.md`, `RISK_REGISTER.md`, `PROJECT_STATUS.md` and `IMPLEMENTATION_LOG.md` updated for E3 final / E4 0-of-7 state. Prior E2 STOP/r6 history preserved.
+- Prior `LOG_SUMMARY.md` bytes saved in `g2/e3-closeout-7/LOG_SUMMARY-before-rotation.md`; implementation log rotation is completed separately with the documented helper.
+- E4 matrix and offline build receipts are committed/retained; route shortfall after the 14-case budget is explicit and blocks L9 without supplemental authorization.
+- C4 is enforced per H17 supervisor for live invocations; no live invocation, protected write or Compose stack has started at this checkpoint.
+
+RESUME_POINT: recheck surviving runner and Meterproof/dataforge state, then run only r7a. H16 export, C4/resource bracket, one-attempt-per-case, and project-only teardown are required. Keep the final report current after each invocation.
+
+
+## Closure Receipt - final route hardening and E4 invocation admission (2026-12-09)
+
+- `HANDOFF.md`, `CURRENT_TASK.md`, `SESSION_BRIEF.md`, `PROJECT_CONTEXT_CARD.md`, `PROJECT_STATUS.md`, `RISK_REGISTER.md`, and `IMPLEMENTATION_LOG.md` updated to HEAD `53a8136`, 0/7, 0/14, and r7a next.
+- `IMPLEMENTATION_LOG.md` has one new E4 entry and now requires rotation; prior `LOG_SUMMARY.md` bytes are preserved at `g2/e3-closeout-9/LOG_SUMMARY-before-rotation.md` before the helper rotates/updates the summary.
+- `docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md` is current to E3; `P7.2_R7_COVERAGE_MATRIX.md` is committed and locked. Matrix shortfall remains an explicit STOP before L9.
+- No live runner/Compose stack has started. C4 supervision, P2 resources, H16 exports and teardown remain mandatory per actual invocation.
+
+RESUME_POINT: Verify no surviving runner/Meterproof resources immediately before r7a, then execute the exact committed pair. Preserve every invocation directory and record timing/results. Stop after r7g if coverage gaps remain.
+
+## Closure Receipt - restart recovery and fresh r7a admission (2026-12-09)
+
+- H17 first verified the prior C4 PID and P7 runner were absent before any retry. The interrupted probe-r7/r7a directory is unchanged and non-acceptance; no case was executed.
+- Advisor ruling: inactive window approx. 17:05–20:05 +07:00 excluded from E4 outer/monitored time. Active elapsed at 20:26:02 was 01:44:36; remaining 03:15:23; monitored live 0/4h.
+- H17 resource/ownership checks exited 0; no Meterproof containers/volumes, dataforge-postgres healthy/untouched, >2 GiB free on host and Docker, no OOM. Fresh C4 in r7a-attempt-2 compares to the retained baseline with diff_count 0.
+- Fresh H16 validation passed with Python 3.13.9; local pinned Compose images and frozen JAR matched; port 54339 was free/outside exclusions; API-client override absent. No live r7 invocation has begun.
+- Execution report has Checkpoint 2.15 with outage evidence, counters, findings, receipts and exact resume path. Handoff/status and implementation log now point to the fresh attempt. No repo-map refresh was required (ops-only edits).
+- Git remains local on p7/wave-09-p7; no push, merge, tag, signoff, PASS or cohort run.
+
+RESUME_POINT: Immediately before launch, recheck process/resource ownership and port, then export the full fresh H16 set under probe-r7/r7a-attempt-2/r7a/h16/. Run only r7a's exact two cases under P2/C4/H18 and project-only teardown. After r7g, unresolved matrix shapes are a STOP before L9.

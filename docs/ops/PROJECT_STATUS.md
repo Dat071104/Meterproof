@@ -1,13 +1,17 @@
-## WAVE-09A1 FIX1 continuation 2 E3 complete; E4 bounded coverage pending (2026-12-09)
+## WAVE-09A1 FIX1 continuation 2 E3 complete; E4 r7a pending (2026-12-09)
+- **Restart/admission:** owner excludes approx. 17:05–20:05 downtime; at 20:26:02 active E4 elapsed 01:44:36, remaining 03:15:23, monitored live 0/4h. Attempt 1 is preserved, no case/retry consumed. Fresh H17/H16 C4-zero-diff admission is in probe-r7/r7a-attempt-2; r7a is next.
 
-- **Branch / HEAD:** `p7/wave-09-p7` / `38a5105a975c4152e043f8544936a6f134ac48a3`.
-- **E3 commits:** route compositions `acc7a0c626fd01c39b5940688b37e4639873c1f2`; bounded r7 coverage matrix `38a5105a975c4152e043f8544936a6f134ac48a3`. G1 correction remains `103c9a6`; Amendment 3 adjudication `a3b367e`.
-- **E3 evidence:** 88 `tests/unit/test_p7_*.py` controls; Ruff/format/Mypy/diff check exit 0; full-cohort registration-only preflight reports exact 30-case order and zero unsupported. No Compose stack or cohort run.
-- **E4 status:** r7 `0/7` invocations, `0/14` cases. Matrix is at `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md`; 14 selected cases fit the authorization and 9 incompatible shapes remain after r7g. No live group has started; E4 outer clock began 2026-12-09 15:40:37 +07:00.
-- **Project status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; G7 unsigned, no PASS/signoff. RISK-0029 OPEN, RISK-0030 CLOSED. USD 0; no provider/cloud/paid call, image pull or package download. Dataforge-postgres is healthy and untouched.
-- **RESUME_POINT:** complete E4 only within its exact 7/14 limit, with fresh H16 exports, P2/C4/resource supervision and project-only teardown. Any uncovered route after r7g requires a STOP/supplemental authorization before L9.
+- **Branch / HEAD:** `p7/wave-09-p7` / `53a81363ae4f91451cb6debb0f6d8173058313ec`.
+- **Commits:** Amendment 3 `a3b367e`; G1 correction `103c9a6`; capability table `c2692f8`; E3 routes `acc7a0c626fd01c39b5940688b37e4639873c1f2`; matrix `38a5105a975c4152e043f8544936a6f134ac48a3`; runtime-lock/H16 evidence hardening `1260b13750c5402d3fcb05aaf8e67136692768d5`, `53a8136`.
+- **E3:** 92 P7 unit tests, Ruff/format/Mypy/diff exit 0; registration-only preflight 30 exact cases in order, 0 unsupported. No cohort or live route is qualified.
+- **E4:** counters `0/7` invocations, `0/14` cases, retries `0`, monitored live `0/4h`. Matrix admits r7a-r7g and records nine incompatible shapes outside the 14-case cap.
+- **Preflight:** port 54339 outside excluded ranges and listener-free; local images and frozen healthy JAR verified; host/Docker reserves >2 GiB; no Meterproof runner/resources; dataforge-postgres healthy/untouched.
+- **Project status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; G7 unsigned, no PASS/signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. USD 0.
+- **RESUME_POINT:** recheck process/resources before r7a; export fresh H16 roots, run only the exact pair under P2/C4/H18 and teardown. After r7g, any remaining matrix gap means STOP before L9.
 
 ---
+
+
 
 ## Prior checkpoint: WAVE-09A1 FIX1 continuation 2 E2 STOP (adjudicated by Amendment 3)
 

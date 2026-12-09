@@ -846,49 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-08 WAVE-08B FIX4
-
-M2 eb18ff6, M1 9d52d48, N1 candidate 0a9c38f766246b079b416269b1db6a196e4296b5. Before controls native1 -> after native0; offline414/CI green. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Runbooks{'PASSED': 34, 'PENDING': 0, 'FAILED': 0}; dependent{'WAL-3': 'PASSED', 'CONN-5': 'PASSED', 'FLINK-2': 'PASSED', 'FLINK-7': 'PASSED', 'DLQ-3': 'PASSED', 'RVC-4': 'PASSED'}. SEC13 positive N1 included; real slow setup abort persists series. N1 checkpoint/query empirical/PENDING. C4zero; project teardown; dataforge healthy. Receipt docs/gates/G6/WAVE-08B_FIX4_receipt.md. No gate decision or cost.
-
-## 2026-12-08 - Advisor: WAVE-08B accepted, G6 gate review, session handoff
-
-- D1 doc fix (Hydrogen) `a96de3d`: post-FIX4 current-status wording in P6.2/P6.3 receipts and `G6_GATE_RECEIPT.md`; FIX4 tested-source row added.
-- Advisor offline check at `16421fd` from a `git archive` export: ruff check/format 260 files, mypy 240 files, contracts+unit 414 passed, overlay/ADR/hygiene exit 0; strict hygiene in the live repo exit 0. Verified with `git diff --stat` that FIX2-FIX4 changed nothing under `services/`, `core/`, `app.py` or migrations (scoped C3 exemption holds).
-- `f5bd58f`: `docs/ops/reviews/WAVE-08B_REVIEW.md` (ACCEPTED at `a96de3d`, residual N1 disclosed) and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF with owner decisions N1, C1, ratifications).
-- Advisor session handed off: durable advisor tooling and operating handoff copied to `D:\DATA_ENGINEER\METERPROOF\.meterproof\advisor_tools\` (outside the repo). No agent, container or live run active; USD 0; no push, merge or signoff.
-RESUME_POINT: wait for Dat's G6 decisions.
-
-## 2026-12-08 - Advisor: G6 owner signoff recorded (Dat, PASS)
-
-- Dat's decisions, recorded verbatim (DEC-0033):
-  - N1: Option A.
-  - C1: as proposed.
-  - Ratified: Phase 3 round budget and the gitleaks allowlist.
-  - G6: PASS.
-  - Push the branch, run remote CI, then fast-forward main only on green CI.
-- Files updated:
-  - `docs/gates/G6/G6_GATE_RECEIPT.md`: status, 8 C1 cells, 5 release boxes, owner block;
-  - `docs/milestones/core/P6.md` (PASS, release boxes) and `docs/milestones/milestones.json` (P6 PASS);
-  - `docs/ops/PROJECT_STATUS.md`;
-  - `_agent_ops`: handoff, context card, decision log, risk register (RISK-0025 owner-disposed, RISK-0026 closed).
-- Pre-commit checks in the live repo, all run:
-  - `validate_overlay.py --target .` exit 0;
-  - `pytest tests/unit/test_p6_claims_audit.py` 20 passed;
-  - strict `check_repo_hygiene.py --root .` exit 0 (883 tracked, 0 findings).
-- No source code changed. USD 0. No agent or container was run.
-- Line-ending/encoding hygiene: P6.md was normalized to LF. `PROJECT_STATUS.md` and `PROJECT_CONTEXT_CARD.md` were edited byte-safe because both already held invalid UTF-8 bytes from earlier commits. That cleanup is noted as a follow-up in the handoff.
-
-RESUME_POINT: push branch -> remote CI -> ff-merge main on green -> push main.
-
-## 2026-12-08 - WAVE-09A1 quota fallback P7.1 evidence STOP
-
-- Hydrogen stopped at 14:43 ICT after its AI credits were exhausted. Codex gpt-6-luna max continued under the owner's quota-fallback authorization. Reverified branch `p7/wave-09-p7`, HEAD `7b3fdd7f7dcda586230642a238979c696ca00fc3`, `main` `2d89bc0`, and clean worktree before continuation writes. No surviving P7 runner or Meterproof container/volume was found; `dataforge-postgres` remained healthy and untouched.
-- Reconstructed P7.1 from commits `5d0e3f6` through `7b3fdd7`, `docs/gates/G7/P7.1_receipt.md`, and `<EVIDENCE_ROOT>/wave09/09a/p7.1/`. Verified stored Tier B/C summaries, clean-built Flink JAR SHA `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` equal to the frozen reference (`BIT_REPRODUCIBLE`, 7,647 entries), and MP-004 capsule `27/27` equal. No P7.1 reproduction was rerun.
-- Current verification at HEAD: `python -B -m pytest tests/unit/test_p7_integrity.py tests/unit/test_p7_evidence_index.py tests/unit/test_p7_schema_inventory.py tests/unit/test_p7_reproduce.py -q -p no:cacheprovider --basetemp <verification-root>/pytest-tmp` -> exit 0, 10 passed; `python -B tools/meterproof/p7_evidence_index.py validate --index-ref HEAD --external-root D:/DATA_ENGINEER/METERPROOF/.meterproof` -> exit 0, 52 receipt blobs / 81 in-repo artifact bindings / 50 owner-local hashes, no missing locals/errors. Logs: `wave09/09a/p7.1/verification-quota-fallback/`.
-- STOP before P7.2 Phase 3a: historical `c4-before.json` exists, but no P7.1 C4 after-manifest/comparison exists. Tier B/C `ownership_after` proves project resources absent, not C4 integrity. The retained final Tier A log says 439 passed at `4684141`, versus 438 in the receipt; the separate 60.906s Tier A run at `37e4ce9` is not retained. These gaps remain findings; no evidence was fabricated or repaired.
-- No P7.2 artifacts, P7.1 receipt edits, project teardown, final docs commit, push, merge, tag, signoff, provider/cloud calls, image pulls, or host JDK use. USD 0.
-RESUME_POINT: Advisor reviews whether the missing historical P7.1 C4 after-state and Tier A record can be established from existing artifacts without rerunning P7.1. Until resolved or covered by a scoped recovery order, do not implement Phase 3a or run Phase 4A. Reverify branch/HEAD, runner identity, and project resource ownership before resuming.
-
 ## 2026-12-08 - WAVE-09A1 Amendment 1 recovery + P7.2 pre-registration lock (Hydrogen)
 
 - Absorbed `docs/ops/prompts/WAVE-09A1_AMENDMENT_1.md` + Luna's STOP records (`356caee`).
@@ -952,3 +909,39 @@ RESUME_POINT: Preserve `probe-r6`, E2 table, all failed-first logs and C4 manife
 - No push, merge, tag, signoff, PASS, provider/cloud/paid call, image pull, or package download. USD 0.
 
 RESUME_POINT: Before r7a, reverify runner/process, Meterproof/dataforge ownership, C4, disk/memory, local images and TCP exclusions. Export fresh per-invocation H16 paths. Run only the matrix, one attempt per case, under P2/C4 and H18 limits. If r7g leaves the documented shapes uncovered, record STOP before L9 and request scoped supplemental authorization.
+
+## 2026-12-09 - WAVE-09A1 FIX1 E4 preflight and runtime coverage lock
+
+- Added `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md` in commit `38a5105`, with exactly seven two-case invocations and nine non-compatible shapes left outside the 14-case cap. Commit `1260b13` adds the matrix bytes to `LOCKED_PROTOCOL_RELPATHS`; failing-first control: `g2/offline-controls-26/matrix-lock-failing-first.log` (native 1 because matrix absent from inventory); final control `g2/offline-controls-27/matrix-lock-tests.log` (native 0), Ruff/format/Mypy native 0.
+- Latest final E3 suite after runtime-lock change: 88 P7 unit tests; Ruff/format/Mypy/`git diff --check` all native 0 (`g2/offline-checks-13/`). Registration-only full-cohort dry-run at the lock commit reports 30 primary cases in order, 0 unsupported, registration_only=true (`g2/full-cohort-preflight-4/`, native 0). No benchmark output, DB, Compose stack or cohort case was created.
+- Offline mutation materialization/build control remains clean: 8 unique patches materialized, 3 Java builds passed with network disabled/pull disabled/Maven offline, no Compose service started or stopped. Disk and dataforge memory reserves remain healthy; no Meterproof container/volume.
+- E4 preflight: r7 destination absent, no surviving p7 runner, no Meterproof container/volume; `dataforge-postgres` healthy/untouched. Port 54339 is outside the current excluded ranges and not listening. All pinned images and frozen healthy JAR are local and hash-matched. Host/Docker free disk 70,444,064,768 B / 909,311,750,144 B; dataforge memory 31.98 MiB, no OOM.
+- Counter accounting: r7 0/7 invocations and 0/14 cases; retries 0; monitored live time 0/4 hours. E4 outer clock since offline-build setup at `15:40:37 +07:00`; at `16:07:10 +07:00` elapsed `00:26:33` and remaining `04:33:27` to the five-hour cap. USD 0; no provider/cloud/paid call, pull or download.
+
+RESUME_POINT: Before r7a, verify surviving runner and container ownership again; preserve the report's fresh port/image/disk/C4 receipts; export all H16 variables to fresh `probe-r7/r7a` paths. Execute the exact matrix pair once each under P2/C4/H18 limits. M7 live failure or any immediate STOP ends this order. If r7g leaves nine matrix shapes uncovered, stop before L9 and request scoped supplemental authorization.
+
+## 2026-12-09 - WAVE-09A1 FIX1 final E3 runtime hardening and r7 admission
+
+- Runtime/H16 evidence hardening commit `53a81363ae4f91451cb6debb0f6d8173058313ec` locks the E4 matrix, audits all environment and DBT build paths, and requires resolved local DSN/port, ledger hash, Compose mount/plugin-tree, case-source/stream/attempt roots, B0 output roots, mutant identity and per-family evidence receipts. The runner admits only the seven matrix case pairs for the real protected root, exactly two cases, with bootstrap and teardown enabled; mode remains FEASIBILITY_PROBE and per-case retry limit is one.
+- Post-hardening verification `g2/offline-checks-16/`: 92 P7 unit tests and Ruff/format/Mypy/diff check all native 0. Post-lock dry-run `g2/full-cohort-preflight-final/`: 30 primary IDs, 0 unsupported, registration only, native 0; no output runner or Compose stack.
+- E4 coverage matrix is at `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md`, SHA-256 `ad1f85b7b1f9338f811eb096eda61a4c5e6a869667a9e1e4c78e66d551326639`; the runtime lock now includes it. Matrix audit: 7 pairs / 14 cases, mandatory IDs present, exact Java mutation ? SD/T07 coverage; nine incompatible P7 paired-bundle shapes remain outside authorization.
+- Offline source/build preparation: 8 distinct SQL/Java mutations materialized with explicit current parent/catalogue/patch identities; 3 Java variants built 0 under pinned local Maven, network none, pull never, Maven offline, copied wave09 m2. Meterproof container/volume count 0 and dataforge healthy/untouched.
+- r7 counters remain invocation `0/7`, case `0/14`, retry `0`; live group clock `0/4h`; E4 outer clock started `15:40:37 +07:00`, current prelaunch elapsed/remaining recorded in Checkpoint 2.13. No live P7 execution yet. USD 0.
+
+RESUME_POINT: Final process/resource check, then r7a under fresh H16 and P2/C4/H18. Record native exit and timings. Stop on M7/C4/protected-path/resource/root-cause gate. After r7g, stop before L9 if any matrix gap remains.
+
+## 2026-12-09 - WAVE-09A1 FIX1 final runtime route evidence and r7a admission
+
+- Final route hardening is committed at `53a81363ae4f91451cb6debb0f6d8173058313ec`; it binds runtime database endpoint, cut ledger SHA, plugin-tree SHA, Compose mount resolution, source/stream/output roots, DBT build artifacts, manual gold, and per-family duplicate/T04/Java evidence. The runner enforces exact r7a-r7g pairs for live protected-root runs, bootstrap/teardown, and one case attempt.
+- Final offline verification `g2/offline-checks-16/`: 92 P7 unit tests passed; Ruff/format/Mypy/diff check all native 0. Final registration-only dry-run at HEAD 53a: 30 ordered primary IDs, 0 unsupported, not a cohort. Log `g2/full-cohort-preflight-final/full-cohort-registration-only-preflight.log`, native 0; summary includes exact matrix hash.
+- Current E4 state: r7 `0/7`, `0/14`; retries 0; monitored live time `0/4h`. Matrix schedules seven two-case invocations and identifies nine incompatible shapes outside the cap. No live run/Compose stack started yet.
+- Preflight: 54339 outside current excluded ranges/no listener; pinned images and JAR hash valid; disk host/Docker >2 GiB; no Meterproof resources; dataforge-postgres healthy/untouched. USD 0; no provider/cloud/paid call or pull/download.
+
+RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 invocation paths, remove inherited API-client path, run only SV01+MNV02 under P2/C4/H18, one case attempt, full project-only teardown. If r7g leaves any matrix shape unqualified, STOP before L9 for supplemental authorization.
+
+## 2026-12-09 - WAVE-09A1 FIX1 restart recovery and r7a attempt 2 admission
+
+- Owner/advisor outage adjudication excludes the inactive session/Orca window approx. 17:05–20:05 +07:00. The last report mtime was 16:53:28; the preflight entry was 17:01:55; PID 36840 was the C4 capture process then active. At resume, no runner or C4 process survived, and the interrupted r7a folder held only its entry-state file. No case ran; r7 counters remain 0/7, 0/14 and corrected-retry allowance 0.
+- H17 recovery check native 0: Meterproof containers/volumes 0; dataforge-postgres healthy/untouched; host/Docker free disk 68,369,268,736 / 909,312,053,248 B; aggregate Docker memory 36,238,786 B / 34.56 MiB; OOM false. Fresh preflight C4 matches retained wave baseline, diff_count 0, ledger d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3.
+- Four Compose images are local at pinned digests; frozen JAR SHA matches; TCP 54339 is excluded-range clear and listener-free. H16 validates fresh paths under probe-r7/r7a-attempt-2/r7a with Python 3.13.9; API-client override absent. Attempt 1 is non-acceptance and remains unchanged.
+- Active E4 elapsed at 20:26:02, excluding downtime: 01:44:36; 03:15:23 remained; live monitored time 0/4h. Next action is the exact r7a pair; no cohort. If r7g leaves nine shapes uncovered, STOP before L9.

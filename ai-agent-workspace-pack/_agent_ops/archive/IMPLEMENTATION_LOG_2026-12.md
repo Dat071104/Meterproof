@@ -1565,3 +1565,46 @@ Start matched 7edd485 and only untracked order. N1 3 failing tests -> 19 passing
 ## 2026-12-08 FIX3 final partial disposition
 
 Fresh standalone candidate passed native0/C4 zero before520f4b2 commit;37 targeted/406 offline/CI passed. Full healthy-rule Phase3 later failed at shared deadline before fresh cut. No second N1 fix. Remaining verifier traversed8 books with actual pending dependencies; independent live8 passed; C4 zero and project-only teardown complete. Current packet N1PENDING, N2-N5CLOSED by scoped controls; source520f4b2. Final checks/report record exact results.
+
+## 2026-12-08 WAVE-08B FIX4
+
+M2 eb18ff6, M1 9d52d48, N1 candidate 0a9c38f766246b079b416269b1db6a196e4296b5. Before controls native1 -> after native0; offline414/CI green. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Runbooks{'PASSED': 34, 'PENDING': 0, 'FAILED': 0}; dependent{'WAL-3': 'PASSED', 'CONN-5': 'PASSED', 'FLINK-2': 'PASSED', 'FLINK-7': 'PASSED', 'DLQ-3': 'PASSED', 'RVC-4': 'PASSED'}. SEC13 positive N1 included; real slow setup abort persists series. N1 checkpoint/query empirical/PENDING. C4zero; project teardown; dataforge healthy. Receipt docs/gates/G6/WAVE-08B_FIX4_receipt.md. No gate decision or cost.
+
+## 2026-12-08 - Advisor: WAVE-08B accepted, G6 gate review, session handoff
+
+- D1 doc fix (Hydrogen) `a96de3d`: post-FIX4 current-status wording in P6.2/P6.3 receipts and `G6_GATE_RECEIPT.md`; FIX4 tested-source row added.
+- Advisor offline check at `16421fd` from a `git archive` export: ruff check/format 260 files, mypy 240 files, contracts+unit 414 passed, overlay/ADR/hygiene exit 0; strict hygiene in the live repo exit 0. Verified with `git diff --stat` that FIX2-FIX4 changed nothing under `services/`, `core/`, `app.py` or migrations (scoped C3 exemption holds).
+- `f5bd58f`: `docs/ops/reviews/WAVE-08B_REVIEW.md` (ACCEPTED at `a96de3d`, residual N1 disclosed) and `docs/ops/reviews/G6_GATE_REVIEW.md` (READY_FOR_OWNER_SIGNOFF with owner decisions N1, C1, ratifications).
+- Advisor session handed off: durable advisor tooling and operating handoff copied to `D:\DATA_ENGINEER\METERPROOF\.meterproof\advisor_tools\` (outside the repo). No agent, container or live run active; USD 0; no push, merge or signoff.
+RESUME_POINT: wait for Dat's G6 decisions.
+
+## 2026-12-08 - Advisor: G6 owner signoff recorded (Dat, PASS)
+
+- Dat's decisions, recorded verbatim (DEC-0033):
+  - N1: Option A.
+  - C1: as proposed.
+  - Ratified: Phase 3 round budget and the gitleaks allowlist.
+  - G6: PASS.
+  - Push the branch, run remote CI, then fast-forward main only on green CI.
+- Files updated:
+  - `docs/gates/G6/G6_GATE_RECEIPT.md`: status, 8 C1 cells, 5 release boxes, owner block;
+  - `docs/milestones/core/P6.md` (PASS, release boxes) and `docs/milestones/milestones.json` (P6 PASS);
+  - `docs/ops/PROJECT_STATUS.md`;
+  - `_agent_ops`: handoff, context card, decision log, risk register (RISK-0025 owner-disposed, RISK-0026 closed).
+- Pre-commit checks in the live repo, all run:
+  - `validate_overlay.py --target .` exit 0;
+  - `pytest tests/unit/test_p6_claims_audit.py` 20 passed;
+  - strict `check_repo_hygiene.py --root .` exit 0 (883 tracked, 0 findings).
+- No source code changed. USD 0. No agent or container was run.
+- Line-ending/encoding hygiene: P6.md was normalized to LF. `PROJECT_STATUS.md` and `PROJECT_CONTEXT_CARD.md` were edited byte-safe because both already held invalid UTF-8 bytes from earlier commits. That cleanup is noted as a follow-up in the handoff.
+
+RESUME_POINT: push branch -> remote CI -> ff-merge main on green -> push main.
+
+## 2026-12-08 - WAVE-09A1 quota fallback P7.1 evidence STOP
+
+- Hydrogen stopped at 14:43 ICT after its AI credits were exhausted. Codex gpt-6-luna max continued under the owner's quota-fallback authorization. Reverified branch `p7/wave-09-p7`, HEAD `7b3fdd7f7dcda586230642a238979c696ca00fc3`, `main` `2d89bc0`, and clean worktree before continuation writes. No surviving P7 runner or Meterproof container/volume was found; `dataforge-postgres` remained healthy and untouched.
+- Reconstructed P7.1 from commits `5d0e3f6` through `7b3fdd7`, `docs/gates/G7/P7.1_receipt.md`, and `<EVIDENCE_ROOT>/wave09/09a/p7.1/`. Verified stored Tier B/C summaries, clean-built Flink JAR SHA `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` equal to the frozen reference (`BIT_REPRODUCIBLE`, 7,647 entries), and MP-004 capsule `27/27` equal. No P7.1 reproduction was rerun.
+- Current verification at HEAD: `python -B -m pytest tests/unit/test_p7_integrity.py tests/unit/test_p7_evidence_index.py tests/unit/test_p7_schema_inventory.py tests/unit/test_p7_reproduce.py -q -p no:cacheprovider --basetemp <verification-root>/pytest-tmp` -> exit 0, 10 passed; `python -B tools/meterproof/p7_evidence_index.py validate --index-ref HEAD --external-root D:/DATA_ENGINEER/METERPROOF/.meterproof` -> exit 0, 52 receipt blobs / 81 in-repo artifact bindings / 50 owner-local hashes, no missing locals/errors. Logs: `wave09/09a/p7.1/verification-quota-fallback/`.
+- STOP before P7.2 Phase 3a: historical `c4-before.json` exists, but no P7.1 C4 after-manifest/comparison exists. Tier B/C `ownership_after` proves project resources absent, not C4 integrity. The retained final Tier A log says 439 passed at `4684141`, versus 438 in the receipt; the separate 60.906s Tier A run at `37e4ce9` is not retained. These gaps remain findings; no evidence was fabricated or repaired.
+- No P7.2 artifacts, P7.1 receipt edits, project teardown, final docs commit, push, merge, tag, signoff, provider/cloud calls, image pulls, or host JDK use. USD 0.
+RESUME_POINT: Advisor reviews whether the missing historical P7.1 C4 after-state and Tier A record can be established from existing artifacts without rerunning P7.1. Until resolved or covered by a scoped recovery order, do not implement Phase 3a or run Phase 4A. Reverify branch/HEAD, runner identity, and project resource ownership before resuming.
