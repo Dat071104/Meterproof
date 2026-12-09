@@ -259,6 +259,39 @@ def build_source_binding(
     }
 
 
+def bind_sql_execution_identity(
+    *,
+    meta: dict[str, Any],
+    candidate: dict[str, Any],
+    publication_run_id: str,
+    manifest_run_label: str,
+    manifest_sha256: str,
+    price_policy_version: str,
+    sealed_bundle_digest: str,
+) -> str:
+    """Require the actual b0 execution artifact to bind to its separate publication run (M7)."""
+    execution_id = str(meta.get("execution_id") or "")
+    expected = {
+        "execution_id": execution_id,
+        "run_id": publication_run_id,
+        "manifest_run_label": manifest_run_label,
+        "manifest_sha256": manifest_sha256,
+        "price_policy_version": price_policy_version,
+        "bundle_digest": sealed_bundle_digest,
+    }
+    mismatches: list[str] = []
+    if not execution_id.startswith("b0_") or execution_id == publication_run_id:
+        mismatches.append("execution_id must be the distinct SQL b0 execution ID")
+    for field, value in expected.items():
+        if meta.get(field) != value:
+            mismatches.append(f"meta.{field}={meta.get(field)!r}, expected {value!r}")
+        if candidate.get(field) != value:
+            mismatches.append(f"candidate.{field}={candidate.get(field)!r}, expected {value!r}")
+    if mismatches:
+        raise RuntimeError("SQL execution identity binding failed: " + "; ".join(mismatches))
+    return execution_id
+
+
 def verify_locked_hashes(paths: list[Path], expected: dict[str, str]) -> dict[str, Any]:
     """Verify locked protocol & evaluator files match start-of-session SHA-256 digests."""
     mismatches: list[str] = []
@@ -504,6 +537,8 @@ def _run_new_fullstack_attempt(
         run_label=f"p7-{short}-{run_hex}",
     )
     manifest = seal_info["manifest"]
+    manifest_run_label = str(manifest["run_id"])
+    sealed_bundle_digest = str(seal_info["bundle_digest"])
 
     with psycopg.connect(dsn) as db:
         run_id = begin_execution(db, manifest, scope)
@@ -522,6 +557,16 @@ def _run_new_fullstack_attempt(
     batch = sql_res["candidate"]
     if batch is None:
         raise RuntimeError(f"SQL replay failed to export candidate: {sql_res['meta']}")
+    sql_meta = sql_res["meta"]
+    sql_execution_id = bind_sql_execution_identity(
+        meta=sql_meta,
+        candidate=batch,
+        publication_run_id=run_id,
+        manifest_run_label=manifest_run_label,
+        manifest_sha256=str(manifest["manifest_sha256"]),
+        price_policy_version=policy_ver,
+        sealed_bundle_digest=sealed_bundle_digest,
+    )
     write(case_dir / "batch.json", batch)
 
     check_deadline("Flink execution")
@@ -562,26 +607,38 @@ def _run_new_fullstack_attempt(
     write(case_dir / "decision.json", decision)
 
     attempt_log_path = case_dir / "publication-attempt.json"
+    publication_call_started_at = datetime.now(UTC).isoformat()
     attempt_binding = {
         "tenant_id": tenant_id,
+        "manifest_run_label": manifest_run_label,
         "run_id": run_id,
         "scope": scope,
         "billing_period_id": str(period["billing_period_id"]),
         "origin": "SYNTHETIC",
         "manifest_sha256": str(manifest["manifest_sha256"]),
         "price_policy_version": policy_ver,
-        "sql_execution_id": run_id,
+        "sealed_bundle_digest": sealed_bundle_digest,
+        "sql_execution_id": sql_execution_id,
         "stream_execution_id": str(flink_exec["execution_id"]),
     }
 
-    def _write_publication_attempt(outcome: str, error: str | None = None) -> None:
-        payload = {
+    def _write_publication_attempt(
+        outcome: str,
+        error: str | None = None,
+        exception_type: str | None = None,
+    ) -> None:
+        payload: dict[str, Any] = {
+            "schema": "meterproof.p7.publication_attempt.v1",
             **attempt_binding,
+            "call": "core.publication.publisher.publish",
+            "call_started_at": publication_call_started_at,
+            "call_completed_at": datetime.now(UTC).isoformat(),
+            "result": outcome,
             "outcome": outcome,
             "recorded_at": datetime.now(UTC).isoformat(),
         }
         if error is not None:
-            payload["error"] = error
+            payload["exception"] = {"message": error, "type": exception_type or "Exception"}
         attempt_log_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
 
     pub_attempt_outcome: str
@@ -599,10 +656,14 @@ def _run_new_fullstack_attempt(
         except PublicationDenied as exc:
             db.rollback()
             pub_attempt_outcome = "DENIED"
-            _write_publication_attempt(pub_attempt_outcome, str(exc))
+            _write_publication_attempt(pub_attempt_outcome, str(exc), type(exc).__name__)
+        except Exception as exc:  # retain the actual failed call before surfacing it
+            db.rollback()
+            pub_attempt_outcome = "EXCEPTION"
+            _write_publication_attempt(pub_attempt_outcome, str(exc), type(exc).__name__)
+            raise
 
     check_deadline("read-only collection")
-    sql_meta = sql_res["meta"]
     sql_art = parse_dbt_build_artifacts(
         manifest_path=Path(sql_meta["manifest_path"]) if sql_meta.get("manifest_path") else None,
         run_results_path=(
@@ -612,9 +673,12 @@ def _run_new_fullstack_attempt(
         dbt_command=sql_meta.get("dbt_command"),
     )
     sql_art["candidate_rows"] = list(batch.get("rows") or [])
-    sql_art["execution_id"] = run_id
+    sql_art["execution_id"] = sql_execution_id
+    sql_art["run_id"] = run_id
     sql_art["manifest_sha256"] = str(manifest["manifest_sha256"])
     sql_art["price_policy_version"] = policy_ver
+    sql_art["sealed_bundle_digest"] = sealed_bundle_digest
+    sql_art["candidate_digest"] = str(batch["candidate_digest"])
 
     exec_dir = case_dir / flink_exec["execution_id"]
     flink_cand_path = exec_dir / "sink-candidates.json"
@@ -627,20 +691,66 @@ def _run_new_fullstack_attempt(
         # Read finalized stream_candidates directly from read-only collector query below if needed
         flink_rows = None
 
+    sql_meta_path = Path(sql_meta["meta_path"])
+    sql_candidate_path = Path(sql_meta["candidate_path"])
+    sql_meta_doc = json.loads(sql_meta_path.read_text(encoding="utf-8"))
+    sql_candidate_doc = json.loads(sql_candidate_path.read_text(encoding="utf-8"))
+    if sql_meta_doc != sql_meta or sql_candidate_doc != batch:
+        raise RuntimeError("SQL meta/candidate artifact bytes do not match the returned execution")
+    completion_path = exec_dir / "completion.json"
+    verification_path = exec_dir / "p5-verification.json"
+    execution_descriptor_path = case_dir / "descriptor.json"
+    verification_descriptor_path = verify_dir / "descriptor.json"
+    completion_doc = json.loads(completion_path.read_text(encoding="utf-8"))
+    p5_verification_doc = json.loads(verification_path.read_text(encoding="utf-8"))
+    execution_descriptor_doc = json.loads(execution_descriptor_path.read_text(encoding="utf-8"))
+    verification_descriptor_doc = json.loads(
+        verification_descriptor_path.read_text(encoding="utf-8")
+    )
+    if completion_doc.get("execution_id") != flink_exec["execution_id"]:
+        raise RuntimeError("Flink completion artifact execution ID differs from run_one result")
+    if p5_verification_doc.get("proof") != decision.get("proof"):
+        raise RuntimeError("Persisted P5 proof differs from verify_execution result")
+
     core_dec = fetch_core_decision_readonly(
         dsn,
         tenant_id=tenant_id,
+        manifest_run_label=manifest_run_label,
         run_id=run_id,
         scope=scope,
         billing_period_id=str(period["billing_period_id"]),
         origin="SYNTHETIC",
         manifest_sha256=manifest["manifest_sha256"],
         price_policy_version=policy_ver,
-        sql_execution_id=run_id,
+        sql_execution_id=sql_execution_id,
+        sealed_bundle_digest=sealed_bundle_digest,
         stream_execution_id=flink_exec["execution_id"],
         publication_attempt_outcome=pub_attempt_outcome,
         publication_attempt_log_path=attempt_log_path,
     )
+    if core_dec.get("binding_status") == "BOUND":
+        if core_dec.get("candidate_payload") != batch.get("rows"):
+            raise RuntimeError(
+                "Persisted Core candidate rows differ from the SQL execution artifact"
+            )
+        if core_dec.get("candidate_payload_sha256") != batch.get("candidate_digest"):
+            raise RuntimeError(
+                "Persisted Core candidate digest differs from the SQL execution artifact"
+            )
+        if core_dec.get("candidate_policy_version") != policy_ver:
+            raise RuntimeError("Persisted Core candidate policy differs from the sealed source cut")
+
+    sink_commit_seq = completion_doc.get("sink_commit_seq")
+    selected_sink_receipts = [
+        receipt
+        for receipt in core_dec.get("sink_commit_receipts", [])
+        if receipt.get("commit_seq") == sink_commit_seq
+    ]
+    if len(selected_sink_receipts) != 1:
+        raise RuntimeError(
+            f"Expected one selected Flink sink receipt for commit {sink_commit_seq}, got {len(selected_sink_receipts)}"
+        )
+    selected_sink_receipt = selected_sink_receipts[0]
     if flink_rows is None and core_dec.get("stream_candidates"):
         flink_rows = [
             {
@@ -671,13 +781,15 @@ def _run_new_fullstack_attempt(
         "shared_case_wall_seconds": round(time.perf_counter() - t_case_start, 3),
         "binding": {
             "tenant_id": tenant_id,
+            "manifest_run_label": manifest_run_label,
             "run_id": run_id,
             "scope": scope,
             "billing_period_id": str(period["billing_period_id"]),
             "origin": "SYNTHETIC",
             "manifest_sha256": str(manifest["manifest_sha256"]),
             "price_policy_version": policy_ver,
-            "sql_execution_id": run_id,
+            "sealed_bundle_digest": sealed_bundle_digest,
+            "sql_execution_id": sql_execution_id,
             "stream_execution_id": str(flink_exec["execution_id"]),
             "currency": "USD",
             "unit": "billable_unit",
@@ -691,6 +803,36 @@ def _run_new_fullstack_attempt(
             "price_policy_version": policy_ver,
             "jar_sha256": _sha256_file(active_jar),
             "candidate_rows": flink_rows or [],
+        },
+        "execution_evidence": {
+            "sql": {
+                "meta": sql_meta_doc,
+                "meta_sha256": _sha256_file(sql_meta_path),
+                "candidate": sql_candidate_doc,
+                "candidate_sha256": _sha256_file(sql_candidate_path),
+            },
+            "flink": {
+                "execution_id": flink_exec["execution_id"],
+                "manifest_sha256": str(manifest["manifest_sha256"]),
+                "price_policy_version": policy_ver,
+                "completion": completion_doc,
+                "completion_sha256": _sha256_file(completion_path),
+                "descriptor": verification_descriptor_doc,
+                "descriptor_file_sha256": _sha256_file(verification_descriptor_path),
+                "execution_descriptor": execution_descriptor_doc,
+                "execution_descriptor_file_sha256": _sha256_file(execution_descriptor_path),
+                "p5_proof": p5_verification_doc["proof"],
+                "p5_proof_sha256": _sha256_file(verification_path),
+                "sink_commit_receipt": selected_sink_receipt,
+                "sink_commit_receipt_sha256": hashlib.sha256(
+                    json.dumps(
+                        selected_sink_receipt,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode("utf-8")
+                ).hexdigest(),
+            },
         },
         "core_decision": core_dec,
     }
@@ -724,6 +866,12 @@ def _run_new_fullstack_attempt(
             "descriptor": verify_dir / "descriptor.json",
             "decision": case_dir / "decision.json",
             "publication_attempt": attempt_log_path,
+            "sql_meta": sql_meta_path,
+            "sql_candidate": sql_candidate_path,
+            "flink_completion": completion_path,
+            "flink_verification_descriptor": verification_descriptor_path,
+            "flink_execution_descriptor": execution_descriptor_path,
+            "p5_verification": verification_path,
             "evaluation_results": result_path,
         },
     )

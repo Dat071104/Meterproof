@@ -299,6 +299,8 @@ def replay_sql_with_dbt_build(
                 candidate.update(
                     run_id=run_id,
                     execution_id=execution,
+                    manifest_run_label=manifest["run_id"],
+                    price_policy_version=manifest["price_policy_version"],
                     bundle_digest=bundle_digest,
                     live_read_denied=denied,
                     artifact_dir=str(run_dir),
@@ -313,6 +315,9 @@ def replay_sql_with_dbt_build(
             "schema": "meterproof.p7.b0_sql_execution.v1",
             "execution_id": execution,
             "run_id": run_id,
+            "manifest_run_label": manifest["run_id"],
+            "manifest_sha256": manifest["manifest_sha256"],
+            "price_policy_version": manifest["price_policy_version"],
             "bundle_digest": bundle_digest,
             "dbt_which": "build",
             "dbt_command": dbt_cmd,
@@ -325,6 +330,8 @@ def replay_sql_with_dbt_build(
             if (persisted_target / "run_results.json").is_file()
             else None,
             "candidate_exported": candidate is not None,
+            "candidate_path": str(run_dir / "candidate.json") if candidate is not None else None,
+            "meta_path": str(run_dir / "b0-meta.json"),
             "export_error": export_error,
             "allow_mutation_tree": allow_mutation_tree,
         }

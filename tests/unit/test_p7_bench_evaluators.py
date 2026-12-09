@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import ast
+import copy
+import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import pytest
 
@@ -18,6 +20,7 @@ from tools.meterproof.p7_bench_baselines import (
 )
 from tools.meterproof.p7_bench_collect import (
     _read_bound_attempt_log,
+    fetch_core_decision_readonly,
     parse_dbt_build_artifacts,
     validate_case_bundle,
     write_case_bundle,
@@ -83,22 +86,25 @@ def _bundle(
     failed_tests: list[str] | None = None,
     core_decision: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    return {
+    binding = {
+        "tenant_id": "tenant-1",
+        "manifest_run_label": "freeze-label-1",
+        "run_id": "run-1",
+        "origin": "SYNTHETIC",
+        "scope": "S1",
+        "billing_period_id": "2026-11-01_UTC",
+        "manifest_sha256": "a" * 64,
+        "price_policy_version": "pol-test",
+        "sealed_bundle_digest": "c" * 64,
+        "sql_execution_id": "b0_sql_1",
+        "stream_execution_id": "p44-run-test-1",
+        "currency": "USD",
+        "unit": "billable_unit",
+    }
+    bundle = {
         "schema": "meterproof.p7.case_bundle.v1",
         "case_id": "synthetic-case",
-        "binding": {
-            "tenant_id": "tenant-1",
-            "run_id": "run-1",
-            "origin": "SYNTHETIC",
-            "scope": "S1",
-            "billing_period_id": "2026-11-01_UTC",
-            "manifest_sha256": "a" * 64,
-            "price_policy_version": "pol-test",
-            "sql_execution_id": "run-1",
-            "stream_execution_id": "stream-run-1",
-            "currency": "USD",
-            "unit": "billable_unit",
-        },
+        "binding": binding,
         "sql_artifacts": {
             "dbt_which": dbt_which,
             "dbt_exit_code": dbt_exit,
@@ -129,6 +135,371 @@ def _bundle(
         },
         "core_decision": core_decision,
     }
+    if isinstance(core_decision, dict):
+        core_decision.setdefault("binding_status", "BOUND")
+        core_decision.setdefault(
+            "provenance",
+            {
+                key: binding[key]
+                for key in (
+                    "tenant_id",
+                    "manifest_run_label",
+                    "run_id",
+                    "scope",
+                    "billing_period_id",
+                    "origin",
+                    "manifest_sha256",
+                    "price_policy_version",
+                    "sealed_bundle_digest",
+                    "sql_execution_id",
+                    "stream_execution_id",
+                )
+            },
+        )
+        core_decision.setdefault(
+            "candidate_payload",
+            [{"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}],
+        )
+        core_decision.setdefault("candidate_payload_sha256", "b" * 64)
+        core_decision.setdefault("candidate_policy_version", binding["price_policy_version"])
+    return bundle
+
+
+class _CollectorCursor:
+    def __init__(self, connection: _CollectorConnection) -> None:
+        self.connection = connection
+        self.rows: list[dict[str, Any]] = []
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_args: object) -> None:
+        return None
+
+    def execute(self, statement: str, params: tuple[Any, ...] = ()) -> None:
+        query = " ".join(statement.split())
+        self.connection.queries.append((query, params))
+        if "FROM meterproof.verification_decisions" in query:
+            # Model the r6 database: source_manifests.run_id is the freeze label,
+            # while the exact requested decision/replay/execution run is execution_<id>.
+            if "m.run_id = d.run_id" in query:
+                self.rows = []
+                return
+            requested_run = params[1]
+            requested_policy = params[-1]
+            self.rows = [
+                dict(row)
+                for row in self.connection.decisions
+                if row["run_id"] == requested_run
+                and row["policy_version"] == requested_policy
+                and row["candidate_policy_version"] == requested_policy
+            ]
+            if self.connection.duplicate_exact_decision and self.rows:
+                self.rows.append(dict(self.rows[0]))
+        elif "FROM meterproof.report_versions" in query:
+            requested_run = params[1]
+            self.rows = [
+                dict(row) for row in self.connection.report_rows if row["run_id"] == requested_run
+            ]
+        elif "FROM meterproof.report_pointers" in query:
+            self.rows = [dict(self.connection.pointer_row)]
+        elif "FROM meterproof.pointer_movements" in query:
+            self.rows = []
+        elif "FROM meterproof_stream.stream_candidates" in query:
+            execution_id = params[0]
+            self.rows = [
+                dict(row)
+                for row in self.connection.stream_rows
+                if row["execution_id"] == execution_id
+            ]
+        elif "FROM meterproof_stream.sink_commit_receipts" in query:
+            execution_id = params[0]
+            self.rows = [
+                dict(row)
+                for row in self.connection.sink_rows
+                if row["execution_id"] == execution_id
+            ]
+        else:
+            raise AssertionError(f"Unexpected collector query: {query}")
+
+    def fetchone(self) -> dict[str, Any] | None:
+        return self.rows[0] if self.rows else None
+
+    def fetchall(self) -> list[dict[str, Any]]:
+        return list(self.rows)
+
+
+class _CollectorConnection:
+    def __init__(
+        self,
+        decisions: list[dict[str, Any]],
+        *,
+        duplicate_exact_decision: bool = False,
+    ) -> None:
+        self.decisions = decisions
+        self.duplicate_exact_decision = duplicate_exact_decision
+        self.queries: list[tuple[str, tuple[Any, ...]]] = []
+        self.report_rows: list[dict[str, Any]] = []
+        self.pointer_row = {
+            "pointer_version": 0,
+            "current_report_version_id": None,
+            "movement_kind": "PUBLISH",
+        }
+        self.stream_rows: list[dict[str, Any]] = []
+        self.sink_rows: list[dict[str, Any]] = []
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_args: object) -> None:
+        return None
+
+    def cursor(self, **_kwargs: Any) -> _CollectorCursor:
+        return _CollectorCursor(self)
+
+    def execute(self, _statement: str, _params: tuple[Any, ...] = ()) -> None:
+        return None
+
+    def rollback(self) -> None:
+        return None
+
+
+def _collector_decision(run_id: str, *, policy: str = "pol-1") -> dict[str, Any]:
+    return {
+        "tenant_id": "tenant-1",
+        "run_id": run_id,
+        "scope": "S1",
+        "manifest_run_label": "freeze-label-1",
+        "manifest_sha256": "a" * 64,
+        "replay_manifest_sha256": "a" * 64,
+        "manifest_billing_period_id": "2026-11-01_UTC",
+        "manifest_origin": "SYNTHETIC",
+        "manifest_price_policy_version": policy,
+        "publication_run_id": run_id,
+        "publication_billing_period_id": "2026-11-01_UTC",
+        "publication_origin": "SYNTHETIC",
+        "policy_version": policy,
+        "decision_policy_version": policy,
+        "candidate_policy_version": policy,
+        "billing_period_id": "2026-11-01_UTC",
+        "origin": "SYNTHETIC",
+        "comparison_status": "EQUAL",
+        "business_verdict": "VERIFIED",
+        "published_eligible": True,
+        "affected_business_keys": [],
+        "unresolved_items": [],
+        "source_exclusions": [],
+        "replay_state": "COMPLETED",
+        "expected_pointer_version": 0,
+        "candidate_payload": [{"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}],
+        "candidate_payload_sha256": "b" * 64,
+        "candidate_id": "dbt-v1",
+        "candidate_canonical_payload": "[]",
+    }
+
+
+def _write_attempt_log(path: Path, *, run_id: str, sql_id: str, stream_id: str) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "schema": "meterproof.p7.publication_attempt.v1",
+                "tenant_id": "tenant-1",
+                "manifest_run_label": "freeze-label-1",
+                "run_id": run_id,
+                "scope": "S1",
+                "billing_period_id": "2026-11-01_UTC",
+                "origin": "SYNTHETIC",
+                "manifest_sha256": "a" * 64,
+                "price_policy_version": "pol-1",
+                "sealed_bundle_digest": "c" * 64,
+                "sql_execution_id": sql_id,
+                "stream_execution_id": stream_id,
+                "call": "core.publication.publisher.publish",
+                "result": "PUBLISHED",
+                "outcome": "PUBLISHED",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_m7_selects_exact_publication_run_when_freeze_label_and_ids_differ(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M7: one manifest can back multiple exact publication runs and distinct SQL/Flink IDs."""
+    connection = _CollectorConnection(
+        [_collector_decision("execution-A"), _collector_decision("execution-B")]
+    )
+    connection.report_rows = [
+        {
+            "run_id": f"execution-{letter}",
+            "source_manifest_sha256": "a" * 64,
+            "billing_period_id": "2026-11-01_UTC",
+            "origin": "SYNTHETIC",
+        }
+        for letter in ("A", "B")
+    ]
+    monkeypatch.setattr(
+        "tools.meterproof.p7_bench_collect.psycopg.connect", lambda _dsn: connection
+    )
+
+    for run_id, sql_id, stream_id in (
+        ("execution-A", "b0_sql_A", "p44-run-A"),
+        ("execution-B", "b0_sql_B", "p44-run-B"),
+    ):
+        attempt = tmp_path / f"{run_id}.json"
+        _write_attempt_log(attempt, run_id=run_id, sql_id=sql_id, stream_id=stream_id)
+        result = fetch_core_decision_readonly(
+            "postgresql://unused",
+            tenant_id="tenant-1",
+            manifest_run_label="freeze-label-1",
+            run_id=run_id,
+            scope="S1",
+            billing_period_id="2026-11-01_UTC",
+            origin="SYNTHETIC",
+            manifest_sha256="a" * 64,
+            price_policy_version="pol-1",
+            sql_execution_id=sql_id,
+            sealed_bundle_digest="c" * 64,
+            stream_execution_id=stream_id,
+            publication_attempt_outcome="PUBLISHED",
+            publication_attempt_log_path=attempt,
+        )
+        assert result["binding_status"] == "BOUND"
+        assert result["provenance"]["manifest_run_label"] == "freeze-label-1"
+        assert result["provenance"]["run_id"] == run_id
+        assert result["provenance"]["sql_execution_id"] == sql_id
+        assert result["provenance"]["stream_execution_id"] == stream_id
+        assert result["candidate_payload"] is not None
+        assert result["publication_outcome"] == "PUBLISHED"
+
+    main_query = next(
+        q for q, _ in connection.queries if "FROM meterproof.verification_decisions" in q
+    )
+    assert "m.manifest_sha256 = d.manifest_sha256" in main_query
+    assert "m.run_id = d.run_id" not in main_query
+    assert "d.run_id = %s" in main_query
+
+
+def test_m7_missing_ambiguous_and_missing_decision_keep_attempt_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    attempt = tmp_path / "attempt.json"
+    _write_attempt_log(attempt, run_id="execution-A", sql_id="b0_sql_A", stream_id="p44-run-A")
+
+    missing_run_conn = _CollectorConnection([_collector_decision("execution-A")])
+    monkeypatch.setattr(
+        "tools.meterproof.p7_bench_collect.psycopg.connect", lambda _dsn: missing_run_conn
+    )
+    missing = fetch_core_decision_readonly(
+        "postgresql://unused",
+        tenant_id="tenant-1",
+        manifest_run_label="freeze-label-1",
+        run_id=None,
+        scope="S1",
+        billing_period_id="2026-11-01_UTC",
+        origin="SYNTHETIC",
+        manifest_sha256="a" * 64,
+        price_policy_version="pol-1",
+        sql_execution_id="b0_sql_A",
+        sealed_bundle_digest="c" * 64,
+        stream_execution_id="p44-run-A",
+        publication_attempt_outcome="PUBLISHED",
+        publication_attempt_log_path=attempt,
+    )
+    assert missing["binding_status"] == "MISSING_PUBLICATION_RUN_BINDING"
+    assert missing["comparison_status"] is None
+    assert missing["publication_outcome"] == "NOT_MEASURED"
+    assert missing["publication_evidence"]["attempt_log_sha256"] is not None
+    assert missing["publication_evidence"]["parsed_outcome"] == "PUBLISHED"
+
+    ambiguous_conn = _CollectorConnection(
+        [_collector_decision("execution-A")], duplicate_exact_decision=True
+    )
+    monkeypatch.setattr(
+        "tools.meterproof.p7_bench_collect.psycopg.connect", lambda _dsn: ambiguous_conn
+    )
+    ambiguous = fetch_core_decision_readonly(
+        "postgresql://unused",
+        tenant_id="tenant-1",
+        manifest_run_label="freeze-label-1",
+        run_id="execution-A",
+        scope="S1",
+        billing_period_id="2026-11-01_UTC",
+        origin="SYNTHETIC",
+        manifest_sha256="a" * 64,
+        price_policy_version="pol-1",
+        sql_execution_id="b0_sql_A",
+        sealed_bundle_digest="c" * 64,
+        stream_execution_id="p44-run-A",
+        publication_attempt_outcome="PUBLISHED",
+        publication_attempt_log_path=attempt,
+    )
+    assert ambiguous["binding_status"] == "AMBIGUOUS_EXECUTION_BINDING"
+    assert ambiguous["comparison_status"] is None
+    assert ambiguous["candidate_payload"] is None
+    assert ambiguous["publication_outcome"] == "NOT_MEASURED"
+    assert ambiguous["publication_evidence"]["attempt_log_sha256"] is not None
+
+    # The known manifest exists but its policy does not match the request.
+    wrong_policy_conn = _CollectorConnection(
+        [_collector_decision("execution-A", policy="pol-wrong")]
+    )
+    monkeypatch.setattr(
+        "tools.meterproof.p7_bench_collect.psycopg.connect", lambda _dsn: wrong_policy_conn
+    )
+    wrong_policy = fetch_core_decision_readonly(
+        "postgresql://unused",
+        tenant_id="tenant-1",
+        manifest_run_label="freeze-label-1",
+        run_id="execution-A",
+        scope="S1",
+        billing_period_id="2026-11-01_UTC",
+        origin="SYNTHETIC",
+        manifest_sha256="a" * 64,
+        price_policy_version="pol-1",
+        sql_execution_id="b0_sql_A",
+        sealed_bundle_digest="c" * 64,
+        stream_execution_id="p44-run-A",
+        publication_attempt_outcome="PUBLISHED",
+        publication_attempt_log_path=attempt,
+    )
+    assert wrong_policy["binding_status"] == "NOT_MEASURED"
+    assert wrong_policy["comparison_status"] is None
+    assert wrong_policy["publication_outcome"] == "NOT_MEASURED"
+    assert wrong_policy["publication_evidence"]["parsed_outcome"] == "PUBLISHED"
+
+    # A valid PUBLISHED log never manufactures a Core decision when the exact run has no row.
+    absent_decision_conn = _CollectorConnection([])
+    monkeypatch.setattr(
+        "tools.meterproof.p7_bench_collect.psycopg.connect", lambda _dsn: absent_decision_conn
+    )
+    absent_decision = fetch_core_decision_readonly(
+        "postgresql://unused",
+        tenant_id="tenant-1",
+        manifest_run_label="freeze-label-1",
+        run_id="execution-A",
+        scope="S1",
+        billing_period_id="2026-11-01_UTC",
+        origin="SYNTHETIC",
+        manifest_sha256="a" * 64,
+        price_policy_version="pol-1",
+        sql_execution_id="b0_sql_A",
+        sealed_bundle_digest="c" * 64,
+        stream_execution_id="p44-run-A",
+        publication_attempt_outcome="PUBLISHED",
+        publication_attempt_log_path=attempt,
+    )
+    evidence = absent_decision["publication_evidence"]
+    assert absent_decision["binding_status"] == "NOT_MEASURED"
+    assert absent_decision["comparison_status"] is None
+    assert absent_decision["candidate_payload"] is None
+    assert absent_decision["publication_outcome"] == "NOT_MEASURED"
+    assert evidence["attempt_log_path"] == str(attempt)
+    assert evidence["attempt_log_sha256"] == hashlib.sha256(attempt.read_bytes()).hexdigest()
+    assert evidence["parsed_binding"]["run_id"] == "execution-A"
+    assert evidence["parsed_outcome"] == "PUBLISHED"
+    assert evidence["attempt_log_status"] == "OK"
 
 
 def test_b0_b1_b2_ast_import_graph_and_negative_control() -> None:
@@ -326,6 +697,40 @@ def test_meterproof_reads_persisted_decision_and_retains_different_defect_flag()
     assert diff_abstain["localized_tuples"] == [
         {"origin": "SYNTHETIC", "case_id": "S1", "field": "customer_charge_usd"}
     ]
+
+
+def test_meterproof_missing_publication_outcome_is_not_measured() -> None:
+    result = evaluate_meterproof(
+        _bundle(
+            core_decision={
+                "comparison_status": "EQUAL",
+                "business_verdict": "VERIFIED",
+                "published_eligible": True,
+            }
+        )
+    )
+    assert result["publication_outcome"] == "NOT_MEASURED"
+
+
+def test_meterproof_rejects_caller_echoed_execution_ids_without_bound_provenance() -> None:
+    result = evaluate_meterproof(
+        _bundle(
+            core_decision={
+                "comparison_status": "EQUAL",
+                "business_verdict": "VERIFIED",
+                "published_eligible": True,
+                "publication_outcome": "PUBLISHED",
+                "candidate_payload": [
+                    {"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}
+                ],
+                "candidate_payload_sha256": "a" * 64,
+                "candidate_policy_version": "pol-test",
+                "provenance": {"sql_execution_id": "run-1", "run_id": "run-1"},
+            }
+        )
+    )
+    assert result["decision"] == "NOT_MEASURED"
+    assert result["reason_code"] == "CORE_EXECUTION_BINDING_UNVERIFIED"
     assert evaluate_meterproof(_bundle(core_decision=None))["decision"] == "NOT_MEASURED"
 
 
@@ -457,18 +862,21 @@ def test_m7_collector_requires_bound_attempt_evidence_and_consistent_snapshot(
     """M7: absent/unbound logs cannot prove NOT_ATTEMPTED/DENIED/STALE; valid bound log passes."""
     provenance = {
         "tenant_id": "tenant-1",
+        "manifest_run_label": "freeze-label-1",
         "run_id": "run-1",
         "scope": "S1",
         "billing_period_id": "2026-11-01_UTC",
         "origin": "SYNTHETIC",
         "manifest_sha256": "a" * 64,
         "price_policy_version": "pol-test",
-        "sql_execution_id": "run-1",
+        "sealed_bundle_digest": "a" * 64,
+        "sql_execution_id": "b0_sql_1",
         "stream_execution_id": "stream-run-1",
     }
     bad_bundle = _bundle(
         core_decision={
             "comparison_status": "EQUAL",
+            "binding_status": "BOUND",
             "business_verdict": "MISMATCH",
             "published_eligible": False,
             "publication_outcome": "DENIED",
@@ -493,7 +901,18 @@ def test_m7_collector_requires_bound_attempt_evidence_and_consistent_snapshot(
 
     # Bound attempt log -> passes
     good_log = tmp_path / "good-attempt.json"
-    good_log.write_text(json.dumps({**provenance, "outcome": "DENIED"}), encoding="utf-8")
+    good_log.write_text(
+        json.dumps(
+            {
+                **provenance,
+                "schema": "meterproof.p7.publication_attempt.v1",
+                "call": "core.publication.publisher.publish",
+                "result": "DENIED",
+                "outcome": "DENIED",
+            }
+        ),
+        encoding="utf-8",
+    )
     sha_ok, bound_ok, _ = _read_bound_attempt_log(
         good_log, expected_binding=provenance, expected_outcome="DENIED"
     )
@@ -501,11 +920,14 @@ def test_m7_collector_requires_bound_attempt_evidence_and_consistent_snapshot(
     good_bundle = _bundle(
         core_decision={
             "comparison_status": "EQUAL",
+            "binding_status": "BOUND",
             "business_verdict": "MISMATCH",
             "published_eligible": False,
             "publication_outcome": "DENIED",
             "provenance": provenance,
             "candidate_payload": [{"case_id": "S1", "origin": "SYNTHETIC", "facts": _base_facts()}],
+            "candidate_payload_sha256": "b" * 64,
+            "candidate_policy_version": "pol-test",
             "pointer_movements": [],
             "stream_candidates": [
                 {
@@ -531,11 +953,120 @@ def test_m7_collector_requires_bound_attempt_evidence_and_consistent_snapshot(
                 "attempt_log_sha256": sha_ok,
                 "attempt_log_bound": True,
                 "attempt_log_status": "OK",
-                "attempt_binding": provenance,
+                "parsed_binding": provenance,
             },
         }
     )
-    assert validate_case_bundle(good_bundle)["valid"] is True
+    good_bundle["binding"]["sql_execution_id"] = "b0_sql_1"
+    good_bundle["sql_artifacts"]["execution_id"] = "b0_sql_1"
+    good_bundle["binding"]["manifest_run_label"] = "freeze-label-1"
+    good_bundle["binding"]["stream_execution_id"] = "stream-run-1"
+    good_bundle["binding"]["sealed_bundle_digest"] = "a" * 64
+    good_bundle["core_decision"]["candidate_payload_sha256"] = "b" * 64
+    good_bundle["core_decision"]["candidate_canonical_payload"] = json.dumps(
+        good_bundle["core_decision"]["candidate_payload"], sort_keys=True, separators=(",", ":")
+    )
+    good_bundle["core_decision"]["stream_candidates"][0]["descriptor_sha256"] = "d" * 64
+    good_bundle["core_decision"]["sink_commit_receipts"][0].update(
+        descriptor_sha256="d" * 64,
+        commit_seq=1,
+        case_count=1,
+        canonical_digest="e" * 64,
+        finalized_watermark_ms=100,
+    )
+    candidate_rows = good_bundle["sql_artifacts"]["candidate_rows"]
+    good_bundle["execution_evidence"] = {
+        "sql": {
+            "meta": {
+                "execution_id": "b0_sql_1",
+                "manifest_run_label": "freeze-label-1",
+                "run_id": "run-1",
+                "manifest_sha256": "a" * 64,
+                "price_policy_version": "pol-test",
+                "bundle_digest": "a" * 64,
+            },
+            "meta_sha256": "1" * 64,
+            "candidate": {
+                "execution_id": "b0_sql_1",
+                "manifest_run_label": "freeze-label-1",
+                "run_id": "run-1",
+                "manifest_sha256": "a" * 64,
+                "price_policy_version": "pol-test",
+                "bundle_digest": "a" * 64,
+                "candidate_digest": "b" * 64,
+                "rows": candidate_rows,
+            },
+            "candidate_sha256": "2" * 64,
+        },
+        "flink": {
+            "execution_id": "stream-run-1",
+            "manifest_sha256": "a" * 64,
+            "price_policy_version": "pol-test",
+            "completion": {
+                "execution_id": "stream-run-1",
+                "source_manifest_sha256": "a" * 64,
+                "descriptor_sha256": "d" * 64,
+                "sink_commit_seq": 1,
+                "canonical_digest": "e" * 64,
+            },
+            "completion_sha256": "3" * 64,
+            "descriptor": {
+                "descriptor_sha256": "d" * 64,
+                "source_manifest_sha256": "a" * 64,
+                "price_policy_version": "pol-test",
+            },
+            "descriptor_sha256": "4" * 64,
+            "p5_proof": {
+                "status": "VALIDATED",
+                "run_id": "run-1",
+                "manifest_sha256": "a" * 64,
+                "descriptor_sha256": "d" * 64,
+                "rows_sha256": {"sql": "b" * 64, "flink": "e" * 64},
+            },
+            "p5_proof_sha256": "5" * 64,
+            "descriptor_file_sha256": "4" * 64,
+            "sink_commit_receipt": good_bundle["core_decision"]["sink_commit_receipts"][0],
+            "sink_commit_receipt_sha256": "6" * 64,
+        },
+    }
+    good_bundle["execution_evidence"]["flink"]["sink_commit_receipt_sha256"] = hashlib.sha256(
+        json.dumps(
+            good_bundle["execution_evidence"]["flink"]["sink_commit_receipt"],
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    bundle_validation = validate_case_bundle(good_bundle)
+    assert bundle_validation["valid"] is True, bundle_validation["errors"]
+
+    relabeled_publication_run = copy.deepcopy(good_bundle)
+    relabeled_publication_run["binding"]["sql_execution_id"] = "run-1"
+    relabeled_publication_run["sql_artifacts"]["execution_id"] = "run-1"
+    relabeled_publication_run["core_decision"]["provenance"]["sql_execution_id"] = "run-1"
+    relabeled_publication_run["core_decision"]["publication_evidence"]["parsed_binding"][
+        "sql_execution_id"
+    ] = "run-1"
+    relabeled_publication_run["execution_evidence"]["sql"]["meta"]["execution_id"] = "run-1"
+    relabeled_publication_run["execution_evidence"]["sql"]["candidate"]["execution_id"] = "run-1"
+    assert validate_case_bundle(relabeled_publication_run)["valid"] is False
+
+    # A swapped SQL artifact cannot hide behind the correctly echoed top-level execution ID.
+    swapped_sql = copy.deepcopy(good_bundle)
+    swapped_sql["execution_evidence"]["sql"]["meta"]["execution_id"] = "b0_sql_other"
+    assert validate_case_bundle(swapped_sql)["valid"] is False
+
+    # A different Flink execution on the same manifest cannot borrow this decision's binding.
+    swapped_stream = copy.deepcopy(good_bundle)
+    swapped_stream["execution_evidence"]["flink"]["completion"]["execution_id"] = "p44-other"
+    assert validate_case_bundle(swapped_stream)["valid"] is False
+
+    # Artifact policy is checked independently from the caller's bundle binding.
+    wrong_artifact_policy = copy.deepcopy(good_bundle)
+    wrong_artifact_policy["execution_evidence"]["sql"]["candidate"]["price_policy_version"] = (
+        "pol-other"
+    )
+    assert validate_case_bundle(wrong_artifact_policy)["valid"] is False
 
     missing_outcome = tmp_path / "missing-outcome.json"
     missing_outcome.write_text(json.dumps(provenance), encoding="utf-8")

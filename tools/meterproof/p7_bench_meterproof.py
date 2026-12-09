@@ -58,10 +58,56 @@ def evaluate_meterproof(bundle: dict[str, Any]) -> dict[str, Any]:
             "eval_wall_ms": round((time.perf_counter_ns() - t0) / 1_000_000, 4),
         }
 
+    required_provenance = {
+        key: binding.get(key)
+        for key in (
+            "tenant_id",
+            "manifest_run_label",
+            "run_id",
+            "scope",
+            "billing_period_id",
+            "origin",
+            "manifest_sha256",
+            "price_policy_version",
+            "sealed_bundle_digest",
+            "sql_execution_id",
+            "stream_execution_id",
+        )
+    }
+    candidate_sha = core.get("candidate_payload_sha256")
+    binding_verified = (
+        all(isinstance(value, str) and value for value in required_provenance.values())
+        and core.get("binding_status") == "BOUND"
+        and core.get("provenance") == required_provenance
+        and core.get("candidate_payload") is not None
+        and core.get("candidate_policy_version") == binding.get("price_policy_version")
+        and isinstance(candidate_sha, str)
+        and len(candidate_sha) == 64
+        and all(character in "0123456789abcdef" for character in candidate_sha.lower())
+        and str(binding.get("sql_execution_id") or "").startswith("b0_")
+        and binding.get("sql_execution_id") != binding.get("run_id")
+        and str(binding.get("stream_execution_id") or "").startswith("p44-run-")
+    )
+    if not binding_verified:
+        return {
+            "evaluator": "METERPROOF",
+            "decision": "NOT_MEASURED",
+            "reason_code": "CORE_EXECUTION_BINDING_UNVERIFIED",
+            "comparison_status": None,
+            "business_verdict": None,
+            "published_eligible": None,
+            "publication_outcome": "NOT_MEASURED",
+            "defect_detected": False,
+            "localization_applicable": True,
+            "localized_tuples": [],
+            "core_db_lookup_ms": core.get("db_lookup_ms"),
+            "eval_wall_ms": round((time.perf_counter_ns() - t0) / 1_000_000, 4),
+        }
+
     comp = str(core["comparison_status"])
     verdict = core.get("business_verdict")
     eligible = core.get("published_eligible")
-    pub_outcome = str(core.get("publication_outcome") or "NOT_ATTEMPTED")
+    pub_outcome = str(core.get("publication_outcome") or "NOT_MEASURED")
     raw_keys = list(core.get("affected_business_keys") or [])
     localized = normalize_affected_keys(raw_keys, origin=origin, default_case_id=default_case_id)
     defect_detected = comp == "DIFFERENT" or verdict == "MISMATCH"

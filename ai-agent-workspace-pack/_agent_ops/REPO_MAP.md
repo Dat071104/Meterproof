@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`47f6b00`
+`de57bbd`
 
 ## Indexed Source Fingerprint
 
-`sha256:294:f2361945e3b4f000bae431a5f4b369fff2ad6a1b15847cff5731e3f71eb884a0`
+`sha256:294:04233a52a9f909db811e5db2a67adfa05d876e7c8ae1a256a932b5c1ac153ce3`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1878 symbols, 5046 edges (exact 1224, heuristic 2488, ambiguous 855, weak 479).
+1905 symbols, 4852 edges (exact 1243, heuristic 2512, ambiguous 611, weak 486).
 
 ### Routes
 
@@ -87,16 +87,16 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `run` | 96 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 95 | `tests/security/test_p6_coverage_claims.py:109` |
-| `CatalogRows.fetchall` | 61 | `tests/unit/test_p6_acl_normalization.py:22` |
-| `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 61 | `tests/unit/test_p6_observability.py:757` |
-| `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:672` |
-| `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:343` |
 | `FakeClock.monotonic` | 58 | `tests/integration/test_spike_app.py:29` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
+| `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
+| `FakeClock.sleep` | 41 | `tests/integration/test_spike_app.py:32` |
+| `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 34 | `tests/security/test_p6_coverage_claims.py:79` |
 
 Query it instead of grepping:
 
@@ -125,14 +125,14 @@ boundary before adding to one of these.
 | --- | --- |
 | `tools/meterproof/p7_reproduce.py` | 1676 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
+| `tools/meterproof/p7_bench_run.py` | 1365 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
-| `tools/meterproof/p7_bench_run.py` | 1217 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p7_evidence_index.py` | 1116 |
 | `tools/meterproof/p6_load.py` | 1115 |
+| `tests/unit/test_p7_bench_evaluators.py` | 1099 |
 | `tools/meterproof/p6_exporter.py` | 1048 |
 | `tests/unit/test_p6_observability.py` | 1046 |
-| `tests/security/test_p6_hardening.py` | 1029 |
 
 ## Isolated Files
 

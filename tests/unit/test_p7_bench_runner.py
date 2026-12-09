@@ -14,6 +14,7 @@ import pytest
 from tools.meterproof.p7_bench_run import (
     FEASIBILITY_MAX_CASES,
     LIVE_TIMEOUT_S,
+    bind_sql_execution_identity,
     build_setup_conformance,
     build_source_binding,
     capture_locked_hashes,
@@ -97,6 +98,43 @@ def test_protocol_lock_tamper_aborts_before_scoring(tmp_path: Path) -> None:
     res = verify_locked_hashes([target], locked)
     assert res["matched"] is False
     assert "labels.v2.json" in res["mismatches"][0]
+
+
+def test_m7_sql_execution_identity_keeps_freeze_publication_and_sql_ids_distinct() -> None:
+    meta = {
+        "execution_id": "b0_123456789abc_1234567890abcdef",
+        "run_id": "execution_0123456789abcdef",
+        "manifest_run_label": "p7-sv-01-s-4180d95b",
+        "manifest_sha256": "a" * 64,
+        "price_policy_version": "pol-sv-01",
+        "bundle_digest": "b" * 64,
+    }
+    candidate = dict(meta)
+    assert (
+        bind_sql_execution_identity(
+            meta=meta,
+            candidate=candidate,
+            publication_run_id="execution_0123456789abcdef",
+            manifest_run_label="p7-sv-01-s-4180d95b",
+            manifest_sha256="a" * 64,
+            price_policy_version="pol-sv-01",
+            sealed_bundle_digest="b" * 64,
+        )
+        == meta["execution_id"]
+    )
+
+    # The r6 defect was the publication run echoed as sql_execution_id.
+    mislabeled = {**meta, "execution_id": "execution_0123456789abcdef"}
+    with pytest.raises(RuntimeError, match="distinct SQL b0 execution ID"):
+        bind_sql_execution_identity(
+            meta=mislabeled,
+            candidate=mislabeled,
+            publication_run_id="execution_0123456789abcdef",
+            manifest_run_label="p7-sv-01-s-4180d95b",
+            manifest_sha256="a" * 64,
+            price_policy_version="pol-sv-01",
+            sealed_bundle_digest="b" * 64,
+        )
 
 
 def test_local_image_preflight_refuses_missing_pinned_image_without_pull(
