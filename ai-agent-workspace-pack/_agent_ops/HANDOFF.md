@@ -1,26 +1,29 @@
-# Current handoff: WAVE-09A1 FIX1 continuation 2 (E4 STOPPED at r7a)
-## Final disposition (2026-12-09 21:15 +07)
+# Current handoff: WAVE-09A1 FIX1 Amendment 4 (K1 committed; K2 pending)
+## Current continuation status (2026-12-09 22:10 +07)
 
-STOPPED under Amendment 2 after the single corrected r7a retry exited native1: p7-sv-01-single-success failed before DBT execution because the Python 3.13 environment reported no package metadata for dbt-core. No further retry, source/Core change or package download is authorized. C4 diff is 0, protocol lock matched, and independent post-run resources are clean. No other r7 group, L9, F9, cohort, PASS or review request is authorized. An untracked Amendment 4 prompt appeared at 21:18:43; it is not owner-ratified in this order and was left untouched.
-## Latest r7a startup failure (2026-12-09 20:49 +07)
+Owner-ratified Amendment 4 supersedes the prior E4 STOP for its authorized continuation. K1 runtime guard is committed at 8c3c49da; failing-first controls, all 100 P7 unit tests, Ruff/format/Mypy/diff-check and actual locked-uv admission pass. The prior r7a-attempt-3 SV01 environment refusal stays non-acceptance and consumes no matrix slot. K2 is next; its five-hour active clock starts at the beginning of the fresh attempt4 cache copy. Prior E4 active time 02:29:24 and cumulative H18 monitored time 00:13:49 remain recorded. No K2 sync or attempt4 runner has begun.
+## Historical STOP under Amendment 2 (2026-12-09 21:15 +07)
+
+STOPPED under Amendment 2 after the single corrected r7a retry exited native1: p7-sv-01-single-success failed before DBT execution because the Python 3.13 environment reported no package metadata for dbt-core. No further retry, source/Core change or package download is authorized. C4 diff is 0, protocol lock matched, and independent post-run resources are clean. No other r7 group, L9, F9, cohort, PASS or review request is authorized. Amendment 4 was subsequently owner-ratified at approximately 21:30 +07 and committed at 5fd527e; K1 is now complete.
+## Historical r7a startup failure (2026-12-09 20:49 +07)
 
 The first actual runner start used the file-path form and exited 1 before any case: ModuleNotFoundError for the repository package tools. No runner output directory or Compose stack was created. Project-only teardown and post-failure C4 both passed with diff_count 0; no Meterproof resources remain. This launcher root cause has one corrected retry available, prepared in the fresh probe-r7/r7a-attempt-3/r7a directory. Counters: runner process starts 1; matrix slots admitted 0/7; cases 0/14; corrected retry consumed 0/1; monitored live 0/4h. Resume using python -m tools.meterproof.p7_bench_run from the repo root; the offline package import/help controls passed.
-## Latest recovery (2026-12-09 20:26 +07)
+## Historical restart recovery (2026-12-09 20:26 +07)
 
 The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.
 
 ## Status
-stopped - 2026-12-09 (E4 invocation failed after its one corrected retry; no later group authorized)
+active - 2026-12-09 (Amendment 4 ratified; K1 committed; K2 offline environment pending)
 
 ## Where things stand
-- Branch p7/wave-09-p7; route source SHA 53a81363ae4f91451cb6debb0f6d8173058313ec; subsequent commits are ops-only.
+- Branch p7/wave-09-p7; HEAD 8c3c49da9e933570d2a9222eb2277cbe2684d0c7; route implementation/source SHA 53a81363ae4f91451cb6debb0f6d8173058313ec; K1 source commit 8c3c49d.
 - E3: 92 P7 unit tests, Ruff, format, Mypy, diff check native 0; exact full-primary registration-only dry-run 30/30, `unsupported=[]`.
 - Offline actual mutation controls: 8 entries materialized; all 3 Java variants built via pinned local Maven, copied wave09 cache, network disabled, pulls disabled, `-o`. No Compose service operation.
 - Matrix r7a-r7g is exactly 14 cases; it identifies nine incompatible shapes outside authorization and requires STOP before L9 if they remain after r7g.
-- No live r7 invocation, P7.2 cohort, L9, F9, PASS or signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
+- No new attempt4 runner has started. Earlier attempt3 remains a non-accepting environment-refusal case attempt; P7.2 cohort, L9, F9, PASS and signoff have not occurred. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
 
 ## RESUME_POINT
-STOPPED after the one corrected r7a retry. Preserve probe-r7/r7a, r7a-attempt-2 and r7a-attempt-3 unchanged. Do not launch r7b-r7g, a cohort, L9, F9 or a review packet under this authorization. The SV01 partial runner has native1 because dbt-core package metadata was absent; MNV02 did not execute. Final C4 diff is 0 and resource/teardown checks are clean. A new owner-authorized scoped order is required before any further work.
+K1 is complete and committed; do not edit K1 again absent a new failing-first cause. Start K2 under fresh probe-r7/r7a-attempt-4: copy the retained P7.1 wave09 uv cache (never use in place), verify source/copy identity, then run uv sync --locked --offline --all-groups --python C:\Users\ADMIN\miniconda3\python.exe with UV_PROJECT_ENVIRONMENT and UV_CACHE_DIR under attempt4. The fresh five-hour E4 clock begins at the start of that invocation-specific copy. Any missing cache artifact/network requirement/nonzero sync is STOP. After sync, do fresh H16/H17/H18/port/C4 admission and launch exactly one attempt4 r7a pair with the uv-env Scripts/python.exe. No launcher/environment retry. If r7a passes, continue r7b-r7g serially; stop after r7g if nine shapes remain.
 ## Prior consumed handoff: WAVE-09A1 FIX1 continuation 2 E2 STOP
 
 ## Status

@@ -1,4 +1,17 @@
-## WAVE-09A1 FIX1 continuation 2 E4 STOPPED at r7a (2026-12-09)
+## WAVE-09A1 FIX1 Amendment 4 K1 complete; K2 pending (2026-12-09)
+
+- **Owner ratification:** Dat approved Amendment 4 at approximately 21:30 +07; no Sol critique. Amendment 4 is committed at 5fd527e; the previous E4 STOP remains historical.
+- **Branch / HEAD:** p7/wave-09-p7 / 8c3c49da9e933570d2a9222eb2277cbe2684d0c7. K1 source commit 8c3c49d; route source/runtime lock remains 53a8136.
+- **K1:** pre-C4/Compose runtime guard committed with repo-map refresh. It checks active sys.prefix, Python3.13.9, and 11 imported/queried distributions against uv.lock, and writes evidence/ENVIRONMENT_NOT_ADMITTED on refusal.
+- **K1 verification:** baseline fail-first controls native1; after change all 100 P7 unit tests pass, Ruff/format/Mypy/diff all native0. Separate verifier copied the retained cache and offline uv sync exited0; actual uv guard admitted all 11 locked distributions. No live run.
+- **E4 inherited counters:** prior active time 02:29:24; H18 monitored time 00:13:49; previous attempt-3 refusal counts as one non-accepting case attempt, zero matrix slots. Accepted bundles 0/14, accepted groups 0/7.
+- **K2:** NOT_STARTED. Fresh 5-hour Amendment 4 clock starts at the invocation-specific cache copy under probe-r7/r7a-attempt-4. K3 authorizes exactly one attempt4 r7a launch and no launcher/environment retry. If r7a passes, K4 permits r7b-r7g serially.
+- **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS/signoff. RISK-0028 OPEN; RISK-0029 OPEN; RISK-0030 CLOSED; USD0.
+
+RESUME_POINT: Begin K2 in a fresh attempt4 root; copy and verify P7.1 wave09 uv-cache, then locked offline all-groups sync using explicit Python3.13.9. A nonzero sync or missing cached artifact is STOP. Then fresh H16/H17/H18/port/C4 admission, exact one attempt4 r7a with venv Python. If it passes, continue r7b-r7g serially; if nine shapes remain, STOP before L9.
+
+---
+## Historical Amendment 2 STOP at r7a (2026-12-09)
 - **Final E4 disposition:** STOPPED after the one corrected retry. Runner native exit 1 after 828.769 s; the sole SV01 attempt failed before DBT because dbt-core package metadata was absent; MNV02 and r7b-r7g did not execute. No retry remains.
 - **Evidence:** no valid bundle or B1 result. Protocol end-check matched; C4 integrity_match true, diff_count 0; runner teardown completed; independent post-run disk/memory/ownership checks pass; no Meterproof resources; dataforge-postgres healthy/untouched.
 - **Counters:** runner process starts 2; matrix slot attempted 1/7, accepted 0/7; case attempts 1/14; corrected retry 1/1 consumed; monitored live 00:13:49/04:00:00. Outage-adjusted outer elapsed at runner completion 02:29:24; 02:30:36 remained, but the STOP gate ends this cycle.

@@ -356,3 +356,13 @@ RESUME_POINT: Use only fresh attempt3 H16, recheck H17/H18/port, invoke the comm
 - Execution report final section records STOPPED. No r7b-r7g, P7.2 cohort, L9, F9, E6, PASS or review request. Untracked Amendment 4 appeared after STOP and was not executed or staged.
 
 RESUME_POINT: Authorization consumed. Preserve all E4 evidence. A future owner-authorized scoped order must address offline dbt-core availability and nine uncovered route shapes; reverify branch/process/resources/C4 before any new action.
+## Closure Receipt - Amendment 4 K1 runtime environment admission (2026-12-09)
+
+- Dat owner-ratified Amendment 4 at approximately 21:30 +07; no Sol critique round. K1 source/tests/repo map committed at 8c3c49d.
+- Failing-first: missing-guard regression exited1; base Python3.13.9 prefix mismatch and absent dbt-core metadata reproduced.
+- Guard refuses wrong sys.prefix, wrong Python patch, missing distribution metadata and exact version drift before C4/Compose/cases. It records interpreter/prefix/patch and all 11 distribution pins. K1 controls include CLI nonzero refusal/evidence and no C4/Docker calls.
+- Verification: 100 P7 tests across 10 modules; Ruff, format, Mypy (2 files), git diff check exit0. Actual UV verifier admitted Python3.13.9 and all exact package versions.
+- K1 verifier cache is separate under g2/k1-checks-1; copied cache manifest matches retained P7.1 source (7446 files, 155754208 bytes); locked offline all-groups sync native0 in 7.132s. It is not a K2 invocation; new five-hour clock has not started.
+- Counters retained: prior E4 active02:29:24; H18 monitored-live00:13:49; attempt3 is one executed non-accepting environment-refusal case attempt, zero matrix slots. No new live runner.
+
+RESUME_POINT: Begin K2 with fresh attempt4 cache copy; that copy starts new 5-hour active budget. Sync locked/offline/all groups with explicit Python3.13.9. Any unavailable cached artifact, network need or nonzero sync is STOP. Then fresh H16/H17/H18/port/C4 before exactly one r7a-attempt-4 using uv-env Python; no launcher/environment retry.

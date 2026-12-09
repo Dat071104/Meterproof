@@ -846,16 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-08 - WAVE-09A1 FIX1 Luna continuation (Part L audit)
-
-- Committed `22374d4` (`docs(advisor): WAVE-09A1 FIX1 amendment 1`) with the amendment unchanged and STOP `_agent_ops` records; `HANDOFF.md` marked consumed with STOP history retained.
-- Reverified no P7 process, Meterproof container, or Meterproof volume; `dataforge-postgres` healthy/untouched. Current excluded TCP ranges include 54235-54334; intended port 54339 is outside. Fresh preflight C4 capture `luna-preflight/c4-before.json` compared to the retained Part P baseline with exit 0, `diff_count: 0`.
-- Added failing-first controls: `partl-review-before2.log` (`9 failed, 15 passed`), `partl-m1-before.log` (unsupported `p5_tmatrix` route reached mocked bootstrap before failing), and `partl-h18-before.log` (`dataforge-postgres` excluded from memory sample; disk probe lacked `--pull=never`).
-- Part L correction worktree now covers distinct MISSING/NULL aggregation, relative AST import closure, exact scorer projection/source binding, realized metric and localization targets, cross-class parent links, H16 fresh output checks, no-overwrite runner roots, bound Core snapshot/provenance, and H18 C4/resource supervision. The cohort preflight identifies 16 unsupported primary routes and stops before bootstrap; full M1 remains OPEN.
-- Offline unit controls: `tests/unit/test_p7_bench_{evaluators,protocol,runner}.py` + `tests/unit/test_p7_integrity.py` -> exit 0, 32 passed (`wave09/09a/fix1/luna-tests/partl-review-after4.log`). Ruff check/format and Mypy across 13 Part L/integrity files -> exit 0 (`ruff-check-final3.log`, `ruff-format-final3.log`, `mypy-final4.log`). No live probe or Compose stack has run in this continuation; no cost or image pull.
-
-RESUME_POINT: Before any live action, recheck fresh `probe-r6`/H16 destinations, current TCP exclusions and pinned local images; export all H16 variables under the fresh `probe-r6` root, run the single authorized pair under the P2/C4 supervisor, then stop before L9 if M1's 16 primary routes remain unsupported.
-
 ## 2026-12-09 - WAVE-09A1 FIX1 Luna continuation: probe-r6 STOP
 
 - Recovered after Orca restart by checking process metadata first: no p7_bench_run Python/UV runner remained. Branch is p7/wave-09-p7 at 22374d442dde6969ea9ebff7817a7b074cdb605f; Part L source and test work remains uncommitted. Read-only Docker ownership shows no Meterproof containers or volumes; dataforge-postgres remains healthy and untouched.
@@ -938,3 +928,11 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - Failure closure: project-only stack down; no Meterproof resources; dataforge healthy/untouched. Runner protocol end-check matched, C4 after-capture diff0 and no cleanup errors. Independent resource postflight native0, disk reserve preserved, aggregate memory 33,596,375 B, OOM false. Runner bracket_summary/resource-postflight absent on propagated failure; external post-run receipts retained.
 - Counters at completion: process starts2; r7a matrix slot attempted1/7 and accepted0/7; cases1/14; corrected retry consumed1/1; monitored group13:49; outage-adjusted outer elapsed02:29:24 with02:30:36 remaining at the STOP gate. STOP before other groups/L9/F9/E6.
 - External report Checkpoint2.23 contains full artifacts/limitations. USD0; no provider/cloud/paid call, image pull or package download. Untracked Amendment 4 appeared after STOP and was not acted on.
+
+## 2026-12-09 - WAVE-09A1 FIX1 Amendment 4 K1 locked runtime admission
+
+- Owner ratified Amendment 4; no Sol critique. K1 guard, tests and refreshed repo map committed at 8c3c49d.
+- Failing-first missing-guard test exited1; base Python3.13.9 prefix and absent dbt-core metadata independently reproduced. K1 checks active UV_PROJECT_ENVIRONMENT prefix, exact Python patch and 11 locked direct runtime distributions before C4, Docker or cases; refusal writes evidence and exits ENVIRONMENT_NOT_ADMITTED.
+- Controls cover base prefix, missing dbt-core, version drift, Python patch drift, admitted environment, CLI refusal receipt/no C4-Docker hooks, and H16 seeded cache plus active environment.
+- Verification: 100 P7 tests/10 modules; Ruff/format/Mypy/diff exit0. Separate verifier copied the retained P7.1 UV cache, manifest matched 7446 files/155754208 bytes, and locked offline all-groups sync exited0 in 7.132s. Actual admission recorded 3.13.9 and 11 exact locked versions.
+- K2 NOT_STARTED. Its five-hour clock begins at the fresh attempt4 cache copy. Prior E4 active02:29:24 and H18 live00:13:49 remain. No live runner or matrix slot.
