@@ -433,16 +433,28 @@ def build_java_mutant_jar(
         m2_dir=m2_dir,
         image=maven_image,
     )
+    resume_result: dict[str, Any] | None = None
+    stop_wall_seconds = 0.0
+    build_wall_seconds = 0.0
+    resume_wall_seconds = 0.0
     try:
+        command_started = time.monotonic()
         stop_result = _run_logged(
             stop_command, cwd=project_root, log_path=stop_log, timeout_seconds=180
         )
+        stop_wall_seconds = round(time.monotonic() - command_started, 3)
+        command_started = time.monotonic()
         build_result = _run_logged(
             build_command, cwd=invocation_root, log_path=build_log, timeout_seconds=600
         )
+        build_wall_seconds = round(time.monotonic() - command_started, 3)
     finally:
         resume_command = build_project_services_command(compose_file=compose_file, action="resume")
-        _run_logged(resume_command, cwd=project_root, log_path=resume_log, timeout_seconds=240)
+        command_started = time.monotonic()
+        resume_result = _run_logged(
+            resume_command, cwd=project_root, log_path=resume_log, timeout_seconds=240
+        )
+        resume_wall_seconds = round(time.monotonic() - command_started, 3)
     jar_path = build_dir / "meterproof-flink-candidate-0.1.0.jar"
     if not jar_path.is_file():
         raise FileNotFoundError(f"Offline Maven build did not produce {jar_path}")
@@ -453,6 +465,10 @@ def build_java_mutant_jar(
         "command": build_command,
         "native_exit": build_result["native_exit"],
         "stop_native_exit": stop_result["native_exit"],
+        "resume_native_exit": resume_result["native_exit"] if resume_result else None,
+        "stop_wall_seconds": stop_wall_seconds,
+        "build_wall_seconds": build_wall_seconds,
+        "resume_wall_seconds": resume_wall_seconds,
         "stop_log": str(stop_log),
         "build_log": str(build_log),
         "resume_log": str(resume_log),

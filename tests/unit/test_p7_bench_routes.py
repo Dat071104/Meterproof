@@ -27,6 +27,7 @@ from tools.meterproof.p7_bench_routes import (
     resolve_mutant_identity,
     route_lock_inventory,
     validate_invocation_paths,
+    validate_r7_invocation,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,6 +61,50 @@ def test_all_primary_cases_have_registered_frozen_route_in_manifest_order() -> N
         "p7_java_mutant",
         "p7_not_comparable",
     }
+
+
+def test_r7_invocation_gate_accepts_only_the_committed_two_case_pairs(tmp_path: Path) -> None:
+    expected_pairs = {
+        "r7a": ["p7-sv-01-single-success", "p7-mnv-02-sql-closed-end-covered"],
+        "r7b": ["t01-duplicate-redelivery", "t04-app-first"],
+        "r7c": ["t06-sql-round-half-up", "mp004-scope-a-v0"],
+        "r7d": ["mp004-scope-b-timeout", "mp004-scope-a-mutant"],
+        "r7e": ["p7-sd-01-flink-skip-supersede-covered", "t07-flink-skip-supersede"],
+        "r7f": ["p7-sd-02-flink-reverse-anchor-covered", "t07-flink-reverse-anchor"],
+        "r7g": ["p7-sd-03-flink-drop-late-admitted-covered", "t07-flink-drop-late-admitted"],
+    }
+    for name, case_ids in expected_pairs.items():
+        invocation = tmp_path / name
+        runner_output = invocation / "runner"
+        assert (
+            validate_r7_invocation(
+                invocation_root=invocation,
+                out_dir=runner_output,
+                mode="feasibility_probe",
+                selected_case_ids=case_ids,
+                bootstrap=True,
+                teardown=True,
+            )["case_ids"]
+            == case_ids
+        )
+    with pytest.raises(ValueError, match="matrix"):
+        validate_r7_invocation(
+            invocation_root=tmp_path / "r7a",
+            out_dir=tmp_path / "r7a" / "runner",
+            mode="feasibility_probe",
+            selected_case_ids=["p7-sv-01-single-success"],
+            bootstrap=True,
+            teardown=True,
+        )
+    with pytest.raises(ValueError, match="project-only teardown"):
+        validate_r7_invocation(
+            invocation_root=tmp_path / "r7a",
+            out_dir=tmp_path / "r7a" / "runner",
+            mode="feasibility_probe",
+            selected_case_ids=expected_pairs["r7a"],
+            bootstrap=True,
+            teardown=False,
+        )
 
 
 def test_compose_mount_receipt_resolves_h16_paths_and_read_only_bind_mounts(

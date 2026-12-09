@@ -14,6 +14,19 @@ def _source_receipt(path: Path, *, family: str = "p7", manual: bool = False) -> 
     checkpoints = str((path.parent / "flink-checkpoints").resolve())
     plugins = str((path.parent / "connect-plugins").resolve())
     ledger = str((path.parent / "cut-ledger.sqlite3").resolve())
+    plugin_dir = Path(plugins)
+    plugin_dir.mkdir(exist_ok=True)
+    plugin_file = plugin_dir / "plugin.jar"
+    plugin_file.write_bytes(b"pinned connector plugin")
+    project_root = path.parent / "project"
+    compose_file = project_root / "infra" / "compose" / "compose.yaml"
+    compose_file.parent.mkdir(parents=True, exist_ok=True)
+    compose_file.write_text("name: test-project\n", encoding="utf-8")
+    plugin_hash = hashlib.sha256(plugin_file.read_bytes()).hexdigest()
+    plugin_entries = [[plugin_file.name, plugin_hash]]
+    plugin_tree_hash = hashlib.sha256(
+        json.dumps(plugin_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     doc: dict[str, Any] = {
         "schema": "meterproof.p7.route_preparation.v1",
         "case_id": "case-1",
@@ -27,12 +40,27 @@ def _source_receipt(path: Path, *, family: str = "p7", manual: bool = False) -> 
                 "METERPROOF_P4_CUT_REGISTRY": ledger,
             },
             "cut_ledger_path": ledger,
+            "cut_ledger_sha256": "d" * 64,
             "connector": "test-connector",
             "slot": "test-slot",
+            "database_endpoint": {
+                "scheme": "postgresql",
+                "host": "127.0.0.1",
+                "port": 5540,
+                "database": "meterproof-test",
+                "postgres_port_env": "5540",
+            },
+            "connector_plugin_manifest": {
+                "root": plugins,
+                "file_count": 1,
+                "excluded_secret_count": 0,
+                "tree_sha256": plugin_tree_hash,
+                "files": plugin_entries,
+            },
             "compose_mounts": {
-                "compose_path": str(path.parent / "compose.yaml"),
-                "compose_sha256": "a" * 64,
-                "project_directory": str(path.parent),
+                "compose_path": str(compose_file),
+                "compose_sha256": hashlib.sha256(compose_file.read_bytes()).hexdigest(),
+                "project_directory": str(project_root),
                 "mounts": [
                     {
                         "environment_variable": "METERPROOF_FLINK_CHECKPOINTS_DIR",
@@ -53,6 +81,8 @@ def _source_receipt(path: Path, *, family: str = "p7", manual: bool = False) -> 
     if manual:
         doc["manual_gold_validation"] = {"valid": True, "row_count": 1}
     path.write_text(json.dumps(doc), encoding="utf-8")
+    for name in ("b0-build.log", "b0-manifest.json", "b0-run-results.json"):
+        (path.parent / name).write_text("{}\n", encoding="utf-8")
     return doc
 
 
@@ -60,7 +90,12 @@ def _base(family: str, path: Path, *, manual: bool = False) -> dict:
     _source_receipt(path, family=family, manual=manual)
     return {
         "family": family,
+        "case_id": "case-1",
         "scope": "P7-SV-01",
+        "invocation_root": str(path.parent.resolve()),
+        "source_case_dir": str(path.parent),
+        "stream_input_dir": str(path.parent),
+        "attempt_dir": str(path.parent),
         "source_preparation_receipt": str(path),
         "source_preparation_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "mutant_identity": None,
@@ -72,6 +107,9 @@ def _base(family: str, path: Path, *, manual: bool = False) -> dict:
         "t04_watermark_evidence_path": None,
         "t04_watermark_evidence_sha256": None,
         "declared_population_keys": [],
+        "b0_build_log": str(path.parent / "b0-build.log"),
+        "b0_manifest": str(path.parent / "b0-manifest.json"),
+        "b0_run_results": str(path.parent / "b0-run-results.json"),
     }
 
 
@@ -173,3 +211,42 @@ def test_route_contract_rejects_compose_mount_escape_after_initializer(tmp_path:
         "EFFECTIVE_WRITE_PATH_OUTSIDE_INVOCATION:METERPROOF_FLINK_CHECKPOINTS_DIR"
         in result["errors"]
     )
+
+
+def test_route_contract_detects_plugin_tree_change_after_source_capture(tmp_path: Path) -> None:
+    invocation = tmp_path / "invocation"
+    invocation.mkdir()
+    receipt = invocation / "route-preparation.json"
+    route = _base("p7", receipt)
+    doc = json.loads(receipt.read_text(encoding="utf-8"))
+    plugin_root = Path(doc["runtime_routing"]["connector_plugin_manifest"]["root"])
+    (plugin_root / "plugin.jar").write_bytes(b"changed after preparation")
+    result = validate_route_execution_contract(
+        route_execution=route,
+        attempt_root=invocation,
+        invocation_root=invocation,
+        active_jar_sha256="a" * 64,
+        healthy_jar_sha256="a" * 64,
+    )
+    assert result["valid"] is False
+    assert "CONNECTOR_PLUGIN_FILE_HASH_MISMATCH" in result["errors"]
+
+
+def test_route_contract_rejects_database_port_mismatch_after_initializer(tmp_path: Path) -> None:
+    invocation = tmp_path / "invocation"
+    invocation.mkdir()
+    receipt = invocation / "route-preparation.json"
+    route = _base("p7", receipt)
+    doc = json.loads(receipt.read_text(encoding="utf-8"))
+    doc["runtime_routing"]["database_endpoint"]["port"] = 54339
+    receipt.write_text(json.dumps(doc), encoding="utf-8")
+    route["source_preparation_sha256"] = hashlib.sha256(receipt.read_bytes()).hexdigest()
+    result = validate_route_execution_contract(
+        route_execution=route,
+        attempt_root=invocation,
+        invocation_root=invocation,
+        active_jar_sha256="a" * 64,
+        healthy_jar_sha256="a" * 64,
+    )
+    assert result["valid"] is False
+    assert "INVALID_LOCAL_DATABASE_ENDPOINT_BINDING" in result["errors"]

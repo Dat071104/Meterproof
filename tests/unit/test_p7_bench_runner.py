@@ -236,6 +236,43 @@ def test_feasibility_probe_cap_and_setup_conformance(tmp_path: Path) -> None:
     assert "MATERIALIZATION" in bad_setup["reason"]
 
 
+def test_setup_conformance_binds_explicit_mutant_catalogue_parent_and_patch(tmp_path: Path) -> None:
+    jar = tmp_path / "mutant.jar"
+    jar.write_bytes(b"mutant jar")
+    identity = {
+        "catalogue_path": "tests/mutation/p5_mutants.json",
+        "catalogue_sha256": "1" * 64,
+        "entry_sha256": "2" * 64,
+        "parent_file_sha256": "3" * 64,
+        "patch_path": "tests/mutation/flink-skip-supersede.patch",
+        "patch_sha256": "4" * 64,
+        "patch_lf_sha256": "5" * 64,
+        "executed_tree_sha256": "6" * 64,
+        "executed_file_sha256": "7" * 64,
+    }
+    result = build_setup_conformance(
+        case_spec={"case_id": "t07-flink-skip-supersede", "mutant_name": "flink-skip-supersede"},
+        source_binding=build_source_binding("a" * 40, "b" * 40, {"route.py": "c" * 64}),
+        jar_path=jar,
+        healthy_jar_sha256="8" * 64,
+        protocol_hashes_matched=True,
+        materialization=identity,
+        jar_build_provenance={"kind": "java-mutant-offline"},
+    )
+    assert result["valid"] is True
+    assert result["mutant_identity"] == {
+        key: identity[key]
+        for key in (
+            "catalogue_path",
+            "catalogue_sha256",
+            "entry_sha256",
+            "parent_file_sha256",
+            "patch_path",
+            "patch_sha256",
+        )
+    }
+
+
 def test_run_benchmark_retains_single_failed_attempt_and_enforces_l8_cap(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

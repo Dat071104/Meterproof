@@ -10,6 +10,7 @@ import time
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from tools.meterproof.p7_bench_route_inputs import (
     _insert_price_policy,
@@ -94,6 +95,41 @@ def validate_manual_gold(
         "row_count": len(observed_index),
         "namespace_removed": namespace,
         "normalized_oracle_sha256": hashlib.sha256(canonical).hexdigest(),
+    }
+
+
+def _connector_plugin_manifest(root: Path) -> dict[str, Any]:
+    """Hash the invocation-owned plugin copy; exclude key-like paths without opening them."""
+    resolved_root = root.resolve(strict=True)
+    entries: list[tuple[str, str]] = []
+    excluded_secret_count = 0
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink() and not path.resolve(strict=True).is_relative_to(resolved_root):
+            raise ValueError(f"Connect plugin reparse path escapes invocation root: {path}")
+        if not path.is_file():
+            continue
+        name = path.name.casefold()
+        if (
+            name == "openrouter.env"
+            or name.endswith((".key", ".pem", ".p12", ".pfx"))
+            or name == ".env"
+            or name.startswith(".env.")
+        ):
+            excluded_secret_count += 1
+            continue
+        entries.append(
+            (
+                path.relative_to(resolved_root).as_posix(),
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+        )
+    digest = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "root": str(resolved_root),
+        "file_count": len(entries),
+        "excluded_secret_count": excluded_secret_count,
+        "tree_sha256": hashlib.sha256(digest).hexdigest(),
+        "files": entries,
     }
 
 
@@ -426,6 +462,10 @@ def prepare_case_source(
         },
         allow_existing_owned=True,
     )
+    plugin_path = Path(os.environ["METERPROOF_CONNECT_PLUGINS_DIR"]).resolve(strict=True)
+    cut_ledger_path = Path(os.environ["METERPROOF_P4_CUT_REGISTRY"]).resolve(strict=True)
+    if not cut_ledger_path.is_file():
+        raise FileNotFoundError(f"Invocation cut ledger is missing: {cut_ledger_path}")
     route_receipt = {
         "schema": "meterproof.p7.route_preparation.v1",
         "case_id": case_spec["case_id"],
@@ -445,9 +485,18 @@ def prepare_case_source(
         "runtime_routing": {
             "effective_write_paths": resolved_write_paths,
             "cut_ledger_path": resolved_write_paths.get("METERPROOF_P4_CUT_REGISTRY"),
+            "cut_ledger_sha256": hashlib.sha256(cut_ledger_path.read_bytes()).hexdigest(),
             "connector": connector,
             "slot": slot,
+            "database_endpoint": {
+                "scheme": "postgresql",
+                "host": urlsplit(dsn).hostname,
+                "port": urlsplit(dsn).port,
+                "database": urlsplit(dsn).path.lstrip("/"),
+                "postgres_port_env": os.environ["METERPROOF_POSTGRES_PORT"],
+            },
             "compose_mounts": resolve_compose_mounts(repo_root),
+            "connector_plugin_manifest": _connector_plugin_manifest(plugin_path),
         },
     }
     route_receipt_path = attempt_dir / "route-preparation.json"

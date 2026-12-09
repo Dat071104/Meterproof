@@ -21,6 +21,18 @@ _RUNNER_FAMILIES = {
     "p7_new_fullstack_not_comparable": "p7_not_comparable",
 }
 
+FEASIBILITY_MAX_CASES = 2
+
+R7_CASE_PAIRS: dict[str, tuple[str, str]] = {
+    "r7a": ("p7-sv-01-single-success", "p7-mnv-02-sql-closed-end-covered"),
+    "r7b": ("t01-duplicate-redelivery", "t04-app-first"),
+    "r7c": ("t06-sql-round-half-up", "mp004-scope-a-v0"),
+    "r7d": ("mp004-scope-b-timeout", "mp004-scope-a-mutant"),
+    "r7e": ("p7-sd-01-flink-skip-supersede-covered", "t07-flink-skip-supersede"),
+    "r7f": ("p7-sd-02-flink-reverse-anchor-covered", "t07-flink-reverse-anchor"),
+    "r7g": ("p7-sd-03-flink-drop-late-admitted-covered", "t07-flink-drop-late-admitted"),
+}
+
 _ROUTE_LOCKED_RELPATHS = (
     "tools/meterproof/p7_bench_routes.py",
     "tools/meterproof/p7_bench_route_inputs.py",
@@ -398,3 +410,43 @@ def feasibility_attempt_limit(mode: str) -> int:
     if mode == "cohort":
         return 2
     raise ValueError(f"Unsupported P7.2 mode {mode!r}")
+
+
+def validate_r7_invocation(
+    *,
+    invocation_root: Path,
+    out_dir: Path,
+    mode: str,
+    selected_case_ids: list[str],
+    bootstrap: bool,
+    teardown: bool,
+) -> dict[str, Any]:
+    """Admit only the seven committed two-case r7 groups with clean bootstrap/teardown."""
+    invocation = invocation_root.resolve(strict=False)
+    out = out_dir.resolve(strict=False)
+    invocation_id = invocation.name.casefold()
+    expected = R7_CASE_PAIRS.get(invocation_id)
+    if mode != "feasibility_probe":
+        raise ValueError("E4 r7 matrix permits FEASIBILITY_PROBE mode only")
+    if expected is None:
+        raise ValueError(f"E4 invocation is not in the committed r7 matrix: {invocation_id}")
+    if tuple(selected_case_ids) != expected:
+        raise ValueError(
+            f"E4 case selection differs from the committed matrix for {invocation_id}: "
+            f"expected={list(expected)}, observed={selected_case_ids}"
+        )
+    if len(selected_case_ids) != FEASIBILITY_MAX_CASES:
+        raise ValueError(f"E4 requires exactly {FEASIBILITY_MAX_CASES} cases per invocation")
+    if not bootstrap or not teardown:
+        raise ValueError("E4 requires clean project bootstrap and project-only teardown")
+    if out.parent != invocation or out.name.casefold() != "runner":
+        raise ValueError("E4 runner output must be the fresh runner child of its invocation root")
+    return {
+        "invocation_id": invocation_id,
+        "invocation_root": str(invocation),
+        "runner_output": str(out),
+        "case_ids": list(selected_case_ids),
+        "automatic_case_retry_limit": 1,
+        "bootstrap_required": True,
+        "teardown_required": True,
+    }

@@ -346,6 +346,10 @@ def validate_h16_env(work_root: Path | None = None) -> dict[str, Any]:
         "dsn": dsn,
         "connector": os.environ["METERPROOF_P5_CONNECTOR"].strip(),
         "slot": os.environ["METERPROOF_P5_SLOT"].strip(),
+        "database_host": str(parsed_dsn.hostname),
+        "database_port": parsed_port,
+        "database_name": parsed_dsn.path.lstrip("/"),
+        "postgres_port_env": int(port_text),
         "cut_registry": str(normalized_paths["METERPROOF_P4_CUT_REGISTRY"]),
         "wave06_artifacts": str(normalized_paths["METERPROOF_WAVE06_ARTIFACTS"]),
         "p6_artifact_root": str(normalized_paths["METERPROOF_P6_ARTIFACT_ROOT"]),
@@ -615,9 +619,21 @@ def run_benchmark(
         raise ValueError(f"Unsupported mode {mode!r}")
     if out_dir.exists():
         raise FileExistsError(f"Refusing to reuse existing evidence directory {out_dir}")
+    invocation_started_monotonic = time.monotonic()
+    invocation_started_at = datetime.now(UTC).isoformat()
 
     # Validate every nested write path before importing any P4/P5/P7 execution module.
     env_cfg = validate_h16_env(out_dir)
+    if protected_root is not None:
+        evidence_root = (protected_root.resolve() / "wave09").resolve()
+        try:
+            out_dir.resolve().relative_to(evidence_root)
+        except ValueError as exc:
+            raise ValueError(
+                "P7.2 output must stay under the protected .meterproof/wave09 root"
+            ) from exc
+        if "advisor-repro" in {part.casefold() for part in out_dir.resolve().parts}:
+            raise ValueError("The advisor-repro evidence directory is read-only")
     from tools.meterproof.p7_bench_manifest import validate_case_manifest
     from tools.meterproof.p7_bench_metrics import compute_benchmark_metrics
     from tools.meterproof.p7_bench_routes import (
@@ -627,6 +643,7 @@ def run_benchmark(
         resolve_compose_mounts,
         route_lock_inventory,
         validate_invocation_paths,
+        validate_r7_invocation,
     )
 
     def routing_snapshot() -> dict[str, Any]:
@@ -640,6 +657,13 @@ def run_benchmark(
             "cut_ledger_path": resolved.get("METERPROOF_P4_CUT_REGISTRY"),
             "connector": env_cfg["connector"],
             "slot": env_cfg["slot"],
+            "database_endpoint": {
+                "scheme": "postgresql",
+                "host": env_cfg["database_host"],
+                "port": env_cfg["database_port"],
+                "database": env_cfg["database_name"],
+                "postgres_port_env": env_cfg["postgres_port_env"],
+            },
             "project_directory": str(ROOT.resolve()),
             "compose_mounts": resolve_compose_mounts(ROOT),
         }
@@ -697,6 +721,22 @@ def run_benchmark(
             f"got {route_preflight['primary_count']}"
         )
 
+    r7_admission: dict[str, Any] | None = None
+    real_protected_root = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof").resolve()
+    if (
+        not dry_run
+        and protected_root is not None
+        and protected_root.resolve() == real_protected_root
+    ):
+        r7_admission = validate_r7_invocation(
+            invocation_root=out_dir.resolve().parent,
+            out_dir=out_dir,
+            mode=mode,
+            selected_case_ids=selected_ids,
+            bootstrap=bootstrap,
+            teardown=teardown,
+        )
+
     if not dry_run and (bootstrap or teardown) and protected_root is None:
         raise ValueError("H17 requires --protected-root for every live P7.2 compose interval")
     resource_postflight: dict[str, Any] | None = None
@@ -718,17 +758,6 @@ def run_benchmark(
                 raise ValueError(
                     "The explicit healthy JAR differs from its frozen identity manifest"
                 )
-    if protected_root is not None:
-        evidence_root = (protected_root.resolve() / "wave09").resolve()
-        try:
-            out_dir.resolve().relative_to(evidence_root)
-        except ValueError as exc:
-            raise ValueError(
-                "P7.2 output must stay under the protected .meterproof/wave09 root"
-            ) from exc
-        if "advisor-repro" in {part.casefold() for part in out_dir.resolve().parts}:
-            raise ValueError("The advisor-repro evidence directory is read-only")
-
     if mode == "feasibility_probe" and len(selected_ids) > FEASIBILITY_MAX_CASES:
         raise ValueError(
             f"L8 forbids > {FEASIBILITY_MAX_CASES} cases in FEASIBILITY_PROBE, got {len(selected_ids)}"
@@ -773,6 +802,8 @@ def run_benchmark(
     resource_preflight: dict[str, Any] = {}
     resource_preflight["route_preflight"] = route_preflight
     resource_preflight["routing_preflight"] = routing_snapshot()
+    resource_preflight["r7_admission"] = r7_admission
+    resource_preflight["setup_steps"] = []
     if live_jar is not None:
         resource_preflight["healthy_jar"] = {
             "path": str(live_jar),
@@ -780,8 +811,22 @@ def run_benchmark(
             "reference_manifest": str(DEFAULT_HEALTHY_JAR_MANIFEST),
         }
     if protected_root is not None:
+        step_started = time.monotonic()
         resource_preflight["disk_before"] = check_disk_reserves(out_dir)
+        resource_preflight["setup_steps"].append(
+            {
+                "step": "disk-reserve-preflight",
+                "wall_seconds": round(time.monotonic() - step_started, 3),
+            }
+        )
+        step_started = time.monotonic()
         resource_preflight["docker_ownership_before"] = inspect_docker_ownership()
+        resource_preflight["setup_steps"].append(
+            {
+                "step": "docker-ownership-preflight",
+                "wall_seconds": round(time.monotonic() - step_started, 3),
+            }
+        )
         if (
             resource_preflight["docker_ownership_before"]["meterproof_containers"]
             or resource_preflight["docker_ownership_before"]["meterproof_volumes"]
@@ -797,13 +842,34 @@ def run_benchmark(
             "t07_manual_java",
         }
         needs_java_build = any(item["family"] in java_routes for item in route_preflight["routes"])
+        step_started = time.monotonic()
         resource_preflight["local_images"] = verify_local_images(
             ROOT, include_maven=(not local_jar_available or needs_java_build)
         )
+        resource_preflight["setup_steps"].append(
+            {
+                "step": "local-pinned-image-preflight",
+                "wall_seconds": round(time.monotonic() - step_started, 3),
+            }
+        )
+        step_started = time.monotonic()
         resource_preflight["shared_memory_before"] = sample_docker_stats()
+        resource_preflight["setup_steps"].append(
+            {
+                "step": "pre-run-memory-sample",
+                "wall_seconds": round(time.monotonic() - step_started, 3),
+            }
+        )
 
+    healthy_jar_started = time.monotonic()
     resolved_jar = _ensure_healthy_jar(
         repo_root=ROOT, work_root=out_dir, logs_dir=logs_dir, jar_path=jar_path
+    )
+    resource_preflight["setup_steps"].append(
+        {
+            "step": "healthy-jar-resolution",
+            "wall_seconds": round(time.monotonic() - healthy_jar_started, 3),
+        }
     )
 
     attempt_history: list[dict[str, Any]] = []
@@ -814,6 +880,7 @@ def run_benchmark(
     end_check: dict[str, Any] | None = None
     run_error: str | None = None
     run_succeeded = False
+    shared_setup_steps: list[dict[str, Any]] = []
 
     def _record_attempt(entry: dict[str, Any]) -> None:
         attempt_history.append(entry)
@@ -834,6 +901,7 @@ def run_benchmark(
         try:
             check_deadline("bootstrap")
             if bootstrap:
+                bootstrap_started = time.monotonic()
                 bootstrap_clean_stack(
                     root=ROOT,
                     wave_root=wave_root,
@@ -842,6 +910,12 @@ def run_benchmark(
                     slot=env_cfg["slot"],
                     ledger_path=Path(env_cfg["cut_registry"]),
                     logs_dir=logs_dir,
+                )
+                shared_setup_steps.append(
+                    {
+                        "step": "clean-stack-bootstrap",
+                        "wall_seconds": round(time.monotonic() - bootstrap_started, 3),
+                    }
                 )
             from tools.meterproof.p7_bench_routes import (
                 current_environment_write_paths,
@@ -969,9 +1043,14 @@ def run_benchmark(
                 "protocol_lock_verified": end_check["matched"],
                 "manifest_validation": manifest_validation["summary"],
                 "route_preflight": route_preflight,
+                "r7_admission": r7_admission,
                 "runner_invocation_count": 1,
                 "case_execution_count": len(attempt_history),
                 "case_attempt_limit": feasibility_attempt_limit(mode),
+                "shared_setup_steps": [*resource_preflight["setup_steps"], *shared_setup_steps],
+                "runner_work_wall_seconds": round(
+                    time.monotonic() - invocation_started_monotonic, 3
+                ),
                 "selected_case_ids": selected_ids,
                 "expected_primary_case_ids": primary_ids if mode == "cohort" else selected_ids,
                 "attempt_history": attempt_history,
@@ -1013,6 +1092,10 @@ def run_benchmark(
                             "protocol_end_check": end_check,
                             "attempt_history": attempt_history,
                             "resource_preflight": resource_preflight,
+                            "shared_setup_steps": [
+                                *resource_preflight["setup_steps"],
+                                *shared_setup_steps,
+                            ],
                             "resource_samples": list(resource_samples),
                             "error": run_error,
                         },
@@ -1049,6 +1132,7 @@ def run_benchmark(
                 )
 
     if protected_root is not None:
+        supervised_started = time.monotonic()
         run_summary, diff_result, resource_samples = run_supervised_compose_interval(
             work_root=out_dir,
             attempt_dir=out_dir / "integrity",
@@ -1058,6 +1142,7 @@ def run_benchmark(
             work_fn=_run_body,
             teardown_fn=_teardown_project,
         )
+        supervised_wall_seconds = round(time.monotonic() - supervised_started, 3)
         resource_samples_path = out_dir / "resource-samples.json"
         if resource_samples_path.exists():
             raise FileExistsError(f"Refusing to overwrite resource samples {resource_samples_path}")
@@ -1082,6 +1167,33 @@ def run_benchmark(
             or resource_postflight["docker_ownership_after"]["meterproof_volumes"]
         ):
             raise RuntimeError("Project teardown left Meterproof containers or volumes")
+        invocation_timing_path = out_dir / "invocation-timing.json"
+        if invocation_timing_path.exists():
+            raise FileExistsError(
+                f"Refusing to overwrite invocation timing {invocation_timing_path}"
+            )
+        invocation_timing_path.write_text(
+            json.dumps(
+                {
+                    "schema": "meterproof.p7.invocation_timing.v1",
+                    "invocation_started_at": invocation_started_at,
+                    "invocation_wall_seconds": round(
+                        time.monotonic() - invocation_started_monotonic, 3
+                    ),
+                    "supervised_interval_wall_seconds": supervised_wall_seconds,
+                    "shared_setup_steps": [*resource_preflight["setup_steps"], *shared_setup_steps],
+                    "case_attempt_history": run_summary["attempt_history"],
+                    "integrity_diff": diff_result,
+                    "resource_samples": resource_samples,
+                    "resource_postflight": resource_postflight,
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
     else:
         run_summary = _run_body(time.monotonic() + LIVE_TIMEOUT_S, [])
         diff_result = {"status": "NOT_APPLICABLE_TEST_MODE"}
@@ -1092,6 +1204,7 @@ def run_benchmark(
         "run_summary_path": str(out_dir / "run_summary.json"),
         "resource_preflight": resource_preflight,
         "resource_postflight": resource_postflight,
+        "r7_admission": r7_admission,
     }
     bracket_path = out_dir / "bracket_summary.json"
     if bracket_path.exists():
