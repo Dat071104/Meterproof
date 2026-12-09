@@ -218,6 +218,7 @@ def test_runtime_hash_inventory_covers_frozen_route_dependencies() -> None:
         "tools/meterproof/p7_integrity.py",
         "docs/benchmark/PROTOCOL.md",
         "docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md",
+        "docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md",
         "docs/evidence/frozen_flink_jar_identity.v1.json",
         "independent_oracle/oracle.py",
         "core/publication/publisher.py",

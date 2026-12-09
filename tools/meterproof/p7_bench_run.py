@@ -87,6 +87,7 @@ H16_PATH_ENV_VARS: tuple[str, ...] = (
 LOCKED_PROTOCOL_RELPATHS: tuple[str, ...] = (
     "docs/benchmark/PROTOCOL.md",
     "docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md",
+    "docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md",
     "docs/benchmark/labels.v2.json",
     "docs/evidence/frozen_flink_jar_identity.v1.json",
     "tools/meterproof/p7_bench_baselines.py",
