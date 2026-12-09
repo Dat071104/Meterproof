@@ -846,10 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-08 FIX3 final partial disposition
-
-Fresh standalone candidate passed native0/C4 zero before520f4b2 commit;37 targeted/406 offline/CI passed. Full healthy-rule Phase3 later failed at shared deadline before fresh cut. No second N1 fix. Remaining verifier traversed8 books with actual pending dependencies; independent live8 passed; C4 zero and project-only teardown complete. Current packet N1PENDING, N2-N5CLOSED by scoped controls; source520f4b2. Final checks/report record exact results.
-
 ## 2026-12-08 WAVE-08B FIX4
 
 M2 eb18ff6, M1 9d52d48, N1 candidate 0a9c38f766246b079b416269b1db6a196e4296b5. Before controls native1 -> after native0; offline414/CI green. Two fresh healthy Phase 3 WAL runs completed with fresh-cut recovery and recorded headroom. Runbooks{'PASSED': 34, 'PENDING': 0, 'FAILED': 0}; dependent{'WAL-3': 'PASSED', 'CONN-5': 'PASSED', 'FLINK-2': 'PASSED', 'FLINK-7': 'PASSED', 'DLQ-3': 'PASSED', 'RVC-4': 'PASSED'}. SEC13 positive N1 included; real slow setup abort persists series. N1 checkpoint/query empirical/PENDING. C4zero; project teardown; dataforge healthy. Receipt docs/gates/G6/WAVE-08B_FIX4_receipt.md. No gate decision or cost.
@@ -945,3 +941,14 @@ RESUME_POINT: The current authorization is consumed and probe-r6 failed. Do not 
 - Current read-only C4 capture/compare against retained P7.1 baseline exited 0 with `integrity_match=true`, `diff_count=0`; counts 12,824/76,157/80,623/113,867 and ledger SHA unchanged; one secret path was listed but not read. No Meterproof containers/volumes, dataforge-postgres untouched; USD 0.
 
 RESUME_POINT: Preserve `probe-r6`, E2 table, all failed-first logs and C4 manifests. Await a new scoped owner/advisor order adjudicating T06/T07 population/projection. No r7/P7.2 cohort until then.
+
+## 2026-12-09 - WAVE-09A1 FIX1 G2 E3 route compositions and E4 matrix
+
+- Amendment 3 unchanged plus E2 STOP status records are committed at `a3b367e`; G1 derived-field-only correction at `103c9a6`; corrected capability table at `c2692f8`.
+- E3 route compositions, family evidence contracts, M7 route identity binding, path guards and executable lock inventory are committed at `acc7a0c626fd01c39b5940688b37e4639873c1f2`; repo map refresh `--stage` exited 0. Capability table is updated offline-only. Matrix commit `38a5105a975c4152e043f8544936a6f134ac48a3` records the r7 cap.
+- E3 checks: 88 P7 unit tests passed; Ruff, Ruff format, Mypy 12 source files, `git diff --check` all native 0 (logs `wave09/09a/fix1-continuation-2/g2/offline-checks-12/`). Registration-only full cohort dry-run: 30 primary IDs, exact order, 0 unsupported, native 0 (`g2/full-cohort-preflight-2/`). No actual cohort case ran.
+- Offline actual mutation controls: eight unique catalogue members materialized, three Java mutations built offline with pinned Maven image, copied wave09 m2 (2,113 files / 162,434,715 bytes), network none / `-o` / pull never; all exits 0. Summary SHA-256 `44e3a6bc938f42c2c6d481c06842e961aeec0517678e634ab942afb9cb143a01`. No Compose services or Meterproof resources; dataforge-postgres untouched.
+- E4 matrix r7a-r7g lists exactly 14 cases; legacy P5 outputs are incompatible with the P7 B0/identity/publication-attempt bundle. Nine non-compatible shapes remain after the cap. No live invocation or case has started; counters `0/7`, `0/14`, retry 0; outer E4 clock began at `2026-12-09 15:40:37 +07:00` for offline setup, monitored live clock 0.
+- No push, merge, tag, signoff, PASS, provider/cloud/paid call, image pull, or package download. USD 0.
+
+RESUME_POINT: Before r7a, reverify runner/process, Meterproof/dataforge ownership, C4, disk/memory, local images and TCP exclusions. Export fresh per-invocation H16 paths. Run only the matrix, one attempt per case, under P2/C4 and H18 limits. If r7g leaves the documented shapes uncovered, record STOP before L9 and request scoped supplemental authorization.

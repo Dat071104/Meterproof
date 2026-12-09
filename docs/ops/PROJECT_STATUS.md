@@ -1,4 +1,15 @@
-## WAVE-09A1 FIX1 continuation 2 STOPPED at E2 ROUTE_INFEASIBLE (2026-12-09)
+## WAVE-09A1 FIX1 continuation 2 E3 complete; E4 bounded coverage pending (2026-12-09)
+
+- **Branch / HEAD:** `p7/wave-09-p7` / `38a5105a975c4152e043f8544936a6f134ac48a3`.
+- **E3 commits:** route compositions `acc7a0c626fd01c39b5940688b37e4639873c1f2`; bounded r7 coverage matrix `38a5105a975c4152e043f8544936a6f134ac48a3`. G1 correction remains `103c9a6`; Amendment 3 adjudication `a3b367e`.
+- **E3 evidence:** 88 `tests/unit/test_p7_*.py` controls; Ruff/format/Mypy/diff check exit 0; full-cohort registration-only preflight reports exact 30-case order and zero unsupported. No Compose stack or cohort run.
+- **E4 status:** r7 `0/7` invocations, `0/14` cases. Matrix is at `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md`; 14 selected cases fit the authorization and 9 incompatible shapes remain after r7g. No live group has started; E4 outer clock began 2026-12-09 15:40:37 +07:00.
+- **Project status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; G7 unsigned, no PASS/signoff. RISK-0029 OPEN, RISK-0030 CLOSED. USD 0; no provider/cloud/paid call, image pull or package download. Dataforge-postgres is healthy and untouched.
+- **RESUME_POINT:** complete E4 only within its exact 7/14 limit, with fresh H16 exports, P2/C4/resource supervision and project-only teardown. Any uncovered route after r7g requires a STOP/supplemental authorization before L9.
+
+---
+
+## Prior checkpoint: WAVE-09A1 FIX1 continuation 2 E2 STOP (adjudicated by Amendment 3)
 
 - **Branch / HEAD:** `p7/wave-09-p7` / `eb995f29b15957f1d2e65934ff53cec5323593d1`.
 - **Commits:** Amendment 2 `47f6b00`; Part L offline pre-lock checkpoint `de57bbd`; E1 M7 identity correction `8c152740`; E2 primary capability table `eb995f2`.

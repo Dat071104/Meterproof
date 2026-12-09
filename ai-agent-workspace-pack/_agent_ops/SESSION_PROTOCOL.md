@@ -279,3 +279,19 @@ user may accept, change, or decline that suggestion.
 - PROJECT_STATUS.md: updated current P7 execution status and exact next step; P7 remains IN_PROGRESS, with no G7 PASS/signoff.
 
 RESUME_POINT: No further route work under this authorization. A new scoped order must resolve the T06/T07 case contract and authorize any revised route scope.
+
+
+## Closure Receipt - WAVE-09A1 FIX1 continuation 2 E3 / E4 matrix (2026-12-09)
+
+- `HANDOFF.md`: current state advanced from adjudicated E2 STOP to E3 committed / E4 matrix pending; earlier E2 and r6 STOP records retained.
+- `CURRENT_TASK.md` and `SESSION_BRIEF.md`: updated branch/HEAD, commits, E3 evidence, 14-case plan, remaining nine-shape shortfall and exact RESUME_POINT; these are gitignored session records, content reviewed.
+- `IMPLEMENTATION_LOG.md`: appended E3 route/build/matrix evidence and rotated one oldest entry to `archive/IMPLEMENTATION_LOG_2026-12.md`; the active log keeps the newest 10 entries. The prior `LOG_SUMMARY.md` bytes were preserved at `wave09/09a/fix1-continuation-2/g2/e3-closeout-4/LOG_SUMMARY-before-rotation.md`; the helper regenerated `LOG_SUMMARY.md` (native exit 0, log `implementation-log-rotation.log`).
+- `archive/IMPLEMENTATION_LOG_2026-12.md` and `LOG_SUMMARY.md`: archive appended by the documented rotation helper; summary regenerated only after preserving prior bytes.
+- `PROJECT_CONTEXT_CARD.md`: prepended current E3/E4 status; E2 adjudication history retained.
+- `RISK_REGISTER.md`: RISK-0029 remains OPEN with E3/r7/coverage shortfall note; RISK-0030 remains CLOSED; RISK-0028 remains OPEN.
+- `PROJECT_STATUS.md`: prepended current P7 E3/E4 status; P7 IN_PROGRESS, P7.2 cohort NOT_RUN, G7 unsigned.
+- `DECISION_LOG.md`: no executor decision or case redefinition was made; no new owner decision entry.
+- `REPO_MAP.md`: refreshed with `--stage` and committed with E3 code at `acc7a0c`; later changes here are docs/status only.
+- Git: E3 code commit `acc7a0c` and matrix commit `38a5105`, both explicit-path commits with Codex trailers; no remote action.
+
+RESUME_POINT: Start with the exact `P7.2_R7_COVERAGE_MATRIX.md`, check runner/process and resources, then decide live admission using the unchanged cap and stop rules.

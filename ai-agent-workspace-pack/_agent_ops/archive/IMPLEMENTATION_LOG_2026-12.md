@@ -1561,3 +1561,7 @@ RESUME_POINT: Advisor reviews FIX2 packet; owner alone decides C1 dispositions a
 ## 2026-12-07 - WAVE-08B FIX3 STOP
 
 Start matched 7edd485 and only untracked order. N1 3 failing tests -> 19 passing units; N2 10 failed/3 passed -> 29 passing units. N3 before 2 failed/17 passed; attempt1 2 failed/17 passed; attempt2 1 failed/18 passed. Commits b20f299, 126ee36, 9e5a445: maps refreshed with --stage, explicit paths, Codex trailers. N3 was committed despite failed scan (process deviation). Two-attempt ceiling requires STOP. No Compose/resources/external calls/host JDK/keys/pulls/push/merge. All findings PENDING; checkpoint reservation empirical. Live/static/scanner acceptance not claimed. Packet and handoff qualified; further N3 attempt needs advisor authorization.
+
+## 2026-12-08 FIX3 final partial disposition
+
+Fresh standalone candidate passed native0/C4 zero before520f4b2 commit;37 targeted/406 offline/CI passed. Full healthy-rule Phase3 later failed at shared deadline before fresh cut. No second N1 fix. Remaining verifier traversed8 books with actual pending dependencies; independent live8 passed; C4 zero and project-only teardown complete. Current packet N1PENDING, N2-N5CLOSED by scoped controls; source520f4b2. Final checks/report record exact results.

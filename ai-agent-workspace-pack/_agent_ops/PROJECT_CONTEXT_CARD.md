@@ -1,5 +1,12 @@
+## WAVE-09A1 FIX1 continuation 2 current state (2026-12-09)
 
-## WAVE-09A1 FIX1 continuation 2 STOPPED at E2 (2026-12-09)
+Branch `p7/wave-09-p7` at `38a5105a975c4152e043f8544936a6f134ac48a3`. Amendment 3 adjudicated E2-POP-1; G1 changed only seven `batch_population_keys` and passed the all-manifest validator. E3 route modules and runtime hash inventory are committed at `acc7a0c626fd01c39b5940688b37e4639873c1f2`; 88 P7 unit tests, Ruff, format, Mypy and diff check pass. Full-cohort dry-run registers 30 in exact order with 0 unsupported; registration only, not route qualification. Offline controls materialized all 8 unique mutations and compiled all 3 Java variants with a pinned local Maven image, copied wave09 cache, no network and no pulls.
+
+E4 remains `0/7` invocations, `0/14` cases. The committed matrix `docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md` selects the mandatory r7a-r7g cases and documents nine incompatible route shapes left outside this authorization. Run the bounded pilot with H16/P2/C4/H18 controls; after r7g, any uncovered shape is a STOP before L9. No cohort, L9, F9, PASS or signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN for historical retention breach. Dataforge untouched; USD 0.
+RESUME_POINT: Verify runner/resources/port/C4 first, then export fresh H16 variables and begin r7a. Preserve every r7 directory. Stop on M7/C4/protected-path/resource/root-cause STOPs and do not exceed 7 invocations/14 cases.
+
+
+## Prior checkpoint: WAVE-09A1 FIX1 continuation 2 E2 STOP (adjudicated by Amendment 3)
 
 Branch `p7/wave-09-p7` is at `eb995f29b15957f1d2e65934ff53cec5323593d1`. Amendment 2 is committed at `47f6b00`; the Part L offline pre-lock checkpoint at `de57bbd`; E1 M7 identity correction at `8c152740`; the E2 capability table at `eb995f2`. E1 passes 38 Part L/H18 tests plus Ruff/format/Mypy. The r6 M7 defect is corrected offline, but the required r7a live re-check did not run. E2 records seven ROUTE_INFEASIBLE T06/T07 cases: the declared 13-row batch projection conflicts with the frozen manual population sizes (12 at `.05`, one at `.025`). No labels/gold, frozen code, route implementations, r7 or cohort were changed/run. Current C4 comparison is `diff_count: 0`; no Meterproof containers/volumes remain; dataforge-postgres was untouched; USD 0.
 RESUME_POINT: Await a new scoped owner/advisor order to adjudicate the T06/T07 population/projection contract. Preserve all probe and C4 evidence; reverify live git/process/resource state before any newly authorized action.# WAVE-09A1 FIX1 latest continuation state (2026-12-09)
