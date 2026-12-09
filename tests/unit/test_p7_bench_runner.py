@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import json
 import subprocess
 import time
@@ -11,6 +12,7 @@ from typing import Any
 
 import pytest
 
+import tools.meterproof.p7_bench_run as p7_runner
 from tools.meterproof.p7_bench_run import (
     FEASIBILITY_MAX_CASES,
     LIVE_TIMEOUT_S,
@@ -487,6 +489,11 @@ def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(
         return result, {"integrity_match": True, "diff_count": 0}, samples
 
     monkeypatch.setattr(mod, "run_supervised_compose_interval", fake_supervisor)
+    monkeypatch.setattr(
+        mod,
+        "admit_locked_runtime",
+        lambda **_kwargs: {"admitted": True, "python_patch": "3.13.9"},
+    )
     summary = mod.run_benchmark(
         labels_path=Path("docs/benchmark/labels.v2.json"),
         out_dir=out,
@@ -507,3 +514,188 @@ def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(
         ]
         == 123
     )
+
+
+def _locked_runtime_fixture(tmp_path: Path) -> dict[str, Any]:
+    prefix = tmp_path / "uv-env"
+    executable = prefix / "Scripts" / "python.exe"
+    executable.parent.mkdir(parents=True)
+    executable.write_bytes(b"test interpreter marker")
+    versions = {name: "1.2.3" for name in p7_runner.P7_RUNTIME_DISTRIBUTION_SOURCES}
+    lock_text = "\n\n".join(
+        f'[[package]]\nname = "{name}"\nversion = "{version}"' for name, version in versions.items()
+    )
+    lock_path = tmp_path / "uv.lock"
+    lock_path.write_text(lock_text, encoding="utf-8")
+
+    def distribution_version(name: str) -> str:
+        if name not in versions:
+            raise importlib.metadata.PackageNotFoundError(name)
+        return versions[name]
+
+    return {
+        "runner_names": ("p7_new_fullstack", "p7_new_fullstack_sql_mutant"),
+        "environ": {"UV_PROJECT_ENVIRONMENT": str(prefix)},
+        "executable": str(executable),
+        "prefix": str(prefix),
+        "version_info": (3, 13, 9),
+        "lock_path": lock_path,
+        "distribution_version": distribution_version,
+        "versions": versions,
+    }
+
+
+def test_locked_runtime_admission_rejects_base_interpreter_prefix(tmp_path: Path) -> None:
+    inputs = _locked_runtime_fixture(tmp_path)
+    inputs["prefix"] = str(tmp_path / "miniconda-base")
+
+    with pytest.raises(p7_runner.RuntimeEnvironmentNotAdmitted) as failure:
+        p7_runner.admit_locked_runtime(
+            **{key: value for key, value in inputs.items() if key != "versions"}
+        )
+
+    assert "UV_PREFIX_MISMATCH" in failure.value.evidence["failure_codes"]
+    assert failure.value.evidence["sys_executable"] == inputs["executable"]
+    assert (
+        failure.value.evidence["uv_project_environment"]
+        == inputs["environ"]["UV_PROJECT_ENVIRONMENT"]
+    )
+
+
+def test_locked_runtime_admission_rejects_missing_dbt_core_metadata(tmp_path: Path) -> None:
+    inputs = _locked_runtime_fixture(tmp_path)
+    inputs["versions"].pop("dbt-core")
+
+    with pytest.raises(p7_runner.RuntimeEnvironmentNotAdmitted) as failure:
+        p7_runner.admit_locked_runtime(
+            **{key: value for key, value in inputs.items() if key != "versions"}
+        )
+
+    checked = {item["name"]: item for item in failure.value.evidence["checked_distributions"]}
+    assert "DISTRIBUTION_NOT_INSTALLED" in failure.value.evidence["failure_codes"]
+    assert checked["dbt-core"]["observed_version"] is None
+
+
+def test_locked_runtime_admission_rejects_distribution_version_drift(tmp_path: Path) -> None:
+    inputs = _locked_runtime_fixture(tmp_path)
+    inputs["versions"]["psycopg"] = "9.9.9"
+
+    with pytest.raises(p7_runner.RuntimeEnvironmentNotAdmitted) as failure:
+        p7_runner.admit_locked_runtime(
+            **{key: value for key, value in inputs.items() if key != "versions"}
+        )
+
+    assert "DISTRIBUTION_VERSION_MISMATCH" in failure.value.evidence["failure_codes"]
+
+
+def test_locked_runtime_admission_rejects_python_patch_drift(tmp_path: Path) -> None:
+    inputs = _locked_runtime_fixture(tmp_path)
+    inputs["version_info"] = (3, 13, 10)
+
+    with pytest.raises(p7_runner.RuntimeEnvironmentNotAdmitted) as failure:
+        p7_runner.admit_locked_runtime(
+            **{key: value for key, value in inputs.items() if key != "versions"}
+        )
+
+    assert "PYTHON_PATCH_MISMATCH" in failure.value.evidence["failure_codes"]
+
+
+def test_locked_runtime_admission_accepts_exact_uv_environment(tmp_path: Path) -> None:
+    inputs = _locked_runtime_fixture(tmp_path)
+
+    receipt = p7_runner.admit_locked_runtime(
+        **{key: value for key, value in inputs.items() if key != "versions"}
+    )
+
+    assert receipt["admitted"] is True
+    assert receipt["python_patch"] == "3.13.9"
+    assert {item["name"] for item in receipt["checked_distributions"]} == set(
+        p7_runner.P7_RUNTIME_DISTRIBUTION_SOURCES
+    )
+
+
+def test_live_run_refuses_environment_before_c4_or_docker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    protected = tmp_path / ".meterproof"
+    out = protected / "wave09" / "invocation" / "runner"
+    _set_h16_env(monkeypatch, out.parent / "h16")
+    monkeypatch.setattr(p7_runner.sys, "prefix", str(tmp_path / "base-interpreter"))
+    calls: list[str] = []
+    for name in (
+        "check_disk_reserves",
+        "inspect_docker_ownership",
+        "verify_local_images",
+        "sample_docker_stats",
+        "run_supervised_compose_interval",
+    ):
+        monkeypatch.setattr(
+            p7_runner,
+            name,
+            lambda *args, _name=name, **kwargs: calls.append(_name),
+        )
+
+    with pytest.raises(p7_runner.RuntimeEnvironmentNotAdmitted, match="ENVIRONMENT_NOT_ADMITTED"):
+        p7_runner.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=out,
+            mode="feasibility_probe",
+            case_ids=["p7-sv-01-single-success", "p7-mnv-02-sql-closed-end-covered"],
+            bootstrap=True,
+            teardown=True,
+            protected_root=protected,
+        )
+
+    assert calls == []
+    evidence = json.loads((out / "runtime-environment-admission.json").read_text(encoding="utf-8"))
+    assert evidence["admitted"] is False
+    assert "UV_PREFIX_MISMATCH" in evidence["failure_codes"]
+
+
+def test_cli_returns_nonzero_environment_not_admitted_before_c4_or_docker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    protected = tmp_path / ".meterproof"
+    out = protected / "wave09" / "invocation" / "runner"
+    _set_h16_env(monkeypatch, out.parent / "h16")
+    monkeypatch.setattr(p7_runner.sys, "prefix", str(tmp_path / "base-interpreter"))
+    monkeypatch.setattr(
+        p7_runner.sys,
+        "argv",
+        [
+            "p7_bench_run",
+            "--out-dir",
+            str(out),
+            "--mode",
+            "feasibility_probe",
+            "--case-ids",
+            "p7-sv-01-single-success,p7-mnv-02-sql-closed-end-covered",
+            "--protected-root",
+            str(protected),
+        ],
+    )
+
+    exit_code = p7_runner.main()
+
+    captured = capsys.readouterr()
+    assert exit_code != 0
+    assert "ENVIRONMENT_NOT_ADMITTED" in captured.out
+    evidence = json.loads((out / "runtime-environment-admission.json").read_text(encoding="utf-8"))
+    assert evidence["admitted"] is False
+
+
+def test_h16_accepts_invocation_owned_seeded_uv_cache_and_active_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _set_h16_env(monkeypatch, tmp_path / "h16")
+    prefix = Path(str(tmp_path / "h16" / "uv-env"))
+    prefix.mkdir(parents=True)
+    cache = Path(str(tmp_path / "h16" / "uv-cache"))
+    cache.mkdir(parents=True)
+    (cache / "seed-receipt.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(p7_runner.sys, "prefix", str(prefix))
+
+    env_cfg = validate_h16_env(tmp_path)
+
+    assert env_cfg["uv_project_environment"] == str(prefix.resolve())
+    assert env_cfg["uv_cache_dir"] == str(cache.resolve())

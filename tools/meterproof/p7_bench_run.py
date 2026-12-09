@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
 import os
 import re
 import subprocess
+import sys
 import time
+import tomllib
 import urllib.parse
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -40,6 +44,41 @@ SUPPORTED_RUNNER_NAMES: frozenset[str] = frozenset(
         "p5_mp004_with_b0_build",
     }
 )
+PINNED_PYTHON_PATCH: tuple[int, int, int] = (3, 13, 9)
+
+# Direct runtime distributions imported or queried by the P7/P4/P5 route closure.
+# dbt-core is queried by p5_mutation_adapter.py:91 and core/replay/{isolated.py:78,
+# seal_snapshot.py:32}; dbt-postgres is selected by the dbt CLI path in
+# p5_mutation_adapter.py:251-255 and pyproject.toml:26-27. psycopg is imported by
+# p7_bench_sql.py:20 and the P4/P5 route modules. psycopg-binary is the declared
+# binary extra in pyproject.toml:23; psycopg2-binary is dbt-postgres's locked
+# dependency in uv.lock:268-276. The remaining direct imports are alembic
+# (p5_mp004_support.py:119), SQLAlchemy (infra/db/env.py:9), FastAPI
+# (services/ingestion_api/app.py:14), httpx (p5_mp004_support.py:17), jsonschema
+# (p5_mutation_adapter.py:21), and Starlette (core/observability/metrics.py:177).
+P7_RUNTIME_DISTRIBUTION_SOURCES: dict[str, tuple[str, ...]] = {
+    "alembic": ("tools/meterproof/p5_mp004_support.py:119", "infra/db/env.py:8"),
+    "dbt-core": (
+        "tools/meterproof/p5_mutation_adapter.py:91",
+        "core/replay/isolated.py:78",
+        "core/replay/seal_snapshot.py:32",
+    ),
+    "dbt-postgres": (
+        "tools/meterproof/p5_mutation_adapter.py:251-255",
+        "pyproject.toml:26-27",
+    ),
+    "fastapi": ("services/ingestion_api/app.py:14",),
+    "httpx": ("tools/meterproof/p5_mp004_support.py:17",),
+    "jsonschema": ("tools/meterproof/p5_mutation_adapter.py:21", "tools/meterproof/p5_proof.py:12"),
+    "psycopg": ("tools/meterproof/p7_bench_sql.py:20", "tools/meterproof/p4_candidate_lab.py:13"),
+    "psycopg-binary": ("pyproject.toml:23", "uv.lock:772"),
+    "psycopg2-binary": ("uv.lock:268-276",),
+    "sqlalchemy": ("infra/db/env.py:9",),
+    "starlette": ("core/observability/metrics.py:177",),
+}
+P7_RUNTIME_DISTRIBUTIONS_BY_RUNNER: dict[str, tuple[str, ...]] = {
+    runner: tuple(P7_RUNTIME_DISTRIBUTION_SOURCES) for runner in SUPPORTED_RUNNER_NAMES
+}
 FROZEN_WAVE_SEGMENTS: tuple[str, ...] = ("wave06", "wave07", "wave07b", "wave08")
 H16_REQUIRED_ENV_VARS: tuple[str, ...] = (
     "UV_PROJECT_ENVIRONMENT",
@@ -211,6 +250,150 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+class RuntimeEnvironmentNotAdmitted(RuntimeError):
+    """Raised before C4/Compose when the runner is outside its locked uv environment."""
+
+    def __init__(self, evidence: dict[str, Any]) -> None:
+        self.evidence = evidence
+        failures = "; ".join(str(item) for item in evidence["failure_details"])
+        super().__init__(f"ENVIRONMENT_NOT_ADMITTED: {failures}")
+
+
+def _canonical_distribution_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).casefold()
+
+
+def admit_locked_runtime(
+    *,
+    runner_names: Sequence[str],
+    environ: Mapping[str, str] | None = None,
+    executable: str | Path | None = None,
+    prefix: str | Path | None = None,
+    version_info: Sequence[int] | None = None,
+    lock_path: Path | None = None,
+    distribution_version: Callable[[str], str] | None = None,
+) -> dict[str, Any]:
+    """Require the exact Python patch, active uv prefix and locked route distributions."""
+    active_env = os.environ if environ is None else environ
+    active_executable = Path(sys.executable if executable is None else executable)
+    active_prefix = Path(sys.prefix if prefix is None else prefix)
+    active_version = sys.version_info if version_info is None else version_info
+    active_lock = ROOT / "uv.lock" if lock_path is None else lock_path
+    get_distribution_version = (
+        importlib.metadata.version if distribution_version is None else distribution_version
+    )
+    selected_runners = sorted({str(name) for name in runner_names})
+    failure_codes: list[str] = []
+    failure_details: list[str] = []
+    checked_distributions: list[dict[str, Any]] = []
+
+    unknown_runners = sorted(set(selected_runners) - SUPPORTED_RUNNER_NAMES)
+    if not selected_runners or unknown_runners:
+        failure_codes.append("UNSUPPORTED_RUNNER_SET")
+        failure_details.append(
+            f"unsupported or empty runner set: {unknown_runners or selected_runners}"
+        )
+
+    expected_prefix_text = str(active_env.get("UV_PROJECT_ENVIRONMENT", "")).strip()
+    expected_prefix: Path | None = None
+    if not expected_prefix_text:
+        failure_codes.append("UV_PROJECT_ENVIRONMENT_MISSING")
+        failure_details.append("UV_PROJECT_ENVIRONMENT is not exported")
+    else:
+        expected_prefix = Path(expected_prefix_text).expanduser().resolve(strict=False)
+        observed_prefix = active_prefix.expanduser().resolve(strict=False)
+        if os.path.normcase(str(observed_prefix)) != os.path.normcase(str(expected_prefix)):
+            failure_codes.append("UV_PREFIX_MISMATCH")
+            failure_details.append(
+                f"sys.prefix resolves to {observed_prefix}, expected UV_PROJECT_ENVIRONMENT {expected_prefix}"
+            )
+
+    try:
+        python_patch = ".".join(str(int(part)) for part in active_version[:3])
+    except (TypeError, ValueError, IndexError):
+        python_patch = "INVALID"
+    expected_python_patch = ".".join(str(part) for part in PINNED_PYTHON_PATCH)
+    if python_patch != expected_python_patch:
+        failure_codes.append("PYTHON_PATCH_MISMATCH")
+        failure_details.append(
+            f"Python patch is {python_patch}; expected explicit patch {expected_python_patch}"
+        )
+
+    locked_versions: dict[str, set[str]] = {}
+    lock_error: str | None = None
+    try:
+        lock_doc = tomllib.loads(active_lock.read_text(encoding="utf-8"))
+        for package in lock_doc.get("package", []):
+            name = package.get("name")
+            version = package.get("version")
+            if isinstance(name, str) and isinstance(version, str):
+                locked_versions.setdefault(_canonical_distribution_name(name), set()).add(version)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        lock_error = f"{type(exc).__name__}: {exc}"
+        failure_codes.append("LOCK_READ_FAILED")
+        failure_details.append(f"unable to read uv.lock: {lock_error}")
+
+    required_names = sorted(
+        {
+            distribution
+            for runner in selected_runners
+            for distribution in P7_RUNTIME_DISTRIBUTIONS_BY_RUNNER.get(runner, ())
+        }
+    )
+    for name in required_names:
+        versions = locked_versions.get(_canonical_distribution_name(name), set())
+        expected_version = next(iter(versions)) if len(versions) == 1 else None
+        observed_version: str | None
+        try:
+            observed_version = get_distribution_version(name)
+        except importlib.metadata.PackageNotFoundError:
+            observed_version = None
+        except Exception as exc:  # noqa: BLE001 - preserve a refusal receipt for metadata failures
+            observed_version = None
+            failure_codes.append("DISTRIBUTION_METADATA_ERROR")
+            failure_details.append(f"{name}: metadata lookup failed ({type(exc).__name__}: {exc})")
+
+        if expected_version is None:
+            failure_codes.append("LOCKED_DISTRIBUTION_MISSING_OR_AMBIGUOUS")
+            failure_details.append(f"{name}: uv.lock has no single exact version")
+        elif observed_version is None:
+            failure_codes.append("DISTRIBUTION_NOT_INSTALLED")
+            failure_details.append(f"{name}: no installed package metadata")
+        elif observed_version != expected_version:
+            failure_codes.append("DISTRIBUTION_VERSION_MISMATCH")
+            failure_details.append(
+                f"{name}: installed {observed_version}, locked {expected_version}"
+            )
+        checked_distributions.append(
+            {
+                "name": name,
+                "expected_version": expected_version,
+                "observed_version": observed_version,
+                "source_refs": list(P7_RUNTIME_DISTRIBUTION_SOURCES.get(name, ())),
+            }
+        )
+
+    evidence = {
+        "schema": "meterproof.p7.runtime_environment_admission.v1",
+        "admitted": not failure_codes,
+        "checked_at": datetime.now(UTC).isoformat(),
+        "sys_executable": str(active_executable),
+        "sys_prefix": str(active_prefix.resolve(strict=False)),
+        "uv_project_environment": str(expected_prefix) if expected_prefix else None,
+        "python_patch": python_patch,
+        "expected_python_patch": expected_python_patch,
+        "runner_names": selected_runners,
+        "uv_lock_path": str(active_lock),
+        "uv_lock_sha256": _sha256_file(active_lock) if lock_error is None else None,
+        "checked_distributions": checked_distributions,
+        "failure_codes": list(dict.fromkeys(failure_codes)),
+        "failure_details": failure_details,
+    }
+    if failure_codes:
+        raise RuntimeEnvironmentNotAdmitted(evidence)
+    return evidence
+
+
 def bootstrap_clean_stack(**kwargs: Any) -> Any:
     """Load the frozen bootstrap only after H16 path validation."""
     from tools.meterproof.p5_mp004_support import bootstrap_clean_stack as bootstrap
@@ -320,10 +503,22 @@ def validate_h16_env(work_root: Path | None = None) -> dict[str, Any]:
             raise ValueError(f"H16 {name} points into the read-only shared Maven cache: {path}")
         if "advisor-repro" in parts:
             raise ValueError(f"H16 {name} points into the read-only advisor-repro evidence root")
-        if path.exists() and (
-            name not in {"TMP", "TEMP", "TMPDIR"} or not path.is_dir() or any(path.iterdir())
-        ):
-            raise FileExistsError(f"H16 refuses existing destination {name}: {path}")
+        if path.exists():
+            if name in {"TMP", "TEMP", "TMPDIR"}:
+                if not path.is_dir() or any(path.iterdir()):
+                    raise FileExistsError(
+                        f"H16 refuses non-empty temporary destination {name}: {path}"
+                    )
+            elif name == "UV_PROJECT_ENVIRONMENT":
+                if not path.is_dir():
+                    raise FileNotFoundError(
+                        f"H16 active UV_PROJECT_ENVIRONMENT directory is missing: {path}"
+                    )
+            elif name == "UV_CACHE_DIR":
+                if not path.is_dir():
+                    raise FileExistsError(f"H16 seeded UV_CACHE_DIR is not a directory: {path}")
+            else:
+                raise FileExistsError(f"H16 refuses existing destination {name}: {path}")
         normalized_paths[name] = path
 
     dsn = os.environ["METERPROOF_P5_DATABASE_URL"].strip()
@@ -349,6 +544,8 @@ def validate_h16_env(work_root: Path | None = None) -> dict[str, Any]:
         "database_host": str(parsed_dsn.hostname),
         "database_port": parsed_port,
         "database_name": parsed_dsn.path.lstrip("/"),
+        "uv_project_environment": str(normalized_paths["UV_PROJECT_ENVIRONMENT"]),
+        "uv_cache_dir": str(normalized_paths["UV_CACHE_DIR"]),
         "postgres_port_env": int(port_text),
         "cut_registry": str(normalized_paths["METERPROOF_P4_CUT_REGISTRY"]),
         "wave06_artifacts": str(normalized_paths["METERPROOF_WAVE06_ARTIFACTS"]),
@@ -622,8 +819,8 @@ def run_benchmark(
     invocation_started_monotonic = time.monotonic()
     invocation_started_at = datetime.now(UTC).isoformat()
 
-    # Validate every nested write path before importing any P4/P5/P7 execution module.
-    env_cfg = validate_h16_env(out_dir)
+    if not dry_run and (bootstrap or teardown) and protected_root is None:
+        raise ValueError("H17 requires --protected-root for every live P7.2 compose interval")
     if protected_root is not None:
         evidence_root = (protected_root.resolve() / "wave09").resolve()
         try:
@@ -634,6 +831,47 @@ def run_benchmark(
             ) from exc
         if "advisor-repro" in {part.casefold() for part in out_dir.resolve().parts}:
             raise ValueError("The advisor-repro evidence directory is read-only")
+
+    # Admit the actual Python process before P4/P5 imports, Docker inspection or C4.
+    runtime_environment_admission: dict[str, Any] | None = None
+    if not dry_run and protected_root is not None:
+        try:
+            admission_manifest = json.loads(labels_path.read_text(encoding="utf-8"))
+            admission_cases = admission_manifest.get("cases", [])
+            if mode == "cohort" and not case_ids:
+                admission_case_ids = [
+                    str(case.get("case_id"))
+                    for case in admission_cases
+                    if case.get("primary_cohort_eligible") and case.get("independent_accuracy_unit")
+                ]
+            else:
+                admission_case_ids = list(case_ids or [])
+            admission_case_set = set(admission_case_ids)
+            admission_runner_names = sorted(
+                {
+                    str(case.get("runner"))
+                    for case in admission_cases
+                    if str(case.get("case_id")) in admission_case_set
+                    and isinstance(case.get("runner"), str)
+                }
+            )
+            if not admission_runner_names:
+                admission_runner_names = sorted(SUPPORTED_RUNNER_NAMES)
+            runtime_environment_admission = admit_locked_runtime(
+                runner_names=admission_runner_names
+            )
+        except RuntimeEnvironmentNotAdmitted as exc:
+            out_dir.mkdir(parents=True, exist_ok=False)
+            receipt_path = out_dir / "runtime-environment-admission.json"
+            receipt_path.write_text(
+                json.dumps(exc.evidence, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            raise
+
+    # Validate every nested write path before importing any P4/P5 execution module.
+    env_cfg = validate_h16_env(out_dir)
+
     from tools.meterproof.p7_bench_manifest import validate_case_manifest
     from tools.meterproof.p7_bench_metrics import compute_benchmark_metrics
     from tools.meterproof.p7_bench_routes import (
@@ -737,8 +975,6 @@ def run_benchmark(
             teardown=teardown,
         )
 
-    if not dry_run and (bootstrap or teardown) and protected_root is None:
-        raise ValueError("H17 requires --protected-root for every live P7.2 compose interval")
     resource_postflight: dict[str, Any] | None = None
     live_jar: Path | None = None
     if not dry_run and protected_root is not None:
@@ -786,6 +1022,7 @@ def run_benchmark(
             "start_protocol_hashes": start_hashes,
             "route_preflight": route_preflight,
             "routing_preflight": routing_snapshot(),
+            "runtime_environment_admission": None,
         }
 
     for temp_name in ("TMP", "TEMP", "TMPDIR"):
@@ -796,12 +1033,18 @@ def run_benchmark(
             )
         temp_path.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=False)
+    if runtime_environment_admission is not None:
+        (out_dir / "runtime-environment-admission.json").write_text(
+            json.dumps(runtime_environment_admission, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
     logs_dir = out_dir / "stack-logs"
     logs_dir.mkdir(parents=True, exist_ok=False)
     wave_root = Path(env_cfg["artifacts_dir"])
     resource_preflight: dict[str, Any] = {}
     resource_preflight["route_preflight"] = route_preflight
     resource_preflight["routing_preflight"] = routing_snapshot()
+    resource_preflight["runtime_environment_admission"] = runtime_environment_admission
     resource_preflight["r7_admission"] = r7_admission
     resource_preflight["setup_steps"] = []
     if live_jar is not None:
@@ -1044,6 +1287,7 @@ def run_benchmark(
                 "manifest_validation": manifest_validation["summary"],
                 "route_preflight": route_preflight,
                 "r7_admission": r7_admission,
+                "runtime_environment_admission": runtime_environment_admission,
                 "runner_invocation_count": 1,
                 "case_execution_count": len(attempt_history),
                 "case_attempt_limit": feasibility_attempt_limit(mode),
@@ -1092,6 +1336,7 @@ def run_benchmark(
                             "protocol_end_check": end_check,
                             "attempt_history": attempt_history,
                             "resource_preflight": resource_preflight,
+                            "runtime_environment_admission": runtime_environment_admission,
                             "shared_setup_steps": [
                                 *resource_preflight["setup_steps"],
                                 *shared_setup_steps,
@@ -1235,17 +1480,30 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     cids = [c.strip() for c in args.case_ids.split(",") if c.strip()]
-    res = run_benchmark(
-        labels_path=args.labels,
-        out_dir=args.out_dir,
-        mode=args.mode,
-        case_ids=cids,
-        jar_path=args.jar,
-        bootstrap=not args.no_bootstrap,
-        teardown=not args.no_teardown,
-        protected_root=args.protected_root,
-        dry_run=args.dry_run,
-    )
+    try:
+        res = run_benchmark(
+            labels_path=args.labels,
+            out_dir=args.out_dir,
+            mode=args.mode,
+            case_ids=cids,
+            jar_path=args.jar,
+            bootstrap=not args.no_bootstrap,
+            teardown=not args.no_teardown,
+            protected_root=args.protected_root,
+            dry_run=args.dry_run,
+        )
+    except RuntimeEnvironmentNotAdmitted as exc:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": str(exc),
+                    "evidence_path": str(args.out_dir / "runtime-environment-admission.json"),
+                },
+                sort_keys=True,
+            )
+        )
+        return 2
     print(
         json.dumps(
             {
