@@ -102,49 +102,73 @@ def evaluate_b0(bundle: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _group_totals(rows: list[dict[str, Any]], currency: str, unit: str) -> dict[str, Any]:
-    """Compute B1 totals per (origin, currency, unit), preserving NULL without coercing to 0."""
+_MISSING = object()
+
+
+def _group_totals(
+    rows: list[dict[str, Any]], currency: str, unit: str
+) -> dict[str, dict[tuple[str, str, str], dict[str, tuple[int, int, Decimal]]]]:
+    """Compute B1 totals per (origin, currency, unit), keeping missing vs NULL sentinels distinct (S1)."""
     seen_keys: set[tuple[str, str]] = set()
+    seen_scopes: set[tuple[str, str]] = set()
     by_origin: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         origin = str(row["origin"])
         case_id = str(row["case_id"])
+        if "currency" in row and str(row["currency"]) != currency:
+            raise ValueError(f"Heterogeneous B1 row currency: {row['currency']!r} != {currency!r}")
+        if "unit" in row and str(row["unit"]) != unit:
+            raise ValueError(f"Heterogeneous B1 row unit: {row['unit']!r} != {unit!r}")
+        mscope = str(row.get("membership_scope") or case_id)
+        if not mscope:
+            raise ValueError("B1 candidate row is missing a membership scope")
+        scope_key = (origin, mscope)
+        if scope_key in seen_scopes:
+            raise ValueError(f"Overlapping B1 membership scope: {scope_key!r}")
+        seen_scopes.add(scope_key)
         key = (origin, case_id)
         if key in seen_keys:
             raise ValueError(f"Duplicate candidate business key in B1 population: {key}")
         seen_keys.add(key)
         by_origin.setdefault(origin, []).append(row)
 
-    totals: dict[tuple[str, str, str], dict[str, Decimal | None]] = {}
+    totals: dict[tuple[str, str, str], dict[str, tuple[int, int, Decimal]]] = {}
     for origin, group_rows in sorted(by_origin.items()):
-        field_totals: dict[str, Decimal | None] = {}
+        field_totals: dict[str, tuple[int, int, Decimal]] = {}
         for field in B1_FROZEN_FIELDS:
-            vals = [r.get("facts", {}).get(field) for r in group_rows]
-            if not vals or any(v is None for v in vals):
-                field_totals[field] = None
-            else:
-                try:
-                    field_totals[field] = sum((Decimal(str(v)) for v in vals), Decimal(0))
-                except InvalidOperation as exc:
-                    raise ValueError(f"Non-numeric B1 value for {field}: {vals!r}") from exc
+            raw_vals: list[Any] = []
+            for r in group_rows:
+                facts = r.get("facts")
+                if not isinstance(facts, dict) or field not in facts:
+                    raw_vals.append(_MISSING)
+                else:
+                    raw_vals.append(facts[field])
+            missing_count = sum(v is _MISSING for v in raw_vals)
+            null_count = sum(v is None for v in raw_vals)
+            try:
+                numeric_sum = sum(
+                    (Decimal(str(v)) for v in raw_vals if v is not _MISSING and v is not None),
+                    Decimal(0),
+                )
+            except (InvalidOperation, ValueError) as exc:
+                raise ValueError(f"Non-numeric B1 value for {field}: {raw_vals!r}") from exc
+            if not numeric_sum.is_finite():
+                raise ValueError(f"Non-finite B1 value for {field}: {raw_vals!r}")
+            field_totals[field] = (missing_count, null_count, numeric_sum)
         totals[(origin, currency, unit)] = field_totals
     return {"totals": totals}
 
 
 def _totals_equal(
-    left: dict[tuple[str, str, str], dict[str, Decimal | None]],
-    right: dict[tuple[str, str, str], dict[str, Decimal | None]],
+    left: dict[tuple[str, str, str], dict[str, tuple[int, int, Decimal]]],
+    right: dict[tuple[str, str, str], dict[str, tuple[int, int, Decimal]]],
 ) -> bool:
     if set(left.keys()) != set(right.keys()):
         return False
     for group_key, lf in left.items():
         rf = right[group_key]
         for field in B1_FROZEN_FIELDS:
-            lv = lf.get(field)
-            rv = rf.get(field)
-            if (lv is None) != (rv is None):
-                return False
-            if lv is not None and rv is not None and lv != rv:
+            if lf.get(field, (0, 0, Decimal(0))) != rf.get(field, (0, 0, Decimal(0))):
                 return False
     return True
 
@@ -166,8 +190,18 @@ def evaluate_b1(bundle: dict[str, Any]) -> dict[str, Any]:
         }
 
     binding = bundle.get("binding") or {}
-    currency = str(binding.get("currency", "USD"))
-    unit = str(binding.get("unit", "billable_unit"))
+    currency = binding.get("currency")
+    unit = binding.get("unit")
+    if not isinstance(currency, str) or not currency or not isinstance(unit, str) or not unit:
+        return {
+            "evaluator": "B1",
+            "decision": "REJECT",
+            "reason_code": "MISSING_B1_CURRENCY_OR_UNIT",
+            "localization_applicable": False,
+            "localized_tuples": None,
+            "defect_detected": True,
+            "eval_wall_ms": round((time.perf_counter_ns() - t0) / 1_000_000, 4),
+        }
     try:
         sql_totals = _group_totals(sql_rows, currency, unit)["totals"]
         flink_totals = _group_totals(flink_rows, currency, unit)["totals"]

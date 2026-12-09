@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -11,8 +12,10 @@ import pytest
 from tools.meterproof.p7_integrity import (
     IntegrityError,
     capture_protected_manifest,
+    check_disk_reserves,
     compare_integrity_manifests,
     run_with_integrity_bracket,
+    sample_docker_stats,
 )
 
 
@@ -152,3 +155,53 @@ def test_c4_manifest_records_wsl_reparse_link_without_opening(
         "bytes": 0,
         "mtime_ns": 123456789,
     }
+
+
+def test_h18_resource_sample_includes_shared_dataforge_container(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    commands: list[list[str]] = []
+
+    def fake_run(args: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+        commands.append(args)
+        if args[1] == "ps":
+            return subprocess.CompletedProcess(args, 0, "meterproof-db\ndataforge-postgres\n", "")
+        if args[1] == "stats":
+            return subprocess.CompletedProcess(
+                args,
+                0,
+                "meterproof-db\t128MiB / 7GiB\t2%\ndataforge-postgres\t256MiB / 7GiB\t3%\n",
+                "",
+            )
+        return subprocess.CompletedProcess(
+            args, 0, "/meterproof-db\tfalse\t0\n/dataforge-postgres\tfalse\t0\n", ""
+        )
+
+    monkeypatch.setattr("tools.meterproof.p7_integrity.subprocess.run", fake_run)
+    sample = sample_docker_stats()
+    assert [item["name"] for item in sample["containers"]] == [
+        "meterproof-db",
+        "dataforge-postgres",
+    ]
+    assert not sample["oom_killed_any"]
+    assert "--filter" not in commands[0]
+
+
+def test_h18_docker_disk_probe_never_pulls_an_image(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: list[list[str]] = []
+
+    def fake_run(args: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+        captured.append(args)
+        return subprocess.CompletedProcess(
+            args,
+            0,
+            "Filesystem 1B-blocks Used Available Use% Mounted on\n/dev/root 1000 1 999999999999 1% /\n",
+            "",
+        )
+
+    monkeypatch.setattr("tools.meterproof.p7_integrity.subprocess.run", fake_run)
+    reserves = check_disk_reserves(tmp_path)
+    assert reserves["docker_free_bytes"] >= reserves["min_free_bytes"]
+    assert "--pull=never" in captured[0]

@@ -16,7 +16,13 @@ from tools.meterproof.p7_bench_baselines import (
     evaluate_b1,
     evaluate_b2,
 )
-from tools.meterproof.p7_bench_collect import parse_dbt_build_artifacts, write_case_bundle
+from tools.meterproof.p7_bench_collect import (
+    _read_bound_attempt_log,
+    parse_dbt_build_artifacts,
+    validate_case_bundle,
+    write_case_bundle,
+)
+from tools.meterproof.p7_bench_manifest import check_import_closure
 from tools.meterproof.p7_bench_meterproof import evaluate_meterproof
 from tools.meterproof.p7_bench_sql import materialize_p7_mutant
 
@@ -81,14 +87,24 @@ def _bundle(
         "schema": "meterproof.p7.case_bundle.v1",
         "case_id": "synthetic-case",
         "binding": {
+            "tenant_id": "tenant-1",
+            "run_id": "run-1",
             "origin": "SYNTHETIC",
             "scope": "S1",
+            "billing_period_id": "2026-11-01_UTC",
+            "manifest_sha256": "a" * 64,
+            "price_policy_version": "pol-test",
+            "sql_execution_id": "run-1",
+            "stream_execution_id": "stream-run-1",
             "currency": "USD",
             "unit": "billable_unit",
         },
         "sql_artifacts": {
             "dbt_which": dbt_which,
             "dbt_exit_code": dbt_exit,
+            "execution_id": "run-1",
+            "manifest_sha256": "a" * 64,
+            "price_policy_version": "pol-test",
             "manifest_present": True,
             "run_results_present": True,
             "required_models": ["model.meterproof.mart_candidate"],
@@ -104,6 +120,9 @@ def _bundle(
             else [{"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}],
         },
         "flink_artifacts": {
+            "execution_id": "stream-run-1",
+            "manifest_sha256": "a" * 64,
+            "price_policy_version": "pol-test",
             "candidate_rows": flink_rows
             if flink_rows is not None
             else [{"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}],
@@ -113,8 +132,10 @@ def _bundle(
 
 
 def test_b0_b1_b2_ast_import_graph_and_negative_control() -> None:
-    baselines_src = (ROOT / "tools/meterproof/p7_bench_baselines.py").read_text(encoding="utf-8")
+    baselines_path = ROOT / "tools/meterproof/p7_bench_baselines.py"
+    baselines_src = baselines_path.read_text(encoding="utf-8")
     assert _check_ast_forbidden_imports(baselines_src) == []
+    assert check_import_closure(baselines_path, search_roots=[ROOT]) == []
 
     # Causal negative control: planted oracle or coverage import must be caught
     for bad_import in (
@@ -355,3 +376,193 @@ def test_materialize_p7_mutant_handles_lf_and_crlf_catalogs(tmp_path: Path) -> N
     bad_spec = dict(spec, patch_sha256="0" * 64)
     with pytest.raises(ValueError, match="patch integrity differs"):
         materialize_p7_mutant(repository=ROOT, trial=tmp_path / "trial-bad", spec=bad_spec)
+
+
+def test_s1_b1_distinguishes_missing_field_from_explicit_null_and_currency() -> None:
+    """S1: missing field sentinel must not equal explicit NULL; mixed currency/unit must REJECT."""
+    facts_missing = _base_facts()
+    del facts_missing["invoice_amount_usd"]
+    facts_null = _base_facts(invoice_amount_usd=None)
+    missing_vs_null = _bundle(
+        sql_rows=[{"origin": "SYNTHETIC", "case_id": "S1", "facts": facts_missing}],
+        flink_rows=[{"origin": "SYNTHETIC", "case_id": "S1", "facts": facts_null}],
+    )
+    assert evaluate_b1(missing_vs_null)["decision"] == "REJECT"
+
+    # Mixed row currency vs declared binding currency must REJECT
+    bad_currency = _bundle(
+        sql_rows=[
+            {"origin": "SYNTHETIC", "case_id": "S1", "currency": "EUR", "facts": _base_facts()}
+        ],
+        flink_rows=[
+            {"origin": "SYNTHETIC", "case_id": "S1", "currency": "USD", "facts": _base_facts()}
+        ],
+    )
+    assert evaluate_b1(bad_currency)["decision"] == "REJECT"
+
+    # A missing value in one row must not hide a NULL-versus-number difference in another.
+    sql_a = _base_facts()
+    del sql_a["invoice_amount_usd"]
+    sql_b = _base_facts(invoice_amount_usd=None)
+    flink_a = _base_facts()
+    del flink_a["invoice_amount_usd"]
+    flink_b = _base_facts(invoice_amount_usd="0.00")
+    mixed = _bundle(
+        sql_rows=[
+            {"origin": "SYNTHETIC", "case_id": "S1-A", "facts": sql_a},
+            {"origin": "SYNTHETIC", "case_id": "S1-B", "facts": sql_b},
+        ],
+        flink_rows=[
+            {"origin": "SYNTHETIC", "case_id": "S1-A", "facts": flink_a},
+            {"origin": "SYNTHETIC", "case_id": "S1-B", "facts": flink_b},
+        ],
+    )
+    assert evaluate_b1(mixed)["decision"] == "REJECT"
+
+    # Currency and unit must be declared in the case binding, not silently defaulted.
+    missing_units = _bundle(
+        sql_rows=[{"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}],
+        flink_rows=[{"origin": "SYNTHETIC", "case_id": "S1", "facts": _base_facts()}],
+    )
+    missing_units["binding"].pop("currency", None)
+    missing_units["binding"].pop("unit", None)
+    assert evaluate_b1(missing_units)["decision"] == "REJECT"
+
+
+def test_s6_transitive_import_closure_catches_two_hop_forbidden_import(tmp_path: Path) -> None:
+    """S6: transitive import-closure check must catch a two-hop helper -> oracle import."""
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "helper.py").write_text(
+        "from independent_oracle import replay_fixture\n", encoding="utf-8"
+    )
+    (pkg / "baseline.py").write_text("import pkg.helper\n", encoding="utf-8")
+    violations = check_import_closure(pkg / "baseline.py", search_roots=[tmp_path, ROOT])
+    assert any("independent_oracle" in v for v in violations)
+
+    # Relative package imports must also be traversed transitively.
+    (pkg / "bridge.py").write_text(
+        "from independent_oracle import replay_fixture\n", encoding="utf-8"
+    )
+    (pkg / "helper.py").write_text("from . import bridge\n", encoding="utf-8")
+    (pkg / "baseline.py").write_text("from . import helper\n", encoding="utf-8")
+    relative_violations = check_import_closure(pkg / "baseline.py", search_roots=[tmp_path, ROOT])
+    assert any("independent_oracle" in v for v in relative_violations)
+
+
+def test_m7_collector_requires_bound_attempt_evidence_and_consistent_snapshot(
+    tmp_path: Path,
+) -> None:
+    """M7: absent/unbound logs cannot prove NOT_ATTEMPTED/DENIED/STALE; valid bound log passes."""
+    provenance = {
+        "tenant_id": "tenant-1",
+        "run_id": "run-1",
+        "scope": "S1",
+        "billing_period_id": "2026-11-01_UTC",
+        "origin": "SYNTHETIC",
+        "manifest_sha256": "a" * 64,
+        "price_policy_version": "pol-test",
+        "sql_execution_id": "run-1",
+        "stream_execution_id": "stream-run-1",
+    }
+    bad_bundle = _bundle(
+        core_decision={
+            "comparison_status": "EQUAL",
+            "business_verdict": "MISMATCH",
+            "published_eligible": False,
+            "publication_outcome": "DENIED",
+            "provenance": provenance,
+            "stream_candidates": [],
+            "sink_commit_receipts": [],
+            "publication_evidence": {"attempt_log_sha256": None},
+        }
+    )
+    res = validate_case_bundle(bad_bundle)
+    assert res["valid"] is False
+
+    # Wrong run_id in attempt log -> unbound
+    wrong_log = tmp_path / "wrong-attempt.json"
+    wrong_log.write_text(
+        json.dumps({"run_id": "other-run", "scope": "S1", "outcome": "DENIED"}), encoding="utf-8"
+    )
+    sha_bad, bound_bad, _ = _read_bound_attempt_log(
+        wrong_log, expected_binding=provenance, expected_outcome="DENIED"
+    )
+    assert sha_bad is not None and bound_bad is False
+
+    # Bound attempt log -> passes
+    good_log = tmp_path / "good-attempt.json"
+    good_log.write_text(json.dumps({**provenance, "outcome": "DENIED"}), encoding="utf-8")
+    sha_ok, bound_ok, _ = _read_bound_attempt_log(
+        good_log, expected_binding=provenance, expected_outcome="DENIED"
+    )
+    assert sha_ok is not None and bound_ok is True
+    good_bundle = _bundle(
+        core_decision={
+            "comparison_status": "EQUAL",
+            "business_verdict": "MISMATCH",
+            "published_eligible": False,
+            "publication_outcome": "DENIED",
+            "provenance": provenance,
+            "candidate_payload": [{"case_id": "S1", "origin": "SYNTHETIC", "facts": _base_facts()}],
+            "pointer_movements": [],
+            "stream_candidates": [
+                {
+                    "execution_id": "stream-run-1",
+                    "tenant_id": "tenant-1",
+                    "origin": "SYNTHETIC",
+                    "billing_period_id": "2026-11-01_UTC",
+                    "price_policy_version": "pol-test",
+                    "case_id": "S1",
+                    "facts": _base_facts(),
+                    "source_manifest_sha256": "a" * 64,
+                    "finalized": True,
+                }
+            ],
+            "sink_commit_receipts": [
+                {
+                    "execution_id": "stream-run-1",
+                    "tenant_id": "tenant-1",
+                    "source_manifest_sha256": "a" * 64,
+                }
+            ],
+            "publication_evidence": {
+                "attempt_log_sha256": sha_ok,
+                "attempt_log_bound": True,
+                "attempt_log_status": "OK",
+                "attempt_binding": provenance,
+            },
+        }
+    )
+    assert validate_case_bundle(good_bundle)["valid"] is True
+
+    missing_outcome = tmp_path / "missing-outcome.json"
+    missing_outcome.write_text(json.dumps(provenance), encoding="utf-8")
+    _, bound_missing_outcome, _ = _read_bound_attempt_log(
+        missing_outcome, expected_binding=provenance, expected_outcome="DENIED"
+    )
+    assert bound_missing_outcome is False
+
+    # A digest without an explicit verified binding is insufficient.
+    unverified_log_bundle = _bundle(
+        core_decision={
+            "comparison_status": "EQUAL",
+            "business_verdict": "MISMATCH",
+            "published_eligible": False,
+            "publication_outcome": "DENIED",
+            "provenance": provenance,
+            "stream_candidates": [
+                {
+                    "tenant_id": "tenant-1",
+                    "origin": "SYNTHETIC",
+                    "billing_period_id": "2026-11-01_UTC",
+                    "source_manifest_sha256": "a" * 64,
+                    "finalized": True,
+                }
+            ],
+            "sink_commit_receipts": [{"tenant_id": "tenant-1", "source_manifest_sha256": "a" * 64}],
+            "publication_evidence": {"attempt_log_sha256": sha_ok},
+        }
+    )
+    assert validate_case_bundle(unverified_log_bundle)["valid"] is False

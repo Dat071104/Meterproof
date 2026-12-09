@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -208,6 +209,7 @@ def check_disk_reserves(
             [
                 "docker",
                 "run",
+                "--pull=never",
                 "--rm",
                 "--network",
                 "none",
@@ -310,18 +312,20 @@ def inspect_docker_ownership() -> dict[str, Any]:
 
 
 def sample_docker_stats() -> dict[str, Any]:
-    """Sample memory and OOMKilled status for active meterproof containers (H18)."""
+    """Sample shared-allocation memory and OOMKilled status for every active container (H18)."""
     ps = subprocess.run(
-        ["docker", "ps", "-q", "--filter", "name=meterproof"],
+        ["docker", "ps", "-q"],
         capture_output=True,
         text=True,
         check=False,
         timeout=30,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
+    if ps.returncode != 0:
+        raise RuntimeError(f"docker ps resource sample failed ({ps.returncode}): {ps.stderr}")
     ids = [cid.strip() for cid in ps.stdout.splitlines() if cid.strip()]
     if not ids:
-        return {"containers": [], "oom_killed_any": False}
+        return {"containers": [], "aggregate_memory_bytes": 0, "oom_killed_any": False}
 
     stats_proc = subprocess.run(
         [
@@ -352,6 +356,14 @@ def sample_docker_stats() -> dict[str, Any]:
         timeout=30,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
+    if stats_proc.returncode != 0:
+        raise RuntimeError(
+            f"docker stats resource sample failed ({stats_proc.returncode}): {stats_proc.stderr}"
+        )
+    if insp_proc.returncode != 0:
+        raise RuntimeError(
+            f"docker inspect resource sample failed ({insp_proc.returncode}): {insp_proc.stderr}"
+        )
     oom_map: dict[str, dict[str, Any]] = {}
     for line in insp_proc.stdout.splitlines():
         parts = line.split("\t")
@@ -362,6 +374,7 @@ def sample_docker_stats() -> dict[str, Any]:
             }
 
     containers: list[dict[str, Any]] = []
+    aggregate_memory_bytes = 0
     oom_any = False
     for line in stats_proc.stdout.splitlines():
         parts = line.split("\t")
@@ -370,15 +383,39 @@ def sample_docker_stats() -> dict[str, Any]:
             oom_info = oom_map.get(cname, {"oom_killed": False, "restart_count": 0})
             if oom_info["oom_killed"]:
                 oom_any = True
+            usage_text = parts[1].split("/", 1)[0].strip()
+            match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*([KMGT]i?B|B)", usage_text)
+            if match is None:
+                raise RuntimeError(f"Unable to parse Docker memory usage {usage_text!r}")
+            value = float(match.group(1))
+            unit = match.group(2)
+            scale = {
+                "B": 1,
+                "KB": 1000,
+                "MB": 1000**2,
+                "GB": 1000**3,
+                "TB": 1000**4,
+                "KiB": 1024,
+                "MiB": 1024**2,
+                "GiB": 1024**3,
+                "TiB": 1024**4,
+            }[unit]
+            memory_bytes = int(value * scale)
+            aggregate_memory_bytes += memory_bytes
             containers.append(
                 {
                     "name": cname,
                     "mem_usage": parts[1].strip(),
+                    "memory_bytes": memory_bytes,
                     "cpu_perc": parts[2].strip(),
                     **oom_info,
                 }
             )
-    return {"containers": containers, "oom_killed_any": oom_any}
+    return {
+        "containers": containers,
+        "aggregate_memory_bytes": aggregate_memory_bytes,
+        "oom_killed_any": oom_any,
+    }
 
 
 def run_with_integrity_bracket[T](

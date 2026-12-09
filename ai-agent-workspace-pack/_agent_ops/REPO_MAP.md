@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`1c985c2`
+`47f6b00`
 
 ## Indexed Source Fingerprint
 
-`sha256:292:7c4e9a4dfc6ea368f9bb39bb0d18279ef55128251d3d5aca08d1b1b31fb848a5`
+`sha256:294:f2361945e3b4f000bae431a5f4b369fff2ad6a1b15847cff5731e3f71eb884a0`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
-- Generated: `2026-12-08`
-- Code files indexed: 292
+- Generated: `2026-12-09`
+- Code files indexed: 294
 - Stack: Python
 
 ## Modules
@@ -28,11 +28,11 @@ code depends on it, so changes there travel further.
 
 | Module | Files | Inbound | Entry points |
 | --- | --- | --- | --- |
-| `core` | 23 | 172 | - |
+| `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 64 | 80 | - |
+| `tools` | 65 | 82 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 122 | 1 | - |
+| `tests` | 123 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -45,12 +45,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `core/comparator/__init__.py` | 31 | 0 |
 | `tests/integration/conftest.py` | 28 | 3 |
 | `core/replay/isolated.py` | 26 | 4 |
-| `core/publication/publisher.py` | 24 | 0 |
+| `core/publication/publisher.py` | 25 | 0 |
 | `services/durable_worker/worker.py` | 23 | 1 |
 | `services/ingestion_api/contracts.py` | 20 | 0 |
 | `tools/meterproof/freeze_manifest.py` | 20 | 5 |
 | `core/replay/sealed_bundle.py` | 19 | 1 |
-| `tools/meterproof/p4_handshake.py` | 18 | 2 |
+| `tools/meterproof/p4_handshake.py` | 19 | 2 |
 | `tools/meterproof/p4_setup.py` | 18 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 17 | 1 |
 | `core/publication/verification.py` | 16 | 4 |
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-1820 symbols, 4909 edges (exact 1181, heuristic 2407, ambiguous 842, weak 479).
+1878 symbols, 5046 edges (exact 1224, heuristic 2488, ambiguous 855, weak 479).
 
 ### Routes
 
@@ -85,14 +85,14 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `run` | 94 | `services/spike_app/g1c_paid.py:86` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 93 | `tests/security/test_p6_coverage_claims.py:109` |
+| `run` | 96 | `services/spike_app/g1c_paid.py:86` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.run` | 95 | `tests/security/test_p6_coverage_claims.py:109` |
 | `CatalogRows.fetchall` | 61 | `tests/unit/test_p6_acl_normalization.py:22` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeRes.fetchall` | 61 | `tests/unit/test_p6_observability.py:757` |
 | `test_exporter_omits_db_series_on_pg_failure_and_restores_nonzero_counters._FakeDbResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:672` |
 | `test_p6_trace_uses_sealed_cut_binds_p5_proof_and_handles_no_artifact_cli._FakeResult.fetchall` | 61 | `tests/unit/test_p6_observability.py:343` |
+| `FakeClock.monotonic` | 58 | `tests/integration/test_spike_app.py:29` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
-| `FakeClock.monotonic` | 53 | `tests/integration/test_spike_app.py:29` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
@@ -126,13 +126,13 @@ boundary before adding to one of these.
 | `tools/meterproof/p7_reproduce.py` | 1676 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
+| `tools/meterproof/p7_bench_run.py` | 1217 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
 | `tools/meterproof/p7_evidence_index.py` | 1116 |
 | `tools/meterproof/p6_load.py` | 1115 |
 | `tools/meterproof/p6_exporter.py` | 1048 |
 | `tests/unit/test_p6_observability.py` | 1046 |
 | `tests/security/test_p6_hardening.py` | 1029 |
-| `tools/meterproof/p6_wal_drill.py` | 959 |
 
 ## Isolated Files
 

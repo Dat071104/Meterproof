@@ -1,0 +1,413 @@
+"""Offline unit and causal controls for P7.2 benchmark orchestrator (L1/L8/H16)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tools.meterproof.p7_bench_run import (
+    FEASIBILITY_MAX_CASES,
+    LIVE_TIMEOUT_S,
+    build_setup_conformance,
+    build_source_binding,
+    capture_locked_hashes,
+    validate_h16_env,
+    verify_local_images,
+    verify_locked_hashes,
+)
+
+
+def _set_h16_env(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
+    paths = {
+        "METERPROOF_P5_ARTIFACTS": root / "p5-artifacts",
+        "METERPROOF_P4_CUT_REGISTRY": root / "cut-registry.sqlite3",
+        "METERPROOF_WAVE06_ARTIFACTS": root / "wave06-artifacts",
+        "METERPROOF_P6_ARTIFACT_ROOT": root / "p6-artifacts",
+        "METERPROOF_FLINK_CHECKPOINTS_DIR": root / "flink-checkpoints",
+        "UV_PROJECT_ENVIRONMENT": root / "uv-env",
+        "UV_CACHE_DIR": root / "uv-cache",
+    }
+    for name, path in paths.items():
+        monkeypatch.setenv(name, str(path))
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    monkeypatch.setenv("METERPROOF_P6_REDIRECT_WRITES", "1")
+    monkeypatch.setenv(
+        "METERPROOF_P5_DATABASE_URL", "postgresql://user:pass@127.0.0.1:54339/meterproof_p7"
+    )
+    monkeypatch.setenv("METERPROOF_POSTGRES_PORT", "54339")
+    monkeypatch.setenv("METERPROOF_P5_CONNECTOR", "meterproof-wave09-connector")
+    monkeypatch.setenv("METERPROOF_P5_SLOT", "meterproof_wave09_slot")
+
+
+def test_h16_env_rejects_missing_or_frozen_wave_roots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for var in (
+        "METERPROOF_P5_ARTIFACTS",
+        "METERPROOF_P5_DATABASE_URL",
+        "METERPROOF_P5_CONNECTOR",
+        "METERPROOF_P5_SLOT",
+        "METERPROOF_P4_CUT_REGISTRY",
+        "METERPROOF_WAVE06_ARTIFACTS",
+        "METERPROOF_P6_ARTIFACT_ROOT",
+        "METERPROOF_P6_REDIRECT_WRITES",
+        "METERPROOF_FLINK_CHECKPOINTS_DIR",
+        "METERPROOF_POSTGRES_PORT",
+        "UV_PROJECT_ENVIRONMENT",
+        "UV_CACHE_DIR",
+        "PYTHONDONTWRITEBYTECODE",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    with pytest.raises(ValueError, match="H16"):
+        validate_h16_env(tmp_path)
+
+    _set_h16_env(monkeypatch, tmp_path / "env-missing-route")
+    monkeypatch.delenv("METERPROOF_WAVE06_ARTIFACTS")
+    with pytest.raises(ValueError, match="METERPROOF_WAVE06_ARTIFACTS"):
+        validate_h16_env(tmp_path)
+
+    # Reject frozen wave07b even when all vars set
+    _set_h16_env(monkeypatch, tmp_path / "env-invalid")
+    monkeypatch.setenv("METERPROOF_P5_ARTIFACTS", "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave07b")
+    with pytest.raises(ValueError, match="wave07b"):
+        validate_h16_env(tmp_path)
+
+    # Fresh wave09 destination succeeds
+    _set_h16_env(monkeypatch, tmp_path / "env-fresh")
+    fresh_art = tmp_path / "env-fresh" / "p5-artifacts"
+    env_cfg = validate_h16_env(tmp_path)
+    assert env_cfg["artifacts_dir"] == str(fresh_art.resolve())
+
+
+def test_protocol_lock_tamper_aborts_before_scoring(tmp_path: Path) -> None:
+    target = tmp_path / "labels.v2.json"
+    target.write_text('{"schema": "v2"}\n', encoding="utf-8")
+    locked = capture_locked_hashes([target])
+    assert verify_locked_hashes([target], locked)["matched"] is True
+
+    # Mid-run tamper triggers protocol mismatch
+    target.write_text('{"schema": "tampered"}\n', encoding="utf-8")
+    res = verify_locked_hashes([target], locked)
+    assert res["matched"] is False
+    assert "labels.v2.json" in res["mismatches"][0]
+
+
+def test_local_image_preflight_refuses_missing_pinned_image_without_pull(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    compose = tmp_path / "infra" / "compose" / "compose.yaml"
+    compose.parent.mkdir(parents=True)
+    compose.write_text(
+        "services:\n  db:\n    image: example/postgres@sha256:" + "a" * 64 + "\n",
+        encoding="utf-8",
+    )
+    calls: list[list[str]] = []
+
+    def fake_run(args: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        if "example/postgres@sha256:" in " ".join(args):
+            return subprocess.CompletedProcess(args, 1, "", "missing")
+        return subprocess.CompletedProcess(args, 0, "sha256:local", "")
+
+    monkeypatch.setattr("tools.meterproof.p7_bench_run.subprocess.run", fake_run)
+    with pytest.raises(FileNotFoundError, match="pulls are disabled"):
+        verify_local_images(tmp_path)
+    assert calls
+    assert all(call[1:3] == ["image", "inspect"] for call in calls)
+
+
+def test_feasibility_probe_cap_and_setup_conformance(tmp_path: Path) -> None:
+    assert FEASIBILITY_MAX_CASES == 2
+
+    jar = tmp_path / "healthy.jar"
+    jar.write_bytes(b"healthy-jar-bytes")
+    jar_sha = hashlib.sha256(jar.read_bytes()).hexdigest()
+
+    case_spec: dict[str, Any] = {
+        "case_id": "p7-sv-01-single-success",
+        "mutant_name": None,
+        "expected_patch_sha256": None,
+        "setup_expectations": {"requires_healthy_jar": True, "expected_jar_sha256": jar_sha},
+    }
+    setup = build_setup_conformance(
+        case_spec=case_spec,
+        source_binding=build_source_binding("a" * 40, "b" * 40, {"labels.v2.json": "d" * 64}),
+        jar_path=jar,
+        healthy_jar_sha256=jar_sha,
+        protocol_hashes_matched=True,
+        materialization=None,
+        jar_build_provenance={
+            "kind": "frozen-reference",
+            "reference_manifest": "tests/fixture-jar.json",
+            "reference_manifest_sha256": "d" * 64,
+        },
+    )
+    assert setup["valid"] is True
+    assert setup["jar_sha256"] == jar_sha
+    assert setup["materialized"] is False
+
+    # Missing materialization on mutant case sets valid=False
+    mutant_spec: dict[str, Any] = {
+        "case_id": "p7-mnv-02-sql-closed-end-covered",
+        "mutant_name": "sql-closed-end",
+        "expected_patch_sha256": "c" * 64,
+        "setup_expectations": {"requires_healthy_jar": True, "expected_jar_sha256": jar_sha},
+    }
+    bad_setup = build_setup_conformance(
+        case_spec=mutant_spec,
+        source_binding=build_source_binding("a" * 40, "b" * 40, {"labels.v2.json": "d" * 64}),
+        jar_path=jar,
+        healthy_jar_sha256=jar_sha,
+        protocol_hashes_matched=True,
+        materialization=None,
+        jar_build_provenance={
+            "kind": "frozen-reference",
+            "reference_manifest": "tests/fixture-jar.json",
+            "reference_manifest_sha256": "d" * 64,
+        },
+    )
+    assert bad_setup["valid"] is False
+    assert "MATERIALIZATION" in bad_setup["reason"]
+
+
+def test_run_benchmark_retry_retains_failed_attempt_and_enforces_l8_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.meterproof.p7_bench_run as mod
+
+    _set_h16_env(monkeypatch, tmp_path / "env")
+
+    jar = tmp_path / "healthy.jar"
+    jar.write_bytes(b"healthy")
+
+    # Reject > 2 cases in feasibility_probe mode (L8)
+    with pytest.raises(ValueError, match="FEASIBILITY_PROBE"):
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=tmp_path / "out-cap",
+            mode="feasibility_probe",
+            case_ids=[
+                "p7-sv-01-single-success",
+                "p7-sv-02-zero-cost-free",
+                "p7-mnv-02-sql-closed-end-covered",
+            ],
+            jar_path=jar,
+            bootstrap=False,
+            teardown=False,
+        )
+
+    # Mock attempt 1 failing -> retained under attempts/attempt-1/failure.log; attempt 2 succeeds
+    calls = {"n": 0}
+    labels = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    sv01 = next(c for c in labels["cases"] if c["case_id"] == "p7-sv-01-single-success")
+
+    def fake_attempt(**kwargs: Any) -> dict[str, Any]:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("transient docker flap")
+        return {
+            "case_id": sv01["case_id"],
+            "manifest_entry": sv01,
+            "bundle": {"binding": {"origin": "SYNTHETIC"}, "shared_case_wall_seconds": 1.2},
+            "score": {
+                "setup_status": "VALID",
+                "realized_sql_fact_correctness": "CORRECT",
+                "realized_sql_flink_agreement": "AGREE",
+                "predicted_vs_realized_match": True,
+            },
+            "evaluations": {
+                "B0": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
+                "B1": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
+                "B2": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
+                "METERPROOF": {
+                    "decision": "ACCEPT",
+                    "publication_outcome": "PUBLISHED",
+                    "defect_detected": False,
+                    "localized_tuples": [],
+                    "core_db_lookup_ms": 0.5,
+                    "eval_wall_ms": 0.1,
+                },
+            },
+        }
+
+    monkeypatch.setattr(mod, "_run_new_fullstack_attempt", fake_attempt)
+    out = tmp_path / "probe-out"
+    summary = mod.run_benchmark(
+        labels_path=Path("docs/benchmark/labels.v2.json"),
+        out_dir=out,
+        mode="feasibility_probe",
+        case_ids=["p7-sv-01-single-success"],
+        jar_path=jar,
+        bootstrap=False,
+        teardown=False,
+    )
+    assert calls["n"] == 2
+    assert summary["excluded_from_confirmatory"] is True
+    assert (
+        out / "cases" / "p7-sv-01-single-success" / "attempts" / "attempt-1" / "failure.log"
+    ).is_file()
+    assert len(summary["attempt_history"]) == 2
+    assert summary["attempt_history"][0]["status"] == "FAILED"
+    assert summary["attempt_history"][1]["status"] == "PASSED"
+
+
+def test_runner_refuses_existing_evidence_directory_without_overwrite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.meterproof.p7_bench_run as mod
+
+    _set_h16_env(monkeypatch, tmp_path / "env")
+    jar = tmp_path / "healthy.jar"
+    jar.write_bytes(b"healthy")
+    out = tmp_path / "probe-existing"
+    out.mkdir()
+    sentinel = out / "keep.log"
+    sentinel.write_text("retained evidence", encoding="utf-8")
+
+    def forbidden_attempt(**_kwargs: Any) -> dict[str, Any]:
+        raise AssertionError("existing evidence directory reached the case runner")
+
+    monkeypatch.setattr(mod, "_run_new_fullstack_attempt", forbidden_attempt)
+    with pytest.raises(FileExistsError, match="Refusing to reuse"):
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=out,
+            mode="feasibility_probe",
+            case_ids=["p7-sv-01-single-success"],
+            jar_path=jar,
+            bootstrap=False,
+            teardown=False,
+        )
+    assert sentinel.read_text(encoding="utf-8") == "retained evidence"
+
+
+def test_cohort_preflight_rejects_unimplemented_primary_routes_before_bootstrap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.meterproof.p7_bench_run as mod
+
+    _set_h16_env(monkeypatch, tmp_path / "env")
+    jar = tmp_path / "healthy.jar"
+    jar.write_bytes(b"healthy")
+    labels = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    primary_ids = [
+        case["case_id"]
+        for case in labels["cases"]
+        if case.get("primary_cohort_eligible") and case.get("independent_accuracy_unit")
+    ]
+    bootstrap_called = False
+
+    def fake_bootstrap(**_kwargs: Any) -> None:
+        nonlocal bootstrap_called
+        bootstrap_called = True
+
+    monkeypatch.setattr(mod, "bootstrap_clean_stack", fake_bootstrap)
+    with pytest.raises(ValueError, match="UNSUPPORTED_PRIMARY_ROUTES"):
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=tmp_path / "cohort-out",
+            mode="cohort",
+            case_ids=primary_ids,
+            jar_path=jar,
+            bootstrap=True,
+            teardown=False,
+        )
+    assert bootstrap_called is False
+
+
+def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.meterproof.p7_bench_run as mod
+
+    protected = tmp_path / ".meterproof"
+    out = protected / "wave09" / "probe"
+    _set_h16_env(monkeypatch, out.parent / "h16")
+    jar = tmp_path / "healthy.jar"
+    jar.write_bytes(b"healthy")
+    manifest = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    spec = next(c for c in manifest["cases"] if c["case_id"] == "p7-sv-01-single-success")
+    monkeypatch.setattr(
+        mod,
+        "_run_new_fullstack_attempt",
+        lambda **_kwargs: {
+            "case_id": spec["case_id"],
+            "manifest_entry": spec,
+            "bundle": {"binding": {"origin": "SYNTHETIC", "shared_case_wall_seconds": 1.0}},
+            "score": {
+                "setup_status": "VALID",
+                "realized_sql_fact_correctness": "CORRECT",
+                "realized_sql_flink_agreement": "AGREE",
+                "predicted_vs_realized_match": True,
+            },
+            "evaluations": {
+                "B0": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
+                "B1": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
+                "B2": {"decision": "ACCEPT", "eval_wall_ms": 0.1},
+                "METERPROOF": {
+                    "decision": "ACCEPT",
+                    "publication_outcome": "PUBLISHED",
+                    "defect_detected": False,
+                    "localized_tuples": [],
+                    "core_db_lookup_ms": 0.1,
+                    "eval_wall_ms": 0.1,
+                },
+            },
+        },
+    )
+    monkeypatch.setattr(
+        mod,
+        "check_disk_reserves",
+        lambda _root: {"host_free_bytes": 4_000_000_000, "docker_free_bytes": 4_000_000_000},
+    )
+    empty_ownership = {
+        "meterproof_containers": [],
+        "meterproof_volumes": [],
+        "dataforge_containers": [{"name": "dataforge-postgres", "status": "healthy"}],
+    }
+    monkeypatch.setattr(mod, "inspect_docker_ownership", lambda: empty_ownership)
+    monkeypatch.setattr(mod, "verify_local_images", lambda *_args, **_kwargs: ["pinned-image"])
+    monkeypatch.setattr(
+        mod,
+        "sample_docker_stats",
+        lambda: {"containers": [], "aggregate_memory_bytes": 0, "oom_killed_any": False},
+    )
+    calls: list[dict[str, Any]] = []
+
+    def fake_supervisor(
+        **kwargs: Any,
+    ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+        calls.append(kwargs)
+        samples = [{"aggregate_memory_bytes": 123, "oom_killed_any": False}]
+        result = kwargs["work_fn"](time.monotonic() + 60, samples)
+        kwargs["teardown_fn"]()
+        return result, {"integrity_match": True, "diff_count": 0}, samples
+
+    monkeypatch.setattr(mod, "run_supervised_compose_interval", fake_supervisor)
+    summary = mod.run_benchmark(
+        labels_path=Path("docs/benchmark/labels.v2.json"),
+        out_dir=out,
+        mode="feasibility_probe",
+        case_ids=["p7-sv-01-single-success"],
+        jar_path=jar,
+        bootstrap=False,
+        teardown=False,
+        protected_root=protected,
+    )
+    assert len(calls) == 1
+    assert calls[0]["group_timeout_s"] == LIVE_TIMEOUT_S
+    assert calls[0]["protected_root"] == protected
+    assert summary["selected_case_ids"] == ["p7-sv-01-single-success"]
+    assert (
+        json.loads((out / "resource-samples.json").read_text(encoding="utf-8"))[0][
+            "aggregate_memory_bytes"
+        ]
+        == 123
+    )

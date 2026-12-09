@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
+from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +14,20 @@ from tools.meterproof.p7_bench_score import PRIMARY_CLASSES, resolve_primary_cla
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LABELS_PATH = ROOT / "docs" / "benchmark" / "labels.v1.json"
+VALID_SCHEMAS = {
+    "meterproof.p7.benchmark_labels.v1",
+    "meterproof.p7.benchmark_labels.v2",
+}
+FORBIDDEN_BASELINE_IMPORT_TOKENS: tuple[str, ...] = (
+    "independent_oracle",
+    "core.publication",
+    "coverage",
+    "admission",
+    "decision",
+    "p5_verify",
+    "publisher",
+    "verification",
+)
 VALID_TIERS = {
     "FULL_STACK_REPORT",
     "DB_FIXTURE",
@@ -32,15 +48,114 @@ VALID_DEDUP = {
 FORBIDDEN_ORIGINS = {"PRODUCTION", "PILOT"}
 
 
+def _resolve_local_module(
+    module_name: str,
+    *,
+    current_file: Path,
+    search_roots: list[Path],
+    level: int = 0,
+) -> Path | None:
+    """Resolve a relative or absolute Python module to a local .py file under search_roots."""
+    if level > 0:
+        base_dir = current_file.parent
+        for _ in range(level - 1):
+            base_dir = base_dir.parent
+        rel_parts = module_name.split(".") if module_name else []
+        candidates = [
+            base_dir.joinpath(*rel_parts).with_suffix(".py"),
+            base_dir.joinpath(*rel_parts, "__init__.py"),
+        ]
+        for cand in candidates:
+            if cand.is_file():
+                return cand.resolve()
+        return None
+
+    parts = module_name.split(".") if module_name else []
+    if not parts:
+        return None
+    for root in search_roots:
+        for cand in (
+            root.joinpath(*parts).with_suffix(".py"),
+            root.joinpath(*parts, "__init__.py"),
+        ):
+            if cand.is_file():
+                return cand.resolve()
+    return None
+
+
+def check_import_closure(
+    entry_path: Path,
+    *,
+    search_roots: list[Path] | None = None,
+    forbidden_tokens: tuple[str, ...] = FORBIDDEN_BASELINE_IMPORT_TOKENS,
+) -> list[str]:
+    """Verify AST transitive import closure under search_roots is free of forbidden tokens (S6)."""
+    roots = [r.resolve() for r in (search_roots or [ROOT])]
+    queue: deque[tuple[Path, str]] = deque([(entry_path.resolve(), entry_path.name)])
+    visited: set[Path] = set()
+    violations: list[str] = []
+
+    while queue:
+        mod_path, chain = queue.popleft()
+        resolved = mod_path.resolve()
+        if resolved in visited or not resolved.is_file():
+            continue
+        visited.add(resolved)
+        tree = ast.parse(resolved.read_text(encoding="utf-8"), filename=str(resolved))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    target = alias.name
+                    if any(tok in target for tok in forbidden_tokens):
+                        violations.append(f"{chain} -> {target}")
+                    nxt = _resolve_local_module(
+                        target, current_file=resolved, search_roots=roots, level=0
+                    )
+                    if nxt and nxt not in visited:
+                        queue.append((nxt, f"{chain} -> {target}"))
+            elif isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                names = [a.name for a in node.names]
+                if any(tok in mod for tok in forbidden_tokens) or any(
+                    any(tok in n for tok in forbidden_tokens) for n in names
+                ):
+                    violations.append(f"{chain} -> {mod}:{names}")
+                if mod:
+                    nxt = _resolve_local_module(
+                        mod, current_file=resolved, search_roots=roots, level=node.level
+                    )
+                    if nxt and nxt not in visited:
+                        queue.append((nxt, f"{chain} -> {mod}"))
+                    for name in names:
+                        sub_nxt = _resolve_local_module(
+                            f"{mod}.{name}",
+                            current_file=resolved,
+                            search_roots=roots,
+                            level=node.level,
+                        )
+                        if sub_nxt and sub_nxt not in visited:
+                            queue.append((sub_nxt, f"{chain} -> {mod}.{name}"))
+                else:
+                    for name in names:
+                        nxt = _resolve_local_module(
+                            name, current_file=resolved, search_roots=roots, level=node.level
+                        )
+                        if nxt and nxt not in visited:
+                            queue.append((nxt, f"{chain} -> relative:{name}"))
+    return violations
+
+
 def validate_case_manifest(
     manifest_doc: dict[str, Any],
     *,
     repo_root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Validate labels.v1.json against H1, H2, H4, H8, and D2 constraints."""
+    """Validate labels.v1.json / labels.v2.json against H1, H2, H4, H8, D2, M2, M3, M5, M6."""
     errors: list[str] = []
-    if manifest_doc.get("schema") != "meterproof.p7.benchmark_labels.v1":
-        errors.append(f"Unexpected schema: {manifest_doc.get('schema')!r}")
+    schema = manifest_doc.get("schema")
+    if schema not in VALID_SCHEMAS:
+        errors.append(f"Unexpected schema: {schema!r}")
+    is_v2 = schema == "meterproof.p7.benchmark_labels.v2"
 
     cases = manifest_doc.get("cases")
     if not isinstance(cases, list) or not cases:
@@ -55,8 +170,13 @@ def validate_case_manifest(
     patch_hashes = {m["name"]: m["patch_sha256"] for m in [*mutants_catalog, *p5_mutants_catalog]}
 
     seen_ids: set[str] = set()
+    entries_by_id = {
+        str(entry.get("case_id", "")): entry for entry in cases if isinstance(entry, dict)
+    }
     primary_families_by_class: dict[str, set[str]] = {c: set() for c in PRIMARY_CLASSES}
     primary_counts_by_class: dict[str, int] = {c: 0 for c in PRIMARY_CLASSES}
+    primary_parent_families_by_class: dict[str, set[str]] = {c: set() for c in PRIMARY_CLASSES}
+    parent_by_sealed_pop: dict[str, str] = {}
     tier_counts: dict[str, int] = {}
     dedup_counts: dict[str, int] = {}
 
@@ -141,6 +261,90 @@ def validate_case_manifest(
                         f"{cid}: patch file hash (LF={lf_sha}, CRLF={crlf_sha}) differs from catalog {expected_sha} for {patch_name}"
                     )
 
+        if is_v2 and is_primary:
+            pf = str(entry.get("parent_family_id", ""))
+            if not pf:
+                errors.append(f"{cid}: v2 primary case missing parent_family_id (M6)")
+            parent_case_id = entry.get("parent_case_id")
+            if parent_case_id:
+                parent = entries_by_id.get(str(parent_case_id))
+                if parent is None or str(parent_case_id) == cid:
+                    errors.append(f"{cid}: invalid parent_case_id {parent_case_id!r} (M6)")
+                elif str(parent.get("parent_family_id", "")) != pf:
+                    errors.append(
+                        f"{cid}: parent_family_id {pf!r} differs from parent case "
+                        f"{parent_case_id!r} family {parent.get('parent_family_id')!r} (M6)"
+                    )
+            sealed_pop = entry.get("sealed_population")
+            if isinstance(sealed_pop, str) and sealed_pop:
+                prev_pf = parent_by_sealed_pop.get(sealed_pop)
+                if prev_pf is not None and prev_pf != pf:
+                    errors.append(
+                        f"{cid}: sealed_population {sealed_pop!r} maps to {pf!r} != {prev_pf!r} (M6)"
+                    )
+                parent_by_sealed_pop[sealed_pop] = pf
+
+            gold_rows = list(entry.get("gold_rows") or [])
+            if not gold_rows:
+                errors.append(f"{cid}: v2 primary case has empty gold_rows (M3)")
+            else:
+                gold_keys = [
+                    {"origin": str(g["origin"]), "case_id": str(g["case_id"])} for g in gold_rows
+                ]
+                scored_keys = entry.get("scored_population_keys")
+                if scored_keys != gold_keys:
+                    errors.append(
+                        f"{cid}: scored_population_keys must match gold_rows keys exactly (M3)"
+                    )
+                gold_key_tuples = [(k["origin"], k["case_id"]) for k in gold_keys]
+                if len(set(gold_key_tuples)) != len(gold_key_tuples):
+                    errors.append(f"{cid}: duplicate gold_rows business key (M3)")
+                batch_keys = entry.get("batch_population_keys")
+                if batch_keys is not None:
+                    if not isinstance(batch_keys, list) or not batch_keys:
+                        errors.append(f"{cid}: batch_population_keys must be a nonempty list (M3)")
+                    else:
+                        batch_key_tuples = [
+                            (str(k.get("origin", "")), str(k.get("case_id", "")))
+                            for k in batch_keys
+                            if isinstance(k, dict)
+                        ]
+                        if len(batch_key_tuples) != len(batch_keys) or len(
+                            set(batch_key_tuples)
+                        ) != len(batch_key_tuples):
+                            errors.append(f"{cid}: invalid/duplicate batch_population_keys (M3)")
+                        if not set(gold_key_tuples) <= set(batch_key_tuples):
+                            errors.append(
+                                f"{cid}: batch_population_keys omit a scored gold key (M3)"
+                            )
+                refs = entry.get("gold_construction_refs")
+                required_gold_fields = {
+                    str(field) for gold in gold_rows for field in (gold.get("facts") or {})
+                }
+                if not isinstance(refs, dict) or not required_gold_fields <= set(refs):
+                    errors.append(f"{cid}: missing gold_construction_refs (M2)")
+
+            trial = entry.get("trial_input") or {}
+            inv = trial.get("invoice") if isinstance(trial, dict) else None
+            inv_rows = (inv.get("rows") or []) if isinstance(inv, dict) else []
+            for row in inv_rows:
+                lid = row.get("invoice_line_id") if isinstance(row, dict) else None
+                if lid:
+                    expected_ev_id = f"invoice-event-{lid}"
+                    for g in gold_rows:
+                        ev_ids = (g.get("facts") or {}).get(
+                            "counted_invoice_source_event_ids"
+                        ) or []
+                        if ev_ids and expected_ev_id not in ev_ids:
+                            errors.append(
+                                f"{cid}: invoice_line_id {lid!r} yields "
+                                f"{expected_ev_id!r}, missing from gold {ev_ids!r} (M2)"
+                            )
+
+            setup_exp = entry.get("setup_expectations")
+            if not isinstance(setup_exp, dict):
+                errors.append(f"{cid}: v2 primary case missing setup_expectations (M5)")
+
         if is_primary and is_indep:
             fam = str(entry.get("scenario_family_id", ""))
             primary_counts_by_class[declared_cls] = primary_counts_by_class.get(declared_cls, 0) + 1
@@ -149,6 +353,8 @@ def validate_case_manifest(
                     f"{cid}: duplicate independent scenario_family_id {fam!r} in class {declared_cls}"
                 )
             primary_families_by_class[declared_cls].add(fam)
+            pf = str(entry.get("parent_family_id") or fam)
+            primary_parent_families_by_class[declared_cls].add(pf)
 
     if primary_counts_by_class.get("SHOULD_VERIFY", 0) < 10:
         errors.append(
@@ -156,11 +362,16 @@ def validate_case_manifest(
         )
 
     summary = {
+        "schema": schema,
         "total_inventoried": len(cases),
         "primary_independent_total": sum(primary_counts_by_class.values()),
         "primary_independent_by_class": primary_counts_by_class,
+        "primary_observations_by_class": primary_counts_by_class,
         "primary_scenario_families_by_class": {
             k: len(v) for k, v in primary_families_by_class.items()
+        },
+        "primary_parent_families_by_class": {
+            k: len(v) for k, v in primary_parent_families_by_class.items()
         },
         "counts_by_tier": tier_counts,
         "counts_by_dedup_disposition": dedup_counts,

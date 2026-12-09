@@ -167,7 +167,7 @@ def replay_sql_with_dbt_build(
     if allow_mutation_tree:
         if os.environ.get("METERPROOF_MUTATION_SMOKE") != "1":
             raise RuntimeError("Mutation build requires METERPROOF_MUTATION_SMOKE=1")
-        payload = load_mutation_snapshot(bundle, source_root)
+        payload = load_mutation_snapshot(bundle, dbt_project_root)
     else:
         payload = load_verified_snapshot(bundle, source_root)
 
@@ -244,13 +244,14 @@ def replay_sql_with_dbt_build(
         profile_path = profile_dir / "profiles.yml"
         profile_path.write_text(json.dumps(profile), encoding="utf-8")
 
+        effective_dbt_root = source_root if allow_mutation_tree else dbt_project_root
         dbt_cmd = [
             sys.executable,
             "-m",
             "dbt.cli.main",
             "build",
             "--project-dir",
-            str(dbt_project_root / "pipelines/dbt"),
+            str(effective_dbt_root / "pipelines/dbt"),
             "--profiles-dir",
             str(profile_dir),
             "--vars",

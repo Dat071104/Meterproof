@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from typing import Any
 
@@ -102,8 +103,10 @@ def compute_benchmark_metrics(
     records: list[dict[str, Any]],
     *,
     t10_repeat_digests: dict[str, Any] | None = None,
+    expected_primary_case_ids: list[str] | set[str] | None = None,
+    allow_incomplete_cohort: bool = False,
 ) -> dict[str, Any]:
-    """Compute separated P7.2 metrics over deduplicated primary independent cases (H6/H7/H8/H9)."""
+    """Compute separated P7.2 metrics over deduplicated primary independent cases (H6-H9/M4/M6/S2)."""
     primary = [
         r
         for r in records
@@ -119,11 +122,110 @@ def compute_benchmark_metrics(
         "NOT_COMPARABLE",
     )
 
+    seen_ids: set[str] = set()
+    duplicate_ids: list[str] = []
+    failed_or_invalid_cases: list[dict[str, str]] = []
+    prediction_reversals: list[dict[str, Any]] = []
+
+    for r in primary:
+        cid = str(r["case_id"])
+        if cid in seen_ids:
+            duplicate_ids.append(cid)
+        seen_ids.add(cid)
+
+        score = r.get("score")
+        if not isinstance(score, dict):
+            failed_or_invalid_cases.append({"case_id": cid, "reason": "SCORE_NOT_MEASURED"})
+        else:
+            if score.get("setup_status") == "INVALID_SETUP":
+                failed_or_invalid_cases.append(
+                    {"case_id": cid, "reason": f"INVALID_SETUP:{score.get('setup_reason')}"}
+                )
+            elif (
+                score.get("setup_status") != "VALID"
+                or score.get("realized_sql_fact_correctness") in (None, "NOT_MEASURED")
+                or score.get("realized_sql_flink_agreement") in (None, "NOT_MEASURED")
+            ):
+                failed_or_invalid_cases.append({"case_id": cid, "reason": "SCORE_NOT_MEASURED"})
+            if score.get("predicted_vs_realized_match") is False:
+                prediction_reversals.append(
+                    {
+                        "case_id": cid,
+                        "predicted_sql": score.get("predicted_sql_fact_correctness"),
+                        "realized_sql": score.get("realized_sql_fact_correctness"),
+                        "predicted_agreement": score.get("predicted_sql_flink_agreement"),
+                        "realized_agreement": score.get("realized_sql_flink_agreement"),
+                        "gold_mismatches": list(score.get("gold_mismatches") or []),
+                    }
+                )
+
+        evals = r.get("evaluations") or {}
+        for ev in evaluators:
+            ev_res = evals.get(ev)
+            if not isinstance(ev_res, dict) or ev_res.get("decision") in (None, "NOT_MEASURED"):
+                failed_or_invalid_cases.append({"case_id": cid, "reason": f"ARM_NOT_MEASURED:{ev}"})
+
+    missing_case_ids: list[str] = []
+    if expected_primary_case_ids is not None:
+        expected_set = {str(x) for x in expected_primary_case_ids}
+        missing_case_ids = sorted(expected_set - seen_ids)
+        unexpected_case_ids = sorted(seen_ids - expected_set)
+        for cid in missing_case_ids:
+            failed_or_invalid_cases.append({"case_id": cid, "reason": "MISSING_PRIMARY_CASE"})
+        for cid in unexpected_case_ids:
+            failed_or_invalid_cases.append({"case_id": cid, "reason": "UNEXPECTED_PRIMARY_CASE"})
+    else:
+        unexpected_case_ids = []
+
+    if duplicate_ids:
+        for cid in sorted(set(duplicate_ids)):
+            failed_or_invalid_cases.append({"case_id": cid, "reason": "DUPLICATE_PRIMARY_CASE"})
+
+    if failed_or_invalid_cases and not allow_incomplete_cohort:
+        raise ValueError(
+            "Incomplete or invalid P7.2 cohort (pass allow_incomplete_cohort=True for partial/probe inspection): "
+            + json.dumps(failed_or_invalid_cases, sort_keys=True)
+        )
+
+    def _eff_sql_fact(r: dict[str, Any]) -> str:
+        score = r.get("score")
+        if isinstance(score, dict) and "realized_sql_fact_correctness" in score:
+            return str(score["realized_sql_fact_correctness"])
+        return "NOT_MEASURED"
+
+    def _eff_agreement(r: dict[str, Any]) -> str:
+        score = r.get("score")
+        if isinstance(score, dict) and "realized_sql_flink_agreement" in score:
+            return str(score["realized_sql_flink_agreement"])
+        return "NOT_MEASURED"
+
+    def _eff_class(r: dict[str, Any]) -> str:
+        facets = r["manifest_entry"]["facets"]
+        comp = str(facets["comparability"])
+        if comp == "NOT_COMPARABLE":
+            return "NOT_COMPARABLE"
+        sql_c = _eff_sql_fact(r)
+        req_ev = str(facets["required_evidence"])
+        recon = str(facets["reconciliation"])
+        agree = _eff_agreement(r)
+        if req_ev == "INSUFFICIENT" or sql_c in ("NOT_ESTABLISHED", "NOT_MEASURED"):
+            return "MUST_ABSTAIN"
+        if sql_c == "WRONG" or recon == "MISMATCH":
+            return "MUST_NOT_VERIFY"
+        if (
+            sql_c == "CORRECT"
+            and req_ev == "SUFFICIENT"
+            and recon == "BALANCED"
+            and agree == "DIVERGENT"
+        ):
+            return "SHADOW_DIVERGENT_REPORT_CORRECT"
+        return "SHOULD_VERIFY"
+
     comparable_wrong = [
         r
         for r in primary
         if r["manifest_entry"]["facets"]["comparability"] == "COMPARABLE"
-        and r["manifest_entry"]["facets"]["predicted_sql_fact_correctness"] == "WRONG"
+        and _eff_sql_fact(r) == "WRONG"
     ]
     comparable_recon_mismatch = [
         r
@@ -143,20 +245,20 @@ def compute_benchmark_metrics(
             for r in (*comparable_wrong, *comparable_recon_mismatch, *comparable_insufficient)
         }
     )
-    should_verify = [r for r in primary if r["manifest_entry"]["primary_class"] == "SHOULD_VERIFY"]
-    shadow_correct = [
+    should_verify = [r for r in primary if _eff_class(r) == "SHOULD_VERIFY"]
+    shadow_correct = [r for r in primary if _eff_class(r) == "SHADOW_DIVERGENT_REPORT_CORRECT"]
+    must_abstain = [r for r in primary if _eff_class(r) == "MUST_ABSTAIN"]
+    not_comparable = [r for r in primary if _eff_class(r) == "NOT_COMPARABLE"]
+
+    # Localization targets must be realized from SQL/Flink or SQL/gold evidence (S2).
+    loc_targets = [
         r
         for r in primary
-        if r["manifest_entry"]["primary_class"] == "SHADOW_DIVERGENT_REPORT_CORRECT"
-    ]
-    must_abstain = [r for r in primary if r["manifest_entry"]["primary_class"] == "MUST_ABSTAIN"]
-    not_comparable = [
-        r for r in primary if r["manifest_entry"]["primary_class"] == "NOT_COMPARABLE"
-    ]
-
-    # Localization population: comparable cases with expected differing (origin, case_id, field) tuples
-    loc_targets = [
-        r for r in primary if r["manifest_entry"]["facets"].get("expected_differing_tuples")
+        if r["manifest_entry"]["facets"].get("comparability") == "COMPARABLE"
+        and (
+            (r.get("score") or {}).get("realized_diff_tuples")
+            or (r.get("score") or {}).get("realized_wrong_tuples")
+        )
     ]
     prefixes_by_case = {
         r["case_id"]: list(
@@ -174,7 +276,7 @@ def compute_benchmark_metrics(
     for ev in evaluators:
         confusion: dict[str, dict[str, int]] = {c: {} for c in classes}
         for r in primary:
-            cls = r["manifest_entry"]["primary_class"]
+            cls = _eff_class(r)
             dec = r["evaluations"][ev]["decision"]
             confusion[cls][dec] = confusion[cls].get(dec, 0) + 1
 
@@ -230,29 +332,43 @@ def compute_benchmark_metrics(
         else:
             unsafe_published = union_acc
 
-        # Localization exact-match rate (B0 and B1 NOT_APPLICABLE per H7)
+        # Localization exact-match rate (S2: denominator = detected cases only; missed cases separated)
         if ev in ("B0", "B1"):
             loc_summary: Any = {
                 "status": "NOT_APPLICABLE",
                 "reason": "Totals/build-only baseline (H7)",
             }
         else:
+            detected_target_ids: list[str] = []
+            missed_target_ids: list[str] = []
             loc_matched: list[str] = []
             for r in loc_targets:
                 cid = r["case_id"]
                 ev_res = r["evaluations"][ev]
                 if not (ev_res.get("defect_detected") or ev_res["decision"] == "REJECT"):
+                    missed_target_ids.append(cid)
                     continue
-                expected_set = {
-                    (str(t["origin"]), str(t["case_id"]), str(t["field"]))
-                    for t in r["manifest_entry"]["facets"]["expected_differing_tuples"]
-                }
+                detected_target_ids.append(cid)
+                score = r.get("score") or {}
+                raw_expected = [
+                    *(score.get("realized_diff_tuples") or []),
+                    *(score.get("realized_wrong_tuples") or []),
+                ]
+                expected_tuple_set = _norm_tuple_set(
+                    raw_expected, prefixes_by_case=prefixes_by_case, case_id=cid
+                )
                 got_set = _norm_tuple_set(
                     ev_res.get("localized_tuples"), prefixes_by_case=prefixes_by_case, case_id=cid
                 )
-                if got_set == expected_set:
+                if got_set == expected_tuple_set:
                     loc_matched.append(cid)
-            loc_summary = _rate_entry([r["case_id"] for r in loc_targets], loc_matched)
+            loc_summary = {
+                **_rate_entry(detected_target_ids, loc_matched),
+                "target_population_count": len(loc_targets),
+                "detected_count": len(detected_target_ids),
+                "missed_count": len(missed_target_ids),
+                "missed_case_ids": sorted(missed_target_ids),
+            }
 
         eval_ms = [
             float(r["evaluations"][ev]["eval_wall_ms"])
@@ -322,17 +438,43 @@ def compute_benchmark_metrics(
         if r.get("bundle", {}).get("shared_case_wall_seconds") is not None
     ]
 
+    obs_by_class: dict[str, int] = {cls: 0 for cls in classes}
+    parent_fams_by_class: dict[str, set[str]] = {cls: set() for cls in classes}
+    for r in primary:
+        cls = _eff_class(r)
+        obs_by_class[cls] = obs_by_class.get(cls, 0) + 1
+        pf = str(
+            r["manifest_entry"].get("parent_family_id")
+            or r["manifest_entry"].get("scenario_family_id")
+            or r["case_id"]
+        )
+        parent_fams_by_class.setdefault(cls, set()).add(pf)
+
     return {
-        "schema": "meterproof.p7.benchmark_metrics.v1",
+        "schema": "meterproof.p7.benchmark_metrics.v2",
         "primary_cohort_count": len(primary),
+        "primary_observation_count": len(primary),
         "primary_scenario_family_count": len(
             {r["manifest_entry"]["scenario_family_id"] for r in primary}
         ),
+        "primary_parent_family_count": len(
+            {
+                str(
+                    r["manifest_entry"].get("parent_family_id")
+                    or r["manifest_entry"].get("scenario_family_id")
+                    or r["case_id"]
+                )
+                for r in primary
+            }
+        ),
+        "primary_observations_by_class": obs_by_class,
+        "primary_parent_families_by_class": {k: len(v) for k, v in parent_fams_by_class.items()},
+        "failed_or_invalid_cases": failed_or_invalid_cases,
+        "missing_primary_case_ids": missing_case_ids,
+        "unexpected_primary_case_ids": unexpected_case_ids,
+        "prediction_reversals": prediction_reversals,
         "class_case_ids": {
-            cls: sorted(
-                r["case_id"] for r in primary if r["manifest_entry"]["primary_class"] == cls
-            )
-            for cls in classes
+            cls: sorted(r["case_id"] for r in primary if _eff_class(r) == cls) for cls in classes
         },
         "evaluators": per_eval,
         "core_db_lookup_timing_ms": summarize_timings(
