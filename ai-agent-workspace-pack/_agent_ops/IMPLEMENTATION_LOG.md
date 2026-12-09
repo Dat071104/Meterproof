@@ -846,19 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-08 - WAVE-09A1 FIX1 Part P completed + Part L L8 STOP
-
-- **F0 & Part P committed on `p7/wave-09-p7`:**
-  - `1c985c2` (`docs(advisor): WAVE-09A1 review and FIX1 order`): `docs/ops/reviews/WAVE-09A1_REVIEW.md`, `docs/ops/prompts/WAVE-09A1_FIX1.md`.
-  - `af30b34` (`fix(p7.1): harden evidence index, reproduction supervisor, schema parity, and REPRODUCE.md`): failing-first controls (`p1-p4-p5-before.log` `e5ed1e87...` 3 failed/2 passed, `p2-p3-before.log` `4ec8fd64...` 2 failed/4 passed); passing-after (`p1-p4-p5-after.log` 5 passed, `p2-p3-after.log` 6 passed, ruff/mypy/15 P7.1 unit tests `0`, `verify-docs-partp.log` `diff_count: 0`); fresh clean-clone `OFFLINE_TIER_A` at `af30b34` -> exit `0`, `69.107s`, `455 passed` (`wave09/09a/p7.1/repro-work/tier-a/af30b34/tier-a-summary.json`); public JAR identity manifest `docs/evidence/frozen_flink_jar_identity.v1.json` (`cbafb8fa...`, `7647` entries).
-  - `7da5654` (`docs(p7.1): update P7.1 receipt for FIX1 Part P`), `0b5ae27` (`docs(evidence): rebuild sanitized evidence index for FIX1 Part P`, `evidence-index-partp.log` `6a1a3a5b...`, `53` blobs, `0` unsanitized).
-- **Part L WIP & L8 STOP (worktree on top of `0b5ae27`, NOT committed):**
-  - Updated `tools/meterproof/p7_bench_{baselines,collect,manifest,metrics,score,sql}.py`, added `tools/meterproof/p7_bench_run.py`, generated `docs/benchmark/labels.v2.json` (`30` primary observations, `23` cross-class `parent_family_id`s), updated/added `tests/unit/test_p7_bench_{evaluators,protocol,runner}.py`. Final STOP verification run after last edit (`partl-stop-verify.log`, `c10fd6d6...`) -> `19 passed in 2.75s`.
-  - L8 feasibility probes (`p7-sv-01-single-success`, `p7-mnv-02-sql-closed-end-covered`) exceeded H18's 3-round Part L cap (`r1..r5`), failed-run dirs `probe-r2..r4` were deleted by executor during relaunches (`RISK-0028`), and `probe-r5` (`task-570`) was interrupted before execution. Stopped per advisor instruction without running `probe-r6`, authoring `PROTOCOL_v2.md`/`DEVIATIONS.md`, or committing L9/F9.
-  - Final STOP checks: `check-resources-stop.json` (`8bc7253a...`, `meterproof_containers: []`, `meterproof_volumes: []`, `dataforge-postgres` healthy/untouched, host free `76,317,356,032` B, Docker free `909,311,762,432` B); `c4-compare-stop.json` (`d664b27d...`, `integrity_match: true, diff_count: 0`). USD `0`.
-
-RESUME_POINT: Wait for advisor/owner authorization to recover Part L round-budget STOP & `RISK-0028`: verify `p7/wave-09-p7 @ 0b5ae27` + uncommitted Part L worktree + C4 `diff_count: 0`, then run one clean L8 2-case feasibility probe on port `54339` (retaining all artifacts) -> author `PROTOCOL_v2.md`/`DEVIATIONS.md` -> reconcile `P7.2_receipt.md` -> L9 lock commit -> F9 closeout.
-
 ## 2026-12-08 - WAVE-09A1 FIX1 Luna continuation (Part L audit)
 
 - Committed `22374d4` (`docs(advisor): WAVE-09A1 FIX1 amendment 1`) with the amendment unchanged and STOP `_agent_ops` records; `HANDOFF.md` marked consumed with STOP history retained.
@@ -943,3 +930,11 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - Preserved failure evidence and closed the failed start: project-only Compose teardown native0; fresh C4 after-manifest SHA 2eeb941f798c039ed4f8c6f8b6ffeaac3cbeb0e3580e0970dd3e064b76ff2417 compared zero-diff; resource/memory checks native0, no Meterproof resources, dataforge healthy and untouched.
 - Corrected only the launch form: fresh H16 Python 3.13.9, module import and python -m runner --help controls all native0 under attempt3. No source change.
 - Counters at 20:49:58: runner process starts1, matrix slots0/7, cases0/14, corrected retry consumed0/1, monitored0/4h; active outer02:08:32, remaining02:51:28 after outage exclusion. Next action is the one corrected r7a retry from attempt3.
+
+## 2026-12-09 - WAVE-09A1 FIX1 E4 STOP at corrected r7a
+
+- The outage-interrupted 17:01 preflight was preserved and counted as non-acceptance with no retry consumption. One file-path runner startup then failed pre-case; the single corrected retry used python -m under fresh attempt3 H16.
+- Corrected r7a native exit1 / 828.769s. Only SV01 attempt1 ran and failed in 0.944s before DBT due missing dbt-core package metadata; MNV02 was not started. No bundle, B1 decision, SQL, Flink or publication evidence.
+- Failure closure: project-only stack down; no Meterproof resources; dataforge healthy/untouched. Runner protocol end-check matched, C4 after-capture diff0 and no cleanup errors. Independent resource postflight native0, disk reserve preserved, aggregate memory 33,596,375 B, OOM false. Runner bracket_summary/resource-postflight absent on propagated failure; external post-run receipts retained.
+- Counters at completion: process starts2; r7a matrix slot attempted1/7 and accepted0/7; cases1/14; corrected retry consumed1/1; monitored group13:49; outage-adjusted outer elapsed02:29:24 with02:30:36 remaining at the STOP gate. STOP before other groups/L9/F9/E6.
+- External report Checkpoint2.23 contains full artifacts/limitations. USD0; no provider/cloud/paid call, image pull or package download. Untracked Amendment 4 appeared after STOP and was not acted on.

@@ -1,4 +1,7 @@
-# Current handoff: WAVE-09A1 FIX1 continuation 2 (E3 committed; r7a pending)
+# Current handoff: WAVE-09A1 FIX1 continuation 2 (E4 STOPPED at r7a)
+## Final disposition (2026-12-09 21:15 +07)
+
+STOPPED under Amendment 2 after the single corrected r7a retry exited native1: p7-sv-01-single-success failed before DBT execution because the Python 3.13 environment reported no package metadata for dbt-core. No further retry, source/Core change or package download is authorized. C4 diff is 0, protocol lock matched, and independent post-run resources are clean. No other r7 group, L9, F9, cohort, PASS or review request is authorized. An untracked Amendment 4 prompt appeared at 21:18:43; it is not owner-ratified in this order and was left untouched.
 ## Latest r7a startup failure (2026-12-09 20:49 +07)
 
 The first actual runner start used the file-path form and exited 1 before any case: ModuleNotFoundError for the repository package tools. No runner output directory or Compose stack was created. Project-only teardown and post-failure C4 both passed with diff_count 0; no Meterproof resources remain. This launcher root cause has one corrected retry available, prepared in the fresh probe-r7/r7a-attempt-3/r7a directory. Counters: runner process starts 1; matrix slots admitted 0/7; cases 0/14; corrected retry consumed 0/1; monitored live 0/4h. Resume using python -m tools.meterproof.p7_bench_run from the repo root; the offline package import/help controls passed.
@@ -7,18 +10,17 @@ The first actual runner start used the file-path form and exited 1 before any ca
 The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.
 
 ## Status
-active - 2026-12-09 (Amendment 3 adjudicated E2; E3 complete; bounded r7 matrix preflighted)
+stopped - 2026-12-09 (E4 invocation failed after its one corrected retry; no later group authorized)
 
 ## Where things stand
-- Branch `p7/wave-09-p7`, HEAD `53a81363ae4f91451cb6debb0f6d8173058313ec`; E3 route code `acc7a0c626fd01c39b5940688b37e4639873c1f2`; E4 matrix `38a5105a975c4152e043f8544936a6f134ac48a3`; runtime matrix/H16 gate `1260b13750c5402d3fcb05aaf8e67136692768d5`, `53a8136`.
+- Branch p7/wave-09-p7; route source SHA 53a81363ae4f91451cb6debb0f6d8173058313ec; subsequent commits are ops-only.
 - E3: 92 P7 unit tests, Ruff, format, Mypy, diff check native 0; exact full-primary registration-only dry-run 30/30, `unsupported=[]`.
 - Offline actual mutation controls: 8 entries materialized; all 3 Java variants built via pinned local Maven, copied wave09 cache, network disabled, pulls disabled, `-o`. No Compose service operation.
 - Matrix r7a-r7g is exactly 14 cases; it identifies nine incompatible shapes outside authorization and requires STOP before L9 if they remain after r7g.
 - No live r7 invocation, P7.2 cohort, L9, F9, PASS or signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. Dataforge-postgres healthy/untouched; USD 0.
 
 ## RESUME_POINT
-Reverify no surviving runner/Meterproof resources, dataforge health, C4/reserves and TCP exclusions immediately before r7a. Export each H16 variable to a fresh r7a invocation root; remove any inherited API-clients path. Run only the committed pair under P2/C4/H18 supervision with one attempt per case and project-only teardown. M7/C4/path/resource STOP ends the order. After r7g, unresolved matrix shapes require supplemental authorization before L9.
-
+STOPPED after the one corrected r7a retry. Preserve probe-r7/r7a, r7a-attempt-2 and r7a-attempt-3 unchanged. Do not launch r7b-r7g, a cohort, L9, F9 or a review packet under this authorization. The SV01 partial runner has native1 because dbt-core package metadata was absent; MNV02 did not execute. Final C4 diff is 0 and resource/teardown checks are clean. A new owner-authorized scoped order is required before any further work.
 ## Prior consumed handoff: WAVE-09A1 FIX1 continuation 2 E2 STOP
 
 ## Status

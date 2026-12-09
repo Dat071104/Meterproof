@@ -347,3 +347,12 @@ RESUME_POINT: Immediately before launch, recheck process/resource ownership and 
 - Execution report appended Checkpoint2.17; route code/source and matrix are unchanged. No repo-map refresh required.
 
 RESUME_POINT: Use only fresh attempt3 H16, recheck H17/H18/port, invoke the committed r7a pair from the repo root with python -m tools.meterproof.p7_bench_run. This is the one corrected retry for this startup root cause; stop on any second failure or immediate gate.
+## Closure Receipt - WAVE-09A1 E4 STOP at r7a (2026-12-09)
+
+- The outage-interrupted 17:01 preflight was preserved as non-acceptance and consumed no retry. The file-path launcher then failed pre-case; its one corrected retry used Python 3.13 package-module form.
+- Corrected r7a native exit1 after 828.769s. Only SV01 attempt1 ran and failed in 0.944s before DBT because dbt-core package metadata was absent; MNV02 was not started. No bundle, B1 decision, SQL, Flink or publication evidence.
+- Runner protocol end-check matched. Before/after C4 diff0; no cleanup errors. Runner did not write bracket_summary/resource-postflight after the propagated failure; independent post-run resource check exited0, disk reserve preserved, aggregate memory 33,596,375 B, OOM false, Meterproof resources0, dataforge healthy/untouched.
+- Final counters: runner process starts2; r7a matrix slot attempted1/7 and accepted0/7; cases1/14; corrected retry1/1 consumed; monitored group13:49; outage-adjusted outer elapsed02:29:24 with02:30:36 remaining at stop.
+- Execution report final section records STOPPED. No r7b-r7g, P7.2 cohort, L9, F9, E6, PASS or review request. Untracked Amendment 4 appeared after STOP and was not executed or staged.
+
+RESUME_POINT: Authorization consumed. Preserve all E4 evidence. A future owner-authorized scoped order must address offline dbt-core availability and nine uncovered route shapes; reverify branch/process/resources/C4 before any new action.

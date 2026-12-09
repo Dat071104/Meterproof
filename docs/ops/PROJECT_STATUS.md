@@ -1,4 +1,9 @@
-## WAVE-09A1 FIX1 continuation 2 E3 complete; E4 r7a pending (2026-12-09)
+## WAVE-09A1 FIX1 continuation 2 E4 STOPPED at r7a (2026-12-09)
+- **Final E4 disposition:** STOPPED after the one corrected retry. Runner native exit 1 after 828.769 s; the sole SV01 attempt failed before DBT because dbt-core package metadata was absent; MNV02 and r7b-r7g did not execute. No retry remains.
+- **Evidence:** no valid bundle or B1 result. Protocol end-check matched; C4 integrity_match true, diff_count 0; runner teardown completed; independent post-run disk/memory/ownership checks pass; no Meterproof resources; dataforge-postgres healthy/untouched.
+- **Counters:** runner process starts 2; matrix slot attempted 1/7, accepted 0/7; case attempts 1/14; corrected retry 1/1 consumed; monitored live 00:13:49/04:00:00. Outage-adjusted outer elapsed at runner completion 02:29:24; 02:30:36 remained, but the STOP gate ends this cycle.
+- P7.2 cohort NOT_RUN; L9/F9/E6 not reached; no PASS, signoff or review request. RISK-0029 remains OPEN.
+- Untracked WAVE-09A1_FIX1_AMENDMENT_4.md appeared after the STOP and is not staged or treated as owner authorization.
 - **r7a startup root cause:** one package-entry invocation exited 1 before any case because file-path execution omitted repo root; fixed launcher form is package-module execution, confirmed by native-0 import/help controls. Attempt 2 project teardown and C4 exit 0, diff 0. Attempt 3 is fresh; retry allowance remains unused.
 - **Counters/budget at 20:49:58:** runner process starts 1; matrix slots admitted 0/7; case attempts 0/14; corrected retry consumed 0/1; monitored live 0/4h. Outage-adjusted active outer elapsed 02:08:32, remaining 02:51:28.
 - **Restart/admission:** owner excludes approx. 17:05–20:05 downtime; at 20:26:02 active E4 elapsed 01:44:36, remaining 03:15:23, monitored live 0/4h. Attempt 1 is preserved, no case/retry consumed. Fresh H17/H16 C4-zero-diff admission is in probe-r7/r7a-attempt-2; r7a is next.
@@ -9,7 +14,7 @@
 - **E4:** counters `0/7` invocations, `0/14` cases, retries `0`, monitored live `0/4h`. Matrix admits r7a-r7g and records nine incompatible shapes outside the 14-case cap.
 - **Preflight:** port 54339 outside excluded ranges and listener-free; local images and frozen healthy JAR verified; host/Docker reserves >2 GiB; no Meterproof runner/resources; dataforge-postgres healthy/untouched.
 - **Project status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; G7 unsigned, no PASS/signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. USD 0.
-- **RESUME_POINT:** recheck process/resources before r7a; export fresh H16 roots, run only the exact pair under P2/C4/H18 and teardown. After r7g, any remaining matrix gap means STOP before L9.
+- **RESUME_POINT:** do not launch more groups under this authorization. Preserve all r7a attempt directories and final C4/resource receipts. A new owner-authorized scoped order is required for offline dbt-core metadata and remaining route coverage.
 
 ---
 
@@ -22,7 +27,7 @@
 - **E2 finding:** seven T06/T07 observations declare 13 batch keys while frozen `prepare_manual` selects 12 `.05` rows or one `.025` row. The scorer rejects missing batch keys. Correcting the labels would change the locked population/projection; combining cuts would require frozen semantics. See `docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md` and the external execution report.
 - **Status:** P7 remains IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; r7 NOT_RUN; G7 no PASS/signoff. The order STOPPED before E3/E4. USD 0, no paid/provider/cloud/image/package activity.
 - **Integrity:** current C4 vs retained baseline `integrity_match=true`, `diff_count=0`; no Meterproof resources; dataforge-postgres untouched.
-- **RESUME_POINT:** Await a new scoped owner/advisor order to adjudicate the case contract. Preserve r6, route table and C4 evidence; reverify runtime state before any newly authorized run.
+- **RESUME_POINT:** do not launch more groups under this authorization. Preserve all r7a attempt directories and final C4/resource receipts. A new owner-authorized scoped order is required for offline dbt-core metadata and remaining route coverage.
 
 ---
  METERPROOF project status (project-specific; pack still owns generic handoff)
@@ -615,7 +620,7 @@ G5 signed PASS by Dat (recorded by the advisor on Dat's explicit instruction): d
 ## WAVE-08A started - P6.1 & non-obs P6.3 (p6/wave-08-p6) - 2026-12-05
 - **Branch / Base:** p6/wave-08-p6 from main @ a7ff5d5 (G5 PASS); order committed at 5ffded9 (docs/ops/prompts/WAVE-08_P6.md, Rev 2).
 - **Active Scope:** WAVE-08A (Phase 0 + Phase 1 P6.1 + Phase 2 non-obs P6.3), IN_PROGRESS (USD 0, local Docker only). Obs-dependent P6.3 items, P6.2, P6.4, and G6 packet are deferred to WAVE-08B after advisor review.
-- **RESUME_POINT:** Phase 0 complete; starting Phase 1 (P6.1) - pure serializer extraction in core/publication/publisher.py, migration 0011, services/verification_api, OpenAPI contract, and ADR_007.
+- **RESUME_POINT:** do not launch more groups under this authorization. Preserve all r7a attempt directories and final C4/resource receipts. A new owner-authorized scoped order is required for offline dbt-core metadata and remaining route coverage.
 - **Phase 0 STOP (2026-12-05):** Stopped before Phase 1 on ALLOWED WRITES gap (	ests/integration/test_migration_smoke.py:250 and 	ests/e2e/test_p2_vertical_slice.py:204 need DROP SCHEMA IF EXISTS meterproof_read_model CASCADE when 0011 creates meterproof_read_model per G3/G5/G12). See D:/DATA_ENGINEER/METERPROOF/.meterproof/wave08/phase0-allowed-writes-stop.json.
 
 
