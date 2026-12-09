@@ -1,4 +1,7 @@
 # Current handoff: WAVE-09A1 FIX1 continuation 2 (E3 committed; r7a pending)
+## Latest r7a startup failure (2026-12-09 20:49 +07)
+
+The first actual runner start used the file-path form and exited 1 before any case: ModuleNotFoundError for the repository package tools. No runner output directory or Compose stack was created. Project-only teardown and post-failure C4 both passed with diff_count 0; no Meterproof resources remain. This launcher root cause has one corrected retry available, prepared in the fresh probe-r7/r7a-attempt-3/r7a directory. Counters: runner process starts 1; matrix slots admitted 0/7; cases 0/14; corrected retry consumed 0/1; monitored live 0/4h. Resume using python -m tools.meterproof.p7_bench_run from the repo root; the offline package import/help controls passed.
 ## Latest recovery (2026-12-09 20:26 +07)
 
 The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.

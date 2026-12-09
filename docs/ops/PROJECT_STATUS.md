@@ -1,4 +1,6 @@
 ## WAVE-09A1 FIX1 continuation 2 E3 complete; E4 r7a pending (2026-12-09)
+- **r7a startup root cause:** one package-entry invocation exited 1 before any case because file-path execution omitted repo root; fixed launcher form is package-module execution, confirmed by native-0 import/help controls. Attempt 2 project teardown and C4 exit 0, diff 0. Attempt 3 is fresh; retry allowance remains unused.
+- **Counters/budget at 20:49:58:** runner process starts 1; matrix slots admitted 0/7; case attempts 0/14; corrected retry consumed 0/1; monitored live 0/4h. Outage-adjusted active outer elapsed 02:08:32, remaining 02:51:28.
 - **Restart/admission:** owner excludes approx. 17:05–20:05 downtime; at 20:26:02 active E4 elapsed 01:44:36, remaining 03:15:23, monitored live 0/4h. Attempt 1 is preserved, no case/retry consumed. Fresh H17/H16 C4-zero-diff admission is in probe-r7/r7a-attempt-2; r7a is next.
 
 - **Branch / HEAD:** `p7/wave-09-p7` / `53a81363ae4f91451cb6debb0f6d8173058313ec`.

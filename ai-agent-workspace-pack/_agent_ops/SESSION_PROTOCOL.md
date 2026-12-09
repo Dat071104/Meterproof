@@ -338,3 +338,12 @@ RESUME_POINT: Verify no surviving runner/Meterproof resources immediately before
 - Git remains local on p7/wave-09-p7; no push, merge, tag, signoff, PASS or cohort run.
 
 RESUME_POINT: Immediately before launch, recheck process/resource ownership and port, then export the full fresh H16 set under probe-r7/r7a-attempt-2/r7a/h16/. Run only r7a's exact two cases under P2/C4/H18 and project-only teardown. After r7g, unresolved matrix shapes are a STOP before L9.
+## Closure Receipt - r7a package-entry startup failure (2026-12-09)
+
+- Actual file-path runner process exited native1 before case execution with ModuleNotFoundError for tools.meterproof.p7_bench_manifest; no runner output folder/Compose startup/publication occurred.
+- Project-only teardown native0; post-failure C4 capture/compare native0, integrity_match true, diff_count0; no Meterproof resources; dataforge healthy/untouched; H18 disk/memory/OOM passed.
+- Offline failing-first/causal evidence: failed file-path entry is retained in attempt2 console log; fresh attempt3 H16 native0, module import native0, and python -m runner --help native0.
+- E4 status: runner process starts1, matrix slots admitted0/7, cases0/14, corrected retry consumed0/1, monitored time0/4h. Outage-adjusted active elapsed02:08:32 / 5h, remaining02:51:28.
+- Execution report appended Checkpoint2.17; route code/source and matrix are unchanged. No repo-map refresh required.
+
+RESUME_POINT: Use only fresh attempt3 H16, recheck H17/H18/port, invoke the committed r7a pair from the repo root with python -m tools.meterproof.p7_bench_run. This is the one corrected retry for this startup root cause; stop on any second failure or immediate gate.

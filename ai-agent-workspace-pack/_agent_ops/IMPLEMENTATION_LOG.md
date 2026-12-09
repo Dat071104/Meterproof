@@ -846,15 +846,6 @@ Not pushed; no push authorized.
 
 Commit P0.3 on `p0/wave-01-p0.2-p0.3`, run closure checks, then request advisor review of WAVE-01.
 
-## 2026-12-08 - WAVE-09A1 Amendment 1 recovery + P7.2 pre-registration lock (Hydrogen)
-
-- Absorbed `docs/ops/prompts/WAVE-09A1_AMENDMENT_1.md` + Luna's STOP records (`356caee`).
-- Executed A1-A4 P7.1 recovery (`wave09/09a/p7.1/`): late C4 after-manifest `c4-after-late.json` + comparison `c4-compare-late.json` against `c4-before.json` (`diff_count: 0`, ledger SHA-256 unchanged, `0` Meterproof containers/volumes); failing-first test + per-SHA directory/no-overwrite fix in `tools/meterproof/p7_reproduce.py`, `tests/unit/test_p7_reproduce.py`, `docs/REPRODUCE.md` (`2232ef5`, `4 passed`); clean-clone `OFFLINE_TIER_A` at `2232ef5` (`73.058s`, `440 passed`, offline reusing `wave09` cache); offline `verify-docs` against retained Tier B inventory (`matched: true, diff_count: 0`); updated `docs/gates/G7/P7.1_receipt.md` (`062ce0d`, `NOT_RETAINED` honesty, independent verification `PENDING` per H19), closed `RISK-0027`, and rebuilt/validated `docs/evidence/evidence_index.v1.json` (`27fdee5`, `52` blobs, `81` in-repo bindings, `54` owner-local hashes, `0` errors).
-- Executed Phase 3a P7.2 pre-registration lock at `43874bf01b88e0355ad50960e3a43e20e3f5257e` (`tree 20158bbea6a23298be1d006f4ff738d6a85afa9a`): `docs/benchmark/{PROTOCOL.md,labels.v1.json}` (`75` inventoried, `30` primary independent = `10+4+3+12+1`, `45` secondary/excluded), `tools/meterproof/p7_bench_{baselines,meterproof,sql,collect,score,metrics,manifest}.py`, and unit tests (`tests/unit/test_p7_bench_{evaluators,protocol}.py`: `11 passed in 0.73s`). Live benchmark cohort `NOT_RUN` pending advisor review and `WAVE-09A2`.
-- Executed Phase 4A closeout (`docs/gates/G7/P7.2_receipt.md` protocol-only, `docs/milestones/core/P7.md` `IN_PROGRESS` / `NOT_REVIEWED`, `docs/ops/PROJECT_STATUS.md`, `_agent_ops`, offline `pytest tests/contracts tests/unit -q` `451 passed`, Ruff/format/mypy `0` issues, overlay/ADR/hygiene/claims_audit/Gitleaks/evidence-index/final C4). USD `0`; `0` Meterproof containers/volumes; `dataforge-postgres` healthy/untouched.
-
-RESUME_POINT: Advisor verifies P7.1 independent reproduction (`docs/gates/G7/P7.1_receipt.md`) and reviews P7.2 pre-registered protocol (`43874bf01b88e0355ad50960e3a43e20e3f5257e`, `docs/gates/G7/P7.2_receipt.md`) before authorizing WAVE-09A2 live cohort execution.
-
 ## 2026-12-08 - WAVE-09A1 FIX1 Part P completed + Part L L8 STOP
 
 - **F0 & Part P committed on `p7/wave-09-p7`:**
@@ -945,3 +936,10 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - H17 recovery check native 0: Meterproof containers/volumes 0; dataforge-postgres healthy/untouched; host/Docker free disk 68,369,268,736 / 909,312,053,248 B; aggregate Docker memory 36,238,786 B / 34.56 MiB; OOM false. Fresh preflight C4 matches retained wave baseline, diff_count 0, ledger d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3.
 - Four Compose images are local at pinned digests; frozen JAR SHA matches; TCP 54339 is excluded-range clear and listener-free. H16 validates fresh paths under probe-r7/r7a-attempt-2/r7a with Python 3.13.9; API-client override absent. Attempt 1 is non-acceptance and remains unchanged.
 - Active E4 elapsed at 20:26:02, excluding downtime: 01:44:36; 03:15:23 remained; live monitored time 0/4h. Next action is the exact r7a pair; no cohort. If r7g leaves nine shapes uncovered, STOP before L9.
+
+## 2026-12-09 - WAVE-09A1 FIX1 r7a package-entry failure and recovery
+
+- r7a file-path launcher started once and exited native1 in 0.351s before case execution: ModuleNotFoundError: No module named tools at p7_bench_run.py:637. No runner output directory, Compose stack, source preparation, publication, or M7 observation.
+- Preserved failure evidence and closed the failed start: project-only Compose teardown native0; fresh C4 after-manifest SHA 2eeb941f798c039ed4f8c6f8b6ffeaac3cbeb0e3580e0970dd3e064b76ff2417 compared zero-diff; resource/memory checks native0, no Meterproof resources, dataforge healthy and untouched.
+- Corrected only the launch form: fresh H16 Python 3.13.9, module import and python -m runner --help controls all native0 under attempt3. No source change.
+- Counters at 20:49:58: runner process starts1, matrix slots0/7, cases0/14, corrected retry consumed0/1, monitored0/4h; active outer02:08:32, remaining02:51:28 after outage exclusion. Next action is the one corrected r7a retry from attempt3.
