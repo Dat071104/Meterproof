@@ -21,6 +21,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LABELS_V2 = ROOT / "docs" / "benchmark" / "labels.v2.json"
 DEFAULT_HEALTHY_JAR_MANIFEST = ROOT / "docs" / "evidence" / "frozen_flink_jar_identity.v1.json"
+DEFAULT_PROTECTED_ROOT = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof")
 DEFAULT_HEALTHY_JAR = Path(
     "D:/DATA_ENGINEER/METERPROOF/.meterproof/wave09/09a/p7.1/repro-work/maven-out/flink-offline/meterproof-flink-candidate-0.1.0.jar"
 )
@@ -810,10 +811,13 @@ def run_benchmark(
     teardown: bool = True,
     protected_root: Path | None = None,
     dry_run: bool = False,
+    admission_only: bool = False,
 ) -> dict[str, Any]:
     """Run selected P7.2 cases under lock verification, retry accounting, and H18 bracketing."""
     if mode not in {"feasibility_probe", "cohort"}:
         raise ValueError(f"Unsupported mode {mode!r}")
+    if dry_run and admission_only:
+        raise ValueError("--dry-run and --admission-only are mutually exclusive")
     if out_dir.exists():
         raise FileExistsError(f"Refusing to reuse existing evidence directory {out_dir}")
     invocation_started_monotonic = time.monotonic()
@@ -861,12 +865,13 @@ def run_benchmark(
                 runner_names=admission_runner_names
             )
         except RuntimeEnvironmentNotAdmitted as exc:
-            out_dir.mkdir(parents=True, exist_ok=False)
-            receipt_path = out_dir / "runtime-environment-admission.json"
-            receipt_path.write_text(
-                json.dumps(exc.evidence, indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
+            if not admission_only:
+                out_dir.mkdir(parents=True, exist_ok=False)
+                receipt_path = out_dir / "runtime-environment-admission.json"
+                receipt_path.write_text(
+                    json.dumps(exc.evidence, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
             raise
 
     # Validate every nested write path before importing any P4/P5 execution module.
@@ -960,7 +965,7 @@ def run_benchmark(
         )
 
     r7_admission: dict[str, Any] | None = None
-    real_protected_root = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof").resolve()
+    real_protected_root = DEFAULT_PROTECTED_ROOT.resolve()
     if (
         not dry_run
         and protected_root is not None
@@ -985,7 +990,7 @@ def run_benchmark(
             raise FileNotFoundError(f"H16 explicit JAR is not a file: {live_jar}")
         if "advisor-repro" in {part.casefold() for part in live_jar.parts}:
             raise ValueError("The advisor-repro evidence directory is read-only")
-        real_protected_root = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof").resolve()
+        real_protected_root = DEFAULT_PROTECTED_ROOT.resolve()
         if protected_root.resolve() == real_protected_root:
             if live_jar != DEFAULT_HEALTHY_JAR.resolve():
                 raise ValueError("WAVE-09A1 requires the explicit frozen P7.1 healthy JAR")
@@ -1005,6 +1010,33 @@ def run_benchmark(
     start_hashes = capture_locked_hashes(locked_paths)
     source_git_sha, source_tree_sha = _git_shas(ROOT)
     source_binding = build_source_binding(source_git_sha, source_tree_sha, start_hashes)
+
+    if admission_only:
+        if out_dir.exists():
+            raise FileExistsError(
+                f"--admission-only unexpectedly found runner output directory {out_dir}"
+            )
+        return {
+            "schema": "meterproof.p7.benchmark_admission.v1",
+            "mode": mode.upper(),
+            "admission_only": True,
+            "excluded_from_confirmatory": mode == "feasibility_probe",
+            "selected_case_ids": selected_ids,
+            "expected_primary_case_ids": primary_ids if mode == "cohort" else selected_ids,
+            "manifest_validation": manifest_validation["summary"],
+            "route_preflight": route_preflight,
+            "r7_admission": r7_admission,
+            "runtime_environment_admission": runtime_environment_admission,
+            "healthy_jar": {
+                "path": str(live_jar) if live_jar is not None else None,
+                "sha256": _sha256_file(live_jar) if live_jar is not None else None,
+                "reference_manifest": str(DEFAULT_HEALTHY_JAR_MANIFEST),
+            },
+            "start_protocol_hashes": start_hashes,
+            "source_binding": source_binding,
+            "routing_preflight": routing_snapshot(),
+            "runner_out_dir_absent": True,
+        }
 
     if dry_run:
         return {
@@ -1476,7 +1508,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--protected-root", type=Path, default=None)
     parser.add_argument("--no-bootstrap", action="store_true")
     parser.add_argument("--no-teardown", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
+    run_mode = parser.add_mutually_exclusive_group()
+    run_mode.add_argument("--dry-run", action="store_true")
+    run_mode.add_argument("--admission-only", action="store_true")
     args = parser.parse_args(argv)
 
     cids = [c.strip() for c in args.case_ids.split(",") if c.strip()]
@@ -1491,18 +1525,15 @@ def main(argv: list[str] | None = None) -> int:
             teardown=not args.no_teardown,
             protected_root=args.protected_root,
             dry_run=args.dry_run,
+            admission_only=args.admission_only,
         )
     except RuntimeEnvironmentNotAdmitted as exc:
-        print(
-            json.dumps(
-                {
-                    "ok": False,
-                    "error": str(exc),
-                    "evidence_path": str(args.out_dir / "runtime-environment-admission.json"),
-                },
-                sort_keys=True,
-            )
-        )
+        refusal = {"ok": False, "error": str(exc)}
+        if args.admission_only:
+            refusal["evidence"] = exc.evidence
+        else:
+            refusal["evidence_path"] = str(args.out_dir / "runtime-environment-admission.json")
+        print(json.dumps(refusal, sort_keys=True))
         return 2
     print(
         json.dumps(
@@ -1511,6 +1542,7 @@ def main(argv: list[str] | None = None) -> int:
                 "mode": args.mode,
                 "cases": res.get("selected_case_ids", cids),
                 "result_keys": list(res.keys()),
+                "admission_only": args.admission_only,
             }
         )
     )

@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`e0f48f3`
+`1a733fe`
 
 ## Indexed Source Fingerprint
 
-`sha256:306:617b13e12c1321dcc49cc2aa6334be67d6e7b79f581e691ecb4982161bcd0838`
+`sha256:307:98f7a8ce282e2ce2b0b0b7c01114118b3199b886423c5e9833f577dd568e360c`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
 - Generated: `2026-12-10`
-- Code files indexed: 306
+- Code files indexed: 307
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 73 | 92 | - |
+| `tools` | 73 | 93 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 127 | 1 | - |
+| `tests` | 128 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2052 symbols, 5174 edges (exact 1361, heuristic 2704, ambiguous 623, weak 486).
+2067 symbols, 5200 edges (exact 1376, heuristic 2715, ambiguous 623, weak 486).
 
 ### Routes
 
@@ -88,12 +88,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `run` | 101 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 100 | `tests/security/test_p6_coverage_claims.py:109` |
 | `FakeClock.monotonic` | 63 | `tests/integration/test_spike_app.py:29` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 59 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 51 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
 | `FakeClock.sleep` | 43 | `tests/integration/test_spike_app.py:32` |
 | `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
@@ -124,7 +124,7 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tools/meterproof/p7_reproduce.py` | 1676 |
-| `tools/meterproof/p7_bench_run.py` | 1521 |
+| `tools/meterproof/p7_bench_run.py` | 1553 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
