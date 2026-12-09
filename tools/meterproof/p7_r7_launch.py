@@ -558,10 +558,23 @@ def prepare_uv_environment(
 def _check_no_python_or_uv_process() -> None:
     if os.name != "nt":
         return
-    script = (
-        "$ids = @(Get-Process -Name python,pythonw,uv -ErrorAction SilentlyContinue | "
-        "Select-Object -ExpandProperty Id); $ids -join ','"
+    script = r"""
+$ErrorActionPreference = 'Stop'
+try {
+    $runnerProcesses = @(
+        Get-CimInstance Win32_Process | Where-Object {
+            $_.Name -match '^(python|pythonw|uv)(\.exe)?$' -and
+            $_.CommandLine -match '(?i)(tools\.meterproof\.p7_bench_run|p7_bench_run\.py)'
+        } | ForEach-Object {
+            [pscustomobject]@{ pid = $_.ProcessId; started = $_.CreationDate }
+        }
     )
+    [pscustomobject]@{ processes = $runnerProcesses } | ConvertTo-Json -Compress -Depth 4
+} catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 2
+}
+"""
     result = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
         capture_output=True,
@@ -571,15 +584,24 @@ def _check_no_python_or_uv_process() -> None:
     )
     if result.returncode != 0:
         raise LaunchRefused(
-            "cannot verify Python/uv process inventory; refusing duplicate-prone launch"
+            "cannot verify P7 runner PID/command inventory; refusing duplicate launch"
         )
-    process_ids = {
-        int(item) for item in result.stdout.strip().split(",") if item.strip().isdecimal()
-    }
-    unexpected = process_ids - {os.getpid()}
-    if unexpected:
+    try:
+        inventory = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise LaunchRefused("P7 runner process inventory returned invalid JSON") from exc
+    if not isinstance(inventory, dict) or not isinstance(inventory.get("processes"), list):
+        raise LaunchRefused("P7 runner process inventory did not return a process list")
+    processes = inventory["processes"]
+    if processes:
+        details = [
+            f"PID {row.get('pid', 'unknown')} start={row.get('started', 'unknown')}"
+            for row in processes
+            if isinstance(row, dict)
+        ]
         raise LaunchRefused(
-            f"possible surviving Python/uv runner process(es) {sorted(unexpected)}; inspect before launch"
+            "surviving P7 runner process detected; inspect PID, command, start, logs and Docker ownership: "
+            + ", ".join(details)
         )
 
 

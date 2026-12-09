@@ -244,6 +244,46 @@ def test_port_guard_uses_exclusive_socket_bind_without_netsh_subprocess(
         assert all(option[1] == launcher.socket.SO_EXCLUSIVEADDRUSE for option in options)
 
 
+def test_process_guard_ignores_unrelated_python_processes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[list[str]] = []
+
+    def process_query(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        script = argv[-1]
+        if "CommandLine" in script and "p7_bench_run" in script:
+            return subprocess.CompletedProcess(argv, 0, stdout='{"processes":[]}', stderr="")
+        return subprocess.CompletedProcess(argv, 0, stdout="27760,38512", stderr="")
+
+    monkeypatch.setattr(launcher.subprocess, "run", process_query)
+
+    launcher._check_no_python_or_uv_process()
+
+    assert len(calls) == 1
+    assert r"tools\.meterproof\.p7_bench_run" in calls[0][-1]
+
+
+def test_process_guard_refuses_matching_p7_pid_and_start_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def process_query(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        script = argv[-1]
+        if "CommandLine" in script and "p7_bench_run" in script:
+            return subprocess.CompletedProcess(
+                argv,
+                0,
+                stdout='{"processes":[{"pid":12345,"started":"2026-12-10T00:00:00Z"}]}',
+                stderr="",
+            )
+        return subprocess.CompletedProcess(argv, 0, stdout="[]", stderr="")
+
+    monkeypatch.setattr(launcher.subprocess, "run", process_query)
+
+    with pytest.raises(launcher.LaunchRefused, match="PID 12345"):
+        launcher._check_no_python_or_uv_process()
+
+
 def test_uv_cache_manifest_skips_secret_paths_without_reading_them(
     launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
