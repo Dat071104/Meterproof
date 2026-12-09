@@ -3859,10 +3859,6 @@
         },
         {
           "origin": "SYNTHETIC",
-          "case_id": "half-even"
-        },
-        {
-          "origin": "SYNTHETIC",
           "case_id": "unlinked"
         }
       ],
@@ -3958,55 +3954,7 @@
       "batch_population_keys": [
         {
           "origin": "SYNTHETIC",
-          "case_id": "revision-supersede"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "equal-time-tie"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "cross-period-anchor"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "half-open-end"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "truth-a"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "truth-b"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "truth-c"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "truth-d"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "timeout"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "two-attempts"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "admission-after-cut"
-        },
-        {
-          "origin": "SYNTHETIC",
           "case_id": "half-even"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "unlinked"
         }
       ],
       "gold_construction_refs": {
@@ -4400,10 +4348,6 @@
         {
           "origin": "SYNTHETIC",
           "case_id": "admission-after-cut"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "half-even"
         },
         {
           "origin": "SYNTHETIC",
@@ -4864,10 +4808,6 @@
         },
         {
           "origin": "SYNTHETIC",
-          "case_id": "half-even"
-        },
-        {
-          "origin": "SYNTHETIC",
           "case_id": "unlinked"
         }
       ],
@@ -5247,10 +5187,6 @@
         {
           "origin": "SYNTHETIC",
           "case_id": "admission-after-cut"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "half-even"
         },
         {
           "origin": "SYNTHETIC",
@@ -5638,10 +5574,6 @@
         {
           "origin": "SYNTHETIC",
           "case_id": "admission-after-cut"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "half-even"
         },
         {
           "origin": "SYNTHETIC",
@@ -6159,10 +6091,6 @@
         {
           "origin": "SYNTHETIC",
           "case_id": "admission-after-cut"
-        },
-        {
-          "origin": "SYNTHETIC",
-          "case_id": "half-even"
         },
         {
           "origin": "SYNTHETIC",

@@ -48,6 +48,32 @@ VALID_DEDUP = {
 FORBIDDEN_ORIGINS = {"PRODUCTION", "PILOT"}
 
 
+def _sealed_population_keys(
+    entry: dict[str, Any], *, repo_root: Path
+) -> set[tuple[str, str]] | None:
+    """Derive the declared candidate key set from its frozen population source (E2-POP-1)."""
+    population = str(entry.get("sealed_population", ""))
+    manual_prefix = "p5_manual_reference population="
+    origin = str(entry.get("source_origin", ""))
+    if population.startswith(manual_prefix):
+        price = population.removeprefix(manual_prefix)
+        reference_path = repo_root / "tests/fault/p5_manual_reference.json"
+        reference = json.loads(reference_path.read_text(encoding="utf-8"))
+        # Mirrors frozen prepare_manual's exact unit_price filter (p5_manual.py:86-87).
+        return {
+            (origin, str(case["case_id"]))
+            for case in reference.get("cases", [])
+            if str(case.get("unit_price_usd")) == price
+        }
+
+    scope = str(entry.get("candidate_scope", ""))
+    if not scope:
+        trial = entry.get("trial_input") or {}
+        if isinstance(trial, dict):
+            scope = str(trial.get("scope", ""))
+    return {(origin, scope)} if origin and scope else None
+
+
 def _resolve_local_module(
     module_name: str,
     *,
@@ -205,6 +231,65 @@ def validate_case_manifest(
 
         is_primary = bool(entry.get("primary_cohort_eligible"))
         is_indep = bool(entry.get("independent_accuracy_unit"))
+
+        if is_v2:
+            gold_rows_all = list(entry.get("gold_rows") or [])
+            scored_keys_all = entry.get("scored_population_keys")
+            if scored_keys_all is not None:
+                if not isinstance(scored_keys_all, list):
+                    errors.append(f"{cid}: scored_population_keys must be a list (E2-POP-1)")
+                else:
+                    scored_key_set = {
+                        (str(key.get("origin", "")), str(key.get("case_id", "")))
+                        for key in scored_keys_all
+                        if isinstance(key, dict)
+                    }
+                    gold_key_set = {
+                        (str(row.get("origin", "")), str(row.get("case_id", "")))
+                        for row in gold_rows_all
+                        if isinstance(row, dict)
+                    }
+                    if len(scored_key_set) != len(scored_keys_all):
+                        errors.append(f"{cid}: invalid/duplicate scored_population_keys (E2-POP-1)")
+                    if not gold_key_set <= scored_key_set:
+                        errors.append(
+                            f"{cid}: gold row key is outside scored_population_keys (E2-POP-1)"
+                        )
+
+            declared_batch_keys = entry.get("batch_population_keys")
+            if declared_batch_keys is not None:
+                if not isinstance(declared_batch_keys, list):
+                    errors.append(f"{cid}: batch_population_keys must be a list (E2-POP-1)")
+                else:
+                    actual_batch_keys = {
+                        (str(key.get("origin", "")), str(key.get("case_id", "")))
+                        for key in declared_batch_keys
+                        if isinstance(key, dict)
+                    }
+                    if len(actual_batch_keys) != len(declared_batch_keys):
+                        errors.append(f"{cid}: invalid/duplicate batch_population_keys (E2-POP-1)")
+                    expected_batch_keys = _sealed_population_keys(entry, repo_root=repo_root)
+                    if expected_batch_keys is None:
+                        errors.append(
+                            f"{cid}: cannot derive batch_population_keys from sealed_population "
+                            "(E2-POP-1)"
+                        )
+                    elif actual_batch_keys != expected_batch_keys:
+                        errors.append(
+                            f"{cid}: batch_population_keys differ from sealed_population "
+                            f"(expected {len(expected_batch_keys)} keys, got {len(actual_batch_keys)}; E2-POP-1)"
+                        )
+                    if isinstance(scored_keys_all, list):
+                        scored_key_set = {
+                            (str(key.get("origin", "")), str(key.get("case_id", "")))
+                            for key in scored_keys_all
+                            if isinstance(key, dict)
+                        }
+                        if not scored_key_set <= actual_batch_keys:
+                            errors.append(
+                                f"{cid}: batch_population_keys omit scored_population_keys "
+                                "(E2-POP-1)"
+                            )
 
         if is_primary and tier != "FULL_STACK_REPORT":
             errors.append(f"{cid}: primary_cohort_eligible requires FULL_STACK_REPORT, got {tier}")

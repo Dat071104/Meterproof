@@ -680,3 +680,44 @@ def test_m6_mutants_share_parent_family_with_matching_healthy_cases() -> None:
     validation = validate_case_manifest(tampered, repo_root=ROOT)
     assert validation["valid"] is False
     assert any("differs from parent case" in error for error in validation["errors"])
+
+
+def test_e2_pop1_all_case_validator_and_stale_union_negative_control() -> None:
+    """G1: declared batch keys must exactly match sealed populations across the full manifest."""
+    labels = json.loads((ROOT / "docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    validation = validate_case_manifest(labels, repo_root=ROOT)
+    assert validation["valid"] is True, validation["errors"]
+
+    affected_ids = {
+        "t06-sql-bill-attempt",
+        "t06-sql-round-half-up",
+        "t06-sql-closed-end",
+        "t06-sql-wrong-revision-key",
+        "t07-flink-skip-supersede",
+        "t07-flink-reverse-anchor",
+        "t07-flink-drop-late-admitted",
+    }
+    manual = json.loads((ROOT / "tests/fault/p5_manual_reference.json").read_text(encoding="utf-8"))
+    union_keys = [{"origin": "SYNTHETIC", "case_id": row["case_id"]} for row in manual["cases"]]
+    assert len(union_keys) == 13
+
+    # Causal negative control restores the stale two-price union only in the derived field.
+    stale = copy.deepcopy(labels)
+    for entry in stale["cases"]:
+        if entry["case_id"] in affected_ids:
+            entry["batch_population_keys"] = copy.deepcopy(union_keys)
+    stale_validation = validate_case_manifest(stale, repo_root=ROOT)
+    pop_errors = [error for error in stale_validation["errors"] if "E2-POP-1" in error]
+    observed_case_ids = sorted({error.split(":", 1)[0] for error in pop_errors})
+    assert stale_validation["valid"] is False
+    assert observed_case_ids == sorted(affected_ids), stale_validation["errors"]
+    assert len(stale_validation["errors"]) == 7, stale_validation["errors"]
+
+    # The population/scored/gold contract is also audited for every entry that declares scores.
+    for entry in labels["cases"]:
+        scored = entry.get("scored_population_keys")
+        if scored is None:
+            continue
+        scored_keys = {(key["origin"], key["case_id"]) for key in scored}
+        gold_keys = {(row["origin"], row["case_id"]) for row in (entry.get("gold_rows") or [])}
+        assert gold_keys <= scored_keys, entry["case_id"]
