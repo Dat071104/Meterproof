@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`420ca8d`
+`c002450`
 
 ## Indexed Source Fingerprint
 
-`sha256:308:94faae635fcca58cc4bd2cd2c45ae39f3633e69767ea02426c126869e2751f5d`
+`sha256:310:99ce28d0afe7dc9566ff6bef6d201b13861d036eae9d748fba643eb506d45fc4`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
 - Generated: `2026-12-10`
-- Code files indexed: 308
+- Code files indexed: 310
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 73 | 97 | - |
+| `tools` | 74 | 102 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 129 | 1 | - |
+| `tests` | 130 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2102 symbols, 5273 edges (exact 1388, heuristic 2733, ambiguous 666, weak 486).
+2111 symbols, 5301 edges (exact 1392, heuristic 2757, ambiguous 666, weak 486).
 
 ### Routes
 
@@ -88,7 +88,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `run` | 100 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 99 | `tests/security/test_p6_coverage_claims.py:109` |
 | `FakeClock.monotonic` | 64 | `tests/integration/test_spike_app.py:29` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 61 | `tests/security/test_p6_coverage_claims.py:79` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 63 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |

@@ -178,13 +178,29 @@ def check_setup_conformance(case_spec: dict[str, Any], bundle: dict[str, Any]) -
     if expected_jar and jar_sha != expected_jar:
         return False, f"JAR_SHA_MISMATCH:{jar_sha}!={expected_jar}"
     if setup_exp.get("requires_mutant_jar_differs_from_healthy"):
-        expected_healthy = setup_exp.get("healthy_jar_sha256")
+        healthy_ok, healthy_reason = check_healthy_jar_reference(case_spec, setup)
+        if not healthy_ok:
+            return False, healthy_reason
         healthy_jar = setup.get("healthy_jar_sha256")
-        if not _is_hex(expected_healthy, 64) or healthy_jar != expected_healthy:
-            return False, "HEALTHY_JAR_REFERENCE_MISMATCH"
         if not _is_hex(healthy_jar, 64) or jar_sha == healthy_jar:
             return False, "MUTANT_JAR_NOT_REBUILT"
 
+    return check_patch_conformance(case_spec, setup)
+
+
+def check_healthy_jar_reference(
+    case_spec: dict[str, Any], setup: dict[str, Any]
+) -> tuple[bool, str]:
+    """Check the healthy reference independently of a deferred mutant JAR build."""
+    expected_healthy = (case_spec.get("setup_expectations") or {}).get("healthy_jar_sha256")
+    if not _is_hex(expected_healthy, 64) or setup.get("healthy_jar_sha256") != expected_healthy:
+        return False, "HEALTHY_JAR_REFERENCE_MISMATCH"
+    return True, "OK"
+
+
+def check_patch_conformance(case_spec: dict[str, Any], setup: dict[str, Any]) -> tuple[bool, str]:
+    """Shared scorer checks for materialized patch identities and executed source."""
+    setup_exp = case_spec.get("setup_expectations") or {}
     expected_patch = case_spec.get("expected_patch_sha256")
     if expected_patch:
         if setup.get("patch_sha256") != expected_patch:

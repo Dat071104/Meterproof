@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 from pathlib import Path
@@ -456,6 +457,10 @@ def test_rehearse_records_pass_and_never_popens_live_argv(
     monkeypatch.setattr(launcher, "_check_no_python_or_uv_process", lambda: None)
     monkeypatch.setattr(launcher, "_check_port", lambda _plan: None)
     monkeypatch.setattr(launcher.subprocess, "Popen", fake_popen)
+    # This existing control isolates process assembly; real setup controls are below.
+    monkeypatch.setattr(
+        launcher, "rehearse_setup_contract", lambda **_kwargs: {"valid": True}, raising=False
+    )
 
     result = launcher.launch_invocation("r7a", rehearsal_root, rehearse=True)
 
@@ -471,3 +476,67 @@ def test_rehearse_records_pass_and_never_popens_live_argv(
     rehearsal = next(event for event in events if event["event"] == "rehearsal_passed")
     assert rehearsal["k2_wall_seconds"] >= 0
     assert rehearsal["runner_out_dir_absent"] is True
+
+
+@pytest.mark.parametrize("legacy_identity", [False, True])
+def test_rehearse_checks_real_r7a_setup_and_rejects_pre_p1_identity(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, legacy_identity: bool
+) -> None:
+    from tools.meterproof import p7_bench_routes as routes
+
+    real_root = Path(__file__).resolve().parents[2]
+    # Keep real git-apply paths below Windows MAX_PATH within pytest's temp root.
+    probe_root = launch_context["PROTECTED_ROOT"] / "probes"
+    probe_root.mkdir()
+    monkeypatch.setattr(launcher, "PROBE_ROOT", probe_root)
+    monkeypatch.setattr(launcher, "REPO_ROOT", real_root)
+    monkeypatch.setattr(launcher, "HEALTHY_JAR", runner.DEFAULT_HEALTHY_JAR)
+    monkeypatch.setattr(launcher, "_check_no_python_or_uv_process", lambda: None)
+    monkeypatch.setattr(launcher, "_check_port", lambda _plan: None)
+    monkeypatch.setattr(launcher, "prepare_uv_environment", lambda _plan, *, env: {})
+    phases: list[str] = []
+
+    def admission(_plan: object, *, argv: list[str], env: object, phase: str) -> dict:
+        phases.append(phase)
+        assert phase == "admission" and "--admission-only" in argv
+        return {"native_exit": 0, "stdout_text": '{"ok":true,"admission_only":true}'}
+
+    monkeypatch.setattr(launcher, "_run_runner_process", admission)
+    if legacy_identity:
+        # Execute the actual pre-P1 function, read from the preserved Git object.
+        source = subprocess.check_output(
+            ["git", "show", "420ca8d:tools/meterproof/p7_bench_routes.py"],
+            cwd=real_root,
+            text=True,
+        )
+        function = next(
+            node
+            for node in ast.parse(source).body
+            if isinstance(node, ast.FunctionDef) and node.name == "resolve_mutant_identity"
+        )
+        namespace = dict(vars(routes))
+        exec(  # noqa: S102 -- fixed, trusted Git function; executes the actual regression control
+            compile(ast.Module(body=[function], type_ignores=[]), "pre-P1-resolver", "exec"),
+            namespace,
+        )
+        monkeypatch.setattr(routes, "resolve_mutant_identity", namespace["resolve_mutant_identity"])
+    rehearsal_root = probe_root / "rehearsal-1"
+    if legacy_identity:
+        with pytest.raises(launcher.LaunchRefused, match="patch_sha256"):
+            launcher.launch_invocation("r7a", rehearsal_root, rehearse=True)
+    else:
+        assert launcher.launch_invocation("r7a", rehearsal_root, rehearse=True) == 0
+        receipt = json.loads((rehearsal_root / "r7a/setup-contract.json").read_text())
+        assert receipt["valid"] is True
+        assert [c["case_id"] for c in receipt["cases"]] == list(R7_CASE_PAIRS["r7a"])
+        assert receipt["cases"][1]["setup_conformance"]["patch_sha256"].startswith("a9541f88")
+        assert receipt["cases"][1]["setup_conformance"]["patch_lf_sha256"].startswith("36d8ecae")
+    assert phases == ["admission"]
+    assert not (rehearsal_root / "r7a/runner").exists()
+    events = [
+        json.loads(line)["event"]
+        for line in (rehearsal_root / "r7a/launch-journal.jsonl").read_text().splitlines()
+    ]
+    assert "live_started" not in events
+    if legacy_identity:
+        assert "rehearsal_passed" not in events

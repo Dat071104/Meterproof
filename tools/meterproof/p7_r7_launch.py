@@ -26,6 +26,7 @@ from tools.meterproof.p7_bench_run import (
     H16_REQUIRED_ENV_VARS,
     ROOT,
 )
+from tools.meterproof.p7_r7_setup import rehearse_setup_contract
 
 _DEFAULT_PROTECTED_ROOT = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof")
 PROTECTED_ROOT: Path | str | None = _DEFAULT_PROTECTED_ROOT
@@ -795,6 +796,18 @@ def launch_invocation(
     if plan.out_dir.exists():
         raise LaunchRefused(f"runner output appeared after rehearsal: {plan.out_dir}")
     if rehearse:
+        try:
+            setup_receipt = rehearse_setup_contract(
+                repo_root=plan.repo_root,
+                case_ids=plan.case_ids,
+                scratch_dir=plan.invocation_root / "setup-scratch",
+                healthy_jar=plan.healthy_jar,
+            )
+        except (ValueError, OSError) as exc:
+            _append_journal(plan, {"event": "setup_contract_failed", "reason": str(exc)})
+            raise LaunchRefused(f"offline setup-contract rehearsal failed: {exc}") from exc
+        setup_path = plan.invocation_root / "setup-contract.json"
+        _exclusive_json(setup_path, setup_receipt)
         rehearsal_event = {
             "event": "rehearsal_passed",
             "invocation_id": plan.invocation_id,
@@ -809,6 +822,8 @@ def launch_invocation(
             "live_argv": live_argv,
             "argv_delta": ["--admission-only"],
             "runner_out_dir_absent": True,
+            "setup_contract": str(setup_path),
+            "setup_contract_sha256": hashlib.sha256(setup_path.read_bytes()).hexdigest(),
         }
         _append_journal(plan, rehearsal_event)
         print(f"REHEARSAL_PASSED invocation={plan.invocation_id} k2_wall_seconds={k2_wall_seconds}")
@@ -828,7 +843,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--rehearse",
         action="store_true",
-        help="run prelaunch and admission-only gates, then return without a live runner",
+        help="run prelaunch, admission and offline setup identity gates without a live runner",
     )
     args = parser.parse_args(argv)
     try:

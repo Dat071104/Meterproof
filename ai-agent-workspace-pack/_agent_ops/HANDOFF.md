@@ -1,3 +1,15 @@
+# Current handoff: Amendment 8 P1-P2 complete - executor P3
+
+## Status
+pending - 2026-12-10 (P2 complete, handoff to executor for P3)
+
+Amendment 8 P1-P2 complete in the sole writer lane; P1 c002450; P2 in this commit. Inherited terminal STOP ops first preserved at 420ca8d. Full P7 157 passed, Ruff check/format, Mypy (276 source files) and diff check native 0. Before P1: 3 identity controls failed and 2 negative controls passed; after P1: 9 passed. Before P2: 2 rehearsal controls failed; after P2: actual pre-P1 resolver read from Git 420ca8d makes r7a rehearsal fail on MNV02, while current resolver passes. All seven pairs' real patch-application checks passed only in unit temp dirs; these are not P3 rehearsals. No Docker, runner C4, case or live launch. USD 0. No package/image/provider/cloud activity or probe-root writes. Retained attempt-7 unchanged; original MNV02 remains INVALID_SETUP/NOT_MEASURED and the invocation non-acceptance. Its memory-copy identity correction passes remaining scorer checks (WRONG/DIVERGENT, predicted match true), informative only.
+
+## RESUME_POINT
+Executor Terra resumes at Amendment 8 P3: verify live Git/CI/resource state and use the P2 commit for seven fresh r7a-r7g --rehearse invocations under its authorized boundary, with new setup-contract.json and journal hash binding for every group. Existing M2 counters continue: 1/5 total, manifest-path 1/2. E4 remains paused 00:40:31.867; H18 monitored-live carried 00:46:32.420. P1-P3 are outside E4. No P3-P5 executed here. P4 permits exactly one fresh r7a-attempt-8 only after P3 and all gates; another route-evidence failure ends the r7 programme for advisor replan. P5 serial later groups only after accepted r7a; preserve planned COVERAGE_SHORTFALL STOP. No PASS/signature.
+
+---
+
 # Current handoff: WAVE-09A1 FIX1 Amendment 7 N3 STOP
 
 ## Status
