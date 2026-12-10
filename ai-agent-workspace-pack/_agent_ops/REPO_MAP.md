@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`1a5ee3e`
+`315a93b`
 
 ## Indexed Source Fingerprint
 
-`sha256:307:c97169a6d3db01ee64b29c689e83057e849c0f7ee7654c746964a445fecdd78b`
+`sha256:307:26423185978a5e0bb4413b0e7d1f3c329111791f3c506a81e9bcbdfc0044ed35`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2082 symbols, 5217 edges (exact 1379, heuristic 2731, ambiguous 621, weak 486).
+2089 symbols, 5247 edges (exact 1380, heuristic 2715, ambiguous 666, weak 486).
 
 ### Routes
 
@@ -87,7 +87,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | --- | --- | --- |
 | `run` | 100 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 99 | `tests/security/test_p6_coverage_claims.py:109` |
-| `FakeClock.monotonic` | 63 | `tests/integration/test_spike_app.py:29` |
+| `FakeClock.monotonic` | 64 | `tests/integration/test_spike_app.py:29` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 61 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |

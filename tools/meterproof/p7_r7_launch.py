@@ -90,7 +90,9 @@ def _is_under(path: Path, root: Path) -> bool:
         return False
 
 
-def build_invocation_plan(invocation_id: str, attempt_root: Path | str) -> InvocationPlan:
+def build_invocation_plan(
+    invocation_id: str, attempt_root: Path | str, *, rehearsal: bool = False
+) -> InvocationPlan:
     """Resolve all invocation inputs from the committed matrix and authorized roots."""
     invocation = invocation_id.strip().casefold()
     if invocation not in R7_CASE_PAIRS:
@@ -123,9 +125,18 @@ def build_invocation_plan(invocation_id: str, attempt_root: Path | str) -> Invoc
         attempt = Path(raw_attempt).expanduser().resolve(strict=False)
     except (OSError, RuntimeError) as exc:
         raise LaunchRefused(f"attempt root is unresolved: {attempt_root}") from exc
-    match = re.fullmatch(r"(r7[a-g])-attempt-(\d+)", attempt.name.casefold())
-    if match is None or match.group(1) != invocation:
-        raise LaunchRefused(f"attempt root name does not match invocation {invocation}: {attempt}")
+    if rehearsal:
+        match = re.fullmatch(r"rehearsal-(\d+)", attempt.name.casefold())
+        if match is None:
+            raise LaunchRefused(f"rehearsal root must be named rehearsal-<n>: {attempt}")
+        attempt_number = int(match.group(1))
+    else:
+        attempt_match = re.fullmatch(r"(r7[a-g])-attempt-(\d+)", attempt.name.casefold())
+        if attempt_match is None or attempt_match.group(1) != invocation:
+            raise LaunchRefused(
+                f"attempt root name does not match invocation {invocation}: {attempt}"
+            )
+        attempt_number = int(attempt_match.group(2))
     if attempt.parent != probe_root or not _is_under(attempt, probe_root):
         raise LaunchRefused(f"attempt root is outside authorized probe root: {attempt}")
     if "advisor-repro" in {part.casefold() for part in attempt.parts}:
@@ -153,7 +164,7 @@ def build_invocation_plan(invocation_id: str, attempt_root: Path | str) -> Invoc
         raise LaunchRefused(f"invalid P7.2 port: {P7_PORT}")
     return InvocationPlan(
         invocation_id=invocation,
-        attempt_number=int(match.group(2)),
+        attempt_number=attempt_number,
         case_ids=(pair[0], pair[1]),
         attempt_root=attempt,
         invocation_root=invocation_root,
@@ -713,9 +724,11 @@ def _verify_admission_success(plan: InvocationPlan, result: dict[str, Any]) -> N
         raise LaunchRefused("--admission-only JSON did not prove every pre-C4 gate passed")
 
 
-def launch_invocation(invocation_id: str, attempt_root: Path | str) -> int:
-    """Prepare, rehearse identical argv, then make exactly one live launch for this attempt."""
-    plan = build_invocation_plan(invocation_id, attempt_root)
+def launch_invocation(
+    invocation_id: str, attempt_root: Path | str, *, rehearse: bool = False
+) -> int:
+    """Prepare and admit an invocation; only non-rehearsal mode may start its live runner."""
+    plan = build_invocation_plan(invocation_id, attempt_root, rehearsal=rehearse)
     env = build_h16_environment(plan)
     _ensure_invocation_directories(plan)
     admission_argv, live_argv = _validate_argv_pair(plan)
@@ -748,7 +761,11 @@ def launch_invocation(invocation_id: str, attempt_root: Path | str) -> int:
     )
     _check_no_python_or_uv_process()
     _check_port(plan)
+    k2_started_at = datetime.now(UTC).isoformat()
+    k2_started_monotonic = time.monotonic()
     preparation = prepare_uv_environment(plan, env=env)
+    k2_ended_at = datetime.now(UTC).isoformat()
+    k2_wall_seconds = round(time.monotonic() - k2_started_monotonic, 3)
     if plan.out_dir.exists():
         raise LaunchRefused(f"runner output appeared before admission: {plan.out_dir}")
 
@@ -762,6 +779,9 @@ def launch_invocation(invocation_id: str, attempt_root: Path | str) -> int:
             "case_ids": list(plan.case_ids),
             "attempt_root": str(plan.attempt_root),
             "preparation": preparation,
+            "k2_started_at_utc": k2_started_at,
+            "k2_ended_at_utc": k2_ended_at,
+            "k2_wall_seconds": k2_wall_seconds,
             "admission_argv": admission_argv,
             "live_argv": live_argv,
             "argv_delta": ["--admission-only"],
@@ -774,6 +794,25 @@ def launch_invocation(invocation_id: str, attempt_root: Path | str) -> int:
     _check_port(plan)
     if plan.out_dir.exists():
         raise LaunchRefused(f"runner output appeared after rehearsal: {plan.out_dir}")
+    if rehearse:
+        rehearsal_event = {
+            "event": "rehearsal_passed",
+            "invocation_id": plan.invocation_id,
+            "case_ids": list(plan.case_ids),
+            "attempt_root": str(plan.attempt_root),
+            "invocation_root": str(plan.invocation_root),
+            "preparation": preparation,
+            "k2_started_at_utc": k2_started_at,
+            "k2_ended_at_utc": k2_ended_at,
+            "k2_wall_seconds": k2_wall_seconds,
+            "admission_argv": admission_argv,
+            "live_argv": live_argv,
+            "argv_delta": ["--admission-only"],
+            "runner_out_dir_absent": True,
+        }
+        _append_journal(plan, rehearsal_event)
+        print(f"REHEARSAL_PASSED invocation={plan.invocation_id} k2_wall_seconds={k2_wall_seconds}")
+        return 0
     live_result = _run_runner_process(plan, argv=live_argv, env=env, phase="live")
     _exclusive_json(
         _next_log_path(plan.invocation_root, "runner-native-result", ".json"),
@@ -786,9 +825,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("invocation_id")
     parser.add_argument("attempt_root", type=Path)
+    parser.add_argument(
+        "--rehearse",
+        action="store_true",
+        help="run prelaunch and admission-only gates, then return without a live runner",
+    )
     args = parser.parse_args(argv)
     try:
-        return launch_invocation(args.invocation_id, args.attempt_root)
+        return launch_invocation(args.invocation_id, args.attempt_root, rehearse=args.rehearse)
     except LaunchRefused as exc:
         print(f"LAUNCH_REFUSED: {exc}", file=sys.stderr)
         return 2

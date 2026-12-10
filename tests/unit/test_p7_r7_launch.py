@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
-from typing import Self
+from typing import Self, TextIO, cast
 
 import pytest
 
@@ -398,3 +398,76 @@ def test_prepare_uv_uses_created_sync_temp_and_preserves_runner_temps(
     monkeypatch.delenv("METERPROOF_DATABASE_URL", raising=False)
     runner.validate_h16_env(work_root=plan.out_dir)
     assert all(not path.exists() for path in runner_temps.values())
+
+
+def test_main_accepts_rehearse_flag_and_passes_it_to_launcher(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    observed: dict[str, object] = {}
+
+    def fake_launch(invocation_id: str, attempt_root: Path, *, rehearse: bool = False) -> int:
+        observed.update(
+            {"invocation_id": invocation_id, "attempt_root": attempt_root, "rehearse": rehearse}
+        )
+        return 0
+
+    monkeypatch.setattr(launcher, "launch_invocation", fake_launch)
+
+    result = launcher.main(["r7a", str(tmp_path / "rehearsal-1"), "--rehearse"])
+
+    assert result == 0
+    assert observed == {
+        "invocation_id": "r7a",
+        "attempt_root": tmp_path / "rehearsal-1",
+        "rehearse": True,
+    }
+
+
+def test_rehearse_records_pass_and_never_popens_live_argv(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rehearsal_root = launch_context["PROBE_ROOT"] / "rehearsal-1"
+    plan = launcher.build_invocation_plan("r7a", rehearsal_root, rehearsal=True)
+    admission_argv, live_argv = launcher._validate_argv_pair(plan)
+    runner_env = launcher.build_h16_environment(plan, base={})
+    popen_argvs: list[list[str]] = []
+
+    class ImmediateProcess:
+        pid = 43210
+
+        def poll(self) -> int | None:
+            return 0
+
+        def wait(self) -> int:
+            return 0
+
+    def fake_popen(argv: list[str], **kwargs: object) -> ImmediateProcess:
+        popen_argvs.append(list(argv))
+        assert argv == admission_argv
+        cast(TextIO, kwargs["stdout"]).write('{"ok":true,"admission_only":true}')
+        return ImmediateProcess()
+
+    monkeypatch.setattr(launcher, "build_h16_environment", lambda _plan: runner_env)
+    monkeypatch.setattr(
+        launcher,
+        "prepare_uv_environment",
+        lambda _plan, *, env: {"cache": {}, "sync": {}, "python": {}},
+    )
+    monkeypatch.setattr(launcher, "_check_no_python_or_uv_process", lambda: None)
+    monkeypatch.setattr(launcher, "_check_port", lambda _plan: None)
+    monkeypatch.setattr(launcher.subprocess, "Popen", fake_popen)
+
+    result = launcher.launch_invocation("r7a", rehearsal_root, rehearse=True)
+
+    assert result == 0
+    assert live_argv != admission_argv
+    assert popen_argvs == [admission_argv]
+    journal = plan.invocation_root / "launch-journal.jsonl"
+    events = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
+    event_names = [event["event"] for event in events]
+    assert "admission_passed" in event_names
+    assert "rehearsal_passed" in event_names
+    assert "live_started" not in event_names
+    rehearsal = next(event for event in events if event["event"] == "rehearsal_passed")
+    assert rehearsal["k2_wall_seconds"] >= 0
+    assert rehearsal["runner_out_dir_absent"] is True
