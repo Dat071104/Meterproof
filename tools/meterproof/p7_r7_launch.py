@@ -499,6 +499,23 @@ def _run_uv_sync(plan: InvocationPlan, env: dict[str, str]) -> dict[str, Any]:
     return record
 
 
+def _build_uv_child_environment(plan: InvocationPlan, runner_env: dict[str, str]) -> dict[str, str]:
+    """Give uv tools a separate fresh temp directory from the H16 runner paths."""
+    sync_temp = plan.h16_root / "uv-sync-tmp"
+    if sync_temp.exists() or sync_temp.is_symlink():
+        raise LaunchRefused(f"uv sync temp already exists; refusing reuse: {sync_temp}")
+    try:
+        sync_temp.mkdir(parents=True, exist_ok=False)
+    except OSError as exc:
+        raise LaunchRefused(f"cannot create fresh uv sync temp directory: {sync_temp}") from exc
+
+    child_env = dict(runner_env)
+    for name in ("TMP", "TEMP", "TMPDIR"):
+        child_env[name] = str(sync_temp)
+    validate_h16_environment(plan, child_env)
+    return child_env
+
+
 def _probe_uv_runtime(plan: InvocationPlan, env: dict[str, str]) -> dict[str, Any]:
     if not plan.runner_python.is_file():
         raise LaunchRefused(f"uv sync did not create the invocation Python: {plan.runner_python}")
@@ -550,8 +567,9 @@ def prepare_uv_environment(
     child_env = build_h16_environment(plan) if env is None else env
     validate_h16_environment(plan, child_env)
     cache = _prepare_uv_cache(plan)
-    sync = _run_uv_sync(plan, child_env)
-    identity = _probe_uv_runtime(plan, child_env)
+    uv_child_env = _build_uv_child_environment(plan, child_env)
+    sync = _run_uv_sync(plan, uv_child_env)
+    identity = _probe_uv_runtime(plan, uv_child_env)
     return {"cache": cache, "sync": sync, "python": identity}
 
 

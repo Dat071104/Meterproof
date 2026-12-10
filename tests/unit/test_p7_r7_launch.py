@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 from typing import Self
 
 import pytest
 
+from tools.meterproof import p7_bench_run as runner
 from tools.meterproof import p7_r7_launch as launcher
 from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
 from tools.meterproof.p7_bench_run import H16_PATH_ENV_VARS, H16_REQUIRED_ENV_VARS
@@ -326,3 +328,73 @@ def test_nonzero_uv_sync_refuses_before_admission_or_live_launch(
     assert len(calls) == 1
     assert "--offline" in calls[0]
     assert not plan.out_dir.exists()
+
+
+def test_prepare_uv_uses_created_sync_temp_and_preserves_runner_temps(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = launcher.build_invocation_plan("r7a", launch_context["attempt_root"])
+    runner_env = launcher.build_h16_environment(plan, base={})
+    temp_names = ("TMP", "TEMP", "TMPDIR")
+    runner_temps = {name: Path(runner_env[name]) for name in temp_names}
+    assert all(not path.exists() for path in runner_temps.values())
+
+    sync_tmp_values: list[str] = []
+    probe_tmp_values: list[str] = []
+
+    def fake_uv_and_python(
+        argv: list[str],
+        *,
+        cwd: Path,
+        env: dict[str, str],
+        capture_output: bool,
+        text: bool,
+        timeout: int,
+        check: bool,
+    ) -> subprocess.CompletedProcess[str]:
+        assert cwd == plan.repo_root
+        assert capture_output and text and not check
+        if argv[0] == str(plan.uv_executable):
+            assert argv == launcher.build_uv_sync_argv(plan)
+            sync_tmp = Path(env["TMP"])
+            assert sync_tmp.is_dir(), "uv sync requires a pre-created TMP directory"
+            assert sync_tmp == plan.h16_root / "uv-sync-tmp"
+            assert all(env[name] == str(sync_tmp) for name in temp_names)
+            assert all(sync_tmp != runner_temps[name] for name in temp_names)
+            assert "--offline" in argv and env["UV_OFFLINE"] == "1"
+            (sync_tmp / "uv-hash.lock").write_text("held by uv", encoding="utf-8")
+            plan.runner_python.parent.mkdir(parents=True)
+            plan.runner_python.write_bytes(b"fake locked Python executable")
+            sync_tmp_values.append(env["TMP"])
+            return subprocess.CompletedProcess(
+                argv, 0, stdout="locked offline sync complete", stderr=""
+            )
+
+        assert argv[0] == str(plan.runner_python)
+        assert argv[1:3] == ["-B", "-c"]
+        probe_tmp = Path(env["TMP"])
+        assert probe_tmp.is_dir()
+        assert probe_tmp == plan.h16_root / "uv-sync-tmp"
+        probe_tmp_values.append(env["TMP"])
+        identity = {
+            "executable": str(plan.runner_python),
+            "prefix": str(plan.uv_environment),
+            "version": [3, 13, 9],
+        }
+        return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(identity), stderr="")
+
+    monkeypatch.setattr(launcher.subprocess, "run", fake_uv_and_python)
+
+    launcher.prepare_uv_environment(plan, env=runner_env)
+
+    assert sync_tmp_values == [str(plan.h16_root / "uv-sync-tmp")]
+    assert probe_tmp_values == sync_tmp_values
+    assert (plan.h16_root / "uv-sync-tmp" / "uv-hash.lock").is_file()
+    assert all(not path.exists() for path in runner_temps.values())
+    launcher.validate_h16_environment(plan, runner_env)
+    for name in H16_REQUIRED_ENV_VARS:
+        monkeypatch.setenv(name, runner_env[name])
+    monkeypatch.delenv("METERPROOF_API_CLIENTS_FILE", raising=False)
+    monkeypatch.delenv("METERPROOF_DATABASE_URL", raising=False)
+    runner.validate_h16_env(work_root=plan.out_dir)
+    assert all(not path.exists() for path in runner_temps.values())
