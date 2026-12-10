@@ -1,5 +1,20 @@
-# Current handoff: WAVE-09A1 FIX1 Amendment 4 (STOPPED at K3 attempt4 launch)
-## Current continuation status (2026-12-09 23:38 +07)
+# Current handoff: WAVE-09A1 FIX1 Amendment 7 N2 complete — Codex Terra owns N3
+## Current continuation status (2026-12-10, after rehearsal-16/r7g)
+
+Owner routing assigns Codex `gpt-6.1-terra` as executor through 2026-12-31. Amendment 7 N2 is complete: all seven r7a-r7g rehearsals pass on `4abd0ab`; rehearsal roots 9, 10, 11, 12, 14, 15 and 16 are retained. Rehearsal-13 is retained unchanged as an executor-handoff interruption and consumed no M2 correction. This executor completed only r7g rehearsal/postflight and did not start N3.
+
+State at handoff: branch `p7/wave-09-p7`, HEAD `4abd0ab591bfa4b1d812507147ff3796091f51e4`; no source changes. M2 corrections 1/5 total, 1/2 manifest-path cause; N2 7/7; N3 `r7a-attempt-7` 0/1; accepted live groups/bundles 0/7 and 0/14; historical case attempts 1 (attempt-6 SV01 failed). E4 paused at 00:14:29.893; H18 monitored-live cumulative 00:28:18.893; USD 0. R7g postflight C4 comparisons are diff0, disk reserves pass, Docker OOM false, no Meterproof resources; `dataforge-postgres` healthy and untouched. No launcher, runner, uv, robocopy, or C4 process remains. Full evidence is in `<EVIDENCE_ROOT>/reports/WAVE-09A1_EXECUTION_REPORT.md`, Checkpoints 2.80-2.81.
+
+## Status
+pending - 2026-12-10 (owner-routed handoff to Codex Terra; next step N3, exactly one live r7a-attempt-7)
+
+## RESUME_POINT
+N3 live `r7a-attempt-7`: rerun the full fresh H17/H18/C4/process/port/image/JAR/H16 preflight, then use the committed launcher for exactly one live r7a invocation. Resume E4 at `live_started`; monitor to exit and never duplicate. No r7b-r7g live invocation unless r7a is accepted. Preserve the planned ROUTE_INFEASIBLE / COVERAGE_SHORTFALL STOP after r7g. Do not mark PASS or sign.
+
+---
+
+# Historical handoff: WAVE-09A1 FIX1 Amendment 4 STOPPED at K3 attempt4 launch
+## Historical continuation status (2026-12-09 23:38 +07)
 
 Owner-ratified Amendment 4 K1/K2 passed. K3's single attempt4 launch exited native2 in1.447s before p7_bench_run initialization: the launch helper passed an unset protected-root variable to argparse. No case, K1 runtime receipt, C4 runner bracket, Compose startup or M7 call occurred. K3 has no launcher/environment retry; this order is STOPPED. Post-failure C4 diff0 and independent resources are clean. Prior E4 active time02:29:24 and H18 cumulative live00:13:49 remain recorded.
 ## Historical STOP under Amendment 2 (2026-12-09 21:15 +07)
@@ -13,7 +28,7 @@ The first actual runner start used the file-path form and exited 1 before any ca
 The owner-adjudicated inactive window 17:05–20:05 does not count against E4. The interrupted r7a preflight is preserved and non-acceptance; no runner or case survived. Fresh preflight passed at probe-r7/r7a-attempt-2/r7a. Active outer elapsed 01:44:36, remaining 03:15:23; live monitored time 0/4h. Launch only the r7a matrix pair from this fresh attempt after one final process/resource/port check. If r7g leaves the nine named shapes uncovered, stop before L9.
 
 ## Status
-stopped - 2026-12-09 (Amendment 4 K3 launch failed before runner initialization; no retry)
+consumed - 2026-12-10 (superseded by the owner's ratified Amendment 7 continuation; N1 is committed at 4abd0ab and N2 is in progress)
 
 ## Where things stand
 - Branch p7/wave-09-p7; HEAD 8c3c49da9e933570d2a9222eb2277cbe2684d0c7; route implementation/source SHA 53a81363ae4f91451cb6debb0f6d8173058313ec; K1 source commit 8c3c49d.

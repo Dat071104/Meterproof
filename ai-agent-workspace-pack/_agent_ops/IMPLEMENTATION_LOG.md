@@ -928,3 +928,12 @@ RESUME_POINT: Recheck process/container ownership before r7a. Export fresh H16 i
 - Post-failure C4 capture/compare native0, diff0, no secret reads. Independent resource/memory check native0, no Meterproof containers/volumes, >2GiB disk reserves, OOM false; dataforge-postgres healthy untouched. No teardown needed because no stack started.
 - At stop23:38:24, new K2 clock elapsed01:12:28 /5h, remaining03:47:32; prior E4 active02:29:24 and H18 monitored-live00:13:49 preserved. STOP before any K4 group, cohort or L9.
 - Full evidence is in external WAVE-09A1_EXECUTION_REPORT.md Checkpoint2.32 and probe-r7/r7a-attempt-4. USD0; no downloads/pulls/provider calls.
+
+## 2026-12-10 - WAVE-09A1 FIX1 Amendment 7 N2 re-rehearsal complete; Codex Terra handoff
+
+- On source commit `4abd0ab591bfa4b1d812507147ff3796091f51e4`, r7g in fresh `probe-r7/rehearsal-16` passed the committed rehearsal launcher (native0; wrapper248.230s, K2 241.991s). Locked offline uv sync and admission-only exited0; Python3.13.9; journal ended `rehearsal_passed` with no `live_started`, and runner output is absent. All seven N2 rehearsals now pass; they are excluded from live acceptance. Rehearsal-13 remains a retained executor-handoff interruption.
+- Full H17/H18 postflight: before/after/retained C4 comparisons all diff0; protected counts and ledger unchanged; host/Docker disk reserves exceed 2GiB; Docker OOM false; Meterproof containers/volumes0; dataforge-postgres healthy and untouched; no matching launcher/runner/uv/robocopy/C4 process remains.
+- Execution evidence, commands, native exits, counters, clocks, limitations, hashes and handoff are in external `WAVE-09A1_EXECUTION_REPORT.md`, Checkpoints2.80-2.81. USD0; no live route, case, or matrix slot started in this step.
+- Owner routing transfers the executor role to Codex `gpt-6.1-terra` through 2026-12-31. N3 live `r7a-attempt-7` remains0/1. M2 remains1/5 total,1/2 for the manifest-path cause. E4 remains paused00:14:29.893; H18 cumulative monitored-live00:28:18.893. No PASS/signoff.
+
+RESUME_POINT: Codex Terra starts N3 only after a full fresh H17/H18/C4/process/port/image/JAR/H16 preflight; use exactly one committed-launcher live r7a in fresh `probe-r7/r7a-attempt-7`, monitor it to native exit, and never duplicate it.

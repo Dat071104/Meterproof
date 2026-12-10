@@ -1,4 +1,12 @@
-## WAVE-09A1 FIX1 Amendment 4 current state (2026-12-09)
+## WAVE-09A1 FIX1 Amendment 7 current state (2026-12-10)
+
+Owner-ratified Amendment 7 N1 is committed at `4abd0ab591bfa4b1d812507147ff3796091f51e4`. N2 is complete: seven fresh r7a-r7g rehearsals pass on that commit; all are prelaunch evidence excluded from acceptance. Rehearsal-13 is preserved as an executor-handoff interruption and does not consume M2. M2 corrections remain 1/5 total, 1/2 for the manifest-path cause.
+
+N3 live `r7a-attempt-7` remains 0/1 and has not started. Accepted live groups/bundles remain 0/7 and 0/14; the historical attempt-6 case failure remains one case attempt. E4 is paused at 00:14:29.893; H18 monitored-live cumulative is 00:28:18.893; USD 0. C4 and H18 passed through rehearsal-16 postflight; no Meterproof resources; `dataforge-postgres` healthy/untouched. P7 remains IN_PROGRESS, cohort NOT_RUN, no PASS/signoff. RISK-0028/RISK-0029 OPEN; RISK-0030 CLOSED.
+
+RESUME_POINT: owner-routed Codex Terra begins N3 with fresh `probe-r7/r7a-attempt-7` after full preflight, then exactly one live r7a launch through the committed launcher. No r7b-r7g live route unless r7a is accepted. Preserve the planned ROUTE_INFEASIBLE / COVERAGE_SHORTFALL STOP after r7g.
+
+## Historical WAVE-09A1 FIX1 Amendment 4 state / K3 STOP (2026-12-09)
 
 Owner-ratified Amendment 4 supersedes the prior STOP through K3. K1 guard is committed at `8c3c49d`; 100 P7 tests and Ruff/format/Mypy/diff-check pass. K2 passed: copied cache matched 7,446 files /155,754,208 bytes; locked offline all-groups sync native0; actual Python3.13.9 admission passed for all11 pins. K3 sole attempt4 launch exited native2 after1.447s: wrapper supplied null protected-root to argparse, before p7_bench_run initialization. No case, K1 runtime receipt, C4 supervisor or Compose. K3 allowance consumed, no retry. Post-failure C4 diff0/resources pass; dataforge healthy. K2 clock at23:38:24 elapsed01:12:28, remaining03:47:32. Prior E4 active02:29:24 and H18 live00:13:49 remain.
 

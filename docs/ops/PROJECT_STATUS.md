@@ -1,4 +1,15 @@
-## WAVE-09A1 FIX1 Amendment 4 STOPPED at K3 attempt4 launch (2026-12-09)
+## WAVE-09A1 FIX1 Amendment 7 — N2 complete; executor handoff to Codex Terra (2026-12-10)
+
+- **Owner routing:** advisor assigned Codex `gpt-6.1-terra` as executor through 2026-12-31. This executor completed only the r7g rehearsal and its postflight, then handed off; no N3 live launch was started.
+- **Branch / HEAD:** `p7/wave-09-p7` / `4abd0ab591bfa4b1d812507147ff3796091f51e4`. N1 canonical JSON evidence comparison is committed at `4abd0ab`.
+- **N2:** all seven fresh r7a-r7g rehearsals pass on `4abd0ab`; rehearsal roots 9, 10, 11, 12, 14, 15 and 16. Rehearsal-13 remains an executor-handoff interruption, retained unchanged. Rehearsals are prelaunch qualification only, excluded from acceptance.
+- **N2 final r7g evidence:** committed launcher native0; locked offline uv sync/admission native0; Python3.13.9; no `live_started` or runner output. Before/after/retained C4 comparisons are `diff_count: 0`; host/Docker disk reserves exceed 2 GiB; Docker OOM false; no Meterproof containers/volumes; `dataforge-postgres` healthy and untouched. See `<EVIDENCE_ROOT>/reports/WAVE-09A1_EXECUTION_REPORT.md`, Checkpoints 2.80-2.81.
+- **Counters / clocks:** M2 corrections 1/5 total and 1/2 for manifest-path cause; N3 `r7a-attempt-7` 0/1; accepted live groups/bundles 0/7 and 0/14; historical case attempts 1 (attempt-6 SV01 failed). E4 remains paused at 00:14:29.893 until next `live_started`; H18 cumulative monitored-live 00:28:18.893; USD0.
+- **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS, signoff, or review request. RISK-0028 and RISK-0029 OPEN; RISK-0030 CLOSED.
+
+RESUME_POINT: Codex Terra begins N3 only: full fresh H17/H18/C4/process/port/image/JAR/H16 preflight in `probe-r7/r7a-attempt-7`, then exactly one live r7a launch through the committed launcher. Monitor it to exit; do not duplicate it. No r7b-r7g live launch unless r7a is accepted. Preserve the planned ROUTE_INFEASIBLE / COVERAGE_SHORTFALL STOP after r7g.
+
+## Historical WAVE-09A1 FIX1 Amendment 4 STOPPED at K3 attempt4 launch (2026-12-09)
 
 - **Owner ratification:** Dat approved Amendment 4 at approximately 21:30 +07; no Sol critique. Amendment 4 is committed at 5fd527e; the previous E4 STOP remains historical.
 - **Branch / HEAD:** p7/wave-09-p7 / 8c3c49da9e933570d2a9222eb2277cbe2684d0c7. K1 source commit 8c3c49d; route source/runtime lock remains 53a8136.
