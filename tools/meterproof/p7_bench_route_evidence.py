@@ -231,6 +231,7 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
                     "parent_file_sha256",
                     "patch_path",
                     "patch_sha256",
+                    "patch_lf_sha256",
                 )
             }
             if mutant_identity

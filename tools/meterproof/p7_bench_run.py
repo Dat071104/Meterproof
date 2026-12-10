@@ -684,6 +684,7 @@ def build_setup_conformance(
                 "parent_file_sha256",
                 "patch_path",
                 "patch_sha256",
+                "patch_lf_sha256",
             )
         }
     return payload

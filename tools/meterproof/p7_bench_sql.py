@@ -40,6 +40,23 @@ def _matches_catalog_digest(raw_bytes: bytes, expected_sha256: str) -> bool:
     }
 
 
+def bind_mutant_identity(materialization: dict[str, Any], identity: dict[str, Any]) -> None:
+    """Bind resolved provenance without changing either materialized patch identity."""
+    fields = (
+        "catalogue_path",
+        "catalogue_sha256",
+        "entry_sha256",
+        "parent_file_sha256",
+        "patch_path",
+        "patch_sha256",
+        "patch_lf_sha256",
+    )
+    for name in fields:
+        if name in materialization and materialization[name] != identity[name]:
+            raise ValueError(f"materialized mutant identity differs: {name}")
+    materialization.update({name: identity[name] for name in fields})
+
+
 def materialize_p7_mutant(*, repository: Path, trial: Path, spec: dict[str, Any]) -> dict[str, Any]:
     """External mutant materializer accepting LF or CRLF catalog digests without editing frozen catalogs."""
     import hashlib

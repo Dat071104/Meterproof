@@ -1,7 +1,7 @@
-﻿# Current handoff: WAVE-09A1 FIX1 Amendment 7 N3 STOP
+# Current handoff: WAVE-09A1 FIX1 Amendment 7 N3 STOP
 
 ## Status
-stopped - 2026-12-10 (MNV02 invalid setup; no retry)
+consumed - 2026-12-10 (superseded by ratified Amendment 8 P1-P2 fixer lane)
 
 ## WAVE-09A1 FIX1 Amendment 7 N3 STOP (2026-12-10)
 

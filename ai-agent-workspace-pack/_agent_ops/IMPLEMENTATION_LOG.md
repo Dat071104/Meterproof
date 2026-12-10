@@ -945,3 +945,9 @@ The sole live r7a-attempt-7 exited native 1. SV01 attempt 1 passed; MNV02 attemp
 N2 7/7; N3 1/1 consumed; M2 corrections 1/5 total and manifest-path 1/2; accepted live groups 0/7; one valid case bundle of 14 attempted scope. No r7b-r7g live run. Source commit 4abd0ab; ops-only HEAD cf4f5ce. Live 1093.527 s; H18 cumulative approximately 00:46:32.420. E4 conservatively through postflight approximately 00:40:31.867. Evidence: external WAVE-09A1_EXECUTION_REPORT.md Checkpoints 2.84-2.87 and retained probe-r7/r7a-attempt-7.
 
 RESUME_POINT: STOPPED. Preserve all evidence; do not retry r7a, start r7b-r7g, or alter code under this dispatch. Advisor/owner must adjudicate the patch identity failure and authorize any continuation.
+
+
+## 2026-12-10 - Amendment 8 P1 (Sol xhigh lane)
+
+Owner-ratified Amendment 8 P1-P2 only; sole writer lane. Inherited ops committed first at 420ca8d. P1 identity fix complete; P2 next. No Docker/C4/case/live launch, provider/cloud calls, downloads, or probe-root writes. USD 0. E4 paused 00:40:31.867; H18 carried 00:46:32.420; M2 1/5 total and manifest-path 1/2. P3-P5 reserved for executor. Retained MNV02 is non-acceptance; informative memory-copy identity correction yields VALID/WRONG/DIVERGENT and predicted match true.
+Failing-first real SQL/Java/MP-004: 3 failed / 2 negative controls passed; after fix 9 passed. Full P7 145 passed; exact project CI scopes used. External Checkpoint 2.88 carries commands/log hashes and complete family/site audit. No scorer changes.

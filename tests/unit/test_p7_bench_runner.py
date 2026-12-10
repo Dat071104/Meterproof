@@ -271,6 +271,7 @@ def test_setup_conformance_binds_explicit_mutant_catalogue_parent_and_patch(tmp_
             "parent_file_sha256",
             "patch_path",
             "patch_sha256",
+            "patch_lf_sha256",
         )
     }
 

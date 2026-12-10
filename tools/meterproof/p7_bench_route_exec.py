@@ -68,7 +68,11 @@ def run_route_attempt(
         seed_maven_cache_for_invocation,
     )
     from tools.meterproof.p7_bench_routes import resolve_mutant_identity
-    from tools.meterproof.p7_bench_sql import materialize_p7_mutant, replay_sql_with_dbt_build
+    from tools.meterproof.p7_bench_sql import (
+        bind_mutant_identity,
+        materialize_p7_mutant,
+        replay_sql_with_dbt_build,
+    )
     from tools.meterproof.p7_reproduce import MAVEN_IMAGE
 
     def check_deadline(step: str) -> None:
@@ -107,15 +111,7 @@ def run_route_attempt(
             trial=trial_dir,
             spec=mutant_identity["entry"],
         )
-        for name in (
-            "catalogue_path",
-            "catalogue_sha256",
-            "entry_sha256",
-            "parent_file_sha256",
-            "patch_path",
-        ):
-            materialization[name] = mutant_identity[name]
-        materialization["patch_sha256"] = mutant_identity["patch_sha256"]
+        bind_mutant_identity(materialization, mutant_identity)
         validate_invocation_paths(
             allowed_root=invocation_root,
             paths={

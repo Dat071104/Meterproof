@@ -1,4 +1,8 @@
-﻿## WAVE-09A1 FIX1 Amendment 7 N3 STOP (2026-12-10)
+# Amendment 8 P1-P2 fixer continuation (2026-12-10)
+
+Owner-ratified Amendment 8 P1-P2 only; sole writer lane. Inherited ops committed first at 420ca8d. P1 identity fix complete; P2 next. No Docker/C4/case/live launch, provider/cloud calls, downloads, or probe-root writes. USD 0. E4 paused 00:40:31.867; H18 carried 00:46:32.420; M2 1/5 total and manifest-path 1/2. P3-P5 reserved for executor. Retained MNV02 is non-acceptance; informative memory-copy identity correction yields VALID/WRONG/DIVERGENT and predicted match true.
+
+## WAVE-09A1 FIX1 Amendment 7 N3 STOP (2026-12-10)
 
 The sole live r7a-attempt-7 exited native 1. SV01 attempt 1 passed; MNV02 attempt 1 failed with INVALID_SETUP / PATCH_SHA_MISMATCH (observed 36d8ecae2bc4a6113185a79a3e08f82f56ffe7c0c3656688fdc65ea12d886841; expected a9541f88cee35ae43639049fc6bbb82aee3fe12ff3f5d07b9087add3085e78f7). Root cause not adjudicated. Both case bundles contain bound Core decisions for their exact publication run IDs; MNV02 remains NOT_MEASURED for scoring. Internal and external C4 comparisons show zero differences; postflight reserves passed, OOM false, no Meterproof containers/volumes, dataforge healthy. USD 0.
 

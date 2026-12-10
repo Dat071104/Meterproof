@@ -376,7 +376,8 @@ def resolve_mutant_identity(
         "entry_sha256": entry_sha,
         "parent_file_sha256": hashlib.sha256(target_bytes).hexdigest(),
         "patch_path": patch_rel,
-        "patch_sha256": hashlib.sha256(patch_bytes).hexdigest(),
+        "patch_sha256": expected_patch,
+        "patch_lf_sha256": hashlib.sha256(patch_bytes).hexdigest(),
     }
 
 
