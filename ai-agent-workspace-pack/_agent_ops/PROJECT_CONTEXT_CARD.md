@@ -1,3 +1,10 @@
+﻿## WAVE-09A1 FIX1 Amendment 7 N3 STOP (2026-12-10)
+
+The sole live r7a-attempt-7 exited native 1. SV01 attempt 1 passed; MNV02 attempt 1 failed with INVALID_SETUP / PATCH_SHA_MISMATCH (observed 36d8ecae2bc4a6113185a79a3e08f82f56ffe7c0c3656688fdc65ea12d886841; expected a9541f88cee35ae43639049fc6bbb82aee3fe12ff3f5d07b9087add3085e78f7). Root cause not adjudicated. Both case bundles contain bound Core decisions for their exact publication run IDs; MNV02 remains NOT_MEASURED for scoring. Internal and external C4 comparisons show zero differences; postflight reserves passed, OOM false, no Meterproof containers/volumes, dataforge healthy. USD 0.
+
+N2 7/7; N3 1/1 consumed; M2 corrections 1/5 total and manifest-path 1/2; accepted live groups 0/7; one valid case bundle of 14 attempted scope. No r7b-r7g live run. Source commit 4abd0ab; ops-only HEAD cf4f5ce. Live 1093.527 s; H18 cumulative approximately 00:46:32.420. E4 conservatively through postflight approximately 00:40:31.867. Evidence: external WAVE-09A1_EXECUTION_REPORT.md Checkpoints 2.84-2.87 and retained probe-r7/r7a-attempt-7.
+
+RESUME_POINT: STOPPED. Preserve all evidence; do not retry r7a, start r7b-r7g, or alter code under this dispatch. Advisor/owner must adjudicate the patch identity failure and authorize any continuation.
 ## WAVE-09A1 FIX1 Amendment 7 current state (2026-12-10)
 
 Owner-ratified Amendment 7 N1 is committed at `4abd0ab591bfa4b1d812507147ff3796091f51e4`. N2 is complete: seven fresh r7a-r7g rehearsals pass on that commit; all are prelaunch evidence excluded from acceptance. Rehearsal-13 is preserved as an executor-handoff interruption and does not consume M2. M2 corrections remain 1/5 total, 1/2 for the manifest-path cause.
