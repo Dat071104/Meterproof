@@ -9,6 +9,11 @@ from pathlib import Path
 from typing import Any
 
 
+def _canonical_json_equal(left: Any, right: Any) -> bool:
+    """Compare persisted JSON artifacts with in-memory values using the writers' json.dumps settings."""
+    return json.dumps(left, sort_keys=True, indent=2) == json.dumps(right, sort_keys=True, indent=2)
+
+
 def check_expected_facts(
     *, case_id: str, scope: str, expected: dict[str, Any] | None, decision: dict[str, Any]
 ) -> None:
@@ -118,7 +123,9 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
     sql_candidate_path = Path(sql_meta["candidate_path"])
     sql_meta_doc = json.loads(sql_meta_path.read_text(encoding="utf-8"))
     sql_candidate_doc = json.loads(sql_candidate_path.read_text(encoding="utf-8"))
-    if sql_meta_doc != sql_meta or sql_candidate_doc != batch:
+    if not _canonical_json_equal(sql_meta_doc, sql_meta) or not _canonical_json_equal(
+        sql_candidate_doc, batch
+    ):
         raise RuntimeError("SQL meta/candidate artifacts differ from the returned B0 execution")
     completion_doc = json.loads(completion_path.read_text(encoding="utf-8"))
     p5_verification_doc = json.loads(verification_path.read_text(encoding="utf-8"))
@@ -128,7 +135,7 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
     )
     if completion_doc.get("execution_id") != flink_execution["execution_id"]:
         raise RuntimeError("Flink completion artifact execution ID differs from run_one result")
-    if p5_verification_doc.get("proof") != decision.get("proof"):
+    if not _canonical_json_equal(p5_verification_doc.get("proof"), decision.get("proof")):
         raise RuntimeError("Persisted P5 proof differs from verify_execution result")
 
     core_decision = fetch_core_decision_readonly(
@@ -148,7 +155,7 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
         publication_attempt_log_path=publication_attempt_path,
     )
     if core_decision.get("binding_status") == "BOUND":
-        if core_decision.get("candidate_payload") != batch.get("rows"):
+        if not _canonical_json_equal(core_decision.get("candidate_payload"), batch.get("rows")):
             raise RuntimeError("Persisted Core candidate rows differ from SQL B0 rows")
         if core_decision.get("candidate_payload_sha256") != batch.get("candidate_digest"):
             raise RuntimeError("Persisted Core candidate digest differs from SQL B0 digest")
