@@ -1,5 +1,77 @@
 ﻿# Implementation Log / Nhat ky trien khai
 
+## WAVE-09A1 FIX1 Amendment 10 A10-P3 PASS and A10-P4 r7e-attempt-3 STOP (2026-12-22)
+
+### Date
+
+`2026-12-22`
+
+### Task ID
+
+`not assigned`
+
+### Phase / Task
+
+WAVE-09A1 FIX1 Amendment 10 A10-P3 offline M3 rehearsals (7/7) and A10-P4 serial live `r7e-attempt-3` (STOPPED on resource-supervisor `docker stats` EOF after both cases PASSED at runner level)
+
+### Files Touched
+
+- Repo ops docs only: `ai-agent-workspace-pack/_agent_ops/HANDOFF.md`, `ai-agent-workspace-pack/_agent_ops/IMPLEMENTATION_LOG.md`, `ai-agent-workspace-pack/_agent_ops/PROJECT_CONTEXT_CARD.md`, `docs/ops/PROJECT_STATUS.md`. No source, test, benchmark, evidence or config file changed (`git status` clean at `3eb64a8` during all live runs).
+- External evidence only (outside repo): `D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-09A1_A10_CONTINUE\{h16_precheck.py,live_check.py,progress.json,r7e-attempt-3-*.log,r7e-attempt-3-h16.json}`, new probe root `probe-r7\r7e-attempt-3`, and append-only `reports\WAVE-09A1_EXECUTION_REPORT.md` Checkpoints 3.14-3.15.
+
+### What Changed / Evidence Produced
+
+- No source change. A10-P3 7/7 PASS on code `1ce9a20` (ops HEAD `3eb64a8`; `git diff --quiet 1ce9a20..3eb64a8 -- tools docs/benchmark/labels.v2.json` exit 0): `rehearsal-32/r7a`..`rehearsal-38/r7g`, 14 cases, 9 mutant materializations, 3 duplicate-delivery-audit cases, `live_launches` 0, wall `7260.137894 s` outside E4/H18, USD 0; `a10-p3-complete.json` SHA-256 `16cd84309a209b9d1b19a6a1c2b34b2f12766c7e689279182e80e14932d49f02`.
+- Read-only in-memory enrichment of retained `r7e-attempt-2` bundle provenance confirmed `check_setup_conformance` `(False, "MISSING_JAR_BUILD_PROVENANCE")` -> `(True, "OK")`; retained artifacts untouched.
+- A10-P4 fresh live `r7e-attempt-3`: preflight/H16/postflight native 0 with `gate_failures []`, external and internal C4 diff 0. `live_started` `2026-12-21T17:14:29.169152+00:00`, `live_completed` `2026-12-21T17:38:51.072146+00:00` native 1 wall `1461.902 s`; launcher native 1 wrapper `1730.205 s`. Both cases PASSED at runner level (`p7-sd-01-flink-skip-supersede-covered` `275.531 s`, bundle SHA-256 `d30e5de5866a700bc8e64c882a44d3c5c544396b20e4a4d08c62f0a50b4b003e`; `t07-flink-skip-supersede` `227.519 s`, bundle SHA-256 `a26a1c2b623b7b1794f6d5dfff752c5daf3a53d200daed0289e440dfa9361066`), setup `VALID`/`OK`, realized scores `CORRECT`/`DIVERGENT` (`predicted_vs_realized_match=true`), Core BOUND/OK DIFFERENT UNDETERMINED DENIED, B0 ACCEPT / B1 REJECT (`B1_TOTALS_MISMATCH`) / B2 REJECT (`B2_ROW_DIFF_NONEMPTY`) / METERPROOF ABSTAIN (`CORE_UNDETERMINED`), mutant JAR SHA-256 `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96` vs healthy `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`. Runner then raised `IntegrityError: Resource supervisor failure: ['resource_sample_error: docker stats resource sample failed (1): EOF\n']` at `tools/meterproof/p7_reproduce.py:608` (via `p7_bench_run.py:1413`) after `run_summary.json` was written (2 records, `failed_or_invalid_cases: []`, 45 embedded resource samples); `invocation-timing.json`/`resource-samples.json` absent before finalization.
+- STOP handling: `live_check.py` not run (launcher native 1); no `r7e-acceptance.json`; `r7e-attempt-3` retained non-acceptance; `r7f-attempt-1`/`r7g-attempt-1` never launched and roots absent; all prior/retained roots untouched. `progress.json` lives unchanged `r7a`-`r7d` (4/7, 8/14 cases) with explicit STOP accounting fields added. Postflight clean: OOM false, no Meterproof containers/volumes, `processes_after 0`, git clean at `3eb64a8`, `dataforge-postgres` `running|healthy|0|false` untouched, host/Docker free bytes `238,189,056,000`/`870,282,170,368`; 28 H18 monitor samples OOM false/dataforge healthy. Clocks/counters: M2 `3/5` total (manifest-path `1/2`); USD 0; H18 cumulative including failed `r7e-attempt-3` `12191.832 s` (`03:23:11.832`) of `07:00:00` (4h checkpoint `14400 s` not reached, `00:36:48.168` away); E4 fresh anchor `2026-12-21T17:14:29.169152+00:00`, elapsed `1922.376608 s` (`00:32:02.376608`) of `08:00:00` at postflight end `2026-12-22T00:46:31.545760+07:00`, remaining `26877.623392 s`.
+
+### Why
+
+A10-P4 work order required serial live `r7e-attempt-3` -> `r7f-attempt-1` -> `r7g-attempt-1` to the planned `COVERAGE_SHORTFALL STOP`, stopping immediately on any first failure after running postflight. A single `docker stats` EOF triggered the runner resource-supervisor fail-closed exception after both cases completed; the STOP rule therefore halted before `r7f`/`r7g`.
+
+### Tests Run
+
+```bash
+# A10-P3 rehearsals: 7 fresh `--rehearse` roots, all native 0 (evidence in a10-p3-complete.json)
+# A10-P4: pre (native 0), h16_precheck r7e 3 (native 0), detached launcher (native 1), post (native 0)
+# No repo test suite or source change in A10-P4.
+```
+
+### Results
+
+A10-P3 `7/7` PASS at offline/prelaunch scope. A10-P4 `r7e-attempt-3` STOPPED (launcher native 1 resource-supervisor `docker stats` EOF; both cases runner-level PASSED, not accepted; `live_check.py` not run; `r7f`/`r7g` never launched). Accepted live groups `4/7` (`r7a`-`r7d`, `8/14` cases). No PASS/gate signature/push/merge/amend/rebase; USD 0.
+
+### Bugs Found
+
+- Runner resource supervisor failed closed on one transient `docker stats` sample EOF after both cases had completed and `run_summary.json` was written.
+
+### Root Cause
+
+`p7_reproduce.py:553-572` `_take_sample()` catches `docker stats` errors into `sampler_errors`; line 607-608 raises `IntegrityError` after `work_fn`/teardown even though both cases PASSED. Exact `docker stats` EOF cause is external/transient (not proved beyond native exit 1 + stderr).
+
+### Fix Applied
+
+None (no source change authorized; STOP for advisor/owner adjudication).
+
+### Git Commit
+
+Ops-only local commit `docs(ops): record A10-P4 r7e STOP and handoff` (explicit four doc paths above); no push.
+
+### Push Result
+
+not pushed
+
+### Remaining Risks
+
+- `r7e` remains non-acceptance and `r7f`/`r7g` remain unlaunched; exact nine-shape `COVERAGE_SHORTFALL` list from Checkpoint 3.13 still awaits owner adjudication before L9/F9/cohort.
+
+### Next Step
+
+Advisor/owner adjudicates the resource-sampler STOP and authorizes any fresh `r7e` attempt before `r7f`/`r7g`; retain all roots untouched; no L9/F9/cohort/PASS/signature.
+
+---
+
 ## WAVE-08B FIX3 current disposition (2026-12-08)
 
 **N1 PENDING; N2, N3, N4 and N5 CLOSED within their documented scope. Full live acceptance is incomplete.** The one authorized FPW fix is retained at `520f4b285c509f26aec7f8c493e74bed2818bfcd`: 37 targeted unit tests, 406 offline tests, CI checks and fresh standalone WAL controls passed before commit; standalone measured 69,858,776 bytes in 70.543 s with a 918,480-byte batch reservation and C4 zero. The later full healthy-rule run FAILED native1 at the shared deadline before fresh-cut recovery completed. Last persisted sample: 118.952 s; max paused delta: 172,184 bytes. A causal run completed in 116.988 s. These passes do not override the full-run failure. No second N1 fix was made. The checkpoint/query 256 KiB reservation also stays empirical/PENDING; no blanket hard-bound claim is made.
