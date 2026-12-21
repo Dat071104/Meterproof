@@ -8,17 +8,17 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`c339db4`
+`d78b1dd`
 
 ## Indexed Source Fingerprint
 
-`sha256:311:26e75bdcd04937adc49a56c8653732b8a9a902a5ee33f36a3ed9f607019b0473`
+`sha256:313:e19d415be07bf68a9a2cdb92afb543079f9935938a3bb73fa354dcd8d016ba42`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
 - Generated: `2026-12-21`
-- Code files indexed: 311
+- Code files indexed: 313
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 74 | 102 | - |
+| `tools` | 75 | 105 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 131 | 1 | - |
+| `tests` | 132 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2128 symbols, 5336 edges (exact 1406, heuristic 2766, ambiguous 678, weak 486).
+2139 symbols, 5359 edges (exact 1413, heuristic 2782, ambiguous 678, weak 486).
 
 ### Routes
 
@@ -88,7 +88,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `run` | 100 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 99 | `tests/security/test_p6_coverage_claims.py:109` |
 | `FakeClock.monotonic` | 64 | `tests/integration/test_spike_app.py:29` |
-| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 63 | `tests/security/test_p6_coverage_claims.py:79` |
+| `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 64 | `tests/security/test_p6_coverage_claims.py:79` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |

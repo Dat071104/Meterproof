@@ -26,6 +26,7 @@ from tools.meterproof.p7_bench_run import (
     H16_REQUIRED_ENV_VARS,
     ROOT,
 )
+from tools.meterproof.p7_r7_evidence import rehearse_evidence_contract
 from tools.meterproof.p7_r7_setup import rehearse_setup_contract
 
 _DEFAULT_PROTECTED_ROOT = Path("D:/DATA_ENGINEER/METERPROOF/.meterproof")
@@ -808,6 +809,18 @@ def launch_invocation(
             raise LaunchRefused(f"offline setup-contract rehearsal failed: {exc}") from exc
         setup_path = plan.invocation_root / "setup-contract.json"
         _exclusive_json(setup_path, setup_receipt)
+        try:
+            evidence_receipt = rehearse_evidence_contract(
+                repo_root=plan.repo_root,
+                case_ids=plan.case_ids,
+                scratch_dir=plan.invocation_root / "evidence-scratch",
+                healthy_jar=plan.healthy_jar,
+            )
+        except (ValueError, OSError) as exc:
+            _append_journal(plan, {"event": "evidence_contract_failed", "reason": str(exc)})
+            raise LaunchRefused(f"offline evidence-contract rehearsal failed: {exc}") from exc
+        evidence_path = plan.invocation_root / "evidence-contract.json"
+        _exclusive_json(evidence_path, evidence_receipt)
         rehearsal_event = {
             "event": "rehearsal_passed",
             "invocation_id": plan.invocation_id,
@@ -824,6 +837,8 @@ def launch_invocation(
             "runner_out_dir_absent": True,
             "setup_contract": str(setup_path),
             "setup_contract_sha256": hashlib.sha256(setup_path.read_bytes()).hexdigest(),
+            "evidence_contract": str(evidence_path),
+            "evidence_contract_sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
         }
         _append_journal(plan, rehearsal_event)
         print(f"REHEARSAL_PASSED invocation={plan.invocation_id} k2_wall_seconds={k2_wall_seconds}")

@@ -461,6 +461,12 @@ def test_rehearse_records_pass_and_never_popens_live_argv(
     monkeypatch.setattr(
         launcher, "rehearse_setup_contract", lambda **_kwargs: {"valid": True}, raising=False
     )
+    monkeypatch.setattr(
+        launcher,
+        "rehearse_evidence_contract",
+        lambda **_kwargs: {"valid": True},
+        raising=False,
+    )
 
     result = launcher.launch_invocation("r7a", rehearsal_root, rehearse=True)
 
@@ -476,6 +482,48 @@ def test_rehearse_records_pass_and_never_popens_live_argv(
     rehearsal = next(event for event in events if event["event"] == "rehearsal_passed")
     assert rehearsal["k2_wall_seconds"] >= 0
     assert rehearsal["runner_out_dir_absent"] is True
+
+
+def test_rehearse_evidence_contract_catches_collector_family_drift(
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tools.meterproof import p7_bench_route_evidence as route_evidence
+
+    real_root = Path(__file__).resolve().parents[2]
+    probe_root = launch_context["PROTECTED_ROOT"] / "probes"
+    probe_root.mkdir()
+    monkeypatch.setattr(launcher, "PROBE_ROOT", probe_root)
+    monkeypatch.setattr(launcher, "REPO_ROOT", real_root)
+    monkeypatch.setattr(launcher, "HEALTHY_JAR", runner.DEFAULT_HEALTHY_JAR)
+    monkeypatch.setattr(launcher, "_check_no_python_or_uv_process", lambda: None)
+    monkeypatch.setattr(launcher, "_check_port", lambda _plan: None)
+    monkeypatch.setattr(launcher, "prepare_uv_environment", lambda _plan, *, env: {})
+    monkeypatch.setattr(
+        launcher,
+        "_run_runner_process",
+        lambda _plan, *, argv, env, phase: {
+            "native_exit": 0,
+            "stdout_text": '{"ok":true,"admission_only":true}',
+        },
+    )
+    monkeypatch.setattr(launcher, "rehearse_setup_contract", lambda **_kwargs: {"valid": True})
+    monkeypatch.setattr(
+        route_evidence,
+        "DUPLICATE_DELIVERY_FAMILIES",
+        frozenset({"p44_t01", "mp004_v0"}),
+    )
+    rehearsal_root = probe_root / "rehearsal-1"
+
+    with pytest.raises(launcher.LaunchRefused, match="MISSING_DUPLICATE_DELIVERY_AUDIT"):
+        launcher.launch_invocation("r7d", rehearsal_root, rehearse=True)
+
+    assert not (rehearsal_root / "r7d/runner").exists()
+    events = [
+        json.loads(line)["event"]
+        for line in (rehearsal_root / "r7d/launch-journal.jsonl").read_text().splitlines()
+    ]
+    assert "live_started" not in events
+    assert "rehearsal_passed" not in events
 
 
 @pytest.mark.parametrize("legacy_identity", [False, True])

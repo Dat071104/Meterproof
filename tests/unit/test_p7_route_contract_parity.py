@@ -41,7 +41,9 @@ def _primary_cases() -> list[dict[str, Any]]:
     ]
 
 
-def _is_route_family_subscript(node: ast.AST) -> bool:
+def _is_route_family_reference(node: ast.AST) -> bool:
+    if isinstance(node, ast.Name):
+        return node.id == "family"
     return (
         isinstance(node, ast.Subscript)
         and isinstance(node.value, ast.Name)
@@ -60,9 +62,9 @@ def _evidence_duplicate_family_names(evidence_source: str) -> set[str]:
         if not isinstance(node.ops[0], ast.In):
             continue
         left, right = node.left, node.comparators[0]
-        if _is_route_family_subscript(left):
+        if _is_route_family_reference(left):
             target = right
-        elif _is_route_family_subscript(right):
+        elif _is_route_family_reference(right):
             target = left
         else:
             continue

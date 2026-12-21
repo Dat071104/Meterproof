@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,88 @@ from tools.meterproof.p7_bench_routes import (
     DUPLICATE_DELIVERY_FAMILIES,
     T01_DUPLICATE_TRANSPORT_FAMILIES,
 )
+
+
+def requires_duplicate_delivery_audit(family: str) -> bool:
+    """Return whether the collector must persist raw duplicate-delivery audit rows."""
+    return family in DUPLICATE_DELIVERY_FAMILIES
+
+
+def format_duplicate_delivery_audit(
+    audit_rows: Iterable[tuple[Any, Any]],
+) -> list[dict[str, Any]]:
+    """Normalize raw-delivery disposition/count query rows for route evidence."""
+    return [{"disposition": str(row[0]), "count": int(row[1])} for row in audit_rows]
+
+
+def build_route_execution_evidence(
+    *,
+    route: dict[str, Any],
+    case_id: str,
+    scope: str,
+    invocation_root: Path,
+    case_dir: Path,
+    stream_dir: Path,
+    attempt_dir: Path,
+    sql_meta: dict[str, Any],
+    route_receipt_path: Path,
+    mutant_identity: dict[str, Any] | None,
+    stream_order: str | None,
+    stream_transport: dict[str, Any] | None,
+    duplicate_delivery_audit: list[dict[str, Any]] | None,
+    maven_provenance: dict[str, Any] | None,
+    active_jar_sha: str | None,
+    java_jar_path: Path | None,
+    t04_watermark_path: Path | None,
+    sha256_file: Callable[[Path], str],
+) -> dict[str, Any]:
+    """Build route execution evidence identically for live collection and offline rehearsal."""
+    route_execution = {
+        "family": route["family"],
+        "case_id": case_id,
+        "scope": scope,
+        "invocation_root": str(Path(invocation_root)),
+        "source_case_dir": str(case_dir),
+        "stream_input_dir": str(stream_dir),
+        "attempt_dir": str(attempt_dir),
+        "b0_build_log": str(sql_meta.get("dbt_build_log") or ""),
+        "b0_manifest": str(sql_meta.get("manifest_path") or ""),
+        "b0_run_results": str(sql_meta.get("run_results_path") or ""),
+        "declared_population_keys": list(route.get("batch_population_keys") or []),
+        "source_preparation_receipt": str(route_receipt_path),
+        "source_preparation_sha256": sha256_file(route_receipt_path),
+        "mutant_identity": (
+            {
+                key: mutant_identity[key]
+                for key in (
+                    "catalogue_path",
+                    "catalogue_sha256",
+                    "name",
+                    "kind",
+                    "target",
+                    "entry_sha256",
+                    "parent_file_sha256",
+                    "patch_path",
+                    "patch_sha256",
+                    "patch_lf_sha256",
+                )
+            }
+            if mutant_identity
+            else None
+        ),
+        "stream_order": stream_order or None,
+        "duplicate_transport": stream_transport,
+        "duplicate_delivery_audit": duplicate_delivery_audit,
+        "java_build": maven_provenance,
+        "java_jar_sha256": active_jar_sha if java_jar_path else None,
+        "t04_watermark_evidence_path": (
+            str(t04_watermark_path) if t04_watermark_path is not None else None
+        ),
+        "t04_watermark_evidence_sha256": (
+            sha256_file(t04_watermark_path) if t04_watermark_path is not None else None
+        ),
+    }
+    return route_execution
 
 
 def _canonical_json_equal(left: Any, right: Any) -> bool:
@@ -183,14 +266,14 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
     ]
 
     duplicate_audit: list[dict[str, Any]] | None = None
-    if route["family"] in DUPLICATE_DELIVERY_FAMILIES:
+    if requires_duplicate_delivery_audit(route["family"]):
         with psycopg.connect(dsn) as db:
             audit_rows = db.execute(
                 "SELECT disposition,count(*) FROM meterproof_stream.raw_delivery_audit "
                 "WHERE execution_id=%s GROUP BY disposition ORDER BY disposition",
                 (str(flink_execution["execution_id"]),),
             ).fetchall()
-        duplicate_audit = [{"disposition": str(row[0]), "count": int(row[1])} for row in audit_rows]
+        duplicate_audit = format_duplicate_delivery_audit(audit_rows)
         if not any(
             row["disposition"] == "DUPLICATE_DELIVERY" and row["count"] >= 1
             for row in duplicate_audit
@@ -209,51 +292,26 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
         jar_build_provenance=maven_provenance or jar_build_provenance,
     )
     route_receipt_path = Path(prepared["route_receipt_path"])
-    route_execution = {
-        "family": route["family"],
-        "case_id": case_id,
-        "scope": scope,
-        "invocation_root": str(Path(context["invocation_root"])),
-        "source_case_dir": str(case_dir),
-        "stream_input_dir": str(stream_dir),
-        "attempt_dir": str(attempt_dir),
-        "b0_build_log": str(sql_meta.get("dbt_build_log") or ""),
-        "b0_manifest": str(sql_meta.get("manifest_path") or ""),
-        "b0_run_results": str(sql_meta.get("run_results_path") or ""),
-        "declared_population_keys": list(route.get("batch_population_keys") or []),
-        "source_preparation_receipt": str(route_receipt_path),
-        "source_preparation_sha256": sha256_file(route_receipt_path),
-        "mutant_identity": (
-            {
-                key: mutant_identity[key]
-                for key in (
-                    "catalogue_path",
-                    "catalogue_sha256",
-                    "name",
-                    "kind",
-                    "target",
-                    "entry_sha256",
-                    "parent_file_sha256",
-                    "patch_path",
-                    "patch_sha256",
-                    "patch_lf_sha256",
-                )
-            }
-            if mutant_identity
-            else None
-        ),
-        "stream_order": stream_order or None,
-        "duplicate_transport": stream_transport,
-        "duplicate_delivery_audit": duplicate_audit,
-        "java_build": maven_provenance,
-        "java_jar_sha256": active_jar_sha if java_jar_path else None,
-        "t04_watermark_evidence_path": (
-            str(t04_watermark_path) if t04_watermark_path is not None else None
-        ),
-        "t04_watermark_evidence_sha256": (
-            sha256_file(t04_watermark_path) if t04_watermark_path is not None else None
-        ),
-    }
+    route_execution = build_route_execution_evidence(
+        route=route,
+        case_id=case_id,
+        scope=scope,
+        invocation_root=Path(context["invocation_root"]),
+        case_dir=case_dir,
+        stream_dir=stream_dir,
+        attempt_dir=attempt_dir,
+        sql_meta=sql_meta,
+        route_receipt_path=route_receipt_path,
+        mutant_identity=mutant_identity,
+        stream_order=stream_order,
+        stream_transport=stream_transport,
+        duplicate_delivery_audit=duplicate_audit,
+        maven_provenance=maven_provenance,
+        active_jar_sha=active_jar_sha,
+        java_jar_path=java_jar_path,
+        t04_watermark_path=t04_watermark_path,
+        sha256_file=sha256_file,
+    )
     from tools.meterproof.p7_bench_route_contract import validate_route_execution_contract
 
     route_contract = validate_route_execution_contract(
