@@ -55,3 +55,73 @@ def test_negative_control_collector_family_drift_fails_evidence_rehearsal(
             scratch_dir=tmp_path / "e",
             healthy_jar=DEFAULT_HEALTHY_JAR,
         )
+
+
+@pytest.mark.parametrize("group", ["r7a", "r7e"])
+def test_rehearsal_calls_scorer_setup_conformance_for_every_case(
+    group: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tools.meterproof import p7_bench_score
+
+    calls: list[str] = []
+    original = p7_bench_score.check_setup_conformance
+
+    def spy(case_spec: dict, bundle: dict) -> tuple[bool, str]:
+        calls.append(str(case_spec["case_id"]))
+        return original(case_spec, bundle)
+
+    monkeypatch.setattr(p7_bench_score, "check_setup_conformance", spy)
+    receipt = rehearse_evidence_contract(
+        repo_root=ROOT,
+        case_ids=R7_CASE_PAIRS[group],
+        scratch_dir=tmp_path / "e",
+        healthy_jar=DEFAULT_HEALTHY_JAR,
+    )
+    assert calls == list(R7_CASE_PAIRS[group])
+    for case in receipt["cases"]:
+        assert case["setup_conformance_check"] == {"valid": True, "reason": "OK"}
+
+
+@pytest.mark.parametrize(
+    ("group", "mutation", "expected_reason"),
+    [
+        ("r7a", "omit_kind", "MISSING_JAR_BUILD_PROVENANCE"),
+        ("r7e", "omit_kind", "MISSING_JAR_BUILD_PROVENANCE"),
+        ("r7e", "image_digest", "MISSING_MAVEN_BUILD_PROVENANCE"),
+        ("r7e", "mutant_equals_healthy", "MUTANT_JAR_NOT_REBUILT"),
+    ],
+)
+def test_rehearsal_fails_closed_when_scorer_setup_conformance_rejects(
+    group: str,
+    mutation: str,
+    expected_reason: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.meterproof import p7_bench_score
+
+    original = p7_bench_score.check_setup_conformance
+
+    def corrupt(case_spec: dict, bundle: dict) -> tuple[bool, str]:
+        setup = bundle["setup_conformance"]
+        jar_provenance = setup["jar_build_provenance"]
+        if mutation == "omit_kind":
+            jar_provenance.pop("kind", None)
+        elif mutation == "image_digest":
+            jar_provenance["image_digest_sha256"] = "not-a-64-hex-digest"
+        else:
+            setup["jar_sha256"] = setup["healthy_jar_sha256"]
+            jar_provenance["jar_sha256"] = setup["healthy_jar_sha256"]
+        return original(case_spec, bundle)
+
+    monkeypatch.setattr(p7_bench_score, "check_setup_conformance", corrupt)
+    with pytest.raises(
+        ValueError,
+        match=f"setup conformance rehearsal failed: {expected_reason}",
+    ):
+        rehearse_evidence_contract(
+            repo_root=ROOT,
+            case_ids=R7_CASE_PAIRS[group],
+            scratch_dir=tmp_path / "e",
+            healthy_jar=DEFAULT_HEALTHY_JAR,
+        )
