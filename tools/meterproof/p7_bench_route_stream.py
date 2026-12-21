@@ -4,14 +4,77 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from tools.meterproof.p7_bench_routes import validate_invocation_paths
+
+_IMAGE_DIGEST_PATTERN = re.compile(r"^[^@\s]+@sha256:([0-9a-fA-F]{64})$")
+
+
+def extract_image_digest_sha256(image: str) -> str:
+    """Return the validated lowercase digest bound by a pinned Maven image reference."""
+    if not isinstance(image, str):
+        raise ValueError("MAVEN_IMAGE_DIGEST_MISSING_OR_INVALID")  # noqa: TRY004
+    match = _IMAGE_DIGEST_PATTERN.fullmatch(image)
+    if match is None:
+        raise ValueError(f"MAVEN_IMAGE_DIGEST_MISSING_OR_INVALID: {image!r}")
+    return match.group(1).lower()
+
+
+def compute_build_command_sha256(command: Sequence[str]) -> str:
+    """Hash the complete Maven build command deterministically for scorer provenance."""
+    payload = json.dumps(list(command), separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def build_maven_image_provenance(
+    *,
+    jar_path: Path | str,
+    jar_sha256: str,
+    image: str,
+    build_command: Sequence[str],
+    native_exit: int,
+    stop_native_exit: int,
+    resume_native_exit: int | None,
+    stop_wall_seconds: float,
+    build_wall_seconds: float,
+    resume_wall_seconds: float,
+    stop_log: Path | str,
+    build_log: Path | str,
+    resume_log: Path | str,
+    m2_dir: Path | str,
+    network_disabled: bool = True,
+    package_downloads_disabled: bool = True,
+) -> dict[str, Any]:
+    """Build scorer-compatible provenance for one offline Maven-image mutant JAR build."""
+    command = list(build_command)
+    return {
+        "kind": "maven-image",
+        "image_digest_sha256": extract_image_digest_sha256(image),
+        "build_command_sha256": compute_build_command_sha256(command),
+        "jar_path": str(jar_path),
+        "jar_sha256": jar_sha256,
+        "image": image,
+        "command": command,
+        "native_exit": native_exit,
+        "stop_native_exit": stop_native_exit,
+        "resume_native_exit": resume_native_exit,
+        "stop_wall_seconds": stop_wall_seconds,
+        "build_wall_seconds": build_wall_seconds,
+        "resume_wall_seconds": resume_wall_seconds,
+        "stop_log": str(stop_log),
+        "build_log": str(build_log),
+        "resume_log": str(resume_log),
+        "m2_dir": str(m2_dir),
+        "network_disabled": network_disabled,
+        "package_downloads_disabled": package_downloads_disabled,
+    }
 
 
 def build_java_maven_command(
@@ -458,21 +521,21 @@ def build_java_mutant_jar(
     jar_path = build_dir / "meterproof-flink-candidate-0.1.0.jar"
     if not jar_path.is_file():
         raise FileNotFoundError(f"Offline Maven build did not produce {jar_path}")
-    return {
-        "jar_path": str(jar_path),
-        "jar_sha256": hashlib.sha256(jar_path.read_bytes()).hexdigest(),
-        "image": maven_image,
-        "command": build_command,
-        "native_exit": build_result["native_exit"],
-        "stop_native_exit": stop_result["native_exit"],
-        "resume_native_exit": resume_result["native_exit"] if resume_result else None,
-        "stop_wall_seconds": stop_wall_seconds,
-        "build_wall_seconds": build_wall_seconds,
-        "resume_wall_seconds": resume_wall_seconds,
-        "stop_log": str(stop_log),
-        "build_log": str(build_log),
-        "resume_log": str(resume_log),
-        "m2_dir": str(m2_dir.resolve()),
-        "network_disabled": True,
-        "package_downloads_disabled": True,
-    }
+    return build_maven_image_provenance(
+        jar_path=jar_path,
+        jar_sha256=hashlib.sha256(jar_path.read_bytes()).hexdigest(),
+        image=maven_image,
+        build_command=build_command,
+        native_exit=build_result["native_exit"],
+        stop_native_exit=stop_result["native_exit"],
+        resume_native_exit=resume_result["native_exit"] if resume_result else None,
+        stop_wall_seconds=stop_wall_seconds,
+        build_wall_seconds=build_wall_seconds,
+        resume_wall_seconds=resume_wall_seconds,
+        stop_log=stop_log,
+        build_log=build_log,
+        resume_log=resume_log,
+        m2_dir=m2_dir.resolve(),
+        network_disabled=True,
+        package_downloads_disabled=True,
+    )

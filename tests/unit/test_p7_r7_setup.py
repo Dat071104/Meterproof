@@ -22,7 +22,7 @@ def test_all_pair_identities_and_patch_application_offline(
     commands: list[list[str]] = []
 
     def git_only(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess:
-        assert argv[0:2] == ["git", "apply"]
+        assert argv[0:4] == ["git", "-c", "core.longpaths=true", "apply"]
         commands.append(argv)
         return original(argv, **kwargs)
 

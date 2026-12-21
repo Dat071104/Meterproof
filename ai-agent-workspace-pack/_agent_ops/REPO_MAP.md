@@ -8,7 +8,7 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`d78b1dd`
+`043952c`
 
 ## Indexed Source Fingerprint
 
@@ -18,7 +18,7 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 - Branch: `p7/wave-09-p7`
 - Generated: `2026-12-21`
-- Code files indexed: 313
+- Code files indexed: 314
 - Stack: Python
 
 ## Modules
@@ -30,9 +30,9 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 75 | 105 | - |
+| `tools` | 75 | 110 | - |
 | `independent_oracle` | 3 | 9 | - |
-| `tests` | 132 | 1 | - |
+| `tests` | 133 | 1 | - |
 | `pipelines` | 30 | 0 | - |
 | `infra` | 12 | 0 | - |
 
@@ -56,7 +56,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `core/publication/verification.py` | 16 | 4 |
 | `tests/integration/p3_support.py` | 15 | 7 |
 | `tools/meterproof/p4_cdc.py` | 15 | 4 |
-| `services/ingestion_api/app.py` | 14 | 8 |
+| `tools/meterproof/p7_bench_routes.py` | 15 | 0 |
 
 ## Symbol Graph
 

@@ -88,8 +88,25 @@ def materialize_p7_mutant(*, repository: Path, trial: Path, spec: dict[str, Any]
             ignore=shutil.ignore_patterns("target", "logs", "__pycache__", ".user.yml"),
         )
     for arguments in (
-        ["git", "apply", "--ignore-space-change", "--ignore-whitespace", "--check", str(patch)],
-        ["git", "apply", "--ignore-space-change", "--ignore-whitespace", str(patch)],
+        [
+            "git",
+            "-c",
+            "core.longpaths=true",
+            "apply",
+            "--ignore-space-change",
+            "--ignore-whitespace",
+            "--check",
+            str(patch),
+        ],
+        [
+            "git",
+            "-c",
+            "core.longpaths=true",
+            "apply",
+            "--ignore-space-change",
+            "--ignore-whitespace",
+            str(patch),
+        ],
     ):
         process = subprocess.run(
             arguments,
