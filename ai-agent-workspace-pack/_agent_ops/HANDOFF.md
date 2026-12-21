@@ -1,4 +1,50 @@
-# Current handoff: WAVE-09A1 FIX1 Amendment 9 A9-P4 r7e-attempt-2 STOP; 4/7 live groups accepted; advisor replan required
+# Current handoff: WAVE-09A1 FIX1 Amendment 10 A10-P1/P2 complete; executor A10-P3 handoff
+
+## Status
+pending - 2026-12-21 (A10-P1/A10-P2 complete; next A10-P3 7/7 offline rehearsals on 1ce9a20; executor only)
+
+Amendment 10 A10-P1 and A10-P2 are complete in the sole writer lane under Antigravity coordination:
+A10-P1 `ed6f3378f75d535fc7ff3c08471856c29fe6e856` adds shared `extract_image_digest_sha256`,
+`compute_build_command_sha256` and `build_maven_image_provenance` helpers in
+`tools/meterproof/p7_bench_route_stream.py`, routes `build_java_mutant_jar` through them so Java mutant
+provenance carries `kind=maven-image`, `image_digest_sha256` and `build_command_sha256`, and adds
+`-c core.longpaths=true` to both `materialize_p7_mutant` `git apply` invocations in
+`tools/meterproof/p7_bench_sql.py`. A10-P2 `1ce9a2086dedbc3739baf333c3a7e7cea2e83625` updates
+`tools/meterproof/p7_r7_evidence.py` to use the shared Maven-image helper for Java cases, the exact
+`frozen-reference` provenance for non-Java cases, real `materialize_p7_mutant` + `bind_mutant_identity`
+for mutant cases, real git/tree/protocol `source_binding`, and to call `build_setup_conformance` +
+`check_setup_conformance` for every case; failures raise `ValueError` and each case receipt records
+`setup_conformance_check`. Fail-before: A10-P1 2 failed (`MISSING_JAR_BUILD_PROVENANCE` conformance
+mismatch; `git apply` missing `-c core.longpaths=true`); A10-P2 6 failed (2 missing scorer calls, 4
+`DID NOT RAISE` fail-closed mutations). Pass-after: A10-P1 targeted `16 passed`; A10-P2 targeted
+`14 passed`; full P7 unit suite `195 passed`; Ruff check/format exit 0; Mypy 280 source files exit 0;
+`git diff --check` exit 0. Read-only in-memory enrichment of retained `r7e-attempt-2` bundle provenance
+changed `check_setup_conformance` from `(False, "MISSING_JAR_BUILD_PROVENANCE")` to `(True, "OK")`.
+No Docker, live runner, case, live launch, network, database or paid calls; no probe-root writes; USD 0.
+
+Adjudication: r7e-attempt-1 failed on Windows MAX_PATH in `git apply`; r7e-attempt-2 failed scoring with
+`INVALID_SETUP / MISSING_JAR_BUILD_PROVENANCE` because `build_java_mutant_jar` omitted the scorer fields and
+`--rehearse` never invoked `check_setup_conformance`. r7a–r7d remain accepted (4/7 groups, 8/14 cases);
+r7e-attempt-1 and r7e-attempt-2 remain retained non-acceptance. M2 plumbing corrections now 3/5 total
+(manifest-path remains 1/2); E4 fresh 8h window anchored from first live_started of A10-P4 (development and
+rehearsal outside E4); H18 ceiling 7h (07:00:00) with 02:58:49.930 (10729.930 s) carried, 4h checkpoint still
+ahead (01:01:10.070 to checkpoint, 04:01:10.070 to ceiling); USD 0; OpenCode Free (`opencode2`, DeepSeek
+V4.1 Flash 1214 Free / Muse Ember 1.1 Free, no fast variant) under Antigravity coordination. No
+push/merge/amend/rebase; no gate PASS/signature.
+
+## RESUME_POINT
+Executor resumes A10-P3 on branch `p7/wave-09-p7` at code commit
+`1ce9a2086dedbc3739baf333c3a7e7cea2e83625` (A10-P2; ops docs commit follows this handoff): reverify live
+Git/CI/resources/cap and run all seven fresh offline `--rehearse` invocations r7a-r7g in fresh
+`probe-r7/rehearsal-<n>` roots on 1ce9a20, validating native 0, `setup-contract.json`,
+`evidence-contract.json`, both journal hashes and full postflight. No Docker/live runner/network/database in
+A10-P3. Only after 7/7: start Docker Desktop and run fresh live `r7e-attempt-3`, then accepted-condition serial
+`r7f-attempt-1` and `r7g-attempt-1`, retaining r7a–r7d accepted and r7e-attempt-1/r7e-attempt-2
+non-acceptance, ending at planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
+
+---
+
+# Historical handoff: WAVE-09A1 FIX1 Amendment 9 A9-P4 r7e-attempt-2 STOP; 4/7 live groups accepted; advisor replan required
 
 ## Status
 stopped - 2026-12-21 (A9-P3 7/7 PASS; A9-P4 accepted r7a, r7b, r7c, r7d = 4/7 groups, 8/14 cases; r7e-attempt-1 and r7e-attempt-2 retained non-acceptance; r7f/r7g never launched; advisor replan required)

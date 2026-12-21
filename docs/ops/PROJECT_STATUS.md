@@ -1,4 +1,36 @@
-# Amendment 9 A9-P4 r7e-attempt-2 STOP; 4/7 live groups accepted; advisor replan required (2026-12-21)
+# Amendment 10 A10-P1/P2 complete; executor A10-P3 handoff (2026-12-21)
+
+Amendment 10 A10-P1 and A10-P2 are complete in the sole writer lane under Antigravity coordination.
+A10-P1 `ed6f3378f75d535fc7ff3c08471856c29fe6e856` adds shared Maven-image provenance helpers
+(`extract_image_digest_sha256`, `compute_build_command_sha256`, `build_maven_image_provenance`) in
+`tools/meterproof/p7_bench_route_stream.py`, binds `build_java_mutant_jar` provenance with `kind=maven-image`,
+`image_digest_sha256` and `build_command_sha256`, and adds `git -c core.longpaths=true` to both
+`materialize_p7_mutant` apply calls. A10-P2 `1ce9a2086dedbc3739baf333c3a7e7cea2e83625` makes
+`tools/meterproof/p7_r7_evidence.py` use the shared Java provenance helper, exact non-Java `frozen-reference`
+provenance, real mutant materialization and real source binding, and call `build_setup_conformance` +
+`check_setup_conformance` for every case with `setup_conformance_check` receipts and fail-closed errors.
+Fail-before: A10-P1 2 failed; A10-P2 6 failed. Pass-after: A10-P1 targeted 16 passed; A10-P2 targeted
+14 passed; full P7 unit suite `195 passed`; Ruff check/format exit 0; Mypy 280 source files exit 0;
+`git diff --check` exit 0. Read-only in-memory enrichment of retained `r7e-attempt-2` bundle provenance
+returned `(True, "OK")` (was `(False, "MISSING_JAR_BUILD_PROVENANCE")`). No Docker, live runner, case,
+network, database or paid calls; USD 0. r7a–r7d accepted 4/7 groups (8/14 cases); r7e-attempt-1 and
+r7e-attempt-2 retained non-acceptance. Counters: M2 3/5 total (manifest-path 1/2); E4 fresh 8h from next
+`live_started` (A10-P4 first); H18 cap 7h with 02:58:49.930 (10729.930 s) carried, 4h checkpoint still ahead
+(01:01:10.070 to checkpoint, 04:01:10.070 to ceiling); no push/merge/amend/rebase or gate PASS/signature.
+OpenCode Free (`opencode2`, DeepSeek V4.1 Flash 1214 Free / Muse Ember 1.1 Free, no fast variant) under
+Antigravity coordination. Evidence: `docs/ops/prompts/WAVE-09A1_FIX1_AMENDMENT_10.md`.
+
+RESUME_POINT: Executor resumes A10-P3 on `p7/wave-09-p7` code commit `1ce9a2086dedbc3739baf333c3a7e7cea2e83625`
+(A10-P2; ops docs commit follows): reverify live Git/CI/resources/cap and run all seven fresh offline
+`--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>` roots on 1ce9a20, validating native 0,
+`setup-contract.json`, `evidence-contract.json`, both journal hashes and full postflight. No Docker in A10-P3.
+Only after 7/7: start Docker Desktop, run fresh live `r7e-attempt-3`, then accepted-condition serial
+`r7f-attempt-1` and `r7g-attempt-1`, retaining r7a–r7d accepted and r7e-attempt-1/r7e-attempt-2 non-acceptance,
+ending at planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
+
+---
+
+# Historical status: Amendment 9 A9-P4 r7e-attempt-2 STOP; 4/7 live groups accepted; advisor replan required (2026-12-21)
 
 Amendment 9 executor continuation accepted A9-P3 7/7 PASS (rehearsals on clean ops HEAD 718cdf8, code commit 4bc9e9e, identical tree; consolidated receipt `a9-p3-complete.json` SHA-256 `a38d020849fe87b4efe5553f65299846c1a2e4495bcd4ac6e39f8c8e92136619`) and 4/7 live groups (r7a, r7b, r7c, r7d = 8/14 cases). Owner/advisor adjudication (2026-12-21, Option 1) enabled host `git config --global core.longpaths true` with zero P7 source changes (`git diff --quiet 4bc9e9e..718cdf8 -- tools docs/benchmark/labels.v2.json` exit 0), so M3 re-rehearsal was not triggered and A9-P3 7/7 stands. Helper/receipt pin updated to ops HEAD 718cdf8 and H18 carried 9531.249 s (disclosed in Checkpoint 3.13). Fresh live `r7e-attempt-2` then failed after `live_started`: launcher native 1 after 1198.681 live seconds, postflight native 0, C4 diff 0, resources clean, dataforge healthy untouched; case `p7-sd-01-flink-skip-supersede-covered` attempt 1 failed in 254.514 s after long-path remediation succeeded (Java mutant materialized; offline Maven build native 0 `BUILD SUCCESS`; mutant JAR SHA-256 `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96`; B0 `b0_46f028ad8d09_50bbb8a0680942b5`; real mutant Flink `p44-run-57ab0c0446cb`; Core BOUND/OK DIFFERENT `known_provider_spend_usd` UNDETERMINED DENIED; B0/B1/B2/METERPROOF outputs; valid bundle) but `evaluation-results.json` scored `INVALID_SETUP` / `MISSING_JAR_BUILD_PROVENANCE`, realized scores `NOT_MEASURED`, and `p7_bench_route_evidence.py:461` raised. Cause (code-read): `maven_provenance` from `build_java_mutant_jar` overrides `frozen-reference` provenance at `p7_bench_route_evidence.py:292` and lacks `kind`/`image_digest_sha256`/`build_command_sha256` required by `p7_bench_score.py:157-173` `check_setup_conformance`; rehearsal fixture `p7_r7_evidence.py:185-200` also lacks them but offline rehearsal never calls `check_setup_conformance`. `t07-flink-skip-supersede` never started; `r7f`/`r7g` never launched. `r7e-attempt-1` and `r7e-attempt-2` retained non-acceptance untouched; all prior roots untouched. Counters: accepted live groups 4/7 (8/14 cases); A9-P3 7/7; M2 2/5 total (manifest-path 1/2); USD 0; no retry consumed; no PASS/signature. Clocks at r7e-attempt-2 postflight end `2026-12-21T16:20:06.404545+07:00`: E4 wall-continuous 02:05:07.809517 (7507.809517 s) of 08:00:00 from anchor `2026-12-21T07:14:58.595028+00:00` (05:54:52.190483 remaining; ~25 min adjudication pause disclosed); H18 monitored-live cumulative 02:58:49.930 (10729.930 s) of 07:00:00 (04:01:10.070 remaining; four-hour checkpoint 14400 s not reached, 01:01:10.070 away). Evidence: external execution report Checkpoints 3.10-3.13. Nine-shape COVERAGE_SHORTFALL list remaining for owner adjudication: `t02-two-attempts`; T06 `.05` `t06-sql-bill-attempt`, `t06-sql-closed-end`, `t06-sql-wrong-revision-key`; P7 MA `p7-ma-01-incomplete-invoice-segment`, `p7-ma-02-unlinked-provider-spend`; `p7-mnv-01-reconciliation-mismatch`; `p7-mnv-03-sql-round-half-up-covered`; `p7-nc-01-cut-mismatch`.
 

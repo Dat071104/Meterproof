@@ -1002,3 +1002,43 @@ roots on 4bc9e9e (no Docker/live runner), validating native 0, `setup-contract.j
 both journal hashes and full postflight. Do not reuse/edit earlier rehearsal roots. Only after A9-P3 is 7/7:
 start Docker Desktop and run one fresh live `r7d-attempt-2`, then fresh r7e/r7f/r7g serially only if r7d is
 accepted, ending at planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
+
+
+## 2026-12-21 - WAVE-09A1 FIX1 Amendment 10 A10-P1/A10-P2 (sole writer lane)
+
+Task ID: WAVE-09A1 FIX1 Amendment 10 A10-P1/A10-P2. Adjudicated retained `r7e-attempt-1` (Windows MAX_PATH in
+`materialize_p7_mutant` git apply without `core.longpaths=true`) and `r7e-attempt-2` (`INVALID_SETUP /
+MISSING_JAR_BUILD_PROVENANCE` because `build_java_mutant_jar` omitted `kind`, `image_digest_sha256`,
+`build_command_sha256` and `--rehearse` never invoked `check_setup_conformance`). A10-P1
+`ed6f3378f75d535fc7ff3c08471856c29fe6e856` adds shared Maven provenance helpers in
+`tools/meterproof/p7_bench_route_stream.py`, binds `build_java_mutant_jar` provenance as `maven-image`, adds
+`git -c core.longpaths=true` to both `materialize_p7_mutant` apply calls, adds
+`tests/unit/test_p7_java_provenance.py` and updates the setup-argv expectation. A10-P2
+`1ce9a2086dedbc3739baf333c3a7e7cea2e83625` updates `tools/meterproof/p7_r7_evidence.py` to use the shared
+Maven helper for Java cases, exact `frozen-reference` provenance for non-Java cases, real mutant
+materialization and source binding, `build_setup_conformance` + `check_setup_conformance` for every case,
+`setup_conformance_check` receipts and updated deferred checks; extends `tests/unit/test_p7_r7_evidence.py`.
+
+Fail-before: A10-P1 `2 failed in 1.69s` (`MISSING_JAR_BUILD_PROVENANCE` conformance mismatch; git argv missing
+`-c core.longpaths=true`); A10-P2 `6 failed, 8 passed` (2 missing scorer calls, 4 fail-closed mutations DID
+NOT RAISE). Pass-after: A10-P1 targeted `16 passed in 1.41s`; A10-P2 evidence `14 passed in 18.21s`; full P7
+unit suite `195 passed in 43.82s`; `ruff check`/`ruff format --check` exit 0; `mypy` 280 source files exit 0;
+`git diff --check` exit 0. Read-only in-memory enrichment of retained `r7e-attempt-2` bundle
+`jar_build_provenance` with the shared helper changed `check_setup_conformance` from
+`(False, "MISSING_JAR_BUILD_PROVENANCE")` to `(True, "OK")` (no retained file modified). No Docker, live
+runner, case, live launch, network, database or paid calls; no probe-root writes; USD 0. r7a–r7d accepted 4/7
+groups (8/14 cases); r7e-attempt-1 and r7e-attempt-2 retained non-acceptance. M2 plumbing corrections 3/5 total
+explicitly counting Amendment 10; manifest-path remains 1/2. E4 fresh 8-hour window anchored from next
+`live_started` (first live_started of A10-P4); development and rehearsal outside E4. H18 ceiling unchanged
+07:00:00 with 02:58:49.930 (10729.930 s) carried; 4-hour checkpoint 14400 s still ahead (01:01:10.070 to
+checkpoint, 04:01:10.070 to ceiling). OpenCode Free (`opencode2`, DeepSeek V4.1 Flash 1214 Free / Muse Ember
+1.1 Free, no fast variant) under Antigravity coordination. No push/merge/amend/rebase; no gate PASS/signature.
+
+RESUME_POINT: Executor resumes A10-P3 on branch `p7/wave-09-p7` at code commit
+`1ce9a2086dedbc3739baf333c3a7e7cea2e83625` (A10-P2; ops docs commit follows): reverify live Git/CI/resources/cap
+and run all seven fresh offline `--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>` roots on
+1ce9a20, validating native 0, `setup-contract.json`, `evidence-contract.json`, both journal hashes and full
+postflight. No Docker/live runner/network/database in A10-P3. Only after 7/7: start Docker Desktop and run fresh
+live `r7e-attempt-3`, then accepted-condition serial `r7f-attempt-1` and `r7g-attempt-1`, retaining r7a–r7d
+accepted and r7e-attempt-1/r7e-attempt-2 non-acceptance, ending at planned COVERAGE_SHORTFALL STOP. No
+PASS/signature/push/merge/amend/rebase.

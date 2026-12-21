@@ -1,4 +1,23 @@
-# Amendment 9 A9-P1/P2 complete; executor A9-P3 handoff (2026-12-21)
+# Amendment 10 A10-P1/P2 complete; executor A10-P3 handoff (2026-12-21)
+
+Amendment 10 A10-P1 `ed6f337` binds Java mutant Maven provenance (`kind=maven-image`, `image_digest_sha256`,
+`build_command_sha256`) through shared helpers in `p7_bench_route_stream.py` and adds
+`git -c core.longpaths=true` to `materialize_p7_mutant`. A10-P2 `1ce9a20` makes offline `--rehearse` build
+real shared provenance/source binding/materialization and run `build_setup_conformance` +
+`check_setup_conformance` for every case with fail-closed errors and `setup_conformance_check` receipts.
+Fail-before: P1 2 failed, P2 6 failed. Pass-after: full P7 195 passed, Ruff/format/Mypy (280 files)/diff check
+exit 0. Read-only `r7e-attempt-2` enrichment: `(False, "MISSING_JAR_BUILD_PROVENANCE")` -> `(True, "OK")`.
+r7a–r7d accepted 4/7 groups (8/14 cases); r7e-attempt-1/2 retained non-acceptance. M2 3/5 total
+(manifest-path 1/2); E4 fresh 8h from next `live_started`; H18 cap 7h with 02:58:49.930 (10729.930 s) carried,
+4h checkpoint still ahead (01:01:10.070 to checkpoint, 04:01:10.070 to ceiling). USD 0; OpenCode Free
+(`opencode2`, DeepSeek V4.1 Flash 1214 Free / Muse Ember 1.1 Free, no fast variant) under Antigravity
+coordination. No push/merge/amend/rebase; no PASS/signature.
+Next: A10-P3 7/7 offline rehearsals on code commit `1ce9a2086dedbc3739baf333c3a7e7cea2e83625`; then A10-P4
+fresh serial live `r7e-attempt-3`, `r7f-attempt-1`, `r7g-attempt-1` to planned COVERAGE_SHORTFALL STOP.
+
+---
+
+# Historical: Amendment 9 A9-P1/P2 complete; executor A9-P3 handoff (2026-12-21)
 
 Amendment 9 A9-P1/P2 complete in the sole writer lane under Antigravity coordination. P1 `d78b1dd` unifies
 duplicate-delivery family declaration in `p7_bench_routes.py` and imports it into route contract/evidence/routes
