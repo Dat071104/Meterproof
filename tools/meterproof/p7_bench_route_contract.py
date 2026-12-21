@@ -7,15 +7,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-_MUTANT_FAMILIES = {
-    "p7_sql_mutant",
-    "p7_java_mutant",
-    "t06_manual_sql",
-    "t07_manual_java",
-    "mp004_v0_mutant",
-}
-_JAVA_FAMILIES = {"p7_java_mutant", "t07_manual_java"}
-_DUPLICATE_FAMILIES = {"p44_t01", "mp004_v0", "mp004_v0_mutant"}
+from tools.meterproof.p7_bench_routes import (
+    DUPLICATE_DELIVERY_FAMILIES,
+    JAVA_FAMILIES,
+    MANUAL_FAMILIES,
+    MUTANT_FAMILIES,
+    T01_DUPLICATE_TRANSPORT_FAMILIES,
+    T04_WATERMARK_FAMILIES,
+)
 
 
 def _sha256_file(path: Path) -> str:
@@ -169,7 +168,7 @@ def validate_route_execution_contract(
             ):
                 errors.append(f"COMPOSE_MOUNT_H16_BINDING_MISMATCH:{env_name}")
 
-    if family in {"t06_manual_sql", "t07_manual_java"}:
+    if family in MANUAL_FAMILIES:
         declared = set(map(str, route_execution.get("declared_population_keys") or []))
         observed = set(map(str, source_doc.get("population_keys") or []))
         manual_gold = source_doc.get("manual_gold_validation") or {}
@@ -178,7 +177,7 @@ def validate_route_execution_contract(
         if manual_gold.get("valid") is not True or manual_gold.get("row_count") != len(declared):
             errors.append("MANUAL_ORACLE_GOLD_RECONCILIATION_MISSING_OR_INCOMPLETE")
 
-    if family in _MUTANT_FAMILIES:
+    if family in MUTANT_FAMILIES:
         identity = route_execution.get("mutant_identity")
         required = (
             "catalogue_path",
@@ -194,21 +193,21 @@ def validate_route_execution_contract(
         if not isinstance(identity, dict) or any(not identity.get(key) for key in required):
             errors.append("MUTANT_CATALOGUE_PARENT_PATCH_BINDING_INCOMPLETE")
 
-    if family in _DUPLICATE_FAMILIES:
+    if family in DUPLICATE_DELIVERY_FAMILIES:
         audit = route_execution.get("duplicate_delivery_audit") or []
         if not any(
             row.get("disposition") == "DUPLICATE_DELIVERY" and int(row.get("count", 0)) >= 1
             for row in audit
         ):
             errors.append("MISSING_DUPLICATE_DELIVERY_AUDIT")
-    if family == "p44_t01":
+    if family in T01_DUPLICATE_TRANSPORT_FAMILIES:
         duplicate = route_execution.get("duplicate_transport") or {}
         if not duplicate.get("duplicate_event_id") or int(
             duplicate.get("observed_topic_records", 0)
         ) <= int(duplicate.get("original_topic_records", 0)):
             errors.append("MISSING_T01_DUPLICATE_TRANSPORT")
 
-    if family == "p44_t04":
+    if family in T04_WATERMARK_FAMILIES:
         watermark_path = Path(str(route_execution.get("t04_watermark_evidence_path") or ""))
         if not watermark_path.is_file() or not _inside(watermark_path, attempt_root):
             errors.append("MISSING_T04_WATERMARK_EVIDENCE")
@@ -224,7 +223,7 @@ def validate_route_execution_contract(
             except (OSError, json.JSONDecodeError, AttributeError):
                 errors.append("INVALID_T04_WATERMARK_EVIDENCE")
 
-    if family in _JAVA_FAMILIES:
+    if family in JAVA_FAMILIES:
         build = route_execution.get("java_build")
         if not isinstance(build, dict):
             errors.append("MISSING_OFFLINE_JAVA_BUILD")

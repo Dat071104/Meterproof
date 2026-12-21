@@ -8,6 +8,11 @@ import time
 from pathlib import Path
 from typing import Any
 
+from tools.meterproof.p7_bench_routes import (
+    DUPLICATE_DELIVERY_FAMILIES,
+    T01_DUPLICATE_TRANSPORT_FAMILIES,
+)
+
 
 def _canonical_json_equal(left: Any, right: Any) -> bool:
     """Compare persisted JSON artifacts with in-memory values using the writers' json.dumps settings."""
@@ -178,7 +183,7 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
     ]
 
     duplicate_audit: list[dict[str, Any]] | None = None
-    if route["family"] in {"p44_t01", "mp004_v0"}:
+    if route["family"] in DUPLICATE_DELIVERY_FAMILIES:
         with psycopg.connect(dsn) as db:
             audit_rows = db.execute(
                 "SELECT disposition,count(*) FROM meterproof_stream.raw_delivery_audit "
@@ -378,7 +383,7 @@ def collect_route_evidence(context: dict[str, Any]) -> dict[str, Any]:
     ):
         if path.is_file():
             artifact_paths[label] = path
-    if route["family"] == "p44_t01":
+    if route["family"] in T01_DUPLICATE_TRANSPORT_FAMILIES:
         artifact_paths["t01_transport"] = Path(context["t01_transport_path"])
     if t04_watermark_path is not None:
         artifact_paths["t04_watermarks"] = t04_watermark_path

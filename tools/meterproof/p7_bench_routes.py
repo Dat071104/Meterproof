@@ -21,6 +21,37 @@ _RUNNER_FAMILIES = {
     "p7_new_fullstack_not_comparable": "p7_not_comparable",
 }
 
+ROUTE_FAMILIES = frozenset(
+    {
+        "p7",
+        "p7_sql_mutant",
+        "p7_java_mutant",
+        "p7_not_comparable",
+        "p44_t01",
+        "p44_t04",
+        "t02",
+        "t06_manual_sql",
+        "t07_manual_java",
+        "mp004_v0",
+        "mp004_timeout",
+        "mp004_v0_mutant",
+    }
+)
+MUTANT_FAMILIES = frozenset(
+    {
+        "p7_sql_mutant",
+        "p7_java_mutant",
+        "t06_manual_sql",
+        "t07_manual_java",
+        "mp004_v0_mutant",
+    }
+)
+JAVA_FAMILIES = frozenset({"p7_java_mutant", "t07_manual_java"})
+MANUAL_FAMILIES = frozenset({"t06_manual_sql", "t07_manual_java"})
+DUPLICATE_DELIVERY_FAMILIES = frozenset({"p44_t01", "mp004_v0", "mp004_v0_mutant"})
+T01_DUPLICATE_TRANSPORT_FAMILIES = frozenset({"p44_t01"})
+T04_WATERMARK_FAMILIES = frozenset({"p44_t04"})
+
 FEASIBILITY_MAX_CASES = 2
 
 R7_CASE_PAIRS: dict[str, tuple[str, str]] = {
@@ -187,9 +218,7 @@ def _expected_catalogue(case_spec: dict[str, Any], family: str) -> str | None:
         return None
     if family in {"p7_sql_mutant", "t06_manual_sql"}:
         return "tests/mutation/mutants.json"
-    if family in {"p7_java_mutant", "t07_manual_java"}:
-        return "tests/mutation/p5_mutants.json"
-    if family == "mp004_v0_mutant":
+    if family in JAVA_FAMILIES or family == "mp004_v0_mutant":
         return "tests/mutation/p5_mutants.json"
     raise ValueError(f"Mutant {name!r} is not permitted for route family {family!r}")
 
@@ -225,7 +254,7 @@ def resolve_case_route(case_spec: dict[str, Any]) -> dict[str, Any] | None:
         return None
 
     manual_price: str | None = None
-    if family in {"t06_manual_sql", "t07_manual_java"}:
+    if family in MANUAL_FAMILIES:
         prefix = "p5_manual_reference population="
         population = str(case_spec.get("sealed_population") or "")
         if not population.startswith(prefix):
@@ -265,15 +294,11 @@ def resolve_case_route(case_spec: dict[str, Any]) -> dict[str, Any] | None:
             for item in case_spec.get("batch_population_keys", [])
         ],
         "manual_price": manual_price,
-        "manual_scope": (
-            scope_keys[0]
-            if family in {"t06_manual_sql", "t07_manual_java"} and scope_keys
-            else None
-        ),
+        "manual_scope": (scope_keys[0] if family in MANUAL_FAMILIES and scope_keys else None),
         "mp004_stage": stage or None,
         "stream_order": str(trial.get("order") or "") or None,
-        "duplicate_delivery": family == "p44_t01" or family == "mp004_v0",
-        "requires_t04_watermark_evidence": family == "p44_t04",
+        "duplicate_delivery": family in DUPLICATE_DELIVERY_FAMILIES,
+        "requires_t04_watermark_evidence": family in T04_WATERMARK_FAMILIES,
         "requires_real_b0": True,
         "requires_publication_attempt_log": True,
     }
@@ -342,7 +367,7 @@ def resolve_mutant_identity(
             f"{case_spec.get('case_id')}: expected one {route['mutant_name']!r} in {catalogue_path}"
         )
     entry = dict(matches[0])
-    kind = "java" if route["family"] in {"p7_java_mutant", "t07_manual_java"} else "sql"
+    kind = "java" if route["family"] in JAVA_FAMILIES else "sql"
     if entry.get("kind") != kind:
         raise ValueError(f"{route['mutant_name']}: catalogue kind differs from route")
     target_rel = str(entry.get("target") or "")

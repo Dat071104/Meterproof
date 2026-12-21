@@ -881,6 +881,7 @@ def run_benchmark(
     from tools.meterproof.p7_bench_manifest import validate_case_manifest
     from tools.meterproof.p7_bench_metrics import compute_benchmark_metrics
     from tools.meterproof.p7_bench_routes import (
+        JAVA_FAMILIES,
         current_environment_write_paths,
         feasibility_attempt_limit,
         preflight_primary_routes,
@@ -1113,11 +1114,9 @@ def run_benchmark(
         local_jar_available = bool(
             (jar_path and jar_path.is_file()) or DEFAULT_HEALTHY_JAR.is_file()
         )
-        java_routes = {
-            "p7_java_mutant",
-            "t07_manual_java",
-        }
-        needs_java_build = any(item["family"] in java_routes for item in route_preflight["routes"])
+        needs_java_build = any(
+            item["family"] in JAVA_FAMILIES for item in route_preflight["routes"]
+        )
         step_started = time.monotonic()
         resource_preflight["local_images"] = verify_local_images(
             ROOT, include_maven=(not local_jar_available or needs_java_build)

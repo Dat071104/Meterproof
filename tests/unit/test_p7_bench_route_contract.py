@@ -146,6 +146,23 @@ def test_route_contract_rejects_t01_without_duplicate_transport_and_raw_audit(
     assert "MISSING_DUPLICATE_DELIVERY_AUDIT" in result["errors"]
 
 
+def test_route_contract_requires_duplicate_delivery_audit_for_mp004_v0_mutant(
+    tmp_path: Path,
+) -> None:
+    invocation = tmp_path / "invocation"
+    invocation.mkdir()
+    receipt = invocation / "route-preparation.json"
+    result = validate_route_execution_contract(
+        route_execution=_base("mp004_v0_mutant", receipt),
+        attempt_root=invocation,
+        invocation_root=invocation,
+        active_jar_sha256="a" * 64,
+        healthy_jar_sha256="a" * 64,
+    )
+    assert result["valid"] is False
+    assert "MISSING_DUPLICATE_DELIVERY_AUDIT" in result["errors"]
+
+
 def test_route_contract_rejects_t04_without_watermark_artifact(tmp_path: Path) -> None:
     invocation = tmp_path / "invocation"
     invocation.mkdir()

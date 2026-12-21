@@ -28,6 +28,7 @@ def run_route_attempt(
 ) -> dict[str, Any]:
     """Run one composed case from frozen source setup through measured Core evidence."""
     from tools.meterproof.p7_bench_routes import (
+        JAVA_FAMILIES,
         current_environment_write_paths,
         resolve_case_route,
         validate_invocation_paths,
@@ -223,7 +224,7 @@ def run_route_attempt(
     )
     write(case_dir / "batch.json", batch)
 
-    if route["family"] in {"p7_java_mutant", "t07_manual_java"}:
+    if route["family"] in JAVA_FAMILIES:
         check_deadline("offline Java mutant build")
         m2_dir = Path(os.environ["METERPROOF_M2_DIR"]).expanduser().resolve()
         maven_receipt_path = invocation_root / "maven-cache-seed.json"
