@@ -1,3 +1,21 @@
+# Amendment 9 A9-P1/P2 complete; executor A9-P3 handoff (2026-12-21)
+
+Amendment 9 A9-P1/P2 complete in the sole writer lane under Antigravity coordination. P1 `d78b1dd` unifies
+duplicate-delivery family declaration in `p7_bench_routes.py` and imports it into route contract/evidence/routes
+with static parity and omitted-artifact negative controls. P2 `4bc9e9e` extends offline `--rehearse` to exercise
+the shared evidence builder and route contract on fixtures for every invocation case, with `evidence-contract.json`
+and journal hash binding; no Docker/live runner/network/database. Fail-before: P1 4 failed; P2 mismatch control
+`DID NOT RAISE`. Pass-after: full P7 173 passed, Ruff/format/Mypy (279 source files)/diff check exit 0. USD 0.
+r7a-r7c accepted 3/7 groups (6/14 cases); r7d-attempt-1 retained non-acceptance. M2 2/5 explicitly counting
+Amendment 9; fresh E4 8h from next `live_started`; H18 cap 7h (~02:05 used). Docker Desktop required before A9-P4.
+
+RESUME_POINT: Executor resumes A9-P3 on `p7/wave-09-p7` code commit `4bc9e9eb2236de58e219fd1ece3d07921f897c0a`
+(A9-P2; ops docs commit follows this handoff): reverify live Git/CI/resources/cap and run all seven fresh offline
+`--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>` roots on 4bc9e9e, validating native 0,
+`setup-contract.json`, `evidence-contract.json`, both journal hashes and full postflight. No Docker in A9-P3.
+Only after 7/7: start Docker Desktop, run fresh live `r7d-attempt-2`, then accepted-condition serial r7e/r7f/r7g,
+ending at planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
+
 # Advisor-corrected P3 handoff to Terra (2026-12-11)
 
 Advisor correction: the automated watcher nudges after Checkpoint 2.90 were advisor messages, not owner instructions or a routing override. Checkpoints 2.91-2.92 misattributed those nudges to the owner; they remain unchanged in the append-only execution report. The question at 2.91 was correct, and the inference of an owner override at 2.92 was incorrect. Owner routing stands: Sol P1-P2 only; Terra P3-P5. P1-P2 code remains at 3067322275fa5ac57ad2fb8f592d4038e2b79ea5. Advisor accepted the careful P3 rehearsals as valid evidence. P3 is now 6/7 complete: rehearsal-17/r7a, 18/r7b, 19/r7c, 20/r7d, 21/r7e, 22/r7f, all on clean 3067322275fa5ac57ad2fb8f592d4038e2b79ea5. At correction receipt r7f was already running; only its atomic rehearsal plus C4/resource postflight was finished. The serial scheduler was stopped, and r7g and all live launches remain unstarted. All six before/after C4 comparisons diff0, both disk reserves pass, OOM false, no Meterproof resources remain; final process inventory has no launcher, runner, uv, C4/supervisor, scheduler or robocopy. Dataforge remains running|healthy|0|false. M2 remains1/5 total and manifest-path1/2; E4 paused00:40:31.867; H18 carried00:46:32.420; USD0. P4 attempt-8 allowance0/1; accepted live groups0/7, no new live case/bundle; retained attempt-7 unchanged.

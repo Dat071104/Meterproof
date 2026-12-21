@@ -1,3 +1,37 @@
+# Current handoff: WAVE-09A1 FIX1 Amendment 9 A9-P1/P2 complete — executor A9-P3
+
+## Status
+pending - 2026-12-21 (A9-P1/A9-P2 complete; next A9-P3 offline rehearsals on 4bc9e9e; executor only)
+
+Amendment 9 A9-P1 and A9-P2 are complete in the sole writer lane under Antigravity coordination:
+A9-P1 `d78b1dd99a576a8cc5970076c36a73b817154a3f` unifies the duplicate-delivery family list in
+`p7_bench_routes.py` as the single source imported by route contract/evidence/routes (plus shared mutant,
+java, manual, t01 duplicate-transport and t04 watermark family sets) and adds static contract-collector parity
+controls with an omitted-artifact negative control. A9-P2 `4bc9e9eb2236de58e219fd1ece3d07921f897c0a` extends
+`--rehearse` to exercise the shared evidence builder and route contract on offline fixtures for every invocation
+case, writing `evidence-contract.json` and journal hash binding, failing before `rehearsal_passed` on mismatch.
+Fail-before: A9-P1 4 controls failed (route `duplicate_delivery` false for `mp004_v0_mutant`; collector family set
+missing `mp004_v0_mutant`; missing shared declarations); A9-P2 `--rehearse` mismatch control failed with
+`DID NOT RAISE` because rehearsal passed without evidence collection. Pass-after: full P7 173 passed, Ruff check
+exit 0, Ruff format --check exit 0, Mypy 279 source files success exit 0, `git diff --check` exit 0. No Docker,
+live runner, case, live launch, network, paid calls or probe-root writes. USD 0. r7a/r7b/r7c accepted (3/7 groups,
+6/14 cases); r7d-attempt-1 retained non-acceptance (`MISSING_DUPLICATE_DELIVERY_AUDIT`). M2 plumbing corrections
+updated to 2/5 total, explicitly counting Amendment 9; fresh E4 8-hour window counted from next `live_started`;
+H18 cap remains 7h (~02:05 used). Docker Desktop must be started before A9-P4 live runs; A9-P3 stays offline.
+
+## RESUME_POINT
+Executor resumes A9-P3 on branch `p7/wave-09-p7` at code commit `4bc9e9eb2236de58e219fd1ece3d07921f897c0a`
+(A9-P2; ops docs commit follows this handoff). Reverify live Git/CI/resources/cap, process/port/images/JAR, both
+reserves/OOM, H16 and C4. Then run seven fresh offline `--rehearse` invocations, ALL SEVEN r7a-r7g, each in a
+fresh `probe-r7/rehearsal-<n>` root on 4bc9e9e (do not reuse or edit earlier rehearsal roots); no Docker or live
+runner. For every group validate native exit 0, `setup-contract.json`, `evidence-contract.json`, both journal
+hash bindings, and full C4/resource postflight. Do not start A9-P4 until A9-P3 is 7/7. Then A9-P4 starts Docker
+Desktop first and runs one fresh live `r7d-attempt-2` on 4bc9e9e; only if accepted run fresh r7e, r7f, r7g
+serially, ending at the planned COVERAGE_SHORTFALL STOP. Same STOP rules as Amendment 7 N3 / Amendment 8 P4-P5;
+no PASS/signature/push/merge/tag/rebase/amend.
+
+---
+
 # Current handoff: advisor-corrected Amendment 8 P3 to Terra
 
 ## Status

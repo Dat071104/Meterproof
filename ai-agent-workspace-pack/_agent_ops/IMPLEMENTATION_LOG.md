@@ -967,3 +967,38 @@ Advisor correction: the automated watcher nudges after Checkpoint 2.90 were advi
 P3 observed wall 6375.203418 seconds from first preflight to final current-step postflight, outside E4 and with no H18 live time. Scheduler termination native-1 is the advisor-directed scheduling stop, not a rehearsal failure or M2 correction. The second Stop-Process reported process-not-found after its paired scheduler exited; current r7f workers were preserved. Final current-step supervisor native0 was observed via its already-open Windows process handle. No source change after P2; prior P2 validation remains157 P7 tests plus Ruff/format/Mypy/diff. No new tests needed for ops-only records.
 
 RESUME_POINT: Terra executor resumes P3 with the single remaining invocation r7g in fresh probe-r7/rehearsal-23/r7g on the unchanged P2 source. Reverify live Git/CI/resources/cap, process/port/images/JAR, both reserves/OOM, H16 and C4; then invoke the committed launcher with --rehearse and validate its setup-contract.json plus journal SHA and full postflight. Do not rerun or edit roots17-22; the advisor confirmed them valid. Current four tracked handoff/status/log edits are uncommitted ops only; review them under the executor work order before any staging/commit, with explicit paths. No launcher/runner source changed after the six rehearsals. Only after P3 is7/7 and all gates pass, Terra may use P4's single fresh r7a-attempt-8 live launch; another route-evidence failure ends r7 for advisor replan. P5 remains conditional on accepted r7a and ends at the planned COVERAGE_SHORTFALL STOP. Keep all counters/clocks, USD0, frozen/protected/secret and unrelated-workload boundaries. The stopped remaining_rehearsals.py scheduler must not be restarted; use only the remaining r7g invocation. No PASS/signature, push/merge/tag/rebase/amend.
+
+
+## 2026-12-21 - WAVE-09A1 FIX1 Amendment 9 A9-P1/A9-P2 (sole writer lane)
+
+Task ID: WAVE-09A1 FIX1 Amendment 9 A9-P1/A9-P2. Adjudicated live r7d-attempt-1 STOP
+`MISSING_DUPLICATE_DELIVERY_AUDIT` (Checkpoint 3.09): contract duplicate-delivery families included
+`mp004_v0_mutant`, while collector evidence and route declaration omitted it; `--rehearse` did not exercise
+evidence collection. A9-P1 `d78b1dd99a576a8cc5970076c36a73b817154a3f` centralized route family declarations
+in `tools/meterproof/p7_bench_routes.py` (`ROUTE_FAMILIES`, `MUTANT_FAMILIES`, `JAVA_FAMILIES`,
+`MANUAL_FAMILIES`, `DUPLICATE_DELIVERY_FAMILIES`, `T01_DUPLICATE_TRANSPORT_FAMILIES`,
+`T04_WATERMARK_FAMILIES`) and imported them into the route contract, evidence collector, route executor and
+runner; added `tests/unit/test_p7_route_contract_parity.py` static parity/negative controls and a contract
+control for `mp004_v0_mutant`. A9-P2 `4bc9e9eb2236de58e219fd1ece3d07921f897c0a` extracted the shared
+`build_route_execution_evidence` / duplicate-audit helpers in the evidence collector and added
+`tools/meterproof/p7_r7_evidence.py` so `--rehearse` builds and contract-validates offline fixture evidence for
+every invocation case, writes `evidence-contract.json` and binds its hash in the rehearsal journal, failing
+before `rehearsal_passed` on mismatch.
+
+Fail-before: A9-P1 parity file + contract control = 4 failed, 10 passed (route `duplicate_delivery` false for
+`mp004-scope-a-mutant`, collector family set `{mp004_v0, p44_t01}`, missing shared declarations); A9-P2 new
+rehearsal mismatch control = 1 failed (`DID NOT RAISE`, `REHEARSAL_PASSED` without evidence collection).
+Pass-after: targeted parity/contract 14 passed; A9-P2 evidence/launch/setup controls 57 passed; full P7 unit
+suite `173 passed in 44.00s`; `ruff check` exit 0; `ruff format --check` exit 0; `mypy` 279 source files exit 0;
+`git diff --check` exit 0. No Docker, live runner, case, live launch, network or paid calls; no probe-root writes.
+USD 0. r7a/r7b/r7c accepted live groups 3/7 (6/14 cases); r7d-attempt-1 retained non-acceptance. M2 updated to
+2/5 total explicitly counting Amendment 9; fresh E4 8-hour window counted from next `live_started`; H18 cap
+7h (~02:05 used). Docker Desktop must be started before A9-P4 live runs.
+
+RESUME_POINT: Executor resumes A9-P3 on branch `p7/wave-09-p7` at code commit `4bc9e9eb2236de58e219fd1ece3d07921f897c0a`
+(A9-P2; ops docs commit follows): reverify live Git/CI/resources/cap, process/port/images/JAR, reserves/OOM, H16
+and C4, then run all seven fresh offline `--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>`
+roots on 4bc9e9e (no Docker/live runner), validating native 0, `setup-contract.json`, `evidence-contract.json`,
+both journal hashes and full postflight. Do not reuse/edit earlier rehearsal roots. Only after A9-P3 is 7/7:
+start Docker Desktop and run one fresh live `r7d-attempt-2`, then fresh r7e/r7f/r7g serially only if r7d is
+accepted, ending at planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
