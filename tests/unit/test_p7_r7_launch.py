@@ -13,7 +13,11 @@ import pytest
 from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof import p7_bench_run as runner
 from tools.meterproof import p7_r7_launch as launcher
-from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
+from tools.meterproof.p7_bench_routes import (
+    ALL_R7_CASE_GROUPS,
+    R7_CASE_PAIRS,
+    validate_r7_invocation,
+)
 from tools.meterproof.p7_bench_run import H16_PATH_ENV_VARS, H16_REQUIRED_ENV_VARS
 
 
@@ -64,6 +68,78 @@ def test_plan_uses_single_registered_pair_and_attempt_owned_paths(
 def test_unknown_invocation_is_refused_before_subprocess(launch_context: dict[str, Path]) -> None:
     with pytest.raises(launcher.LaunchRefused, match="not in the committed r7 matrix"):
         launcher.build_invocation_plan("r7h", launch_context["attempt_root"])
+
+
+@pytest.mark.parametrize(
+    "invocation_id",
+    ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5"],
+)
+def test_r7_ext_invocation_plan_uses_committed_case_groups(
+    launch_context: dict[str, Path], invocation_id: str
+) -> None:
+    attempt_root = launch_context["PROBE_ROOT"] / f"{invocation_id}-attempt-1"
+    plan = launcher.build_invocation_plan(invocation_id, attempt_root)
+
+    assert plan.case_ids == ALL_R7_CASE_GROUPS[invocation_id]
+    assert plan.invocation_root == attempt_root / invocation_id
+    assert plan.out_dir == plan.invocation_root / "runner"
+    if invocation_id == "r7x5":
+        assert plan.case_ids == ("t06-sql-wrong-revision-key",)
+
+
+@pytest.mark.parametrize("invocation_id", ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5"])
+def test_r7_ext_rehearsal_plan_uses_committed_case_groups(
+    launch_context: dict[str, Path], invocation_id: str
+) -> None:
+    rehearsal_root = launch_context["PROBE_ROOT"] / "rehearsal-46"
+    plan = launcher.build_invocation_plan(invocation_id, rehearsal_root, rehearsal=True)
+
+    assert plan.case_ids == ALL_R7_CASE_GROUPS[invocation_id]
+    assert plan.invocation_root == rehearsal_root / invocation_id
+
+
+@pytest.mark.parametrize("invocation_id", ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5"])
+def test_validate_r7_invocation_admits_r7_ext_groups(tmp_path: Path, invocation_id: str) -> None:
+    invocation = tmp_path / invocation_id
+    expected = ALL_R7_CASE_GROUPS[invocation_id]
+    receipt = validate_r7_invocation(
+        invocation_root=invocation,
+        out_dir=invocation / "runner",
+        mode="feasibility_probe",
+        selected_case_ids=list(expected),
+        bootstrap=True,
+        teardown=True,
+    )
+
+    assert receipt["case_ids"] == list(expected)
+    assert receipt["invocation_id"] == invocation_id
+
+
+@pytest.mark.parametrize(
+    ("invocation_id", "selected_case_ids"),
+    [
+        ("r7x1", ["p7-ma-02-unlinked-provider-spend", "p7-ma-01-incomplete-invoice-segment"]),
+        ("r7x5", []),
+        ("r7x5", ["t06-sql-wrong-revision-key", "t01-duplicate-redelivery"]),
+        (
+            "r7x5",
+            ["t06-sql-wrong-revision-key", "t01-duplicate-redelivery", "t04-app-first"],
+        ),
+    ],
+)
+def test_validate_r7_invocation_refuses_inexact_r7_ext_selections(
+    tmp_path: Path, invocation_id: str, selected_case_ids: list[str]
+) -> None:
+    invocation = tmp_path / invocation_id
+    with pytest.raises(ValueError, match="E4"):
+        validate_r7_invocation(
+            invocation_root=invocation,
+            out_dir=invocation / "runner",
+            mode="feasibility_probe",
+            selected_case_ids=selected_case_ids,
+            bootstrap=True,
+            teardown=True,
+        )
 
 
 def test_missing_protected_root_is_refused_before_subprocess(

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
+from tools.meterproof.p7_bench_routes import ALL_R7_CASE_GROUPS, FEASIBILITY_MAX_CASES
 from tools.meterproof.p7_bench_run import (
     DEFAULT_HEALTHY_JAR,
     H16_PATH_ENV_VARS,
@@ -59,7 +59,7 @@ class LaunchRefused(RuntimeError):
 class InvocationPlan:
     invocation_id: str
     attempt_number: int
-    case_ids: tuple[str, str]
+    case_ids: tuple[str, ...]
     attempt_root: Path
     invocation_root: Path
     h16_root: Path
@@ -97,10 +97,12 @@ def build_invocation_plan(
 ) -> InvocationPlan:
     """Resolve all invocation inputs from the committed matrix and authorized roots."""
     invocation = invocation_id.strip().casefold()
-    if invocation not in R7_CASE_PAIRS:
+    if invocation not in ALL_R7_CASE_GROUPS:
         raise LaunchRefused(f"invocation is not in the committed r7 matrix: {invocation_id!r}")
-    pair = R7_CASE_PAIRS[invocation]
-    if len(pair) != 2 or not all(isinstance(case_id, str) and case_id.strip() for case_id in pair):
+    pair = ALL_R7_CASE_GROUPS[invocation]
+    if not (1 <= len(pair) <= FEASIBILITY_MAX_CASES) or not all(
+        isinstance(case_id, str) and case_id.strip() for case_id in pair
+    ):
         raise LaunchRefused(f"committed r7 pair is incomplete for {invocation}")
 
     protected_root = _required_path("protected root", PROTECTED_ROOT)
@@ -133,12 +135,14 @@ def build_invocation_plan(
             raise LaunchRefused(f"rehearsal root must be named rehearsal-<n>: {attempt}")
         attempt_number = int(match.group(1))
     else:
-        attempt_match = re.fullmatch(r"(r7[a-g])-attempt-(\d+)", attempt.name.casefold())
-        if attempt_match is None or attempt_match.group(1) != invocation:
+        attempt_match = re.fullmatch(
+            rf"{re.escape(invocation)}-attempt-(\d+)", attempt.name.casefold()
+        )
+        if attempt_match is None:
             raise LaunchRefused(
                 f"attempt root name does not match invocation {invocation}: {attempt}"
             )
-        attempt_number = int(attempt_match.group(2))
+        attempt_number = int(attempt_match.group(1))
     if attempt.parent != probe_root or not _is_under(attempt, probe_root):
         raise LaunchRefused(f"attempt root is outside authorized probe root: {attempt}")
     if "advisor-repro" in {part.casefold() for part in attempt.parts}:
@@ -167,7 +171,7 @@ def build_invocation_plan(
     return InvocationPlan(
         invocation_id=invocation,
         attempt_number=attempt_number,
-        case_ids=(pair[0], pair[1]),
+        case_ids=tuple(pair),
         attempt_root=attempt,
         invocation_root=invocation_root,
         h16_root=h16_root,

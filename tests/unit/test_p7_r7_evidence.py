@@ -8,19 +8,19 @@ import pytest
 
 from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof import p7_bench_route_evidence as evidence
-from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
+from tools.meterproof.p7_bench_routes import ALL_R7_CASE_GROUPS, R7_CASE_PAIRS
 from tools.meterproof.p7_bench_run import ROOT
 from tools.meterproof.p7_r7_evidence import rehearse_evidence_contract
 
 
-@pytest.mark.parametrize("group", list(R7_CASE_PAIRS))
+@pytest.mark.parametrize("group", list(ALL_R7_CASE_GROUPS))
 def test_all_pair_evidence_contracts_rehearse_offline(
     group: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     receipt = rehearse_evidence_contract(
         repo_root=ROOT,
-        case_ids=R7_CASE_PAIRS[group],
+        case_ids=ALL_R7_CASE_GROUPS[group],
         scratch_dir=tmp_path / "e",
         healthy_jar=jar,
     )
@@ -31,7 +31,7 @@ def test_all_pair_evidence_contracts_rehearse_offline(
     assert receipt["docker_executed"] is False
     assert receipt["database_queried"] is False
     assert receipt["network_used"] is False
-    assert [case["case_id"] for case in receipt["cases"]] == list(R7_CASE_PAIRS[group])
+    assert [case["case_id"] for case in receipt["cases"]] == list(ALL_R7_CASE_GROUPS[group])
     duplicate_ids = {
         "t01-duplicate-redelivery",
         "mp004-scope-a-v0",

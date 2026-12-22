@@ -64,6 +64,19 @@ R7_CASE_PAIRS: dict[str, tuple[str, str]] = {
     "r7g": ("p7-sd-03-flink-drop-late-admitted-covered", "t07-flink-drop-late-admitted"),
 }
 
+R7_EXT_CASE_GROUPS: dict[str, tuple[str, ...]] = {
+    "r7x1": ("p7-ma-01-incomplete-invoice-segment", "p7-ma-02-unlinked-provider-spend"),
+    "r7x2": ("p7-mnv-01-reconciliation-mismatch", "p7-mnv-03-sql-round-half-up-covered"),
+    "r7x3": ("p7-nc-01-cut-mismatch", "t02-two-attempts"),
+    "r7x4": ("t06-sql-bill-attempt", "t06-sql-closed-end"),
+    "r7x5": ("t06-sql-wrong-revision-key",),
+}
+
+ALL_R7_CASE_GROUPS: dict[str, tuple[str, ...]] = {
+    **R7_CASE_PAIRS,
+    **R7_EXT_CASE_GROUPS,
+}
+
 _ROUTE_LOCKED_RELPATHS = (
     "tools/meterproof/p7_bench_routes.py",
     "tools/meterproof/p7_bench_route_inputs.py",
@@ -447,11 +460,11 @@ def validate_r7_invocation(
     bootstrap: bool,
     teardown: bool,
 ) -> dict[str, Any]:
-    """Admit only the seven committed two-case r7 groups with clean bootstrap/teardown."""
+    """Admit only the committed r7 case groups with clean bootstrap/teardown."""
     invocation = invocation_root.resolve(strict=False)
     out = out_dir.resolve(strict=False)
     invocation_id = invocation.name.casefold()
-    expected = R7_CASE_PAIRS.get(invocation_id)
+    expected = ALL_R7_CASE_GROUPS.get(invocation_id)
     if mode != "feasibility_probe":
         raise ValueError("E4 r7 matrix permits FEASIBILITY_PROBE mode only")
     if expected is None:
@@ -461,8 +474,8 @@ def validate_r7_invocation(
             f"E4 case selection differs from the committed matrix for {invocation_id}: "
             f"expected={list(expected)}, observed={selected_case_ids}"
         )
-    if len(selected_case_ids) != FEASIBILITY_MAX_CASES:
-        raise ValueError(f"E4 requires exactly {FEASIBILITY_MAX_CASES} cases per invocation")
+    if not (1 <= len(selected_case_ids) <= FEASIBILITY_MAX_CASES):
+        raise ValueError(f"E4 requires between 1 and {FEASIBILITY_MAX_CASES} cases per invocation")
     if not bootstrap or not teardown:
         raise ValueError("E4 requires clean project bootstrap and project-only teardown")
     if out.parent != invocation or out.name.casefold() != "runner":

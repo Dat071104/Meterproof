@@ -10,13 +10,13 @@ from typing import Any
 import pytest
 
 from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
-from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
+from tools.meterproof.p7_bench_routes import ALL_R7_CASE_GROUPS, R7_CASE_PAIRS
 from tools.meterproof.p7_bench_run import ROOT
 from tools.meterproof.p7_r7_evidence import rehearse_evidence_contract
 from tools.meterproof.p7_r7_setup import rehearse_setup_contract
 
 
-@pytest.mark.parametrize("group", list(R7_CASE_PAIRS))
+@pytest.mark.parametrize("group", list(ALL_R7_CASE_GROUPS))
 def test_all_pair_identities_and_patch_application_offline(
     group: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -32,7 +32,7 @@ def test_all_pair_identities_and_patch_application_offline(
     monkeypatch.setattr(subprocess, "run", git_only)
     receipt = rehearse_setup_contract(
         repo_root=ROOT,
-        case_ids=R7_CASE_PAIRS[group],
+        case_ids=ALL_R7_CASE_GROUPS[group],
         scratch_dir=tmp_path / "s",
         healthy_jar=jar,
     )
@@ -41,7 +41,7 @@ def test_all_pair_identities_and_patch_application_offline(
     assert receipt["case_executed"] is False
     assert receipt["runner_c4_executed"] is False
     assert receipt["docker_executed"] is False
-    assert [c["case_id"] for c in receipt["cases"]] == list(R7_CASE_PAIRS[group])
+    assert [c["case_id"] for c in receipt["cases"]] == list(ALL_R7_CASE_GROUPS[group])
     mutants = [c for c in receipt["cases"] if c["mutant_identity"]]
     assert len(commands) == 2 * len(mutants)
     for case in mutants:
