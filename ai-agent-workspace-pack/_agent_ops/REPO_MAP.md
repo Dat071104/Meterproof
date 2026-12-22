@@ -8,16 +8,16 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`ed6f337`
+`59f67a2`
 
 ## Indexed Source Fingerprint
 
-`sha256:314:7d42191e28654d8513b5a146514b539964b6b1edc9b937c2bdc1532d7ecf085b`
+`sha256:314:d810cca4a287813181e7da54c8a84b20a2b05e8fb14b9b7b2f1abc41e02935e4`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
-- Generated: `2026-12-21`
+- Generated: `2026-12-22`
 - Code files indexed: 314
 - Stack: Python
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2139 symbols, 5359 edges (exact 1413, heuristic 2782, ambiguous 678, weak 486).
+2175 symbols, 5417 edges (exact 1429, heuristic 2823, ambiguous 679, weak 486).
 
 ### Routes
 
@@ -94,8 +94,8 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
 | `_VerdictConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:176` |
 | `test_ensure_metrics_role_refuses_unowned_or_privileged_collision_before_alter._FakeAdminConn.transaction` | 53 | `tests/unit/test_p6_observability.py:774` |
+| `FakeClock.sleep` | 44 | `tests/integration/test_spike_app.py:32` |
 | `APIHarness.receipt` | 43 | `tests/integration/conftest.py:67` |
-| `FakeClock.sleep` | 43 | `tests/integration/test_spike_app.py:32` |
 | `canonical_sha256` | 39 | `core/comparator/__init__.py:71` |
 
 Query it instead of grepping:

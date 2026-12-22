@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -311,8 +312,30 @@ def inspect_docker_ownership() -> dict[str, Any]:
     }
 
 
-def sample_docker_stats() -> dict[str, Any]:
-    """Sample shared-allocation memory and OOMKilled status for every active container (H18)."""
+_DAEMON_DOWN_STDERR_MARKERS: tuple[str, ...] = (
+    "cannot connect to the docker daemon",
+    "daemon is not running",
+    "permission denied",
+)
+_TRANSIENT_VANISH_STDERR_MARKERS: tuple[str, ...] = (
+    "no such container",
+    "no such object",
+    "is not running",
+)
+
+
+def _is_transient_container_vanish_error(stderr: str) -> bool:
+    """Return True only for ephemeral container disappearance errors during sampling."""
+    lowered = stderr.lower()
+    if any(marker in lowered for marker in _DAEMON_DOWN_STDERR_MARKERS):
+        return False
+    if any(line.strip().lower() == "eof" for line in stderr.splitlines() if line.strip()):
+        return True
+    return any(marker in lowered for marker in _TRANSIENT_VANISH_STDERR_MARKERS)
+
+
+def _sample_docker_stats_once(*, can_retry: bool) -> dict[str, Any] | None:
+    """Take one Docker resource sample; return None only for retryable vanished-container races."""
     ps = subprocess.run(
         ["docker", "ps", "-q"],
         capture_output=True,
@@ -357,10 +380,14 @@ def sample_docker_stats() -> dict[str, Any]:
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if stats_proc.returncode != 0:
+        if can_retry and _is_transient_container_vanish_error(stats_proc.stderr):
+            return None
         raise RuntimeError(
             f"docker stats resource sample failed ({stats_proc.returncode}): {stats_proc.stderr}"
         )
     if insp_proc.returncode != 0:
+        if can_retry and _is_transient_container_vanish_error(insp_proc.stderr):
+            return None
         raise RuntimeError(
             f"docker inspect resource sample failed ({insp_proc.returncode}): {insp_proc.stderr}"
         )
@@ -384,6 +411,13 @@ def sample_docker_stats() -> dict[str, Any]:
             if oom_info["oom_killed"]:
                 oom_any = True
             usage_text = parts[1].split("/", 1)[0].strip()
+            if usage_text == "--":
+                if can_retry:
+                    return None
+                raise RuntimeError(
+                    f"docker stats reported placeholder memory usage {usage_text!r} "
+                    "after retries exhausted"
+                )
             match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*([KMGT]i?B|B)", usage_text)
             if match is None:
                 raise RuntimeError(f"Unable to parse Docker memory usage {usage_text!r}")
@@ -416,6 +450,28 @@ def sample_docker_stats() -> dict[str, Any]:
         "aggregate_memory_bytes": aggregate_memory_bytes,
         "oom_killed_any": oom_any,
     }
+
+
+def sample_docker_stats(*, max_attempts: int = 3, retry_delay_s: float = 0.5) -> dict[str, Any]:
+    """Sample shared-allocation memory and OOMKilled status for every active container (H18).
+
+    Retries only the TOCTOU race where an ephemeral container (e.g., a `--rm` Maven build
+    container) exits between `docker ps -q` and `docker stats`/`docker inspect`. Docker
+    daemon, permission, and other non-transient failures still fail closed on attempt 1.
+    """
+    if max_attempts < 1:
+        raise ValueError(f"max_attempts must be >= 1, got {max_attempts}")
+    if retry_delay_s < 0.0:
+        raise ValueError(f"retry_delay_s must be >= 0.0, got {retry_delay_s}")
+    for attempt in range(1, max_attempts + 1):
+        sample = _sample_docker_stats_once(can_retry=attempt < max_attempts)
+        if sample is not None:
+            if attempt > 1:
+                sample["transient_retry_count"] = attempt - 1
+            return sample
+        if retry_delay_s > 0:
+            time.sleep(retry_delay_s)
+    raise RuntimeError("docker stats resource sample retries exhausted")
 
 
 def run_with_integrity_bracket[T](
