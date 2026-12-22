@@ -1,5 +1,77 @@
 ﻿# Implementation Log / Nhat ky trien khai
 
+## WAVE-09A1 FIX1 Amendment 11 A11-P3 7/7 PASS and A11-P4 7/7 live accepted; planned COVERAGE_SHORTFALL STOP (2026-12-22)
+
+### Date
+
+`2026-12-22`
+
+### Task ID
+
+`not assigned`
+
+### Phase / Task
+
+WAVE-09A1 FIX1 Amendment 11 A11-P3 offline M3 rehearsals and A11-P4 serial live `r7e-attempt-4` -> `r7f-attempt-1` -> `r7g-attempt-1` to planned `COVERAGE_SHORTFALL STOP`
+
+### Files Touched
+
+- A11-P4 live execution made no source/config/test change; repo stayed clean at HEAD `377723d106ef4c1058a108e7c666eebc0521078f` during all live runs.
+- External helpers only: `D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-09A1_A11_CONTINUE\h16_precheck.py` and `live_check.py` (plus `progress.json`, acceptance JSONs and stage logs).
+- Ops docs in this closeout: `ai-agent-workspace-pack/_agent_ops/HANDOFF.md`, `ai-agent-workspace-pack/_agent_ops/IMPLEMENTATION_LOG.md`, `ai-agent-workspace-pack/_agent_ops/PROJECT_CONTEXT_CARD.md`, `docs/ops/PROJECT_STATUS.md`.
+
+### What Changed / Evidence Produced
+
+- A11-P3 **7/7 PASS** offline M3 rehearsals on source `9c0a441` (ops HEAD `377723d`, code tree identical) in fresh roots `rehearsal-39/r7a` .. `rehearsal-45/r7g`; all preflight/launcher (`--rehearse`)/postflight native 0; `setup-contract.json` and `evidence-contract.json` valid and journal-hash bound; 14 cases, 9 mutant materializations, duplicate-delivery audit for `t01-duplicate-redelivery`, `mp004-scope-a-v0`, `mp004-scope-a-mutant`; `live_launches 0`, no Docker/network/database query; wall `13419.671157 s` outside E4/H18; USD 0. Consolidated receipt `a11-p3-complete.json` SHA-256 `26a621a883afb176e7bca243bc7f14d136357596acb5cc94864b906c34647931`.
+- A11-P4 serial live on clean HEAD `377723d` (code `9c0a441`), separate tool calls per stage, detached pure-PowerShell launch with pure-PowerShell `<=90 s` polling and no extra Python during launch:
+  - `r7e-attempt-4` ACCEPTED: live `1912.615 s` (`live_started` `2026-12-22T07:15:32.468347+00:00`, `live_completed` `2026-12-22T07:47:25.084949+00:00`), wrapper `2180.168 s`; `p7-sd-01-flink-skip-supersede-covered` `272.767 s` bundle `3dce99bc85fda5ebad65208cb159b550c383d9bbae1ab8a04cc2b02f4568e414`, `t07-flink-skip-supersede` `228.779 s` bundle `d7f34ea09180d942e307d2a5e688a5264526bfde724815724e71594ba689bfa4`; mutant JAR `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96` vs healthy `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; both setup `VALID`/`OK`, realized `CORRECT`/`DIVERGENT`, Core `BOUND`/`OK` `DIFFERENT` `UNDETERMINED` `DENIED`; B0 ACCEPT (`DBT_BUILD_AND_TESTS_PASSED`), B1 REJECT (`B1_TOTALS_MISMATCH`), B2 REJECT (`B2_ROW_DIFF_NONEMPTY`), METERPROOF ABSTAIN (`CORE_UNDETERMINED`); `transient_retry_samples 1` (sample `2026-12-22T07:33:55.986410+00:00` recorded `transient_retry_count=1` after the ephemeral Maven container vanished; A11-P1 retry succeeded live and runner exited native 0); internal/external C4 diff 0; H18 after `14104.447 s`, 4-hour checkpoint not yet crossed.
+  - `r7f-attempt-1` ACCEPTED: live `1994.302 s` (`live_started` `2026-12-22T08:15:27.943424+00:00`, `live_completed` `2026-12-22T08:48:42.246268+00:00`), wrapper `2263.512 s`; `p7-sd-02-flink-reverse-anchor-covered` `326.743 s` bundle `20285e8ae57047c655ce58077c8cdca5bf6ae88f563d92734e50deadcb5b7070`, `t07-flink-reverse-anchor` `258.940 s` bundle `096f1625f0b20b5567114d702155a6e6ac1ec82c6ecadc89fca15169abfbec83`; mutant JAR `8d19a7ea6b4fa5ba2e6b7f3991435fec6264b8a585082a9261e4b6d2f4ba5b3d`; same setup/realized/Core/evaluator outcomes; `transient_retry_samples 0`; C4 diff 0; H18 cumulative `16098.749 s` crossed the `14400 s` four-hour checkpoint during this run (cumulative offset `295.553 s` after `live_started`, about `08:20:23.496 UTC`); `h18_seconds + 3600 = 19698.749 < 25200`.
+  - `r7g-attempt-1` ACCEPTED: live `1941.788 s` (`live_started` `2026-12-22T09:17:52.881244+00:00`, `live_completed` `2026-12-22T09:50:14.669567+00:00`), wrapper `2205.188 s`; `p7-sd-03-flink-drop-late-admitted-covered` `281.841 s` bundle `5bdb4315b90f959a95ba3ce13b08ce0382a8d3ed8d9f3bf26e52e7c1b6a50281`, `t07-flink-drop-late-admitted` `229.632 s` bundle `1a6a9cdfab254134b6122eec4958be9e1dfae0694945e1defd2376abdfad1b35`; mutant JAR `9d7e9a9bd8de7e6015259ae1f729715c6347f7a5e7032b5860603605ab963b2f`; same setup/realized/Core/evaluator outcomes; `transient_retry_samples 0`; C4 diff 0.
+- Final: accepted live groups **7/7** (`r7a`-`r7g`), accepted cases **14/14**; `progress.json` `issues 0`, all internal C4 `diff_count 0`, all Core `BOUND`/`OK`; `progress.json` SHA-256 `e60271ce2ffaa8396cccb1491f8ec4a6e89a2ff417c36d544b22675fe2bc1002`; acceptance JSON SHA-256 `r7e` `5d9e009881869fd7427abc2dd3a4d74b3c5d6a2559339933925ccdd0a00c81a9`, `r7f` `3b1f1f301376b3594659f5af1e0fb6e0b99c84054dec25221388943cea8e4800`, `r7g` `c88e1c33fb3119380e889a8c5fce8c00edffa6874bb47f4e4d4332d20acb70c7`; M2 `4/5` total (manifest-path `1/2`); USD 0; H18 cumulative `18040.537 s` (`05:00:40.537`) of `07:00:00` (4h checkpoint crossed; `7159.463 s` remaining); E4 anchor `2026-12-22T07:15:32.468347+00:00`, elapsed `9991.948204 s` (`02:46:31.948204`) of `08:00:00` at `r7g-attempt-1` postflight end `2026-12-22T17:02:04.416551+07:00`, remaining `18808.051796 s`; repo clean at `377723d`; zero Meterproof containers/volumes; `dataforge-postgres` `running|healthy|0|false` untouched; `r7e-attempt-1..3` and prior roots retained untouched; `r7a`-`r7d` not rerun; no source/architecture change; no L9/F9/cohort, no gate PASS/signature, no push/merge/amend/rebase.
+
+### Why
+
+A10-P4 `r7e-attempt-3` stopped on the transient vanished-container `docker stats` race after both Java/Flink cases passed runner level; A11-P1 fixed only that bounded retry, A11-P3 re-rehearsed all seven offline groups, and A11-P4 completed the serial live r7 matrix to the planned `COVERAGE_SHORTFALL STOP`.
+
+### Tests Run
+
+Offline rehearsals via committed `--rehearse` in fresh roots `rehearsal-39`..`rehearsal-45` on `9c0a441` (all driver/validate native 0); live runs via `driver.py pre` / `h16_precheck.py` / detached `driver.py launch ... --monitor --sample-seconds 60` / `driver.py post` / `live_check.py` on clean HEAD `377723d` (every stage native 0, `live_check.py` exit 0 for all three groups). `validate_overlay.py --target .` and `git diff --check` exit 0 before ops commit.
+
+### Results
+
+A11-P3 7/7 PASS and A11-P4 7/7 live accepted (14/14 cases); external Checkpoints 3.16-3.18 appended; planned `COVERAGE_SHORTFALL STOP` reached. Nine-shape `COVERAGE_SHORTFALL` list (`t02-two-attempts`; T06 `.05` `t06-sql-bill-attempt`/`t06-sql-closed-end`/`t06-sql-wrong-revision-key`; P7 MA `p7-ma-01-incomplete-invoice-segment`/`p7-ma-02-unlinked-provider-spend`; `p7-mnv-01-reconciliation-mismatch`; `p7-mnv-03-sql-round-half-up-covered`; `p7-nc-01-cut-mismatch`) awaits owner decision before L9/F9/cohort.
+
+### Bugs Found
+
+None in A11-P4; the A11-P1 `sample_docker_stats` retry path was exercised once live during `r7e-attempt-4` (`transient_retry_count=1`) and completed native 0.
+
+### Root Cause
+
+Not applicable to A11-P4; A11-P1 root cause was the `--rm`/ephemeral Maven container TOCTOU race between `docker ps -q` and `docker stats`.
+
+### Fix Applied
+
+No new source change in A11-P4; A11-P1 `9c0a441` bounded retry already applied.
+
+### Git Commit
+
+Ops-only closeout commit `docs(ops): record A11-P4 r7e-r7g accepted (7/7) and planned COVERAGE_SHORTFALL STOP` locally with explicit four ops doc paths; no push/merge/amend/rebase.
+
+### Push Result
+
+not pushed
+
+### Remaining Risks
+
+- Exact nine-shape `COVERAGE_SHORTFALL` list remains outside the 14-slot r7 cap and awaits owner/scoped supplemental adjudication before L9/F9/cohort.
+- Planned STOP only; no gate PASS or signature claimed.
+
+### Next Step
+
+Owner decision on the nine-shape `COVERAGE_SHORTFALL` list before any L9, F9 or P7.2 cohort authorization.
+
+---
+
 ## WAVE-09A1 FIX1 Amendment 11 A11-P1 vanished-container retry in Docker stats sampler (2026-12-22)
 
 ### Date
