@@ -44,6 +44,32 @@ def test_all_pair_evidence_contracts_rehearse_offline(
         )
 
 
+def test_r7x1b_pair_evidence_contract_rehearses_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
+    expected = ("p7-ma-02-unlinked-provider-spend", "t06-sql-wrong-revision-key")
+    assert ALL_R7_CASE_GROUPS["r7x1b"] == expected
+    receipt = rehearse_evidence_contract(
+        repo_root=ROOT,
+        case_ids=ALL_R7_CASE_GROUPS["r7x1b"],
+        scratch_dir=tmp_path / "e",
+        healthy_jar=jar,
+    )
+    assert receipt["valid"] is True
+    assert receipt["scope"] == "offline_evidence_contract_only"
+    assert receipt["case_executed"] is False
+    assert receipt["runner_c4_executed"] is False
+    assert receipt["docker_executed"] is False
+    assert receipt["database_queried"] is False
+    assert receipt["network_used"] is False
+    assert [case["case_id"] for case in receipt["cases"]] == list(expected)
+    for case in receipt["cases"]:
+        assert case["contract_validation"] == {"valid": True, "errors": []}
+        assert case["setup_conformance_check"] == {"valid": True, "reason": "OK"}
+        assert case["duplicate_delivery_audit_required"] is False
+
+
 def test_negative_control_collector_family_drift_fails_evidence_rehearsal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

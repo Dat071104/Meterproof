@@ -66,6 +66,7 @@ R7_CASE_PAIRS: dict[str, tuple[str, str]] = {
 
 R7_EXT_CASE_GROUPS: dict[str, tuple[str, ...]] = {
     "r7x1": ("p7-ma-01-incomplete-invoice-segment", "p7-ma-02-unlinked-provider-spend"),
+    "r7x1b": ("p7-ma-02-unlinked-provider-spend", "t06-sql-wrong-revision-key"),
     "r7x2": ("p7-mnv-01-reconciliation-mismatch", "p7-mnv-03-sql-round-half-up-covered"),
     "r7x3": ("p7-nc-01-cut-mismatch", "t02-two-attempts"),
     "r7x4": ("t06-sql-bill-attempt", "t06-sql-closed-end"),

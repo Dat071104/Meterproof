@@ -16,6 +16,7 @@ from tools.meterproof import p7_r7_launch as launcher
 from tools.meterproof.p7_bench_routes import (
     ALL_R7_CASE_GROUPS,
     R7_CASE_PAIRS,
+    R7_EXT_CASE_GROUPS,
     validate_r7_invocation,
 )
 from tools.meterproof.p7_bench_run import H16_PATH_ENV_VARS, H16_REQUIRED_ENV_VARS
@@ -72,7 +73,7 @@ def test_unknown_invocation_is_refused_before_subprocess(launch_context: dict[st
 
 @pytest.mark.parametrize(
     "invocation_id",
-    ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5"],
+    ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5", "r7x1b"],
 )
 def test_r7_ext_invocation_plan_uses_committed_case_groups(
     launch_context: dict[str, Path], invocation_id: str
@@ -85,9 +86,14 @@ def test_r7_ext_invocation_plan_uses_committed_case_groups(
     assert plan.out_dir == plan.invocation_root / "runner"
     if invocation_id == "r7x5":
         assert plan.case_ids == ("t06-sql-wrong-revision-key",)
+    if invocation_id == "r7x1b":
+        assert plan.case_ids == (
+            "p7-ma-02-unlinked-provider-spend",
+            "t06-sql-wrong-revision-key",
+        )
 
 
-@pytest.mark.parametrize("invocation_id", ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5"])
+@pytest.mark.parametrize("invocation_id", ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5", "r7x1b"])
 def test_r7_ext_rehearsal_plan_uses_committed_case_groups(
     launch_context: dict[str, Path], invocation_id: str
 ) -> None:
@@ -98,7 +104,7 @@ def test_r7_ext_rehearsal_plan_uses_committed_case_groups(
     assert plan.invocation_root == rehearsal_root / invocation_id
 
 
-@pytest.mark.parametrize("invocation_id", ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5"])
+@pytest.mark.parametrize("invocation_id", ["r7x1", "r7x2", "r7x3", "r7x4", "r7x5", "r7x1b"])
 def test_validate_r7_invocation_admits_r7_ext_groups(tmp_path: Path, invocation_id: str) -> None:
     invocation = tmp_path / invocation_id
     expected = ALL_R7_CASE_GROUPS[invocation_id]
@@ -113,6 +119,19 @@ def test_validate_r7_invocation_admits_r7_ext_groups(tmp_path: Path, invocation_
 
     assert receipt["case_ids"] == list(expected)
     assert receipt["invocation_id"] == invocation_id
+
+
+def test_r7x1b_registers_amendment_13_remaining_pair_without_touching_history() -> None:
+    expected = ("p7-ma-02-unlinked-provider-spend", "t06-sql-wrong-revision-key")
+
+    assert R7_EXT_CASE_GROUPS["r7x1b"] == expected
+    assert "r7x1b" not in R7_CASE_PAIRS
+    assert R7_CASE_PAIRS["r7a"] == ("p7-sv-01-single-success", "p7-mnv-02-sql-closed-end-covered")
+    assert R7_EXT_CASE_GROUPS["r7x1"] == (
+        "p7-ma-01-incomplete-invoice-segment",
+        "p7-ma-02-unlinked-provider-spend",
+    )
+    assert R7_EXT_CASE_GROUPS["r7x5"] == ("t06-sql-wrong-revision-key",)
 
 
 @pytest.mark.parametrize(

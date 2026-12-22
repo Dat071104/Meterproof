@@ -53,6 +53,47 @@ def test_all_pair_identities_and_patch_application_offline(
         assert (Path(setup["source_root"]) / identity["target"]).is_file()
 
 
+def test_r7x1b_pair_identities_and_patch_application_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = subprocess.run
+    commands: list[list[str]] = []
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
+
+    def git_only(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess:
+        assert argv[0:4] == ["git", "-c", "core.longpaths=true", "apply"]
+        commands.append(argv)
+        return original(argv, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", git_only)
+    expected = ("p7-ma-02-unlinked-provider-spend", "t06-sql-wrong-revision-key")
+    assert ALL_R7_CASE_GROUPS["r7x1b"] == expected
+    receipt = rehearse_setup_contract(
+        repo_root=ROOT,
+        case_ids=ALL_R7_CASE_GROUPS["r7x1b"],
+        scratch_dir=tmp_path / "s",
+        healthy_jar=jar,
+    )
+    assert receipt["valid"] is True
+    assert receipt["scope"] == "offline_setup_identity_only"
+    assert receipt["case_executed"] is False
+    assert receipt["runner_c4_executed"] is False
+    assert receipt["docker_executed"] is False
+    assert [c["case_id"] for c in receipt["cases"]] == list(expected)
+    mutants = [c for c in receipt["cases"] if c["mutant_identity"]]
+    assert [c["case_id"] for c in mutants] == ["t06-sql-wrong-revision-key"]
+    assert len(commands) == 2 * len(mutants)
+    identity = mutants[0]["mutant_identity"]
+    assert identity["name"] == "sql-wrong-revision-key"
+    assert mutants[0]["scorer_patch_check"] == "OK"
+    setup = mutants[0]["setup_conformance"]
+    assert setup["patch_sha256"] == identity["entry"]["patch_sha256"]
+    assert setup["patch_lf_sha256"] == identity["patch_lf_sha256"]
+    assert (Path(setup["source_root"]) / identity["target"]).is_file()
+    assert receipt["cases"][0]["mutant_identity"] is None
+    assert receipt["cases"][0]["scorer_patch_check"] == "OK"
+
+
 def test_wrong_healthy_reference_refuses_before_scratch(tmp_path: Path) -> None:
     jar = tmp_path / "wrong.jar"
     jar.write_bytes(b"wrong")
