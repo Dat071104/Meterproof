@@ -6,19 +6,23 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof import p7_bench_route_evidence as evidence
 from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
-from tools.meterproof.p7_bench_run import DEFAULT_HEALTHY_JAR, ROOT
+from tools.meterproof.p7_bench_run import ROOT
 from tools.meterproof.p7_r7_evidence import rehearse_evidence_contract
 
 
 @pytest.mark.parametrize("group", list(R7_CASE_PAIRS))
-def test_all_pair_evidence_contracts_rehearse_offline(group: str, tmp_path: Path) -> None:
+def test_all_pair_evidence_contracts_rehearse_offline(
+    group: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     receipt = rehearse_evidence_contract(
         repo_root=ROOT,
         case_ids=R7_CASE_PAIRS[group],
         scratch_dir=tmp_path / "e",
-        healthy_jar=DEFAULT_HEALTHY_JAR,
+        healthy_jar=jar,
     )
     assert receipt["valid"] is True
     assert receipt["scope"] == "offline_evidence_contract_only"
@@ -43,6 +47,7 @@ def test_all_pair_evidence_contracts_rehearse_offline(group: str, tmp_path: Path
 def test_negative_control_collector_family_drift_fails_evidence_rehearsal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     monkeypatch.setattr(
         evidence,
         "DUPLICATE_DELIVERY_FAMILIES",
@@ -53,7 +58,7 @@ def test_negative_control_collector_family_drift_fails_evidence_rehearsal(
             repo_root=ROOT,
             case_ids=R7_CASE_PAIRS["r7d"],
             scratch_dir=tmp_path / "e",
-            healthy_jar=DEFAULT_HEALTHY_JAR,
+            healthy_jar=jar,
         )
 
 
@@ -71,11 +76,12 @@ def test_rehearsal_calls_scorer_setup_conformance_for_every_case(
         return original(case_spec, bundle)
 
     monkeypatch.setattr(p7_bench_score, "check_setup_conformance", spy)
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     receipt = rehearse_evidence_contract(
         repo_root=ROOT,
         case_ids=R7_CASE_PAIRS[group],
         scratch_dir=tmp_path / "e",
-        healthy_jar=DEFAULT_HEALTHY_JAR,
+        healthy_jar=jar,
     )
     assert calls == list(R7_CASE_PAIRS[group])
     for case in receipt["cases"]:
@@ -115,6 +121,7 @@ def test_rehearsal_fails_closed_when_scorer_setup_conformance_rejects(
         return original(case_spec, bundle)
 
     monkeypatch.setattr(p7_bench_score, "check_setup_conformance", corrupt)
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     with pytest.raises(
         ValueError,
         match=f"setup conformance rehearsal failed: {expected_reason}",
@@ -123,5 +130,5 @@ def test_rehearsal_fails_closed_when_scorer_setup_conformance_rejects(
             repo_root=ROOT,
             case_ids=R7_CASE_PAIRS[group],
             scratch_dir=tmp_path / "e",
-            healthy_jar=DEFAULT_HEALTHY_JAR,
+            healthy_jar=jar,
         )

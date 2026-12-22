@@ -9,8 +9,10 @@ from typing import Any
 
 import pytest
 
+from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
-from tools.meterproof.p7_bench_run import DEFAULT_HEALTHY_JAR, ROOT
+from tools.meterproof.p7_bench_run import ROOT
+from tools.meterproof.p7_r7_evidence import rehearse_evidence_contract
 from tools.meterproof.p7_r7_setup import rehearse_setup_contract
 
 
@@ -20,6 +22,7 @@ def test_all_pair_identities_and_patch_application_offline(
 ) -> None:
     original = subprocess.run
     commands: list[list[str]] = []
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
 
     def git_only(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess:
         assert argv[0:4] == ["git", "-c", "core.longpaths=true", "apply"]
@@ -31,7 +34,7 @@ def test_all_pair_identities_and_patch_application_offline(
         repo_root=ROOT,
         case_ids=R7_CASE_PAIRS[group],
         scratch_dir=tmp_path / "s",
-        healthy_jar=DEFAULT_HEALTHY_JAR,
+        healthy_jar=jar,
     )
     assert receipt["valid"] is True
     assert receipt["scope"] == "offline_setup_identity_only"
@@ -61,6 +64,48 @@ def test_wrong_healthy_reference_refuses_before_scratch(tmp_path: Path) -> None:
             healthy_jar=jar,
         )
     assert not (tmp_path / "s").exists()
+
+
+def test_ci_placeholder_healthy_jar_passes_rehearsals_and_rejects_wrong_jar(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch, force_placeholder=True)
+    assert jar.name == "_ci_frozen_healthy_reference.jar"
+
+    setup_receipt = rehearse_setup_contract(
+        repo_root=ROOT,
+        case_ids=R7_CASE_PAIRS["r7a"],
+        scratch_dir=tmp_path / "s",
+        healthy_jar=jar,
+    )
+    assert setup_receipt["valid"] is True
+
+    evidence_receipt = rehearse_evidence_contract(
+        repo_root=ROOT,
+        case_ids=R7_CASE_PAIRS["r7e"],
+        scratch_dir=tmp_path / "e",
+        healthy_jar=jar,
+    )
+    assert evidence_receipt["valid"] is True
+
+    non_java_evidence_receipt = rehearse_evidence_contract(
+        repo_root=ROOT,
+        case_ids=R7_CASE_PAIRS["r7a"],
+        scratch_dir=tmp_path / "e-non-java",
+        healthy_jar=jar,
+    )
+    assert non_java_evidence_receipt["valid"] is True
+
+    wrong = tmp_path / "wrong.jar"
+    wrong.write_bytes(b"wrong")
+    with pytest.raises(ValueError, match="HEALTHY_JAR_REFERENCE_MISMATCH"):
+        rehearse_setup_contract(
+            repo_root=ROOT,
+            case_ids=R7_CASE_PAIRS["r7a"],
+            scratch_dir=tmp_path / "s-wrong",
+            healthy_jar=wrong,
+        )
+    assert not (tmp_path / "s-wrong").exists()
 
 
 @pytest.mark.parametrize("field", ["expected_patch_sha256", "expected_patch_lf_sha256"])

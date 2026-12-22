@@ -10,6 +10,7 @@ from typing import Self, TextIO, cast
 
 import pytest
 
+from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof import p7_bench_run as runner
 from tools.meterproof import p7_r7_launch as launcher
 from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
@@ -251,6 +252,7 @@ def test_process_guard_ignores_unrelated_python_processes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[list[str]] = []
+    monkeypatch.setattr(launcher.os, "name", "nt")
 
     def process_query(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
         calls.append(argv)
@@ -270,6 +272,8 @@ def test_process_guard_ignores_unrelated_python_processes(
 def test_process_guard_refuses_matching_p7_pid_and_start_time(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr(launcher.os, "name", "nt")
+
     def process_query(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
         script = argv[-1]
         if "CommandLine" in script and "p7_bench_run" in script:
@@ -485,16 +489,17 @@ def test_rehearse_records_pass_and_never_popens_live_argv(
 
 
 def test_rehearse_evidence_contract_catches_collector_family_drift(
-    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     from tools.meterproof import p7_bench_route_evidence as route_evidence
 
     real_root = Path(__file__).resolve().parents[2]
     probe_root = launch_context["PROTECTED_ROOT"] / "probes"
     probe_root.mkdir()
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     monkeypatch.setattr(launcher, "PROBE_ROOT", probe_root)
     monkeypatch.setattr(launcher, "REPO_ROOT", real_root)
-    monkeypatch.setattr(launcher, "HEALTHY_JAR", runner.DEFAULT_HEALTHY_JAR)
+    monkeypatch.setattr(launcher, "HEALTHY_JAR", jar)
     monkeypatch.setattr(launcher, "_check_no_python_or_uv_process", lambda: None)
     monkeypatch.setattr(launcher, "_check_port", lambda _plan: None)
     monkeypatch.setattr(launcher, "prepare_uv_environment", lambda _plan, *, env: {})
@@ -528,7 +533,10 @@ def test_rehearse_evidence_contract_catches_collector_family_drift(
 
 @pytest.mark.parametrize("legacy_identity", [False, True])
 def test_rehearse_checks_real_r7a_setup_and_rejects_pre_p1_identity(
-    launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, legacy_identity: bool
+    launch_context: dict[str, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    legacy_identity: bool,
 ) -> None:
     from tools.meterproof import p7_bench_routes as routes
 
@@ -536,9 +544,10 @@ def test_rehearse_checks_real_r7a_setup_and_rejects_pre_p1_identity(
     # Keep real git-apply paths below Windows MAX_PATH within pytest's temp root.
     probe_root = launch_context["PROTECTED_ROOT"] / "probes"
     probe_root.mkdir()
+    jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     monkeypatch.setattr(launcher, "PROBE_ROOT", probe_root)
     monkeypatch.setattr(launcher, "REPO_ROOT", real_root)
-    monkeypatch.setattr(launcher, "HEALTHY_JAR", runner.DEFAULT_HEALTHY_JAR)
+    monkeypatch.setattr(launcher, "HEALTHY_JAR", jar)
     monkeypatch.setattr(launcher, "_check_no_python_or_uv_process", lambda: None)
     monkeypatch.setattr(launcher, "_check_port", lambda _plan: None)
     monkeypatch.setattr(launcher, "prepare_uv_environment", lambda _plan, *, env: {})
