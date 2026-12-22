@@ -8,7 +8,7 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`59f67a2`
+`87298fd`
 
 ## Indexed Source Fingerprint
 

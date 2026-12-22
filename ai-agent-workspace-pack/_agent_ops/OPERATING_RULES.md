@@ -51,3 +51,6 @@ Put only this project's own rules below. If a rule here conflicts with
 - No paid provider/API calls, cloud resources, push or merge by agents without explicit owner approval for that action.
 - Public repo: no secrets, raw provider records, prompts or personal data in commits or receipts.
 - Repo files in English; reply to the owner in Vietnamese.
+- **Persistent Cloud Account Memory:** Future cloud deployment and cloud-hosted services will operate on account `523v0017` (currently NOT logged in and NOT yet reached; configure/login only when the owner explicitly authorizes the cloud phase).
+- **AI / OpenRouter Policy (`DEC-0014`):** Use OpenRouter `:free` models only (`USD 0.00` cap) for authorized AI/Atlas integration; key stays outside the repo in `.meterproof/openrouter.env` and is never read, printed, or committed by agents.
+- **Agent Orchestration:** Antigravity coordinates and reviews; OpenCode chat workers (`--surface chat`) execute. Always try Free first (`--agent opencode2` without `--model` for DeepSeek V4.1 Flash 1214 Free / Muse Ember 1.1 Free), fall back to OpenCode Go (`opencode-go/deepseek-v4.1-flash` / `opencode-go/muse-ember-1.1`) only when Free hits the Go gate, and NEVER use `-fast` variants.

@@ -1,5 +1,34 @@
 ﻿# Implementation Log / Nhat ky trien khai
 
+## README flagship storefront overhaul, _agent_ops/REPO_MAP sync, and cloud-account memory (2026-12-22)
+
+### Date
+
+`2026-12-22`
+
+### Task ID
+
+`not assigned`
+
+### Phase / Task
+
+Storefront `README.md` overhaul via OpenCode2 Free (`d8955a05`), `_agent_ops` memory & `REPO_MAP.md` refresh (including persistent cloud account `523v0017` and OpenRouter `:free` policy notes), and GitHub Actions CI activation on `p7/wave-09-p7`.
+
+### Files Touched
+
+- `README.md` (edited by OpenCode2 Free chat worker `d8955a05`, reviewed + cost disclosure refined by Coordinator)
+- `ai-agent-workspace-pack/_agent_ops/HANDOFF.md` (marked consumed)
+- `ai-agent-workspace-pack/_agent_ops/OPERATING_RULES.md` (added persistent cloud account `523v0017`, OpenRouter `:free`, and OpenCode Free-first routing rules)
+- `ai-agent-workspace-pack/_agent_ops/PROJECT_CONTEXT_CARD.md` (added durable owner preferences/environment memory header)
+- `ai-agent-workspace-pack/_agent_ops/REPO_MAP.md` (regenerated via `generate_repo_map.py --force`, 314 files indexed)
+- `ai-agent-workspace-pack/_agent_ops/IMPLEMENTATION_LOG.md` (this entry)
+- Local gitignored session files updated: `SESSION_BRIEF.md`, `CURRENT_TASK.md`. Zero frozen Core or `LOCKED_PROTOCOL_RELPATHS` files touched.
+
+### What Changed / Evidence Produced
+
+- `README.md` upgraded with CI/Overlay/License/pinned-stack badges, GitHub-native Mermaid dual-path architecture flowchart, G4–G6 signed-receipt correctness & fault-injection proof table (`8/8` engine mutants + `4/4` meta-mutants separated cleanly, `12/12` Fault Lab `T01–T12`, `13/13` 3-way parity, `155/155` MP-004 replay, `8/8` runbooks `34/34` steps), 4-question Middle DE Architecture Trade-offs & Breaking Points section, 3-tier Quickstart pointing to `docs/REPRODUCE.md`, and Post-G7 `Core v1.1` roadmap note.
+- Offline CI verification (all exit `0`): `pytest tests/unit/test_p6_claims_audit.py` (`35 passed`), `pytest tests/contracts tests/unit -q` (`631 passed, 1 warning`), `ruff check`, `ruff format --check` (`300 files`), `mypy` (`280 source files`), `validate_overlay.py`, `check_repo_hygiene.py --warn-only-artifacts`, `check_adr_scores.py`, `git diff --check`, and `31/31` local Markdown link resolution. USD `0`.
+
 ## WAVE-09A1 FIX1 Amendment 11 A11-P3 7/7 PASS and A11-P4 7/7 live accepted; planned COVERAGE_SHORTFALL STOP (2026-12-22)
 
 ### Date

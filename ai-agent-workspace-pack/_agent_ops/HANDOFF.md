@@ -1,7 +1,7 @@
 # Current handoff: WAVE-09A1 FIX1 Amendment 11 A11-P3 7/7 PASS and A11-P4 7/7 live accepted; planned COVERAGE_SHORTFALL STOP
 
 ## Status
-stopped - 2026-12-22 (A11-P1 `9c0a441`; A11-docs `377723d`; A11-P3 7/7 PASS; A11-P4 serial live `r7e-attempt-4`, `r7f-attempt-1`, `r7g-attempt-1` all accepted -> 7/7 live groups, 14/14 cases; planned `COVERAGE_SHORTFALL STOP`; owner adjudication required for the nine-shape shortfall before L9/F9/cohort)
+consumed - 2026-12-22 (absorbed into SESSION_BRIEF.md / CURRENT_TASK.md on resume; original stopped state: A11-P1 `9c0a441`; A11-docs `377723d`; A11-P3 7/7 PASS; A11-P4 serial live `r7e-attempt-4`, `r7f-attempt-1`, `r7g-attempt-1` all accepted -> 7/7 live groups, 14/14 cases; planned `COVERAGE_SHORTFALL STOP`; owner adjudication required for the nine-shape shortfall before L9/F9/cohort)
 
 Amendment 11 A11-P3 completed **7/7 PASS** offline M3 rehearsals in fresh roots `rehearsal-39/r7a` .. `rehearsal-45/r7g` on clean source `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (ops HEAD `377723d106ef4c1058a108e7c666eebc0521078f`, code tree identical; only five docs/ops files differ). All preflight/launcher (`--rehearse`)/postflight native 0; `setup-contract.json` and `evidence-contract.json` valid and journal-hash bound; 14 cases, 9 mutant materializations, duplicate-delivery audit required for `t01-duplicate-redelivery`, `mp004-scope-a-v0`, `mp004-scope-a-mutant`; `live_launches` 0, no Docker/network/database query; wall `13419.671157 s` outside E4/H18; USD 0. Consolidated receipt `D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\WAVE-09A1_A11_CONTINUE\a11-p3-complete.json` SHA-256 `26a621a883afb176e7bca243bc7f14d136357596acb5cc94864b906c34647931`. External Checkpoint 3.16.
 
