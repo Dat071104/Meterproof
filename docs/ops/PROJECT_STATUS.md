@@ -1,4 +1,20 @@
-# Amendment 11 A11-P4 7/7 live accepted; A11-P3 7/7 PASS; planned COVERAGE_SHORTFALL STOP (2026-12-22)
+# SAFE PAUSE — Amendment 13 A13-P1/P2 Complete, A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), PR #1 CI Green (2026-12-23)
+
+Branch `p7/wave-09-p7` paused cleanly on Owner request (`2026-12-23 00:25 +07`). Code commit `4091827494e8bfe7bc591dd2342b403f54509108` (A13-P1), Amendment 13 docs `3dcd1943bfe45facc83d3ecfd05f7522fba65e33` (A13-P2), followed by this ops-only pause closeout commit.
+
+| Item | Status | Evidence / Notes |
+|---|---|---|
+| Flagship `README.md` + GitHub Actions CI | **DONE / GREEN** | `aeb03f1`, `f319efb` on `p7/wave-09-p7`; GitHub Actions `meterproof-ci.yml` Run `51060337152` **4/4 PASS**, `meterproof-overlay-contracts.yml` **PASS**. |
+| Clean Docs-Only PR #1 onto `main` | **OPEN / CI GREEN** | `docs/readme-storefront` (`ca014bc`) -> `https://github.com/Dat071104/Meterproof/pull/1`; awaiting Owner merge on GitHub. |
+| Amendment 12 (`r7x1`–`r7x5`) | **STOPPED -> OPTION 1** | `e746ca8`, `cc69519`; A12-P3 `5/5 PASS` (`rehearsal-46..50`); live `r7x1-attempt-1` cleanly stopped (`1336.689 s`, C4 `0`, non-accepted retained) at `p7-ma-01-incomplete-invoice-segment` due to frozen `tools/meterproof/p5_execute.py:169-173` (`ValueError: invoice coverage not closed`). |
+| Amendment 13 (`r7x1b`, `r7x2`–`r7x4`) | **A13-P1/P2 DONE; A13-P3 `1/4` PAUSED** | Owner selected **Option 1**: frozen `p5_execute.py` untouched; `p7-ma-01` recorded `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary); `r7x1b` (`p7-ma-02-unlinked-provider-spend`, `t06-sql-wrong-revision-key`) committed (`4091827`, `3dcd194`). `rehearsal-51/r7x1b` **PASS** (`C4 diff=0`, `1` SQL mutant); `rehearsal-52/r7x2` paused mid-postflight (retained untouched); `r7x3`/`r7x4` rehearsals and A13-P4 live runs unstarted. |
+| Counters & Clocks | **WITHIN CAPS** | Prior live `r7`: `7/7` (`14/14` cases) ACCEPTED; `r7-ext`: `0/4` live; `M2` `4/5` (manifest-path `1/2`); `H18` carried `18040.537 s` + `1336.689 s` non-accepted `r7x1-attempt-1`; `H18-ext` cap `14400 s`; `E4-ext` cap `21600 s` (unanchored); **USD 0**. |
+
+RESUME_POINT: Safe-paused on `p7/wave-09-p7` (code `4091827`). On resume: re-verify live git/Docker/resources, re-pin `WAVE-09A1_A13_CONTINUE/driver.py` `EXPECT_HEAD` to clean ops HEAD, leave paused `rehearsal-52` untouched, complete remaining 3/4 offline rehearsals (`rehearsal-53/r7x2`, `rehearsal-54/r7x3`, `rehearsal-55/r7x4`) -> `a13-p3-complete.json`, then execute A13-P4 serial live `r7x1b-attempt-1` -> `r7x2-attempt-1` -> `r7x3-attempt-1` -> `r7x4-attempt-1` via OpenCode2 Free (`--surface chat`), stopping at `R7_EXT_COMPLETE_STOP` before `L9/F9`.
+
+---
+
+# Historical status: Amendment 11 A11-P4 7/7 live accepted; A11-P3 7/7 PASS; planned COVERAGE_SHORTFALL STOP (2026-12-22)
 
 Amendment 11 is complete through A11-P4 on branch `p7/wave-09-p7` in the sole writer lane under Antigravity coordination. Clean ops HEAD `377723d106ef4c1058a108e7c666eebc0521078f` (A11-docs), source commit `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (A11-P1 bounded retry for transient vanished-container `docker stats` race in `tools/meterproof/p7_integrity.py`); `git diff --quiet 9c0a441..377723d -- tools docs/benchmark/labels.v2.json` exit 0 (only five docs/ops files differ).
 

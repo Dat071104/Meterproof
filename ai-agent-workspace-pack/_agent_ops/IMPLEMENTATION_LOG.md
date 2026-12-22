@@ -1,5 +1,34 @@
 ﻿# Implementation Log / Nhat ky trien khai
 
+## CI portability fix, PR #1, Amendment 12 (`r7x1` STOP) & Amendment 13 Option 1 Safe Pause (2026-12-22..2026-12-23)
+
+### Date
+
+`2026-12-22` to `2026-12-23`
+
+### Task ID
+
+`not assigned`
+
+### Phase / Task
+
+GitHub Actions Linux CI portability fix (`f319efb`), docs-only PR #1 (`docs/readme-storefront` @ `ca014bc`), Amendment 12 (`e746ca8`, `cc69519`, A12-P3 5/5 PASS, `r7x1-attempt-1` clean STOP on frozen `p5_execute.py:173`), Owner Option 1 -> Amendment 13 (`4091827`, `3dcd194`, `rehearsal-51/r7x1b` PASS, safe pause mid-`rehearsal-52`).
+
+### Files Touched
+
+- CI fix (`f319efb`): `.github/workflows/meterproof-ci.yml`, `tests/unit/_p7_r7_test_support.py`, `tests/unit/test_p7_r7_setup.py`, `tests/unit/test_p7_r7_evidence.py`, `tests/unit/test_p7_r7_launch.py`.
+- PR #1 branch `docs/readme-storefront` (`ca014bc`): `README.md` (`main`-accurate storefront).
+- Amendment 12 (`e746ca8`, `cc69519`): `tools/meterproof/p7_bench_routes.py`, `tools/meterproof/p7_r7_launch.py`, `tests/unit/test_p7_r7_*`, `ai-agent-workspace-pack/_agent_ops/REPO_MAP.md`, `docs/ops/prompts/WAVE-09A1_FIX1_AMENDMENT_12.md`.
+- Amendment 13 (`4091827`, `3dcd194`): `tools/meterproof/p7_bench_routes.py` (`r7x1b`), `tests/unit/test_p7_r7_*`, `ai-agent-workspace-pack/_agent_ops/REPO_MAP.md`, `docs/ops/prompts/WAVE-09A1_FIX1_AMENDMENT_13.md`.
+- Safe-pause ops closeout: `ai-agent-workspace-pack/_agent_ops/{HANDOFF.md,PROJECT_CONTEXT_CARD.md,IMPLEMENTATION_LOG.md}`, `docs/ops/PROJECT_STATUS.md`, plus gitignored `SESSION_BRIEF.md` and `CURRENT_TASK.md`.
+
+### What Changed / Evidence Produced
+
+- GitHub Actions CI green on `p7/wave-09-p7` (`51060337152`: 4/4 jobs PASS; Overlay `51057720256`: PASS) and PR #1 (`51065785465`: 3/3 jobs PASS).
+- A12-P3: 5/5 offline rehearsals (`rehearsal-46..50`) PASS (`a12-p3-complete.json` SHA-256 `965398e4...`). Live `r7x1-attempt-1` cleanly stopped (`1336.689 s`, C4 `0`) at `p7-ma-01-incomplete-invoice-segment` (`ValueError: invoice coverage not closed` at frozen `tools/meterproof/p5_execute.py:173`).
+- Owner selected Option 1: frozen `p5_execute.py` untouched; `p7-ma-01` recorded `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary); `r7x1b` registered (`4091827`, `3dcd194`).
+- A13-P3: `rehearsal-51/r7x1b` PASS (`k2=262.978 s`, `wrapper=274.13 s`, `1` SQL mutant, C4 `diff_count=0`). Safe-paused cleanly on Owner request during `rehearsal-52/r7x2` postflight (retained untouched); resume at `rehearsal-53/r7x2`, `rehearsal-54/r7x3`, `rehearsal-55/r7x4` then serial live A13-P4. USD `0`.
+
 ## README flagship storefront overhaul, _agent_ops/REPO_MAP sync, and cloud-account memory (2026-12-22)
 
 ### Date
