@@ -1,5 +1,119 @@
 ﻿# Implementation Log / Nhat ky trien khai
 
+## WAVE-09A1 FIX1 Amendment 11 A11-P1 vanished-container retry in Docker stats sampler (2026-12-22)
+
+### Date
+
+`2026-12-22`
+
+### Task ID
+
+`not assigned`
+
+### Phase / Task
+
+WAVE-09A1 FIX1 Amendment 11 A11-P1: bounded retry for transient vanished-container TOCTOU race in
+`sample_docker_stats` (offline, failing-first)
+
+### Files Touched
+
+- `tools/meterproof/p7_integrity.py` (implementation; not a frozen path).
+- `tests/unit/test_p7_integrity.py` (7 new unit/negative-control tests).
+- `ai-agent-workspace-pack/_agent_ops/REPO_MAP.md` (refreshed via `refresh_repo_map.py --stage`).
+- Ops docs only in A11-P2: `docs/ops/prompts/WAVE-09A1_FIX1_AMENDMENT_11.md`,
+  `ai-agent-workspace-pack/_agent_ops/HANDOFF.md`, `ai-agent-workspace-pack/_agent_ops/IMPLEMENTATION_LOG.md`,
+  `ai-agent-workspace-pack/_agent_ops/PROJECT_CONTEXT_CARD.md`, `docs/ops/PROJECT_STATUS.md`.
+
+### What Changed / Evidence Produced
+
+- Added `_is_transient_container_vanish_error(stderr)` returning True only for ephemeral container disappearance
+  (`eof` case-insensitive stripped/any non-empty line; `no such container`; `no such object`; `is not running`),
+  explicitly excluding `cannot connect to the docker daemon`, `daemon is not running` and `permission denied`.
+- Kept `sample_docker_stats(*, max_attempts: int = 3, retry_delay_s: float = 0.5)` backward-compatible with
+  keyword-only defaults and validation (`max_attempts >= 1`, `retry_delay_s >= 0.0`). Transient `docker stats` or
+  `docker inspect` errors and Docker `-- / --` placeholder memory sleep `retry_delay_s` (when > 0) and re-run from a
+  fresh `docker ps -q`. `docker ps -q` failures, non-transient Docker errors and other malformed memory strings fail
+  closed immediately without retry; persistent transient errors and placeholder memory on the final attempt still
+  raise `RuntimeError`; surviving-container `OOMKilled=true` is still flagged after retry. Returned dict includes
+  `transient_retry_count: attempt - 1` only when `attempt > 1` (baseline schema unchanged on attempt 1).
+- Fail-before `.venv\Scripts\python.exe -m pytest tests/unit/test_p7_integrity.py -q`: `6 failed, 6 passed`
+  (three retry controls and OOM-after-retry raised `TypeError: sample_docker_stats() got an unexpected keyword argument
+  'retry_delay_s'`/`'max_attempts'`; exhaust-retries raised `TypeError`; non-transient control raised `ImportError:
+  cannot import name '_is_transient_container_vanish_error'`). Pass-after: `13 passed in 0.52s`.
+- Full P7 unit suite (`tests/unit/test_p7*.py`): `202 passed in 109.83s`. Ruff check exit 0; Ruff format --check
+  exit 0 (300 files formatted); Mypy exit 0 (`Success: no issues found in 280 source files`); `git diff --check`
+  exit 0. No Docker, live runner, database, network or paid calls; USD 0.
+
+### Why
+
+A11 work order adjudicated the A10-P4 `r7e-attempt-3` STOP: both Java/Flink mutant cases passed runner-level
+execution, setup `VALID`/`OK`, Core verdicts, realized scores, evaluator decisions and C4 diff 0, but finalization
+raised `IntegrityError: Resource supervisor failure` after ephemeral `--rm` Maven build container
+`thirsty_goldstine` exited between `docker ps -q` and `docker stats --no-stream *ids` (`17:26:20Z` gap between
+samples 19 and 20), producing transient `EOF` with no retry.
+
+### Tests Run
+
+```bash
+.venv\Scripts\python.exe -m pytest tests/unit/test_p7_integrity.py -q          # fail-before: 6 failed, 6 passed
+.venv\Scripts\python.exe -m pytest tests/unit/test_p7_integrity.py -q          # pass-after: 13 passed
+.venv\Scripts\python.exe -m pytest tests/unit/test_p7*.py -q                   # 202 passed
+.venv\Scripts\python.exe -m ruff check infra core services tools tests independent_oracle pipelines   # exit 0
+.venv\Scripts\python.exe -m ruff format --check infra core services tools tests independent_oracle pipelines  # exit 0
+.venv\Scripts\python.exe -m mypy infra core services tools tests               # exit 0, 280 source files
+git diff --check                                                               # exit 0
+```
+
+### Results
+
+A11-P1 committed at `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (`fix(p7.2): retry transient vanished-container
+race in docker stats sampler`, explicit paths only). Scope of A11-P1: narrow bounded retry on the disappeared
+container race only; OOM/disk/daemon fail-closed invariants preserved. Next: A11-P3 7/7 offline M3 rehearsals on
+`9c0a441` (full r7a-r7g matrix because `p7_integrity.py` is in `route_lock_inventory()`), then A11-P4 serial live
+`r7e-attempt-4` -> `r7f-attempt-1` -> `r7g-attempt-1` to planned `COVERAGE_SHORTFALL STOP`. Counters/clocks:
+M2 `4/5` total (manifest-path `1/2`); E4 fresh 8h anchored from next `live_started` (A11-P4 `r7e-attempt-4`);
+H18 ceiling `07:00:00`, `03:23:11.832` (`12191.832 s`) carried, 4h checkpoint `14400 s` is `00:36:48.168`
+(`2208.168 s`) ahead, `03:36:48.168` remaining to ceiling; USD 0; OpenCode Free under Antigravity coordination.
+No push/merge/amend/rebase; no gate PASS/signature.
+
+### Bugs Found
+
+- `sample_docker_stats` had a TOCTOU race: a `docker ps -q` ID could belong to a `--rm` container that vanished
+  before `docker stats`/`docker inspect`, and transient `EOF`/`No such object`/`-- / --` had no bounded retry.
+
+### Root Cause
+
+Ephemeral `--rm` Maven build container exited between ID capture and stats/inspect sampling; Docker exited 1 with
+`EOF`, which propagated to `run_supervised_compose_interval` as a fatal `IntegrityError`.
+
+### Fix Applied
+
+Narrow bounded retry in `tools/meterproof/p7_integrity.py` (`max_attempts=3`, `retry_delay_s=0.5`, keyword-only)
+with strict classification helper; non-transient failures still fail immediately and persistent transients still
+fail closed.
+
+### Git Commit
+
+A11-P1 local commit `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (`fix(p7.2): retry transient vanished-container race
+in docker stats sampler`); A11-P2 docs commit follows.
+
+### Push Result
+
+not pushed
+
+### Remaining Risks
+
+- A11-P3 has not run yet; all seven offline M3 rehearsals r7a-r7g on `9c0a441` are required before A11-P4.
+- `r7e-attempt-1..3` remain retained non-acceptance; `r7f`/`r7g` never launched; `r7e` still needs a fresh live
+  `r7e-attempt-4`. Nine-shape `COVERAGE_SHORTFALL` list remains awaiting owner adjudication before L9/F9/cohort.
+
+### Next Step
+
+Executor runs A11-P3 7/7 offline M3 rehearsals on `9c0a441` in fresh roots, then A11-P4 live serial
+`r7e-attempt-4` -> `r7f-attempt-1` -> `r7g-attempt-1` to the planned `COVERAGE_SHORTFALL STOP`.
+
+---
+
 ## WAVE-09A1 FIX1 Amendment 10 A10-P3 PASS and A10-P4 r7e-attempt-3 STOP (2026-12-22)
 
 ### Date

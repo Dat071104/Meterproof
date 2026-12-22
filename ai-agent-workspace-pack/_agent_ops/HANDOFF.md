@@ -1,4 +1,51 @@
-# Current handoff: WAVE-09A1 FIX1 Amendment 10 A10-P3 7/7 PASS; A10-P4 r7e-attempt-3 STOP; 4/7 live groups accepted
+# Current handoff: WAVE-09A1 FIX1 Amendment 11 A11-P1 complete; next A11-P3 7/7 offline M3 rehearsals
+
+## Status
+pending - 2026-12-22 (A11-P1 `9c0a441` installed narrow bounded retry for the vanished-container TOCTOU race in `sample_docker_stats`; next A11-P3 7/7 offline M3 rehearsals on `9c0a441`; executor only)
+
+Amendment 11 A11-P1 is complete in the sole writer lane under Antigravity coordination:
+`9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` adds `_is_transient_container_vanish_error(stderr)` (True only for
+ephemeral container disappearance: `eof`, `no such container`, `no such object`, `is not running`; explicitly
+excluding `cannot connect to the docker daemon`, `daemon is not running`, `permission denied`) and extends
+`sample_docker_stats(*, max_attempts: int = 3, retry_delay_s: float = 0.5)` in `tools/meterproof/p7_integrity.py`
+to retry only transient vanished-container `docker stats`/`docker inspect` errors and Docker `-- / --` placeholder
+memory from a fresh `docker ps -q` (sleep `retry_delay_s` if > 0), recording `transient_retry_count` only when
+`attempt > 1`. `docker ps -q` failures, non-transient daemon/permission errors and other malformed memory strings
+still fail closed immediately; persistent transient errors exhaust retries with `RuntimeError`; surviving-container
+`OOMKilled=true` is still flagged after retry. Fail-before: 6 failed / 6 passed in
+`tests/unit/test_p7_integrity.py` (`TypeError` unexpected keyword `retry_delay_s`/`max_attempts`; missing helper).
+Pass-after: targeted `13 passed`; full P7 unit suite `202 passed`; Ruff check/format exit 0; Mypy 280 source files
+exit 0; `git diff --check` exit 0. Offline only: no Docker, live runner, network, database or paid calls; USD 0.
+
+Adjudication: during live `r7e-attempt-3` BOTH Java/Flink mutant cases (`p7-sd-01-flink-skip-supersede-covered`,
+`t07-flink-skip-supersede`) passed runner-level execution (offline Maven build, real Flink, setup `VALID`/`OK`,
+Core verdicts, realized scores, evaluator decisions, valid bundles, C4 diff 0; 45/45 samples `oom_killed_any=false`,
+>= 238.38 GB free disk), but finalization raised `IntegrityError: Resource supervisor failure` because ephemeral
+`--rm` Maven container `thirsty_goldstine` exited between `docker ps -q` and `docker stats --no-stream *ids`
+(`17:26:20Z` gap between samples 19 and 20). A11-P1 closes only that TOCTOU race; OOM/disk/daemon fail-closed
+invariants are preserved. Since `p7_integrity.py` is in `route_lock_inventory()`, Amendment 6 M3 applies and A11-P3
+must re-rehearse all SEVEN r7a-r7g offline in fresh roots on `9c0a441`; only after 7/7 does A11-P4 start Docker
+Desktop and run fresh serial live `r7e-attempt-4` -> `r7f-attempt-1` -> `r7g-attempt-1` to the planned
+`COVERAGE_SHORTFALL STOP` (r7a–r7d accepted stand and are not rerun; r7e-attempt-1..3 retained non-acceptance
+untouched; r7f/r7g never launched). Counters/clocks: M2 `4/5` total, explicitly counting Amendment 11
+(manifest-path remains `1/2`); E4 fresh 8-hour window anchored from the next `live_started` (first `live_started`
+of A11-P4 / `r7e-attempt-4`), dev/rehearsal time outside E4; H18 7-hour ceiling unchanged (`07:00:00`),
+`03:23:11.832` (`12191.832 s`) carried, 4-hour checkpoint (`14400 s`) is `00:36:48.168` (`2208.168 s`) ahead,
+`03:36:48.168` remaining until ceiling; USD 0; OpenCode Free (`opencode2`, DeepSeek V4.1 Flash 1214 Free / Muse
+Ember 1.1 Free, no fast variant) under Antigravity coordination. No push/merge/amend/rebase; no gate PASS/signature.
+
+## RESUME_POINT
+Executor resumes A11-P3 on branch `p7/wave-09-p7` at code commit
+`9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (A11-P1; A11-P2 ops docs commit follows this handoff): reverify live
+Git/CI/resources/cap and run all seven fresh offline `--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>`
+roots on `9c0a441`, validating native 0, `setup-contract.json`, `evidence-contract.json`, both journal hashes and
+full postflight. No Docker/live runner/network/database in A11-P3. Only after 7/7: start Docker Desktop and run fresh
+live `r7e-attempt-4`, then accepted-condition serial `r7f-attempt-1` and `r7g-attempt-1`, retaining r7a–r7d accepted
+and r7e-attempt-1..3 non-acceptance, ending at planned `COVERAGE_SHORTFALL STOP`. No PASS/signature/push/merge/amend/rebase.
+
+---
+
+# Historical handoff: WAVE-09A1 FIX1 Amendment 10 A10-P3 7/7 PASS; A10-P4 r7e-attempt-3 STOP; 4/7 live groups accepted
 
 ## Status
 stopped - 2026-12-22 (A10-P3 7/7 PASS on code `1ce9a20`; A10-P4 fresh live `r7e-attempt-3` launcher native 1 resource-supervisor `docker stats` EOF after both cases PASSED at runner level; `live_check.py` not run; `r7f-attempt-1`/`r7g-attempt-1` never launched; accepted live groups 4/7 = `r7a`-`r7d`, 8/14 cases; advisor/owner adjudication required)
