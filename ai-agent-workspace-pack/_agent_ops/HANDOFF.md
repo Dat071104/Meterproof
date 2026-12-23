@@ -1,7 +1,33 @@
-# Current handoff: SAFE PAUSE during WAVE-09A1 FIX1 Amendment 13 A13-P3 (`rehearsal-51/r7x1b` PASS; `rehearsal-52` paused; resume `r7x2`–`r7x4`)
+# Current handoff: WAVE-09A1 FIX1 Amendment 13 `R7_EXT_COMPLETE_STOP` (`11/11` live groups, `29/30` cohort, `5/5` classes) — Next `L9/F9`
 
 ## Status
-paused - 2026-12-23 (Owner requested safe pause before machine shutdown. PR #1 open & CI green on `docs/readme-storefront`; Amendment 12 A12-P1..P3 complete & `r7x1-attempt-1` cleanly stopped on frozen `p5_execute.py:173`; Owner approved Option 1 -> Amendment 13 A13-P1 `4091827` + A13-P2 `3dcd194` committed; A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), `rehearsal-52/r7x2` paused mid-postflight and retained untouched; zero live `r7x1b`..`r7x4` runs started.)
+pending - 2026-12-23 (A13-P3 4/4 PASS + A13-P4 4/4 live ACCEPTED on clean HEAD `4fd9292` / code `4091827`; total `11/11` live feasibility groups = `22/22` slots covering `29/30` primary cohort cases across all `5/5` classes, `p7-ma-01` recorded `EXCLUDED / ROUTE_INFEASIBLE` with P5 `T08` auxiliary; read-only pre-L9 audits & L9 diff blueprint completed on Muse Ember 1.1 Free; USD 0; local-only commits while GitHub remote is blocked.)
+
+Amendment 13 A13-P3 & A13-P4 completed cleanly on clean ops HEAD `4fd9292869d88e4b1b6970ca81e8d92cbab8a89c` (code `4091827494e8bfe7bc591dd2342b403f54509108`, zero code diff) via `opencode2` Free (`DeepSeek V4.1 Flash 1214 Free`, USD `0`):
+- **A13-P3 (`4/4 PASS`):** `rehearsal-51/r7x1b`, `rehearsal-53/r7x2`, `rehearsal-54/r7x3`, `rehearsal-55/r7x4` (paused `rehearsal-52` retained untouched); consolidated receipt `WAVE-09A1_A13_CONTINUE/a13-p3-complete.json` SHA-256 `3f6001be92b978c4a109664cfc2fd2be67dff583aa6fc9f9aa4ad2727c1a4f8f`, `C4 diff = 0`, `live_launches = 0`, USD `0`.
+- **A13-P4 (`4/4 live ACCEPTED`, `8/8` cases, `issues = 0`, C4 `0/0/0`):**
+  - `r7x1b-attempt-1` (`854.672 s`): `p7-ma-02-unlinked-provider-spend` (B0/B1/B2 ACCEPT -> METERPROOF ABSTAIN `CORE_UNDETERMINED`) + `t06-sql-wrong-revision-key` (B0 ACCEPT -> METERPROOF ABSTAIN `CORE_UNDETERMINED`). Acceptance SHA-256 `a9f939f8...`.
+  - `r7x2-attempt-1` (`1352.065 s`): `p7-mnv-01-reconciliation-mismatch` (B0/B1/B2 ACCEPT -> METERPROOF REJECT `CORE_ESTABLISHED_MISMATCH`) + `p7-mnv-03-sql-round-half-up-covered` (B0 ACCEPT -> METERPROOF ABSTAIN). *(Disclosed: accidental duplicate launch blocked immediately by `mp_exec.py:511` `FileExistsError`; `live_started_count = 1`, C4 `0/0/0`, verified & accepted via `live_check.py` exit `0`.)* Acceptance SHA-256 `421703b7...`.
+  - `r7x3-attempt-1` (`1245.380 s`, `transient_retry_samples = 1`): `p7-nc-01-cut-mismatch` (B0/B1/B2 ACCEPT -> METERPROOF `NOT_COMPARABLE`) + `t02-two-attempts` (`EQUAL/VERIFIED/PUBLISHED`, all ACCEPT). Acceptance SHA-256 `baaf38f3...`.
+  - `r7x4-attempt-1` (`1295.062 s`): `t06-sql-bill-attempt` + `t06-sql-closed-end` (B0 ACCEPT -> METERPROOF ABSTAIN `CORE_UNDETERMINED`). Acceptance SHA-256 `f25a086e...`.
+- **Final Counters & Clocks (`progress.json` SHA-256 `429dd03b...`):**
+  - Accepted live feasibility: **`11/11` groups (`22/22` slots)** = `r7a`–`r7g` (`7/7`, `14/14`) + `r7x1b`/`r7x2`/`r7x3`/`r7x4` (`4/4`, `8/8`), covering **`29/30` primary cohort cases** across **`5/5` classes** (`10 SV / 4 MNV / 3 SD / 11 MA / 1 NC`).
+  - `M2`: `4/5` total (manifest-path `1/2`); `H18-ext`: `4747.179 s / 14400 s` (`H18` total accepted `22787.716 s` + `1336.689 s` disclosed non-accepted `r7x1-attempt-1`); `E4-ext`: `9117.738 s / 21600 s` (anchor `2026-12-23T02:48:41.346971+00:00`); `transient_retry_samples = 1`, `issues = 0`, `USD 0`.
+- **Parallel Read-Only Audits (`8539e499` & `6ecfc7de`, Muse Ember 1.1 Free, USD `0`):** Delivered complete L9/F9 blueprint (`PROTOCOL_v2.md`, `DEVIATIONS.md`, `labels.v2.json` 29-case lock, `p7_bench_manifest.py` / `p7_bench_run.py` updates, failing-first tests, `P7.2_receipt.md`, `REPRODUCE.md`/`P7.md` hygiene, and `P7.3` Middle DE case-study outline).
+
+## RESUME_POINT
+RESUME_POINT: `R7_EXT_COMPLETE_STOP` closed locally on `p7/wave-09-p7`. Next immediate execution steps (all local commits while GitHub is blocked, 100% Free lanes first):
+1. Execute **L9** (`feat(p7.2): replacement preregistration lock v2`): author `docs/benchmark/PROTOCOL_v2.md` & `docs/benchmark/DEVIATIONS.md`, update `docs/benchmark/labels.v2.json` (`p7-ma-01` -> `EXCLUDED_ROUTE_INFEASIBLE`, 29 primary cases = `10/4/3/11/1`), update `tools/meterproof/p7_bench_manifest.py` & `tools/meterproof/p7_bench_run.py` (`LOCKED_PROTOCOL_RELPATHS` + manifest-derived primary count), update `docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md` & `P7.2_R7_COVERAGE_MATRIX.md`, reconcile `docs/gates/G7/P7.2_receipt.md`, update `docs/REPRODUCE.md` & `docs/milestones/core/P7.md` hygiene, add failing-first tests, run full offline CI + F9 checks (`claims_audit.py` + negative control, `p7_evidence_index.py`, `validate_overlay.py`, `check_repo_hygiene.py`, `check_adr_scores.py`, `refresh_repo_map.py --stage`), commit locally.
+2. Run **Independent L9 Protocol/Code Review** on a separate **Muse Ember 1.1 Free** chat lane.
+3. Run **Independent Clean-Clone `P7.1` Reproduction** at the L9 SHA -> close `WAVE-09A1`.
+4. Run **`WAVE-09A2`** (locked 29-case comparative benchmark cohort) -> **`WAVE-09B`** (`P7.3` `docs/case_study/**`, `P7.4` `docs/release/**`, unsigned `docs/gates/G7/G7_GATE_RECEIPT.md`) -> STOP and report for Owner to sign Gate `G7 PASS`.
+
+---
+
+# Historical handoff: SAFE PAUSE during WAVE-09A1 FIX1 Amendment 13 A13-P3 (`rehearsal-51/r7x1b` PASS; `rehearsal-52` paused; resume `r7x2`–`r7x4`)
+
+## Status
+consumed - 2026-12-23 (superseded by `R7_EXT_COMPLETE_STOP` above; A13-P3 completed 4/4 PASS and A13-P4 completed 4/4 live ACCEPTED on clean HEAD `4fd9292`.)
 
 Session accomplishments (2026-12-22 to 2026-12-23 00:25 +07) under Antigravity coordination + OpenCode2 Free (`--surface chat`, USD 0):
 - **Flagship Storefront & GitHub Actions CI (`aeb03f1`, `f319efb` on `p7/wave-09-p7`):** Overhauled `README.md`, fixed Linux CI portability in `tests/unit/_p7_r7_test_support.py` and `.github/workflows/meterproof-ci.yml` (`fetch-depth: 0`), verified GitHub Actions **4/4 PASS** (`meterproof-ci.yml` Run `51060337152`) + Overlay **PASS** (`51057720256`).

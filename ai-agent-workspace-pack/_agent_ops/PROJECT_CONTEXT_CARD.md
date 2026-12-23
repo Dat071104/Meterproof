@@ -7,7 +7,15 @@
 
 ---
 
-# SAFE PAUSE — Amendment 13 A13-P1/P2 Complete, A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), PR #1 Open & CI Green (2026-12-23)
+# Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes) (2026-12-23)
+
+Branch `p7/wave-09-p7` completed Amendment 13 A13-P3 (`4/4 PASS`, `a13-p3-complete.json` SHA-256 `3f6001be...`) and A13-P4 (`4/4 live ACCEPTED`: `r7x1b` `854.672 s`, `r7x2` `1352.065 s`, `r7x3` `1245.380 s`, `r7x4` `1295.062 s`; `progress.json` SHA-256 `429dd03b...`) on clean HEAD `4fd9292` (code `4091827`; frozen Core untouched; USD `0`). Combined with prior `r7a`–`r7g` (`7/7`, `14/14`), all **`11/11` groups (`22/22` feasibility slots)** are ACCEPTED covering **`29/30` primary cohort cases** across all **`5/5` benchmark classes** (`10 SV / 4 MNV / 3 SD / 11 MA / 1 NC`), with `p7-ma-01-incomplete-invoice-segment` recorded `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary). Counters: `M2` `4/5` (manifest-path `1/2`), `H18-ext` `4747.179 s / 14400 s` (`H18` total `22787.716 s` + `1336.689 s` disclosed non-accepted `r7x1-attempt-1`), `E4-ext` `9117.738 s / 21600 s`, `transient_retry_samples = 1`, `issues = 0`, `C4 = 0`. Two read-only audits on Muse Ember 1.1 Free produced the exact L9 diff blueprint and P7.3 outline.
+
+RESUME_POINT: Commit `R7_EXT_COMPLETE_STOP` ops locally -> execute `L9` (`feat(p7.2): replacement preregistration lock v2`) + `F9` offline checks -> independent review (Muse Ember 1.1 Free) -> independent clean-clone `P7.1` -> `WAVE-09A2` 29-case cohort -> `WAVE-09B` (`P7.3`, `P7.4`, unsigned `G7_GATE_RECEIPT.md` for Owner signature).
+
+---
+
+# Historical: SAFE PAUSE — Amendment 13 A13-P1/P2 Complete, A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), PR #1 Open & CI Green (2026-12-23)
 
 Owner requested safe pause before machine shutdown (`2026-12-23 00:25 +07`). Branch `p7/wave-09-p7` carries storefront/CI (`aeb03f1`, `f319efb`; GitHub Actions 4/4 PASS), Amendment 12 (`e746ca8`, `cc69519`; A12-P3 5/5 PASS; live `r7x1-attempt-1` cleanly stopped at `p7-ma-01` due to frozen `p5_execute.py:169-173`, C4 `0`, `1336.689 s` retained non-accepted), and Owner Option 1 -> Amendment 13 (`4091827`, `3dcd194`; `p7-ma-01` `EXCLUDED / ROUTE_INFEASIBLE`, `r7x1b` registered). Separate branch `docs/readme-storefront` (`ca014bc`) has PR #1 (`https://github.com/Dat071104/Meterproof/pull/1`) open & CI green onto `main`. A13-P3 completed `rehearsal-51/r7x1b` **PASS** (`C4 diff=0`, `1` SQL mutant); `rehearsal-52/r7x2` paused mid-postflight (retained untouched). Prior live `r7` (`7/7`, `14/14` cases) stands untouched; `M2` `4/5` (manifest-path `1/2`); `H18` carried `18040.537 s` (+ `1336.689 s` non-accepted `r7x1-attempt-1`); `E4-ext` unanchored; USD `0`.
 

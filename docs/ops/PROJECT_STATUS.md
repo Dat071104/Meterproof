@@ -1,4 +1,22 @@
-# SAFE PAUSE — Amendment 13 A13-P1/P2 Complete, A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), PR #1 CI Green (2026-12-23)
+# Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes), Next `L9/F9` (2026-12-23)
+
+Branch `p7/wave-09-p7` completed Amendment 13 A13-P3 (`4/4 PASS`) and A13-P4 (`4/4 live ACCEPTED`) on clean HEAD `4fd9292869d88e4b1b6970ca81e8d92cbab8a89c` (code commit `4091827494e8bfe7bc591dd2342b403f54509108`; frozen Core untouched; USD `0`, local-only commits while GitHub remote is blocked).
+
+| Stage / Group | Outcome | Evidence / Notes |
+|---|---|---|
+| Prior `r7a`–`r7g` | **7/7 ACCEPTED (`14/14` cases)** | Immutable prior live evidence (`H18` carried `18040.537 s`, `C4 = 0`). |
+| A13-P3 Rehearsals | **4/4 PASS (`rehearsal-51, 53, 54, 55`)** | `a13-p3-complete.json` SHA-256 `3f6001be...` (`C4 = 0`, `8` cases, `4` SQL mutants, `live_launches = 0`, USD `0`); paused `rehearsal-52` retained untouched. |
+| `r7x1b-attempt-1` | **ACCEPTED (`854.672 s`, `C4 = 0`)** | `p7-ma-02-unlinked-provider-spend` (B0/B1/B2 ACCEPT -> METERPROOF ABSTAIN) + `t06-sql-wrong-revision-key` (B0 ACCEPT -> METERPROOF ABSTAIN). |
+| `r7x2-attempt-1` | **ACCEPTED (`1352.065 s`, `C4 = 0`)** | `p7-mnv-01-reconciliation-mismatch` (B0/B1/B2 ACCEPT -> METERPROOF REJECT `CORE_ESTABLISHED_MISMATCH`) + `p7-mnv-03-sql-round-half-up-covered` (B0 ACCEPT -> METERPROOF ABSTAIN). *(Disclosed: blocked duplicate launch `FileExistsError`, `live_started_count = 1`, `live_check.py` exit `0`.)* |
+| `r7x3-attempt-1` | **ACCEPTED (`1245.380 s`, `C4 = 0`)** | `p7-nc-01-cut-mismatch` (B0/B1/B2 ACCEPT -> METERPROOF `NOT_COMPARABLE`) + `t02-two-attempts` (`EQUAL/VERIFIED/PUBLISHED`, all ACCEPT); `transient_retry_samples = 1`. |
+| `r7x4-attempt-1` | **ACCEPTED (`1295.062 s`, `C4 = 0`)** | `t06-sql-bill-attempt` + `t06-sql-closed-end` (B0 ACCEPT -> METERPROOF ABSTAIN). |
+| Totals & Clocks | **`11/11` groups (`22/22` slots, `29/30` cohort, `5/5` classes)** | `p7-ma-01` `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary); `M2` `4/5` (manifest-path `1/2`); `H18-ext` `4747.179 s / 14400 s` (`H18` total `22787.716 s` + `1336.689 s` non-accepted `r7x1-attempt-1`); `E4-ext` `9117.738 s / 21600 s`; `issues = 0`, `USD 0`. |
+
+RESUME_POINT: `R7_EXT_COMPLETE_STOP` reached cleanly (`progress.json` SHA-256 `429dd03b...`, Checkpoint `3.19`). Next: execute `L9` (`feat(p7.2): replacement preregistration lock v2`) + `F9` offline checks locally -> independent review (Muse Ember 1.1 Free) -> independent clean-clone `P7.1` -> `WAVE-09A2` 29-case cohort -> `WAVE-09B` (`P7.3`, `P7.4`, unsigned `G7_GATE_RECEIPT.md` for Owner signature).
+
+---
+
+# Historical status: SAFE PAUSE — Amendment 13 A13-P1/P2 Complete, A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), PR #1 CI Green (2026-12-23)
 
 Branch `p7/wave-09-p7` paused cleanly on Owner request (`2026-12-23 00:25 +07`). Code commit `4091827494e8bfe7bc591dd2342b403f54509108` (A13-P1), Amendment 13 docs `3dcd1943bfe45facc83d3ecfd05f7522fba65e33` (A13-P2), followed by this ops-only pause closeout commit.
 
