@@ -8,11 +8,11 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`595da88`
+`8e8b979`
 
 ## Indexed Source Fingerprint
 
-`sha256:315:c1a1891c0c0e2d34f492f0933803000a6725d28e2cd9eaa499708235b4202aa1`
+`sha256:315:a921daee90e4c1c66508e94579236af96d6143cf021047313af590b828b66eb8`
 
 ## Snapshot
 
@@ -60,7 +60,7 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 ## Symbol Graph
 
-2202 symbols, 5747 edges (exact 1433, heuristic 2859, ambiguous 963, weak 492).
+2208 symbols, 5760 edges (exact 1439, heuristic 2864, ambiguous 965, weak 492).
 
 ### Routes
 
@@ -85,12 +85,12 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 
 | Symbol | Called by | Where |
 | --- | --- | --- |
-| `_ExpectedDigest.hexdigest` | 141 | `tests/unit/_p7_r7_test_support.py:22` |
-| `_SentinelAwareSha256.hexdigest` | 140 | `tests/unit/_p7_r7_test_support.py:62` |
+| `_ExpectedDigest.hexdigest` | 142 | `tests/unit/_p7_r7_test_support.py:22` |
+| `_SentinelAwareSha256.hexdigest` | 141 | `tests/unit/_p7_r7_test_support.py:62` |
 | `run` | 100 | `services/spike_app/g1c_paid.py:86` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.run` | 99 | `tests/security/test_p6_coverage_claims.py:109` |
+| `FakeClock.monotonic` | 65 | `tests/integration/test_spike_app.py:29` |
 | `test_identical_claimant_survives_publishers_real_commit_failure.exists` | 65 | `tests/security/test_p6_coverage_claims.py:79` |
-| `FakeClock.monotonic` | 64 | `tests/integration/test_spike_app.py:29` |
 | `APIHarness.post` | 56 | `tests/integration/conftest.py:144` |
 | `Database.transaction` | 53 | `tests/unit/test_p4_resume_guard.py:25` |
 | `_DummyConn.transaction` | 53 | `tests/unit/test_p5_verify_boundary.py:134` |
@@ -124,7 +124,7 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tools/meterproof/p7_reproduce.py` | 1676 |
-| `tools/meterproof/p7_bench_run.py` | 1556 |
+| `tools/meterproof/p7_bench_run.py` | 1578 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |

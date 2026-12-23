@@ -564,6 +564,197 @@ def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(
     )
 
 
+def _admission_protected_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Any, Path, Path, Path, list[str]]:
+    import tools.meterproof.p7_bench_run as mod
+
+    protected = tmp_path / ".meterproof"
+    out = protected / "wave09" / "09a" / "p7.2" / "cohort" / "runner"
+    _set_h16_env(monkeypatch, out.parent / "h16")
+    healthy_jar = tmp_path / "healthy.jar"
+    healthy_jar.write_bytes(b"frozen-healthy-jar")
+    manifest = tmp_path / "frozen_flink_jar_identity.v1.json"
+    manifest.write_text(
+        json.dumps({"sha256": hashlib.sha256(healthy_jar.read_bytes()).hexdigest()}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(mod, "DEFAULT_PROTECTED_ROOT", protected)
+    monkeypatch.setattr(mod, "DEFAULT_HEALTHY_JAR", healthy_jar)
+    monkeypatch.setattr(mod, "DEFAULT_HEALTHY_JAR_MANIFEST", manifest)
+    monkeypatch.setattr(
+        mod,
+        "admit_locked_runtime",
+        lambda **_kwargs: {"admitted": True, "python_patch": "3.13.9"},
+    )
+    labels = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    primary_ids = [
+        case["case_id"]
+        for case in labels["cases"]
+        if case.get("primary_cohort_eligible") and case.get("independent_accuracy_unit")
+    ]
+    return mod, protected, out, healthy_jar, primary_ids
+
+
+def test_cohort_admission_unlock_allows_clean_cohort_with_14400_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod, protected, out, healthy_jar, primary_ids = _admission_protected_fixture(
+        tmp_path, monkeypatch
+    )
+    assert len(primary_ids) == 29
+    assert mod.COHORT_LIVE_TIMEOUT_S == 14400
+
+    receipt = mod.run_benchmark(
+        labels_path=Path("docs/benchmark/labels.v2.json"),
+        out_dir=out,
+        mode="cohort",
+        case_ids=primary_ids,
+        jar_path=healthy_jar,
+        bootstrap=True,
+        teardown=True,
+        protected_root=protected,
+        admission_only=True,
+    )
+
+    assert receipt["mode"] == "COHORT"
+    assert receipt["r7_admission"] == {
+        "mode": "CONFIRMATORY_COHORT",
+        "admitted": True,
+        "selected_case_count": 29,
+        "timeout_seconds": 14400,
+    }
+
+
+@pytest.mark.parametrize(
+    ("bootstrap", "teardown"),
+    [(False, True), (True, False), (False, False)],
+)
+def test_cohort_admission_fails_closed_without_bootstrap_and_teardown(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    bootstrap: bool,
+    teardown: bool,
+) -> None:
+    mod, protected, out, healthy_jar, primary_ids = _admission_protected_fixture(
+        tmp_path, monkeypatch
+    )
+
+    with pytest.raises(ValueError, match="COHORT_ADMISSION"):
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=out,
+            mode="cohort",
+            case_ids=primary_ids,
+            jar_path=healthy_jar,
+            bootstrap=bootstrap,
+            teardown=teardown,
+            protected_root=protected,
+            admission_only=True,
+        )
+
+
+def test_feasibility_probe_unknown_invocation_still_rejected_by_r7_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod, protected, _out, healthy_jar, _primary_ids = _admission_protected_fixture(
+        tmp_path, monkeypatch
+    )
+    unknown_out = protected / "wave09" / "09a" / "p7.2" / "feasibility" / "not-r7" / "runner"
+    _set_h16_env(monkeypatch, unknown_out.parent / "h16")
+
+    with pytest.raises(ValueError, match="committed r7 matrix"):
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=unknown_out,
+            mode="feasibility_probe",
+            case_ids=["p7-sv-01-single-success"],
+            jar_path=healthy_jar,
+            bootstrap=True,
+            teardown=True,
+            protected_root=protected,
+            admission_only=True,
+        )
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected_timeout", "expected_fragment"),
+    [("feasibility_probe", 3600, "60-minute"), ("cohort", 14400, "4-hour")],
+)
+def test_group_timeout_and_deadline_message_follow_active_mode(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    expected_timeout: int,
+    expected_fragment: str,
+) -> None:
+    import tools.meterproof.p7_bench_run as mod
+
+    protected = tmp_path / ".meterproof"
+    out = protected / "wave09" / "timeout" / mode / "runner"
+    _set_h16_env(monkeypatch, out.parent / "h16")
+    jar = tmp_path / "healthy.jar"
+    jar.write_bytes(b"healthy")
+    labels = json.loads(Path("docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    primary_ids = [
+        case["case_id"]
+        for case in labels["cases"]
+        if case.get("primary_cohort_eligible") and case.get("independent_accuracy_unit")
+    ]
+    case_ids = primary_ids if mode == "cohort" else ["p7-sv-01-single-success"]
+    monkeypatch.setattr(
+        mod,
+        "check_disk_reserves",
+        lambda _root: {"host_free_bytes": 4_000_000_000, "docker_free_bytes": 4_000_000_000},
+    )
+    monkeypatch.setattr(
+        mod,
+        "inspect_docker_ownership",
+        lambda: {
+            "meterproof_containers": [],
+            "meterproof_volumes": [],
+            "dataforge_containers": [{"name": "dataforge-postgres", "status": "healthy"}],
+        },
+    )
+    monkeypatch.setattr(mod, "verify_local_images", lambda *_args, **_kwargs: ["pinned-image"])
+    monkeypatch.setattr(
+        mod,
+        "sample_docker_stats",
+        lambda: {"containers": [], "aggregate_memory_bytes": 0, "oom_killed_any": False},
+    )
+    monkeypatch.setattr(
+        mod,
+        "admit_locked_runtime",
+        lambda **_kwargs: {"admitted": True, "python_patch": "3.13.9"},
+    )
+    captured: dict[str, Any] = {}
+
+    def fake_supervisor(
+        **kwargs: Any,
+    ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+        captured.update(kwargs)
+        kwargs["work_fn"](time.monotonic() - 1.0, [])
+        raise AssertionError("expired deadline must abort before bootstrap")
+
+    monkeypatch.setattr(mod, "run_supervised_compose_interval", fake_supervisor)
+
+    with pytest.raises(TimeoutError, match=f"H18 .*{expected_timeout}.*bootstrap") as failure:
+        mod.run_benchmark(
+            labels_path=Path("docs/benchmark/labels.v2.json"),
+            out_dir=out,
+            mode=mode,
+            case_ids=case_ids,
+            jar_path=jar,
+            bootstrap=True,
+            teardown=True,
+            protected_root=protected,
+        )
+
+    assert captured["group_timeout_s"] == expected_timeout
+    assert expected_fragment in str(failure.value)
+    assert "deadline" in str(failure.value)
+
+
 def _locked_runtime_fixture(tmp_path: Path) -> dict[str, Any]:
     prefix = tmp_path / "uv-env"
     executable = prefix / "Scripts" / "python.exe"

@@ -27,6 +27,7 @@ DEFAULT_HEALTHY_JAR = Path(
 )
 COMPOSE = "infra/compose/compose.yaml"
 LIVE_TIMEOUT_S = 3600
+COHORT_LIVE_TIMEOUT_S = 14400
 MAVEN_IMAGE = (
     "maven:3.10-eclipse-temurin-17"
     "@sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255"
@@ -969,6 +970,7 @@ def run_benchmark(
             f"registration, got {route_preflight['primary_count']}"
         )
 
+    active_timeout_s = COHORT_LIVE_TIMEOUT_S if mode == "cohort" else LIVE_TIMEOUT_S
     r7_admission: dict[str, Any] | None = None
     real_protected_root = DEFAULT_PROTECTED_ROOT.resolve()
     if (
@@ -976,14 +978,28 @@ def run_benchmark(
         and protected_root is not None
         and protected_root.resolve() == real_protected_root
     ):
-        r7_admission = validate_r7_invocation(
-            invocation_root=out_dir.resolve().parent,
-            out_dir=out_dir,
-            mode=mode,
-            selected_case_ids=selected_ids,
-            bootstrap=bootstrap,
-            teardown=teardown,
-        )
+        if mode == "feasibility_probe":
+            r7_admission = validate_r7_invocation(
+                invocation_root=out_dir.resolve().parent,
+                out_dir=out_dir,
+                mode=mode,
+                selected_case_ids=selected_ids,
+                bootstrap=bootstrap,
+                teardown=teardown,
+            )
+        elif mode == "cohort":
+            if not bootstrap or not teardown:
+                raise ValueError("COHORT_ADMISSION requires bootstrap=True and teardown=True")
+            if selected_ids != primary_ids:
+                raise ValueError("COHORT_ADMISSION requires the complete primary case order")
+            r7_admission = {
+                "mode": "CONFIRMATORY_COHORT",
+                "admitted": True,
+                "selected_case_count": len(selected_ids),
+                "timeout_seconds": COHORT_LIVE_TIMEOUT_S,
+            }
+        else:
+            raise ValueError(f"Unsupported mode {mode!r}")
 
     resource_postflight: dict[str, Any] | None = None
     live_jar: Path | None = None
@@ -1172,9 +1188,15 @@ def run_benchmark(
     ) -> dict[str, Any]:
         nonlocal end_check, run_error, run_succeeded
 
+        deadline_scope = (
+            f"{COHORT_LIVE_TIMEOUT_S}-second (4-hour H18 checkpoint)"
+            if mode == "cohort"
+            else f"{LIVE_TIMEOUT_S}-second (60-minute)"
+        )
+
         def check_deadline(step: str) -> None:
             if time.monotonic() >= deadline_monotonic:
-                raise TimeoutError(f"H18 60-minute group deadline reached before {step}")
+                raise TimeoutError(f"H18 {deadline_scope} group deadline reached before {step}")
 
         try:
             check_deadline("bootstrap")
@@ -1418,7 +1440,7 @@ def run_benchmark(
             attempt_dir=out_dir / "integrity",
             label="p7-bench-run",
             protected_root=protected_root,
-            group_timeout_s=LIVE_TIMEOUT_S,
+            group_timeout_s=active_timeout_s,
             work_fn=_run_body,
             teardown_fn=_teardown_project,
         )
@@ -1475,7 +1497,7 @@ def run_benchmark(
             encoding="utf-8",
         )
     else:
-        run_summary = _run_body(time.monotonic() + LIVE_TIMEOUT_S, [])
+        run_summary = _run_body(time.monotonic() + active_timeout_s, [])
         diff_result = {"status": "NOT_APPLICABLE_TEST_MODE"}
 
     bracket_out = {
