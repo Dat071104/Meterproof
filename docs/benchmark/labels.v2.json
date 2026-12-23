@@ -909,7 +909,7 @@
               "occurred_at": "2026-11-15T10:00:02Z",
               "first_observed_at": "2026-11-15T10:00:03Z",
               "outcome": "PROVIDER_CONFIRMED_NOT_BILLED",
-              "known_provider_cost_usd": "0.000000000000",
+              "known_provider_cost_usd": null,
               "provider_amount_evidence_id": "p7-sv-04-amt",
               "redaction_status": "SANITIZED"
             }

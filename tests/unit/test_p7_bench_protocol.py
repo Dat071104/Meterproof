@@ -810,3 +810,30 @@ def test_l9_v2_exact_primary_lock_and_ma01_excluded() -> None:
     dropped["independent_accuracy_unit"] = False
     sv_errors = validate_case_manifest(sv_drop, repo_root=ROOT)["errors"]
     assert any("v2 primary class counts" in error for error in sv_errors)
+
+
+def test_v2_primary_trial_receipts_conform_to_ingestion_schema() -> None:
+    """Every primary cohort trial_input receipt must pass ingestion_api contract validation."""
+    from services.ingestion_api.contracts import validate_source_receipt
+
+    doc = json.loads((ROOT / "docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    failures: list[str] = []
+    checked = 0
+    for case in doc["cases"]:
+        if not (case.get("primary_cohort_eligible") and case.get("independent_accuracy_unit")):
+            continue
+        trial_input = case.get("trial_input")
+        if not isinstance(trial_input, dict) or not isinstance(trial_input.get("receipts"), list):
+            continue
+        for idx, receipt in enumerate(trial_input["receipts"]):
+            body = dict(receipt.get("body", receipt))
+            body.setdefault("tenant_id", "tenant-schema-check")
+            checked += 1
+            try:
+                validate_source_receipt(body)
+            except Exception as exc:  # noqa: BLE001
+                failures.append(
+                    f"{case['case_id']}[{idx}] ({body.get('source_receipt_id')}): {exc}"
+                )
+    assert checked >= 40
+    assert failures == []
