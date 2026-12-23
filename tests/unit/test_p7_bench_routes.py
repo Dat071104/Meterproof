@@ -48,7 +48,7 @@ def test_all_primary_cases_have_registered_frozen_route_in_manifest_order() -> N
     assert result["valid"] is True
     assert result["unsupported"] == []
     assert result["selected_case_ids"] == [case["case_id"] for case in cases]
-    assert len(result["selected_case_ids"]) == 30
+    assert len(result["selected_case_ids"]) == 29
     assert {route["family"] for route in result["routes"]} >= {
         "p7",
         "p44_t01",

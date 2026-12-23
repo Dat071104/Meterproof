@@ -6,17 +6,28 @@ import argparse
 import ast
 import hashlib
 import json
+import sys
 from collections import deque
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from tools.meterproof.p7_bench_score import PRIMARY_CLASSES, resolve_primary_class
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_LABELS_PATH = ROOT / "docs" / "benchmark" / "labels.v1.json"
+DEFAULT_LABELS_PATH = ROOT / "docs" / "benchmark" / "labels.v2.json"
 VALID_SCHEMAS = {
     "meterproof.p7.benchmark_labels.v1",
     "meterproof.p7.benchmark_labels.v2",
+}
+EXPECTED_V2_PRIMARY_INDEPENDENT_BY_CLASS = {
+    "SHOULD_VERIFY": 10,
+    "MUST_NOT_VERIFY": 4,
+    "SHADOW_DIVERGENT_REPORT_CORRECT": 3,
+    "MUST_ABSTAIN": 11,
+    "NOT_COMPARABLE": 1,
 }
 FORBIDDEN_BASELINE_IMPORT_TOKENS: tuple[str, ...] = (
     "independent_oracle",
@@ -44,6 +55,7 @@ VALID_DEDUP = {
     "DEDUPLICATED_OVERLAP",
     "AUXILIARY_NON_PRIMARY",
     "NOT_RUN_REAL_SCOPE",
+    "EXCLUDED_ROUTE_INFEASIBLE",
 }
 FORBIDDEN_ORIGINS = {"PRODUCTION", "PILOT"}
 
@@ -231,6 +243,12 @@ def validate_case_manifest(
 
         is_primary = bool(entry.get("primary_cohort_eligible"))
         is_indep = bool(entry.get("independent_accuracy_unit"))
+
+        if dedup == "EXCLUDED_ROUTE_INFEASIBLE" and (is_primary or is_indep):
+            errors.append(
+                f"{cid}: EXCLUDED_ROUTE_INFEASIBLE cannot have primary_cohort_eligible "
+                "or independent_accuracy_unit true (L9 v2)"
+            )
 
         if is_v2:
             gold_rows_all = list(entry.get("gold_rows") or [])
@@ -445,6 +463,37 @@ def validate_case_manifest(
         errors.append(
             f"H8 requires >= 10 independent SHOULD_VERIFY scenario families, got {primary_counts_by_class.get('SHOULD_VERIFY', 0)}"
         )
+
+    if is_v2:
+        if primary_counts_by_class != EXPECTED_V2_PRIMARY_INDEPENDENT_BY_CLASS:
+            errors.append(
+                "v2 primary class counts must match the exact L9 lock "
+                f"{EXPECTED_V2_PRIMARY_INDEPENDENT_BY_CLASS} "
+                f"(total {sum(EXPECTED_V2_PRIMARY_INDEPENDENT_BY_CLASS.values())}), "
+                f"got {primary_counts_by_class} "
+                f"(total {sum(primary_counts_by_class.values())})"
+            )
+        execution_plan = manifest_doc.get("execution_plan")
+        groups = execution_plan.get("groups") if isinstance(execution_plan, dict) else None
+        if not isinstance(groups, dict):
+            errors.append("v2 manifest missing execution_plan.groups")
+        else:
+            excluded_ids = {
+                cid
+                for cid, entry in entries_by_id.items()
+                if str(entry.get("dedup_disposition", "")) == "EXCLUDED_ROUTE_INFEASIBLE"
+            }
+            for group_name, members in groups.items():
+                if not isinstance(members, list):
+                    errors.append(f"execution_plan group {group_name!r} must be a list")
+                    continue
+                for member in members:
+                    member_id = str(member)
+                    if member_id in excluded_ids:
+                        errors.append(
+                            f"execution_plan group {group_name!r} contains "
+                            f"EXCLUDED_ROUTE_INFEASIBLE case {member_id!r} (L9 v2)"
+                        )
 
     summary = {
         "schema": schema,

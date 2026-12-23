@@ -123,6 +123,53 @@ def test_protocol_lock_tamper_aborts_before_scoring(tmp_path: Path) -> None:
     assert "labels.v2.json" in res["mismatches"][0]
 
 
+def test_locked_protocol_includes_protocol_v2_and_deviations() -> None:
+    from tools.meterproof.p7_bench_routes import route_lock_inventory
+    from tools.meterproof.p7_bench_run import (
+        DEFAULT_LABELS_V2,
+        LOCKED_PROTOCOL_RELPATHS,
+        ROOT,
+        locked_protocol_paths,
+    )
+
+    assert DEFAULT_LABELS_V2 == ROOT / "docs" / "benchmark" / "labels.v2.json"
+    assert "docs/benchmark/PROTOCOL_v2.md" in LOCKED_PROTOCOL_RELPATHS
+    assert "docs/benchmark/DEVIATIONS.md" in LOCKED_PROTOCOL_RELPATHS
+    relative = {
+        path.relative_to(ROOT).as_posix()
+        for path in locked_protocol_paths(ROOT, route_lock_inventory())
+    }
+    assert "docs/benchmark/PROTOCOL_v2.md" in relative
+    assert "docs/benchmark/DEVIATIONS.md" in relative
+
+
+@pytest.mark.parametrize(
+    "relpath",
+    ["docs/benchmark/PROTOCOL_v2.md", "docs/benchmark/DEVIATIONS.md"],
+)
+def test_locked_protocol_v2_docs_drift_and_missing_controls(tmp_path: Path, relpath: str) -> None:
+    from tools.meterproof.p7_bench_run import LOCKED_PROTOCOL_RELPATHS, ROOT
+
+    assert relpath in LOCKED_PROTOCOL_RELPATHS
+    source = ROOT / relpath
+    assert source.is_file()
+
+    target = tmp_path / Path(relpath).name
+    target.write_bytes(source.read_bytes())
+    locked = capture_locked_hashes([target])
+    assert verify_locked_hashes([target], locked)["matched"] is True
+
+    target.write_bytes(source.read_bytes() + b"\nDRIFT\n")
+    drift = verify_locked_hashes([target], locked)
+    assert drift["matched"] is False
+    assert "!=" in drift["mismatches"][0]
+
+    target.unlink()
+    missing = verify_locked_hashes([target], locked)
+    assert missing["matched"] is False
+    assert any("MISSING" in mismatch for mismatch in missing["mismatches"])
+
+
 def test_m7_sql_execution_identity_keeps_freeze_publication_and_sql_ids_distinct() -> None:
     meta = {
         "execution_id": "b0_123456789abc_1234567890abcdef",
@@ -418,7 +465,7 @@ def test_cohort_preflight_registers_all_routes_without_bootstrap(
     )
     assert bootstrap_called is False
     assert result["route_preflight"]["unsupported"] == []
-    assert result["route_preflight"]["primary_count"] == 30
+    assert result["route_preflight"]["primary_count"] == 29
 
 
 def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(

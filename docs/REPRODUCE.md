@@ -50,6 +50,16 @@ git -C $CLONE_ROOT checkout --detach <TARGET_COMMIT_SHA>
 Set-Location $CLONE_ROOT
 ```
 
+> **Offline local checkout option:** If the remote is unreachable (for example GitHub is blocked), clone from an existing local checkout with `git clone --no-hardlinks <LOCAL_REPO_PATH> $CLONE_ROOT` and check out the same commit; no network access is used.
+
+> **Windows TCP port exclusion check (`54339`):** On Windows, reserved ephemeral port ranges can include `54339` and cause Docker bind failures. Before a live tier run:
+>
+> ```powershell
+> netsh interface ipv4 show excludedportrange protocol=tcp
+> ```
+>
+> If `54339` lies inside an excluded range, choose a free port outside every excluded range and set `METERPROOF_POSTGRES_PORT` (and the matching `METERPROOF_P5_DATABASE_URL` port) for that invocation; record the `netsh` output and chosen port with the attempt metadata. This is a host environment check only, not a repository change.
+
 The runner `tools/meterproof/p7_reproduce.py` sets and exports all isolation environment variables for child commands inside `$WORK_ROOT` so prior wave directories (`wave06`–`wave08`, lab SQLite ledger) are never written:
 - `PYTHONDONTWRITEBYTECODE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, `UV_PYTHON_DOWNLOADS=never`
 - `UV_PROJECT_ENVIRONMENT=$WORK_ROOT\uv-env`, `UV_CACHE_DIR=$WORK_ROOT\uv-cache`, `MYPY_CACHE_DIR=$WORK_ROOT\mypy-cache`
@@ -92,6 +102,8 @@ Executes purely from cached wheels and local files:
 7. `python -B tools/meterproof/check_adr_scores.py --root .`
 8. `python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .`
 9. Optionally (when `--external-root <OWNER_LOCAL_EVIDENCE_ROOT>` is supplied): `python -B tools/meterproof/p7_evidence_index.py validate --index-ref HEAD --external-root <OWNER_LOCAL_EVIDENCE_ROOT>`
+
+Steps 1–8 are always executed; step 9 runs only with `--external-root`, so retained summaries report `8/8` for the core offline checks or `9/9` when the optional evidence-index step is included.
 
 Command (run inside `$CLONE_ROOT`):
 
@@ -153,6 +165,7 @@ Executed on the author workstation (independent third-party verification remains
   - At `37e4ce9`: `NOT_RETAINED` (its summary/logs were overwritten by the `4684141` Tier A run before the per-SHA directory fix landed).
   - At `4684141`: `exit 0`, `54.076s` (`9/9` steps exit `0`, `439 passed`; retained `tier-a/tier-a-summary.json`).
   - At `2232ef5`: `exit 0`, `73.058s` (`9/9` steps exit `0`, `440 passed`, offline reusing `wave09` `uv` cache; retained `tier-a/2232ef5/tier-a-summary.json`).
+  - At `af30b34`: `exit 0`, `69.107s` (`8/8` core offline checks exit `0`, `455 passed`; WAVE-09A1 FIX1 Part P hardening; retained `tier-a/af30b34/tier-a-summary.json`).
 - **`TIER_B` at `37e4ce9` (`75.797s` total, retained `tier-b/tier-b-summary.json`):** Isolated `compose.p6-demo.yaml`, Alembic `0001`–`0011`, extracted DB schema inventory (`35` relations/views, `3` roles, `6` RLS policies), seeded 2 SQL/dbt report versions, probed `verify-api:0.1.1` + Prometheus + Grafana, rolled back `0.1.1 -> 0.1.0`, clean teardown (`0` leftover containers/volumes). Late resource sample (not guaranteed peak memory): `demo-postgres` `23.7MiB/512MiB`, `verify-api` `46.5MiB/256MiB`, `prometheus` `24.7MiB/256MiB`, `grafana` `72.9MiB/256MiB`; `oom_killed_any: false`.
 - **`TIER_C` at `37e4ce9` (`452.679s` total, retained `tier-c/tier-c-summary.json`):**
   - Clean-built Flink JAR SHA-256 `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`: `BIT_REPRODUCIBLE` across `7,647` entries vs frozen G5 JAR (`0` diffs).

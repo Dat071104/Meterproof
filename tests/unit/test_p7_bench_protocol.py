@@ -721,3 +721,92 @@ def test_e2_pop1_all_case_validator_and_stale_union_negative_control() -> None:
         scored_keys = {(key["origin"], key["case_id"]) for key in scored}
         gold_keys = {(row["origin"], row["case_id"]) for row in (entry.get("gold_rows") or [])}
         assert gold_keys <= scored_keys, entry["case_id"]
+
+
+def test_l9_v2_exact_primary_lock_and_ma01_excluded() -> None:
+    """L9 v2 lock: exact 29-case cohort, MA-01 excluded, and four negative controls."""
+    v1_doc = json.loads((ROOT / "docs/benchmark/labels.v1.json").read_text(encoding="utf-8"))
+    v1_res = validate_case_manifest(v1_doc, repo_root=ROOT)
+    assert v1_res["valid"] is True, v1_res["errors"]
+    assert v1_res["summary"]["total_inventoried"] == 75
+    assert v1_res["summary"]["primary_independent_total"] == 30
+
+    doc = json.loads((ROOT / "docs/benchmark/labels.v2.json").read_text(encoding="utf-8"))
+    res = validate_case_manifest(doc, repo_root=ROOT)
+    assert res["valid"] is True, res["errors"]
+    summary = res["summary"]
+    assert summary["total_inventoried"] == 75
+    assert summary["primary_independent_total"] == 29
+    assert summary["primary_independent_by_class"] == {
+        "SHOULD_VERIFY": 10,
+        "MUST_NOT_VERIFY": 4,
+        "SHADOW_DIVERGENT_REPORT_CORRECT": 3,
+        "MUST_ABSTAIN": 11,
+        "NOT_COMPARABLE": 1,
+    }
+    assert summary["primary_scenario_families_by_class"]["SHOULD_VERIFY"] == 10
+
+    ma01 = next(
+        case for case in doc["cases"] if case["case_id"] == "p7-ma-01-incomplete-invoice-segment"
+    )
+    assert ma01["primary_cohort_eligible"] is False
+    assert ma01["independent_accuracy_unit"] is False
+    assert ma01["dedup_disposition"] == "EXCLUDED_ROUTE_INFEASIBLE"
+    assert "p5_execute.py:169-173" in ma01["dedup_rationale"]
+    assert "T08" in ma01["dedup_rationale"]
+    assert ma01["facets"]["invoice_evidence_state"] == "INCOMPLETE"
+    assert ma01["gold_rows"]
+    assert "seg-2-missing" in json.dumps(ma01["trial_input"])
+    plan_ids = [
+        case_id for members in doc["execution_plan"]["groups"].values() for case_id in members
+    ]
+    assert "p7-ma-01-incomplete-invoice-segment" not in plan_ids
+
+    # Negative control 1: full silent slip of MA-01 back into primary flags/disposition.
+    full_slip = copy.deepcopy(doc)
+    slipped = next(
+        case
+        for case in full_slip["cases"]
+        if case["case_id"] == "p7-ma-01-incomplete-invoice-segment"
+    )
+    slipped["primary_cohort_eligible"] = True
+    slipped["independent_accuracy_unit"] = True
+    slipped["dedup_disposition"] = "INCLUDED_PRIMARY"
+    full_errors = validate_case_manifest(full_slip, repo_root=ROOT)["errors"]
+    assert any("v2 primary class counts" in error for error in full_errors)
+
+    # Negative control 2: half-slip flags true while disposition says excluded.
+    half_slip = copy.deepcopy(doc)
+    half = next(
+        case
+        for case in half_slip["cases"]
+        if case["case_id"] == "p7-ma-01-incomplete-invoice-segment"
+    )
+    half["primary_cohort_eligible"] = True
+    half["independent_accuracy_unit"] = True
+    half_errors = validate_case_manifest(half_slip, repo_root=ROOT)["errors"]
+    assert any("EXCLUDED_ROUTE_INFEASIBLE" in error for error in half_errors)
+
+    # Negative control 3: excluded case reinserted into execution_plan groups.
+    plan_slip = copy.deepcopy(doc)
+    plan_slip["execution_plan"]["groups"]["group_2_p7_synthetic_healthy_and_abstain_nc"].append(
+        "p7-ma-01-incomplete-invoice-segment"
+    )
+    plan_errors = validate_case_manifest(plan_slip, repo_root=ROOT)["errors"]
+    assert any(
+        "execution_plan" in error and "p7-ma-01-incomplete-invoice-segment" in error
+        for error in plan_errors
+    )
+
+    # Negative control 4: generic SHOULD_VERIFY drop must fail the exact v2 class lock.
+    sv_drop = copy.deepcopy(doc)
+    dropped = next(
+        case
+        for case in sv_drop["cases"]
+        if case["primary_class"] == "SHOULD_VERIFY"
+        and case.get("primary_cohort_eligible")
+        and case.get("independent_accuracy_unit")
+    )
+    dropped["independent_accuracy_unit"] = False
+    sv_errors = validate_case_manifest(sv_drop, repo_root=ROOT)["errors"]
+    assert any("v2 primary class counts" in error for error in sv_errors)

@@ -126,6 +126,8 @@ H16_PATH_ENV_VARS: tuple[str, ...] = (
 
 LOCKED_PROTOCOL_RELPATHS: tuple[str, ...] = (
     "docs/benchmark/PROTOCOL.md",
+    "docs/benchmark/PROTOCOL_v2.md",
+    "docs/benchmark/DEVIATIONS.md",
     "docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md",
     "docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md",
     "docs/benchmark/labels.v2.json",
@@ -960,10 +962,11 @@ def run_benchmark(
     )
     if unregistered_runners:
         raise ValueError(f"UNSUPPORTED_PRIMARY_RUNNER_NAMES: {unregistered_runners}")
-    if mode == "cohort" and route_preflight["primary_count"] != 30:
+    expected_primary_count = int(manifest_validation["summary"]["primary_independent_total"])
+    if mode == "cohort" and route_preflight["primary_count"] != expected_primary_count:
         raise ValueError(
-            f"UNSUPPORTED_PRIMARY_ROUTES: expected exact 30-case registration, "
-            f"got {route_preflight['primary_count']}"
+            f"UNSUPPORTED_PRIMARY_ROUTES: expected exact {expected_primary_count}-case "
+            f"registration, got {route_preflight['primary_count']}"
         )
 
     r7_admission: dict[str, Any] | None = None

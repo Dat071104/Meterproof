@@ -8,16 +8,16 @@ live" and "what breaks if I touch this" in one Tier-1 read.
 
 ## Last Verified Commit
 
-`cc69519`
+`595da88`
 
 ## Indexed Source Fingerprint
 
-`sha256:315:70892f748e355e20d6c905aacdd52ff76c0726c79e336edda9c283bf2f67b083`
+`sha256:315:c1a1891c0c0e2d34f492f0933803000a6725d28e2cd9eaa499708235b4202aa1`
 
 ## Snapshot
 
 - Branch: `p7/wave-09-p7`
-- Generated: `2026-12-22`
+- Generated: `2026-12-23`
 - Code files indexed: 315
 - Stack: Python
 
@@ -30,7 +30,7 @@ code depends on it, so changes there travel further.
 | --- | --- | --- | --- |
 | `core` | 23 | 173 | - |
 | `services` | 38 | 126 | `services/ingestion_api/__main__.py`, `services/ingestion_api/app.py`, `services/spike_app/app.py` |
-| `tools` | 75 | 112 | - |
+| `tools` | 75 | 113 | - |
 | `independent_oracle` | 3 | 9 | - |
 | `tests` | 134 | 1 | - |
 | `pipelines` | 30 | 0 | - |
@@ -54,13 +54,13 @@ Ranked by fan-in. Treat an edit here as cross-module until proven otherwise.
 | `tools/meterproof/p4_setup.py` | 18 | 2 |
 | `core/evidence/adapters/invoice_csv.py` | 17 | 1 |
 | `core/publication/verification.py` | 16 | 4 |
+| `tools/meterproof/p7_bench_routes.py` | 16 | 0 |
 | `tests/integration/p3_support.py` | 15 | 7 |
 | `tools/meterproof/p4_cdc.py` | 15 | 4 |
-| `tools/meterproof/p7_bench_routes.py` | 15 | 0 |
 
 ## Symbol Graph
 
-2199 symbols, 5739 edges (exact 1433, heuristic 2853, ambiguous 961, weak 492).
+2202 symbols, 5747 edges (exact 1433, heuristic 2859, ambiguous 963, weak 492).
 
 ### Routes
 
@@ -124,7 +124,7 @@ boundary before adding to one of these.
 | File | Lines |
 | --- | --- |
 | `tools/meterproof/p7_reproduce.py` | 1676 |
-| `tools/meterproof/p7_bench_run.py` | 1553 |
+| `tools/meterproof/p7_bench_run.py` | 1556 |
 | `tools/meterproof/p6_runbook_verify.py` | 1431 |
 | `tools/meterproof/p6_phase3_drills.py` | 1339 |
 | `tests/e2e/test_p2_vertical_slice.py` | 1124 |
