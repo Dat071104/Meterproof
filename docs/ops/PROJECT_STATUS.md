@@ -1,4 +1,21 @@
-# Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes), Next `L9/F9` (2026-12-23)
+# SAFE PAUSE — `WAVE-09A1` CLOSED 100%, `WAVE-09A2` `cohort-v2-run-2` Passed 10/10 `SV` -> Resume `D-19` & `cohort-v2-run-3` (2026-12-23 `16:36 +07`)
+
+Branch `p7/wave-09-p7` paused cleanly on Owner request (`16:36 +07`, `0` active processes/containers/volumes, `dataforge-postgres` healthy untouched, USD `0`, local commits only while corporate network blocked GitHub).
+
+| Milestone / Wave | Commit / Evidence | Status |
+|---|---|---|
+| `WAVE-09A1` — `r7-ext` 4/4 live (`11/11` total, `29/30` cohort, `5/5` classes) | `595da88` | **DONE** |
+| `WAVE-09A1` — `L9` Replacement Lock v2 (`PROTOCOL_v2.md`, `DEVIATIONS.md`, `labels.v2.json` 29 cases) | `8e8b979` (`673 passed`) | **DONE** |
+| `WAVE-09A1` — Independent L9 Review (Muse Ember 1.1 Free `88750b62`) | **`APPROVED_FOR_WAVE09A2`** (0 blockers) | **DONE** |
+| `WAVE-09A1` — Clean-Clone `P7.1` Repro at `8e8b979` (`3bd4f5d5`, Tiers A/B/`verify-docs`/C) | `47b6829` (`BIT_REPRODUCIBLE`, MP-004 `27/27`, C4 `0`) | **DONE** |
+| `WAVE-09A2` — `D-17` cohort admission unlock + `D-18` `p7-sv-04` receipt schema fix + static test | `47b6829`, `4b73228` (`681 passed`, 48/48 receipts valid) | **DONE** |
+| `WAVE-09A2` — `cohort-v2-run-2` (`2253.932 s`, C4 `0`, `0` leftovers) | **10/10 `SHOULD_VERIFY` PASSED**; stopped case 11 (`mp004-scope-a-mutant` shared-DB receipt `200` vs `201`) | **PAUSED -> `D-19` & `cohort-v2-run-3`** |
+
+RESUME_POINT: Safe-paused cleanly on `p7/wave-09-p7` (code `4b73228`). Tonight: fix `D-19` per-case `mp004` (and cross-case 29-case uniqueness) DB namespacing + static collision test in `p7_bench_route_setup.py` (zero frozen Core edits) -> launch `cohort-v2-run-3` (`29/29` PASS) -> `RESULTS.md` + `WAVE-09B` (`P7.3`, `P7.4`, unsigned `G7_GATE_RECEIPT.md` for Owner signoff).
+
+---
+
+# Historical status: Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes), Next `L9/F9` (2026-12-23)
 
 Branch `p7/wave-09-p7` completed Amendment 13 A13-P3 (`4/4 PASS`) and A13-P4 (`4/4 live ACCEPTED`) on clean HEAD `4fd9292869d88e4b1b6970ca81e8d92cbab8a89c` (code commit `4091827494e8bfe7bc591dd2342b403f54509108`; frozen Core untouched; USD `0`, local-only commits while GitHub remote is blocked).
 

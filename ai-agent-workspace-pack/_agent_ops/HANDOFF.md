@@ -1,7 +1,35 @@
-# Current handoff: WAVE-09A1 FIX1 Amendment 13 `R7_EXT_COMPLETE_STOP` (`11/11` live groups, `29/30` cohort, `5/5` classes) — Next `L9/F9`
+# Current handoff: SAFE PAUSE during `WAVE-09A2` (`WAVE-09A1` 100% CLOSED; `cohort-v2-run-2` passed 10/10 `SV`, stopped at case 11 `mp004` shared-DB receipt namespace -> `D-19` & `cohort-v2-run-3` tonight)
 
 ## Status
-pending - 2026-12-23 (A13-P3 4/4 PASS + A13-P4 4/4 live ACCEPTED on clean HEAD `4fd9292` / code `4091827`; total `11/11` live feasibility groups = `22/22` slots covering `29/30` primary cohort cases across all `5/5` classes, `p7-ma-01` recorded `EXCLUDED / ROUTE_INFEASIBLE` with P5 `T08` auxiliary; read-only pre-L9 audits & L9 diff blueprint completed on Muse Ember 1.1 Free; USD 0; local-only commits while GitHub remote is blocked.)
+paused - 2026-12-23 16:36 +07 (Owner requested safe pause before commuting home. `WAVE-09A1` is 100% CLOSED with L9 `8e8b979`, Muse Ember `APPROVED_FOR_WAVE09A2`, clean-clone `P7.1` Tiers A/B/C PASS at `8e8b979`, and `WAVE-09A2` unlock `47b6829` + `D-18` fix `4b73228`; `cohort-v2-run-2` passed 10/10 `SHOULD_VERIFY` cases and stopped cleanly at case 11 `mp004-scope-a-mutant` with C4 `0`, `0` leftover containers/volumes, `0` active processes, USD `0`, local commits only while GitHub blocked.)
+
+Session accomplishments (2026-12-23 `09:33` to `16:36 +07`, USD `0` on Free lanes):
+- **`R7_EXT_COMPLETE_STOP` (`595da88`):** Completed A13-P3 (`4/4 PASS`) & A13-P4 (`4/4 live ACCEPTED`: `r7x1b`, `r7x2`, `r7x3`, `r7x4`) -> **`11/11` live feasibility groups (`22/22` slots, `29/30` primary cohort, `5/5` classes, `C4 = 0`, `issues = 0`)**.
+- **`L9` Pre-Registration Lock v2 (`8e8b979`):** Authored `PROTOCOL_v2.md`, `DEVIATIONS.md` (`D-01..D-16`), locked `labels.v2.json` (`29` primary = `10/4/3/11/1`, `p7-ma-01` `EXCLUDED_ROUTE_INFEASIBLE`), updated `p7_bench_manifest.py` & `p7_bench_run.py`, reconciled `P7.2_receipt.md`, cleaned `REPRODUCE.md` & `P7.md` (`673 passed`, zero frozen Core edits).
+- **Independent L9 Review (`88750b62`, Muse Ember 1.1 Free):** **`APPROVED_FOR_WAVE09A2`** (zero blockers).
+- **Independent Clean-Clone `P7.1` Reproduction at `8e8b979` (`3bd4f5d5`, `opencode2` Free):** ALL 3 TIERS PASS (`OFFLINE_TIER_A` `8/8` `673 passed`; `TIER_B` `10/10` `969.373 s` + `verify-docs` `matched=true`; `TIER_C` `1336.761 s`, Flink JAR `BIT_REPRODUCIBLE` `7,647` entries, MP-004 `27/27` equal, C4 `0`, `OOM=false`, `0` leftovers).
+- **`WAVE-09A2` Admission Unlock (`47b6829`) & `D-18` Schema Fix (`4b73228`):** Unlocked `mode == "cohort"` (`COHORT_LIVE_TIMEOUT_S = 14400`, `D-17`), recorded P7.1 L9 PASS + review (`680 passed`); diagnosed `cohort-v2-run-1` HTTP 422 on case 6 (`p7-sv-04-prov`), fixed `known_provider_cost_usd: null` + added permanent static schema guard across all 48 primary receipts (`D-18`, `681 passed`).
+- **`cohort-v2-run-2` (`4b73228`, `2253.932 s`, C4 `0`, `0` leftovers, retained untouched):** Passed **10/10 `SHOULD_VERIFY` cases** (`t02-two-attempts`, `mp004-scope-a-v0`, `p7-sv-01..08`), then failed closed in `0.661 s` on case 11 (`mp004-scope-a-mutant`): `POST /v1/source-receipts expected 201, got 200: {"source_receipt_id":"mp004-rcpt-intent-1"}` because `mp004` cases share the same un-namespaced frozen `tenant_id`/`source_receipt_id` inside a single shared-DB cohort.
+
+Quota & environment note for tonight:
+- `opencode` (regular) hit the OpenCode Go gate for `opencode/muse-ember-1.1-free`; **`opencode2` Free (`DeepSeek V4.1 Flash 1214 Free`)** still worked cleanly (check Free first tonight, switch to Go only if Free hits limit; never `-fast`).
+- GitHub remote was blocked on corporate network (now 9 local commits ahead on `p7/wave-09-p7`, clean); when back at home tonight, we can push `p7/wave-09-p7` if desired (do NOT merge PR #1 or sign gates without Owner).
+- Cloud account durable memory: **`523v0017`** (deferred, not needed for Core P7).
+
+## RESUME_POINT
+RESUME_POINT: SAFE PAUSE on branch `p7/wave-09-p7` (code HEAD `4b7322889b97700417def22bba65e0a9a89139f6` + this safe-pause ops closeout commit). On resume tonight:
+1. Re-verify live git/Docker/disk/processes (`dataforge-postgres` healthy untouched, `0` Meterproof containers/volumes).
+2. Fix **`D-19`** (shared-DB per-case namespace collision across all 29 primary cases): inspect `tools/meterproof/p7_bench_route_setup.py` + `p7_bench_route_inputs.py` so `mp004` (`mp004-scope-a-v0`, `mp004-scope-a-mutant`, `mp004-scope-b-timeout`) — AND audit `t01`, `t02`, `t04`, `t06`, `t07`, `p7-*` — each receive a unique per-case `tenant_id` (and clean `normalize_fact_tokens` gold comparison) inside a single shared-DB cohort, with a failing-first static cross-case collision unit test proving zero `(tenant_id, source_receipt_id)` or `(tenant_id, invoice_import_id)` collisions across ALL 29 cases! Record `D-19` in `DEVIATIONS.md`, refresh SHA-256s in `P7.2_receipt.md`, pass full offline CI, commit locally (zero frozen Core edits!).
+3. Run fresh **`cohort-v2-run-3`** (`launch_cohort_r3.py`, leaving `cohort-v2-run-1` & `cohort-v2-run-2` untouched) -> **29/29 PASS** (~85–100 min, C4 `0`, USD `0`).
+4. Generate `docs/benchmark/RESULTS.md` + `docs/benchmark/results.v1.json` + update `P7.2_receipt.md`.
+5. Execute **`WAVE-09B`** (`P7.3` `docs/case_study/{INCIDENT_WALKTHROUGH,TECHNICAL_QA,CV_EVIDENCE_MAP}.md` using Muse Ember's `6ecfc7de` outline; `P7.4` `docs/release/CORE_V1_RELEASE_MANIFEST.md`; `P7.3_receipt.md`, `P7.4_receipt.md`; unsigned `docs/gates/G7/G7_GATE_RECEIPT.md` `PENDING_OWNER_SIGNOFF`; regenerate `evidence_index.v1.json` & `TEST_EVIDENCE_INDEX.md`; full `claims_audit` + offline CI) -> STOP & report Gate G7 for Owner Dat to sign `PASS` (`core-v1.0.0`).
+
+---
+
+# Historical handoff: WAVE-09A1 FIX1 Amendment 13 `R7_EXT_COMPLETE_STOP` (`11/11` live groups, `29/30` cohort, `5/5` classes) — Next `L9/F9`
+
+## Status
+consumed - 2026-12-23 (superseded by `WAVE-09A1` closeout & `WAVE-09A2` safe pause above.)
 
 Amendment 13 A13-P3 & A13-P4 completed cleanly on clean ops HEAD `4fd9292869d88e4b1b6970ca81e8d92cbab8a89c` (code `4091827494e8bfe7bc591dd2342b403f54509108`, zero code diff) via `opencode2` Free (`DeepSeek V4.1 Flash 1214 Free`, USD `0`):
 - **A13-P3 (`4/4 PASS`):** `rehearsal-51/r7x1b`, `rehearsal-53/r7x2`, `rehearsal-54/r7x3`, `rehearsal-55/r7x4` (paused `rehearsal-52` retained untouched); consolidated receipt `WAVE-09A1_A13_CONTINUE/a13-p3-complete.json` SHA-256 `3f6001be92b978c4a109664cfc2fd2be67dff583aa6fc9f9aa4ad2727c1a4f8f`, `C4 diff = 0`, `live_launches = 0`, USD `0`.

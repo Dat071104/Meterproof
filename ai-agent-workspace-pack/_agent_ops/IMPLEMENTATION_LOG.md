@@ -1,5 +1,31 @@
 ﻿# Implementation Log / Nhat ky trien khai
 
+## `WAVE-09A1` Closeout (`L9`, Review, Clean-Clone `P7.1`) & `WAVE-09A2` Safe Pause (`D-17`/`D-18`, `cohort-v2-run-2` 10/10 `SV` PASS) (2026-12-23)
+
+### Date
+
+`2026-12-23`
+
+### Task ID
+
+`not assigned`
+
+### Phase / Task
+
+Closed `WAVE-09A1` (`8e8b979`, Muse Ember `APPROVED_FOR_WAVE09A2`, clean-clone `P7.1` Tiers A/B/C PASS at `8e8b979`, `47b6829`), applied `D-18` schema fix (`4b73228`), ran `cohort-v2-run-2` (`10/10` `SV` PASS -> shared-DB `mp004` namespace finding on case 11), and executed clean Safe Pause (`16:36 +07`).
+
+### Files Touched
+
+- `8e8b979`: `PROTOCOL_v2.md`, `DEVIATIONS.md`, `labels.v2.json`, `P7.2_ROUTE_CAPABILITY_TABLE.md`, `P7.2_R7_COVERAGE_MATRIX.md`, `P7.2_receipt.md`, `REPRODUCE.md`, `P7.md`, `p7_bench_manifest.py`, `p7_bench_run.py`, `test_p7_bench_{protocol,runner,routes}.py`, `REPO_MAP.md`.
+- `47b6829`: `p7_bench_run.py` (`COHORT_LIVE_TIMEOUT_S = 14400`, `mode == "cohort"` admission), `test_p7_bench_runner.py`, `DEVIATIONS.md` (`D-17`), `P7.1_receipt.md` (clean-clone `8e8b979` Tiers A/B/C PASS), `P7.2_receipt.md`, `REPO_MAP.md`.
+- `4b73228`: `labels.v2.json` (`p7-sv-04-prov.known_provider_cost_usd: null`), `test_p7_bench_protocol.py` (48-receipt static contract test), `DEVIATIONS.md` (`D-18`), `P7.2_receipt.md`.
+- Safe-pause ops closeout: `HANDOFF.md`, `PROJECT_STATUS.md`, `PROJECT_CONTEXT_CARD.md`, `IMPLEMENTATION_LOG.md`, gitignored `SESSION_BRIEF.md` & `CURRENT_TASK.md`, external Checkpoint `3.20`.
+
+### What Changed / Evidence Produced
+
+- `WAVE-09A1` closed 100% (`673` -> `681 passed`, Ruff/Mypy/overlay/hygiene/ADR/`claims_audit` exit `0`, clean-clone `P7.1` Tiers A/B/C `BIT_REPRODUCIBLE` & MP-004 `27/27`, C4 `0`, USD `0`).
+- `cohort-v2-run-2` (`2253.932 s`, C4 `0`, `0` leftovers) proved `10/10` `SHOULD_VERIFY` cases pass live in shared Compose, and surfaced the `D-19` `mp004` shared-DB `tenant_id`/`source_receipt_id` collision on case 11 (`mp004-scope-a-mutant`, `200` vs `201`), ready to fix cleanly tonight before `cohort-v2-run-3`.
+
 ## Amendment 13 A13-P3 `4/4 PASS`, A13-P4 `4/4` Live Accepted (`R7_EXT_COMPLETE_STOP`), and Pre-L9 Audits (2026-12-23)
 
 ### Date

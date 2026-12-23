@@ -7,7 +7,15 @@
 
 ---
 
-# Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes) (2026-12-23)
+# SAFE PAUSE — `WAVE-09A1` CLOSED 100%, `WAVE-09A2` `cohort-v2-run-2` 10/10 `SV` PASS -> Next `D-19` & `cohort-v2-run-3` (2026-12-23 `16:36 +07`)
+
+`WAVE-09A1` is 100% CLOSED on `p7/wave-09-p7`: `R7_EXT_COMPLETE_STOP` (`595da88`, `11/11` live feasibility groups), `L9` replacement pre-registration lock v2 (`8e8b979`, `29` primary cases `10/4/3/11/1`), Muse Ember 1.1 Free independent review (`APPROVED_FOR_WAVE09A2`), clean-clone `P7.1` reproduction at `8e8b979` passing all 3 Tiers A/B/`verify-docs`/C (`BIT_REPRODUCIBLE`, MP-004 `27/27`, C4 `0`), `D-17` cohort admission unlock (`47b6829`, `COHORT_LIVE_TIMEOUT_S = 14400`), and `D-18` `p7-sv-04` receipt schema fix + permanent 48-receipt static guard (`4b73228`, `681 passed`). `WAVE-09A2` `cohort-v2-run-2` (`2253.932 s`, C4 `0`, `0` leftovers) passed all `10/10` `SHOULD_VERIFY` cases and stopped fail-closed at case 11 (`mp004-scope-a-mutant`) because `mp004` cases share non-namespaced frozen `tenant_id`/`source_receipt_id` in a single shared-DB cohort (`200` vs `201`). USD `0`.
+
+RESUME_POINT: Safe-paused cleanly (`0` procs, `0` Meterproof containers/volumes, `dataforge-postgres` untouched). Tonight: implement `D-19` per-case `mp004` DB namespacing + cross-case uniqueness test (zero frozen Core edits) -> run `cohort-v2-run-3` (`29/29` PASS) -> `RESULTS.md` + `WAVE-09B` (`P7.3`, `P7.4`, unsigned `G7_GATE_RECEIPT.md` for Owner signature).
+
+---
+
+# Historical: Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes) (2026-12-23)
 
 Branch `p7/wave-09-p7` completed Amendment 13 A13-P3 (`4/4 PASS`, `a13-p3-complete.json` SHA-256 `3f6001be...`) and A13-P4 (`4/4 live ACCEPTED`: `r7x1b` `854.672 s`, `r7x2` `1352.065 s`, `r7x3` `1245.380 s`, `r7x4` `1295.062 s`; `progress.json` SHA-256 `429dd03b...`) on clean HEAD `4fd9292` (code `4091827`; frozen Core untouched; USD `0`). Combined with prior `r7a`–`r7g` (`7/7`, `14/14`), all **`11/11` groups (`22/22` feasibility slots)** are ACCEPTED covering **`29/30` primary cohort cases** across all **`5/5` benchmark classes** (`10 SV / 4 MNV / 3 SD / 11 MA / 1 NC`), with `p7-ma-01-incomplete-invoice-segment` recorded `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary). Counters: `M2` `4/5` (manifest-path `1/2`), `H18-ext` `4747.179 s / 14400 s` (`H18` total `22787.716 s` + `1336.689 s` disclosed non-accepted `r7x1-attempt-1`), `E4-ext` `9117.738 s / 21600 s`, `transient_retry_samples = 1`, `issues = 0`, `C4 = 0`. Two read-only audits on Muse Ember 1.1 Free produced the exact L9 diff blueprint and P7.3 outline.
 
