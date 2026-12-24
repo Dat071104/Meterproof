@@ -1,6 +1,6 @@
 # METERPROOF Core Evidence Index (v1)
 
-- **Index commit ref:** `7da5654e3abbd4d362837fdab43ed03d9533b157`
+- **Index commit ref:** `f59e103496f0be0332b2cd650b612793c6b487bd`
 - **Entries indexed:** `53`
 - **Owner-local evidence convention:** Files outside the public repository under `.meterproof/` are cited as `OWNER_LOCAL` under `<EVIDENCE_ROOT>/...` with SHA-256 digests; absent local files report `MISSING_LOCAL` during validation and never pass silently.
 
@@ -57,5 +57,5 @@
 | `P6.4` | `g6_amendment.v1` | `docs/gates/G6/P6.4_receipt.md` | `b041ca5a5218` | `IN_PROGRESS` | `SYNTHETIC` | `0a9c38f76624`, `fae1bf6a2b65`, `e4951010e720`, `44abd842b47f` | 41 |
 | `WAVE-08B_FIX3` | `g6_amendment.v1` | `docs/gates/G6/WAVE-08B_FIX3_receipt.md` | `7552db8ea07f` | `IN_PROGRESS` | `SYNTHETIC` | `520f4b285c50`, `9e5a44573dc2` | 0 |
 | `WAVE-08B_FIX4` | `g6_amendment.v1` | `docs/gates/G6/WAVE-08B_FIX4_receipt.md` | `f7ba5a7a6b3a` | `IN_PROGRESS` | `SYNTHETIC` | `0a9c38f76624` | 0 |
-| `P7.1` | `g7_receipt.v1` | `docs/gates/G7/P7.1_receipt.md` | `74a536ac428d` | `IN_PROGRESS` | `SYNTHETIC` | `af30b34be59a`, `2232ef516946`, `4684141f6b80`, `37e4ce943971` | 23 |
-| `P7.2` | `g7_receipt.v1` | `docs/gates/G7/P7.2_receipt.md` | `81dbe1d7f5dd` | `IN_PROGRESS` | `SYNTHETIC` | `43874bf01b88` | 12 |
+| `P7.1` | `g7_receipt.v1` | `docs/gates/G7/P7.1_receipt.md` | `180d2d2be288` | `IN_PROGRESS` | `SYNTHETIC` | `8e8b9796adc3`, `af30b34be59a`, `2232ef516946`, `4684141f6b80`, `37e4ce943971` | 28 |
+| `P7.2` | `g7_receipt.v1` | `docs/gates/G7/P7.2_receipt.md` | `79f3f841d80a` | `IN_PROGRESS` | `SYNTHETIC, PILOT, PRODUCTION` | `595da889ec3e`, `8e8b9796adc3` | 0 |

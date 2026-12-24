@@ -14312,7 +14312,7 @@
       "artifact_bindings": [
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14320,11 +14320,11 @@
           "location_class": "IN_REPO",
           "path": "docs/REPRODUCE.md",
           "relative_path": "docs/REPRODUCE.md",
-          "sha256": "7ce5d3b7cfd9a813b5d22d3aa5f51043e03ba6f0f7da48b56f17da218cc7b76e"
+          "sha256": "b0c6e6c38e3072553638d162ab12c579bb517871cef2cc84de271f75b2ced60c"
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14336,7 +14336,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14348,7 +14348,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14360,7 +14360,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14372,7 +14372,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14380,11 +14380,11 @@
           "location_class": "IN_REPO",
           "path": "tools/meterproof/p7_integrity.py",
           "relative_path": "tools/meterproof/p7_integrity.py",
-          "sha256": "570e468c357dd142712537dc5c8a2750ba1a7586202f4ea5ce6230478bbe8325"
+          "sha256": "8d81e222d2ee1868acf1a329d3aae584c6b110d0ae408e66d329e5ec111df4d3"
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14396,7 +14396,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14408,7 +14408,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14420,7 +14420,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14428,11 +14428,11 @@
           "location_class": "IN_REPO",
           "path": "tests/unit/test_p7_integrity.py",
           "relative_path": "tests/unit/test_p7_integrity.py",
-          "sha256": "6ae99a568369db96c7a58cd9a53bfe4a3905bf309801630bdec0d63d23270dea"
+          "sha256": "7b1a13710405b175290c434c534f3dbad0aa0cdb9b0e5d8b0a68c9e3603db734"
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14444,7 +14444,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14456,7 +14456,7 @@
         },
         {
           "binding_role": "code",
-          "git_ref": "af30b34be59a9ef9340cff85d149978dad38bbd5",
+          "git_ref": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0",
           "line_span": [
             12,
             12
@@ -14465,6 +14465,66 @@
           "path": "tests/unit/test_p7_reproduce.py",
           "relative_path": "tests/unit/test_p7_reproduce.py",
           "sha256": "1d186667268685bbb6d734cd5d81d8453144d312d3b3a1fb0fe305b077ee4279"
+        },
+        {
+          "binding_role": "owner_local",
+          "git_ref": null,
+          "line_span": [
+            12,
+            12
+          ],
+          "location_class": "OWNER_LOCAL",
+          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/work/tier-a/8e8b979/tier-a-summary.json",
+          "relative_path": "wave09/09a/p7.1/repro-l9-8e8b979/work/tier-a/8e8b979/tier-a-summary.json",
+          "sha256": "b3cf1c80de7f77b8c9d498dbcffa2774dfb91a2c2cdd9a0cfa0b5c197914ba68"
+        },
+        {
+          "binding_role": "owner_local",
+          "git_ref": null,
+          "line_span": [
+            12,
+            12
+          ],
+          "location_class": "OWNER_LOCAL",
+          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/work/tier-b/8e8b979/tier-b-summary.json",
+          "relative_path": "wave09/09a/p7.1/repro-l9-8e8b979/work/tier-b/8e8b979/tier-b-summary.json",
+          "sha256": "423928fbcc7bb1045e1f895d249a7ee43ea1c953878de0a843911201a0e12852"
+        },
+        {
+          "binding_role": "owner_local",
+          "git_ref": null,
+          "line_span": [
+            12,
+            12
+          ],
+          "location_class": "OWNER_LOCAL",
+          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/work/tier-b/8e8b979/schema-inventory.v1.json",
+          "relative_path": "wave09/09a/p7.1/repro-l9-8e8b979/work/tier-b/8e8b979/schema-inventory.v1.json",
+          "sha256": "3821ab62a27fe0b22ab40601d4c6483ccd2797d21c7f1dff2280ed4b977ed4be"
+        },
+        {
+          "binding_role": "owner_local",
+          "git_ref": null,
+          "line_span": [
+            12,
+            12
+          ],
+          "location_class": "OWNER_LOCAL",
+          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/work/tier-c/8e8b979/tier-c-summary.json",
+          "relative_path": "wave09/09a/p7.1/repro-l9-8e8b979/work/tier-c/8e8b979/tier-c-summary.json",
+          "sha256": "c386af4d09f62a10419012c4d12dfea5c4ce775d2519af1c6cf63415a669d495"
+        },
+        {
+          "binding_role": "owner_local",
+          "git_ref": null,
+          "line_span": [
+            12,
+            12
+          ],
+          "location_class": "OWNER_LOCAL",
+          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/work/tier-c/8e8b979/jar-comparison.json",
+          "relative_path": "wave09/09a/p7.1/repro-l9-8e8b979/work/tier-c/8e8b979/jar-comparison.json",
+          "sha256": "8edac42a6f3e048a0d0baefa8a2d1c9b4139411d56b3e2a824fd2e830254cb84"
         },
         {
           "binding_role": "owner_local",
@@ -14598,6 +14658,16 @@
             "raw_role": "Tested Code SHA",
             "role": "implementation",
             "scope": "current",
+            "sha": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0"
+          },
+          {
+            "line_span": [
+              8,
+              8
+            ],
+            "raw_role": "Tested Code SHA",
+            "role": "implementation",
+            "scope": "current",
             "sha": "af30b34be59a9ef9340cff85d149978dad38bbd5"
           },
           {
@@ -14635,7 +14705,20 @@
           {
             "assertion_id": "P7.1_receipt:implementation:8",
             "assertion_scope": "current",
-            "fresh_or_reused": "FRESH",
+            "fresh_or_reused": "NOT_STATED",
+            "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
+            "line_span": [
+              8,
+              8
+            ],
+            "role": "implementation",
+            "tested_sha": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0"
+          },
+          {
+            "assertion_id": "P7.1_receipt:implementation:8",
+            "assertion_scope": "current",
+            "fresh_or_reused": "NOT_STATED",
+            "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
             "line_span": [
               8,
               8
@@ -14646,7 +14729,8 @@
           {
             "assertion_id": "P7.1_receipt:implementation:8",
             "assertion_scope": "current",
-            "fresh_or_reused": "FRESH",
+            "fresh_or_reused": "NOT_STATED",
+            "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
             "line_span": [
               8,
               8
@@ -14657,7 +14741,8 @@
           {
             "assertion_id": "P7.1_receipt:implementation:8",
             "assertion_scope": "current",
-            "fresh_or_reused": "FRESH",
+            "fresh_or_reused": "NOT_STATED",
+            "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
             "line_span": [
               8,
               8
@@ -14668,7 +14753,8 @@
           {
             "assertion_id": "P7.1_receipt:implementation:8",
             "assertion_scope": "current",
-            "fresh_or_reused": "FRESH",
+            "fresh_or_reused": "NOT_STATED",
+            "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
             "line_span": [
               8,
               8
@@ -14678,21 +14764,21 @@
           }
         ],
         "current_status": "IN_PROGRESS",
-        "fresh_or_reused": "FRESH",
+        "fresh_or_reused": "MIXED",
         "historical_statuses": [
           {
             "line_span": [
               19,
               19
             ],
-            "status": "PENDING"
+            "status": "PASS"
           },
           {
             "line_span": [
-              20,
-              20
+              19,
+              19
             ],
-            "status": "PENDING"
+            "status": "IN_PROGRESS"
           },
           {
             "line_span": [
@@ -14704,6 +14790,16 @@
         ],
         "origin": "SYNTHETIC",
         "tested_source_shas": [
+          {
+            "line_span": [
+              8,
+              8
+            ],
+            "raw_role": "Tested Code SHA",
+            "role": "implementation",
+            "scope": "current",
+            "sha": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0"
+          },
           {
             "line_span": [
               8,
@@ -14754,21 +14850,21 @@
             12,
             12
           ],
-          "raw_value": "`docs/REPRODUCE.md`: `7ce5d3b7cfd9a813b5d22d3aa5f51043e03ba6f0f7da48b56f17da218cc7b76e`; `docs/evidence/frozen_flink_jar_identity.v1.json`: `1870b3b3de1e7242d6fef4471481566ef257724ef1d4439b11efcbd83110c8ae`; `docs/architecture/ERD.md`: `de37c266bf4675dbcfc0af20f90c4d87c2661e9db12e24f4a3e4c0f98ef71578`; `docs/architecture/LINEAGE_AND_TRACE.md`: `94145aacda1c82f25259853a8b36d936d8836ff7c14aaab0baaba9fe52967d6a`; `docs/architecture/METERPROOF_CORE_ATLAS_LITE.drawio`: `61c14a95d13d64a5cf9beb51283a75e1db04d7daf30fcc9616322ab6eb1c0d09`; `tools/meterproof/p7_integrity.py`: `570e468c357dd142712537dc5c8a2750ba1a7586202f4ea5ce6230478bbe8325`; `tools/meterproof/p7_evidence_index.py`: `209fc6afe70c26f0895284b9f2c06a1109bee89997cb8ca21262c8070354a937`; `tools/meterproof/p7_schema_inventory.py`: `5870ec8060cc9f158782996c41d0da13bc001694bcc999b16fecd6d0e5f9bcc0`; `tools/meterproof/p7_reproduce.py`: `28bb6fbeac55072f0d9a0a144f0b5402eb9e5e891580c2f2e12de8eff9184348`; `tests/unit/test_p7_integrity.py`: `6ae99a568369db96c7a58cd9a53bfe4a3905bf309801630bdec0d63d23270dea`; `tests/unit/test_p7_evidence_index.py`: `7e502104b7341ee8da703fb0ec6ef28acc0358a41edf12a7ead4480dd80dc73d`; `tests/unit/test_p7_schema_inventory.py`: `1ff07444fd3089b8394dd49fd6d678d2cc98dadb59f9d258afd7ad82f2a88dd4`; `tests/unit/test_p7_reproduce.py`: `1d186667268685bbb6d734cd5d81d8453144d312d3b3a1fb0fe305b077ee4279`; `<EVIDENCE_ROOT>/` placeholder in commands; relative owner-local bindings: `wave09/09a/p7.1/c4-after-late.json`: `57b88e5cf5d4967e7ea62a4c7935b052e1d1faa75e42a6d8b8f63c58f7940bfe`; `wave09/09a/p7.1/c4-compare-late.json`: `d664b27d1ad7216fc0a6f8f17391026e162bf3d8ead5a11ec0a2bb0d47cb1622`; `wave09/09a/p7.1/verify-docs/verify-docs.log`: `999d9c58ae7af027adc2a8a6a9ef99de7358edc14d0e7fa0f339a89f46a37052`; `wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json`: `8090ef75e939dfe66209afad4a4a978284787b6178d9dcdc1fd61fe6ffda6378`; `wave09/09a/p7.1/repro-work/tier-a/af30b34/tier-a-summary.json`: `bdd68cf3ff9ca08b0bb5a6c70a07a6ccf48122ce5143c08494fa2f18b05c4074`; `wave09/09a/fix1/p1-p4-p5-before.log`: `e5ed1e87fc3c6d34cfbf1fd6bfe1e68a66cd89c79dbea826449a0cce5688aaab`; `wave09/09a/fix1/p1-p4-p5-after.log`: `7b3694349dc35324d81c58a08e8de6d02a73f0a337024cce5bd8ae776651a03f`; `wave09/09a/fix1/p2-p3-before.log`: `4ec8fd64ea713e2495b1424c75dd72a3dfa0517ca961dd793676bbf46d08c84c`; `wave09/09a/fix1/p2-p3-after.log`: `d91bfb270a8f4d45f8857d4c30051d54d5f6bb9bbbcf89cf400341cfc2f9de00`; `wave09/09a/fix1/verify-docs-partp.log`: `ebde8d1aa41904546e4f4d7d5cfc43dab95d7a30ae8ddaee25b86a66a1310cd9`"
+          "raw_value": "`docs/REPRODUCE.md`: `b0c6e6c38e3072553638d162ab12c579bb517871cef2cc84de271f75b2ced60c`; `docs/evidence/frozen_flink_jar_identity.v1.json`: `1870b3b3de1e7242d6fef4471481566ef257724ef1d4439b11efcbd83110c8ae`; `docs/architecture/ERD.md`: `de37c266bf4675dbcfc0af20f90c4d87c2661e9db12e24f4a3e4c0f98ef71578`; `docs/architecture/LINEAGE_AND_TRACE.md`: `94145aacda1c82f25259853a8b36d936d8836ff7c14aaab0baaba9fe52967d6a`; `docs/architecture/METERPROOF_CORE_ATLAS_LITE.drawio`: `61c14a95d13d64a5cf9beb51283a75e1db04d7daf30fcc9616322ab6eb1c0d09`; `tools/meterproof/p7_integrity.py`: `8d81e222d2ee1868acf1a329d3aae584c6b110d0ae408e66d329e5ec111df4d3`; `tools/meterproof/p7_evidence_index.py`: `209fc6afe70c26f0895284b9f2c06a1109bee89997cb8ca21262c8070354a937`; `tools/meterproof/p7_schema_inventory.py`: `5870ec8060cc9f158782996c41d0da13bc001694bcc999b16fecd6d0e5f9bcc0`; `tools/meterproof/p7_reproduce.py`: `28bb6fbeac55072f0d9a0a144f0b5402eb9e5e891580c2f2e12de8eff9184348`; `tests/unit/test_p7_integrity.py`: `7b1a13710405b175290c434c534f3dbad0aa0cdb9b0e5d8b0a68c9e3603db734`; `tests/unit/test_p7_evidence_index.py`: `7e502104b7341ee8da703fb0ec6ef28acc0358a41edf12a7ead4480dd80dc73d`; `tests/unit/test_p7_schema_inventory.py`: `1ff07444fd3089b8394dd49fd6d678d2cc98dadb59f9d258afd7ad82f2a88dd4`; `tests/unit/test_p7_reproduce.py`: `1d186667268685bbb6d734cd5d81d8453144d312d3b3a1fb0fe305b077ee4279`; `<EVIDENCE_ROOT>/` placeholder in commands; L9 clean-clone relative bindings: `wave09/09a/p7.1/repro-l9-8e8b979/work/tier-a/8e8b979/tier-a-summary.json`: `b3cf1c80de7f77b8c9d498dbcffa2774dfb91a2c2cdd9a0cfa0b5c197914ba68`; `wave09/09a/p7.1/repro-l9-8e8b979/work/tier-b/8e8b979/tier-b-summary.json`: `423928fbcc7bb1045e1f895d249a7ee43ea1c953878de0a843911201a0e12852`; `wave09/09a/p7.1/repro-l9-8e8b979/work/tier-b/8e8b979/schema-inventory.v1.json`: `3821ab62a27fe0b22ab40601d4c6483ccd2797d21c7f1dff2280ed4b977ed4be`; `wave09/09a/p7.1/repro-l9-8e8b979/work/tier-c/8e8b979/tier-c-summary.json`: `c386af4d09f62a10419012c4d12dfea5c4ce775d2519af1c6cf63415a669d495`; `wave09/09a/p7.1/repro-l9-8e8b979/work/tier-c/8e8b979/jar-comparison.json`: `8edac42a6f3e048a0d0baefa8a2d1c9b4139411d56b3e2a824fd2e830254cb84`; historical owner-local bindings: `wave09/09a/p7.1/c4-after-late.json`: `57b88e5cf5d4967e7ea62a4c7935b052e1d1faa75e42a6d8b8f63c58f7940bfe`; `wave09/09a/p7.1/c4-compare-late.json`: `d664b27d1ad7216fc0a6f8f17391026e162bf3d8ead5a11ec0a2bb0d47cb1622`; `wave09/09a/p7.1/verify-docs/verify-docs.log`: `999d9c58ae7af027adc2a8a6a9ef99de7358edc14d0e7fa0f339a89f46a37052`; `wave09/09a/p7.1/repro-work/tier-a/2232ef5/tier-a-summary.json`: `8090ef75e939dfe66209afad4a4a978284787b6178d9dcdc1fd61fe6ffda6378`; `wave09/09a/p7.1/repro-work/tier-a/af30b34/tier-a-summary.json`: `bdd68cf3ff9ca08b0bb5a6c70a07a6ccf48122ce5143c08494fa2f18b05c4074`; `wave09/09a/fix1/p1-p4-p5-before.log`: `e5ed1e87fc3c6d34cfbf1fd6bfe1e68a66cd89c79dbea826449a0cce5688aaab`; `wave09/09a/fix1/p1-p4-p5-after.log`: `7b3694349dc35324d81c58a08e8de6d02a73f0a337024cce5bd8ae776651a03f`; `wave09/09a/fix1/p2-p3-before.log`: `4ec8fd64ea713e2495b1424c75dd72a3dfa0517ca961dd793676bbf46d08c84c`; `wave09/09a/fix1/p2-p3-after.log`: `d91bfb270a8f4d45f8857d4c30051d54d5f6bb9bbbcf89cf400341cfc2f9de00`; `wave09/09a/fix1/verify-docs-partp.log`: `ebde8d1aa41904546e4f4d7d5cfc43dab95d7a30ae8ddaee25b86a66a1310cd9`"
         },
         "Commands & exit codes": {
           "line_span": [
             13,
             13
           ],
-          "raw_value": "- Failing-before P7.1 controls: `<EVIDENCE_ROOT>/wave09/09a/p7.1/integrity-before.log` (`exit 2`), `evidence-index-before.log` (`exit 2`), `schema-inventory-before.log` (`exit 2`), `reproduce-before.log` (`exit 2`), `reproduce-no-overwrite-before.log` (`exit 1`, `1 failed, 3 passed`), and FIX1 Part P controls `<EVIDENCE_ROOT>/wave09/09a/fix1/p1-p4-p5-before.log` (`exit 1`, `3 failed, 2 passed`) and `p2-p3-before.log` (`exit 1`, `2 failed, 4 passed`).<br>- Passing-after FIX1 Part P unit controls: `p1-p4-p5-after.log` (`exit 0`, `5 passed`), `p2-p3-after.log` (`exit 0`, `6 passed`), and combined P7.1 unit suite (`15 passed`, `ruff`/`mypy` `exit 0`).<br>- Fresh clean-clone `OFFLINE_TIER_A` at `af30b34` (`<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-work/tier-a/af30b34/tier-a-summary.json`, `attempts/attempt-20261208T093824Z-b7f4dd49/05-pytest-offline.log`) -> `exit 0` (`69.107s`, `8/8` offline checks `exit 0`, `455 passed`, offline reusing `wave09` `uv` cache).<br>- Offline `p7_schema_inventory verify-docs` at `af30b34` (`<EVIDENCE_ROOT>/wave09/09a/fix1/verify-docs-partp.log`) -> `exit 0` (`matched: true, diff_count: 0` across structured `erd_relations`, `erd_roles`, `erd_policies`, and all `meterproof_read_model.v_*` lineage references).<br>- C4 before-manifest capture (`<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-before.json`) -> `exit 0` (`wave06`: `12824`, `wave07`: `76157`, `wave07b`: `80623`, `wave08`: `113867`, ledger `d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3`, `1` excluded secret untouched).<br>- `C4 LATE_AFTER_MANIFEST`: captured `2026-12-08T08:18:54.019237+00:00`, after all P7.1 compose intervals and the quota-fallback idle period; `0` diffs vs `c4-before` (`<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-after-late.json`, `<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-compare-late.json`, `exit 0`). Prospective `tier-b`/`tier-c` runs now embed host-side C4 + resource/deadline supervision directly (`M10`).<br>- Historical clean-clone self-reproduction at `37e4ce9`: `ONLINE_BOOTSTRAP` (`exit 0`, `4m33s`), `TIER_B` (`exit 0`, `75.797s`), `TIER_C` (`exit 0`, `452.679s`); `OFFLINE_TIER_A` at `37e4ce9` = `NOT_RETAINED`; `OFFLINE_TIER_A` at `4684141` (`exit 0`, `54.076s`, `439 passed`); `OFFLINE_TIER_A` at `2232ef5` (`exit 0`, `73.058s`, `440 passed`)."
+          "raw_value": "- **Independent L9 clean-clone reproduction at `8e8b979` (`<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/`):**<br>  - `OFFLINE_TIER_A`: `exit 0`, `8/8` checks `exit 0`, `673 passed`; summary `work/tier-a/8e8b979/tier-a-summary.json` SHA-256 `b3cf1c80de7f77b8c9d498dbcffa2774dfb91a2c2cdd9a0cfa0b5c197914ba68`.<br>  - `TIER_B`: `exit 0`, wall `969.373 s`, `10/10` steps `exit 0`, C4 `diff_count = 0`, `oom_killed_any = false`, `0` leftover Meterproof containers/volumes, `dataforge-postgres` healthy untouched; summary `work/tier-b/8e8b979/tier-b-summary.json` SHA-256 `423928fbcc7bb1045e1f895d249a7ee43ea1c953878de0a843911201a0e12852`; extracted `work/tier-b/8e8b979/schema-inventory.v1.json` SHA-256 `3821ab62a27fe0b22ab40601d4c6483ccd2797d21c7f1dff2280ed4b977ed4be`.<br>  - `verify-docs` against the retained L9 Tier B inventory: `exit 0` (`matched: true, diff_count: 0`).<br>  - `TIER_C`: `exit 0`, wall `1336.761 s` (`p5_mp004` `606.249 s`, teardown `4.501 s`), `jar_comparison.status = BIT_REPRODUCIBLE` (`7,647` entries, clean JAR SHA-256 `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`), `capsule_comparison.equal = true` (`27/27` fields, `0` mismatches), C4 `diff_count = 0`, `oom_killed_any = false`, `0` leftover Meterproof containers/volumes, `dataforge-postgres` healthy untouched; summary `work/tier-c/8e8b979/tier-c-summary.json` SHA-256 `c386af4d09f62a10419012c4d12dfea5c4ce775d2519af1c6cf63415a669d495`; `work/tier-c/8e8b979/jar-comparison.json` SHA-256 `8edac42a6f3e048a0d0baefa8a2d1c9b4139411d56b3e2a824fd2e830254cb84`; `USD 0`.<br>- Historical WAVE-09A1 failing-before P7.1 controls: `<EVIDENCE_ROOT>/wave09/09a/p7.1/integrity-before.log` (`exit 2`), `evidence-index-before.log` (`exit 2`), `schema-inventory-before.log` (`exit 2`), `reproduce-before.log` (`exit 2`), `reproduce-no-overwrite-before.log` (`exit 1`, `1 failed, 3 passed`), FIX1 Part P `<EVIDENCE_ROOT>/wave09/09a/fix1/p1-p4-p5-before.log` (`exit 1`, `3 failed, 2 passed`) and `p2-p3-before.log` (`exit 1`, `2 failed, 4 passed`).<br>- Historical passing-after FIX1 Part P unit controls: `p1-p4-p5-after.log` (`exit 0`, `5 passed`), `p2-p3-after.log` (`exit 0`, `6 passed`), combined P7.1 unit suite (`15 passed`, `ruff`/`mypy` `exit 0`).<br>- Historical clean-clone `OFFLINE_TIER_A` at `af30b34` (`<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-work/tier-a/af30b34/tier-a-summary.json`, `attempts/attempt-20261208T093824Z-b7f4dd49/05-pytest-offline.log`) -> `exit 0` (`69.107s`, `8/8` offline checks `exit 0`, `455 passed`).<br>- Historical offline `p7_schema_inventory verify-docs` at `af30b34` (`<EVIDENCE_ROOT>/wave09/09a/fix1/verify-docs-partp.log`) -> `exit 0` (`matched: true, diff_count: 0`).<br>- Historical C4 before-manifest (`<EVIDENCE_ROOT>/wave09/09a/p7.1/c4-before.json`) -> `exit 0` (`wave06`: `12824`, `wave07`: `76157`, `wave07b`: `80623`, `wave08`: `113867`, ledger `d272cf659d00039ed290435c689682b0b90f820b619e24f47efe2f4668ee0bb3`, `1` excluded secret untouched); `c4-after-late.json`/`c4-compare-late.json` `0` diffs. <br>- Historical clean-clone self-reproduction at `37e4ce9`: `ONLINE_BOOTSTRAP` (`exit 0`, `4m33s`), `TIER_B` (`exit 0`, `75.797s`), `TIER_C` (`exit 0`, `452.679s`); `OFFLINE_TIER_A` at `37e4ce9` = `NOT_RETAINED`; `OFFLINE_TIER_A` at `4684141` (`exit 0`, `54.076s`, `439 passed`); `OFFLINE_TIER_A` at `2232ef5` (`exit 0`, `73.058s`, `440 passed`)."
         },
         "Execution environment": {
           "line_span": [
             18,
             18
           ],
-          "raw_value": "Windows 11 (`10.0.26300`), Git `2.53.0.windows.2`, Docker `29.9.3`, Compose `v5.7.0`, `uv 0.11.20`, Python `3.13.2`, containerized `maven:3.10-eclipse-temurin-17` (no host JDK), local pinned images (`--pull never` / `--pull=false`), ~7.61 GiB shared Docker WSL2 RAM, USD 0, `SYNTHETIC`."
+          "raw_value": "Windows 11 (`10.0.26300`), Git `2.53.0.windows.2`, Docker `29.9.3`, Compose `v5.7.0`, `uv 0.11.20`, Python `3.13.2`, containerized `maven:3.10-eclipse-temurin-17` (no host JDK), local pinned images (`--pull never` / `--pull=false`), ~7.61 GiB shared Docker WSL2 RAM, `USD 0`, `SYNTHETIC`. L9 clean-clone reproduction executed independently on the same pinned local toolchain at `2026-12-23` under `<EVIDENCE_ROOT>/wave09/09a/p7.1/repro-l9-8e8b979/`."
         },
         "Expected": {
           "line_span": [
@@ -14777,26 +14873,19 @@
           ],
           "raw_value": "Complete, auditable reproduction package (`docs/REPRODUCE.md` with `$PY313` + `Set-Location $CLONE_ROOT`, `tools/meterproof/p7_reproduce.py` with M10 host-side C4/resource/deadline supervisor, S7 partial-output & unique-attempt retention, A2 Tier B step exits/probe assertions, and A3 public JAR manifest), machine-checkable evidence index (`docs/evidence/evidence_index.v1.json` + `TEST_EVIDENCE_INDEX.md`) validating completeness, metadata correspondence, tested refs, receipt-specific provenance, and full key/value path sanitization, and structured DB schema/role/policy doc parity (`S3`)."
         },
-        "Fresh or Reused": {
-          "line_span": [
-            10,
-            10
-          ],
-          "raw_value": "`FRESH` (detached clean clone with `--no-hardlinks`, isolated `uv` venv/cache, isolated containerized Maven `.m2`, ephemeral `compose.p6-demo.yaml` and `compose.yaml --profile full` stacks; `af30b34` and `2232ef5` `OFFLINE_TIER_A` runs executed in fresh clean clones reusing the `wave09` `uv` cache offline)"
-        },
         "Independent verification": {
           "line_span": [
             11,
             11
           ],
-          "raw_value": "`PENDING` (author `SELF_REPRODUCTION` completed; advisor independent reproduction of all P7.1 tiers from the corrected `docs/REPRODUCE.md` awaits review after FIX1; Tier B and Tier C were NOT rerun in FIX1 Part P)"
+          "raw_value": "`VERIFIED_CLEAN_CLONE_AT_L9` \u2014 independent clean-clone P7.1 reproduction at `8e8b9796adc3cbdc5ea09ea06706861e6babdbd0` (`3bd4f5d5`): `OFFLINE_TIER_A` `8/8` checks exit `0` (`673 passed`), `TIER_B` `10/10` steps exit `0` (`969.373 s`) + `verify-docs` `matched: true, diff_count: 0`, `TIER_C` exit `0` (`1336.761 s`; `p5_mp004` `606.249 s`, teardown `4.501 s`) with `BIT_REPRODUCIBLE` (`7,647` JAR entries) and capsule `27/27` `equal: true`; C4 `diff_count = 0`, `oom_killed_any = false`, `0` leftover Meterproof containers/volumes, `dataforge-postgres` healthy untouched, `USD 0`. L9 review `88750b62` returned `APPROVED_FOR_WAVE09A2` with zero blockers. No G7 gate PASS/owner signoff is claimed."
         },
         "Limitations": {
           "line_span": [
             19,
             19
           ],
-          "raw_value": "1. Independent verification by the advisor from the corrected `docs/REPRODUCE.md` remains `PENDING` (H19); Tier B and Tier C were NOT rerun in FIX1 Part P (only offline unit controls and fresh clean-clone `OFFLINE_TIER_A` ran).<br>2. Historical `C4 LATE_AFTER_MANIFEST` (`37e4ce9`) covers the prior P7.1 compose + quota-fallback interval with one bracket; prospective compose intervals now enforce per-interval C4 + resource + deadline supervision in `p7_reproduce.py`.<br>3. `OFFLINE_TIER_A` at `37e4ce9` and the claimed pre-`37e4ce9` `438 passed` run are `NOT_RETAINED`.<br>4. `p7_schema_inventory verify-docs` compares structured relation names/types/column-name sets, role `login`/`bypassrls`/`comment`, policy `table`/`cmd`/`roles`, and read-model view names; column `data_type`/`is_nullable` and RLS `qual` expressions remain in `schema-inventory.v1.json` and are not compared in Markdown (`S3`).<br>5. `infra/compose/Dockerfile.verify_api` installs Python packages unpinned from PyPI at image build time; versions are recorded via `pip freeze` logs.<br>6. `METERPROOF_ARCHITECTURE.svg`/`.dot` remain pre-P7 static renderings without regeneration (no Graphviz CLI renderer installed)."
+          "raw_value": "1. No G7 gate PASS/owner signoff is asserted; P7.1/P7 remain `IN_PROGRESS`. Independent clean-clone reproduction at L9 `8e8b979` is `VERIFIED_CLEAN_CLONE_AT_L9`.<br>2. Historical `C4 LATE_AFTER_MANIFEST` (`37e4ce9`) covers the prior P7.1 compose + quota-fallback interval with one bracket; prospective compose intervals enforce per-interval C4 + resource + deadline supervision in `p7_reproduce.py`; L9 reproduction embedded C4/resource supervision per tier (`diff_count = 0`, `oom_killed_any = false`).<br>3. Historical `OFFLINE_TIER_A` at `37e4ce9` and the claimed pre-`37e4ce9` `438 passed` run are `NOT_RETAINED`; historical WAVE-09A1 Tier A counts remain as disclosed and are superseded by the retained L9 clean-clone summary `b3cf1c80...`.<br>4. `p7_schema_inventory verify-docs` compares structured relation names/types/column-name sets, role `login`/`bypassrls`/`comment`, policy `table`/`cmd`/`roles`, and read-model view names; column `data_type`/`is_nullable` and RLS `qual` expressions remain in `schema-inventory.v1.json` and are not compared in Markdown (`S3`).<br>5. `infra/compose/Dockerfile.verify_api` installs Python packages unpinned from PyPI at image build time; versions are recorded via `pip freeze` logs.<br>6. `METERPROOF_ARCHITECTURE.svg`/`.dot` remain pre-P7 static renderings without regeneration (no Graphviz CLI renderer installed)."
         },
         "Negative controls": {
           "line_span": [
@@ -14810,7 +14899,7 @@
             16,
             16
           ],
-          "raw_value": "All FIX1 Part P deliverables implemented and verified: `p7_evidence_index` resolves unambiguous short commit SHAs (G1), separates baseline/docs roles from tested SHAs (P0.1), orders current dispositions ahead of historical tables without defaulting assertions to `FRESH` (G6), validates full index completeness/correspondence directly from `--index-ref`, and passes recursive drive-path sanitization scan (`0` hits); `p7_schema_inventory verify-docs` validates structured `erd_relations`/`erd_roles`/`erd_policies` and every `meterproof_read_model.v_*` lineage view (`matched: true, diff_count: 0`); `OFFLINE_TIER_A` in a fresh clean clone at `af30b34` passes `8/8` checks (`455 passed`, `69.107s`)."
+          "raw_value": "**L9 clean-clone at `8e8b979`:** `OFFLINE_TIER_A` passed `8/8` checks (`673 passed`), `TIER_B` passed `10/10` steps (`969.373 s`) with `verify-docs` `matched: true, diff_count: 0`, `TIER_C` passed (`1336.761 s`) with clean-built JAR `BIT_REPRODUCIBLE` (`7,647` entries) and MP-004 capsule `27/27` equal, C4 `diff_count = 0`, `oom_killed_any = false`, zero leftover Meterproof containers/volumes, `USD 0`. **Historical WAVE-09A1 FIX1 Part P:** all deliverables implemented and verified; `p7_schema_inventory verify-docs` validated structured `erd_relations`/`erd_roles`/`erd_policies` and every `meterproof_read_model.v_*` lineage view (`matched: true, diff_count: 0`); `OFFLINE_TIER_A` at `af30b34` passed `8/8` checks (`455 passed`, `69.107s`)."
         },
         "Origin": {
           "line_span": [
@@ -14824,28 +14913,28 @@
             21,
             21
           ],
-          "raw_value": "Complete WAVE-09A1 FIX1 Part L (P7.2 replacement preregistration lock v2) and F9 closeout before advisor review and independent P7.1 reproduction."
+          "raw_value": "WAVE-09A1 L9 review closed (`APPROVED_FOR_WAVE09A2`) with clean-clone P7.1 reproduction complete at `8e8b979`; WAVE-09A2 29-case confirmatory cohort is `NOT_RUN` and ready to launch under a separate order; do not claim G7 PASS/signoff."
         },
         "Reviewer status": {
           "line_span": [
             20,
             20
           ],
-          "raw_value": "PENDING \u2014 awaits WAVE-09A1 FIX1 review and advisor P7.1 independent reproduction (no owner G7 signoff / no PASS)"
+          "raw_value": "`VERIFIED_CLEAN_CLONE_AT_L9` \u2014 independent clean-clone P7.1 reproduction at `8e8b9796adc3cbdc5ea09ea06706861e6babdbd0` (`3bd4f5d5`) and L9 review `88750b62` (Muse Ember 1.1 Free) `APPROVED_FOR_WAVE09A2`; no G7 gate PASS/owner signoff."
         },
         "Source cut / coverage / manifest": {
           "line_span": [
             14,
             14
           ],
-          "raw_value": "`P5` `MP-004` causal failure capsule in historical `TIER_C` (`37e4ce9`): clean-built SMT JAR `0b3374158a6e83748f9af6bf643b1f8697db7c3e35c646699811b48ff0971188` and clean-built Flink JAR `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` match frozen G5 Flink reference (`BIT_REPRODUCIBLE` across `7,647` JAR entries); `verify_mp004_against_capsule` verified `27/27` fields with `0` mismatches. Public JAR identity manifest `docs/evidence/frozen_flink_jar_identity.v1.json` enables `compare_jar_against_manifest` verification without a private binary (`A3`/`M11`)."
+          "raw_value": "**L9 clean-clone reproduction at `8e8b979`:** clean-clone detached checkout of `8e8b9796adc3cbdc5ea09ea06706861e6babdbd0`; clean-built Flink JAR SHA-256 `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f` is `BIT_REPRODUCIBLE` against frozen G5 Flink reference across `7,647` entries (`docs/evidence/frozen_flink_jar_identity.v1.json`: `1870b3b3...`); `verify_mp004_against_capsule` matched `27/27` fields with `0` mismatches (`equal: true`); protected wave trees (`wave06`, `wave07`, `wave07b`, `wave08`) C4 `diff_count = 0` with `1` excluded secret untouched; `oom_killed_any = false`; `0` leftover Meterproof containers/volumes; `dataforge-postgres` healthy untouched. **Historical P5 `MP-004` capsule at `37e4ce9`:** clean-built SMT JAR `0b3374158a6e83748f9af6bf643b1f8697db7c3e35c646699811b48ff0971188` and clean-built Flink JAR `cbafb8fa...` matched frozen G5 with `27/27` capsule fields. Public JAR identity manifest enables manifest-based verification without a private binary (`A3`/`M11`)."
         },
         "Status": {
           "line_span": [
             3,
             3
           ],
-          "raw_value": "IN_PROGRESS \u2014 P7.1 reproduction package, FIX1 hardening, evidence index, schema inventory, and author clean-clone self-reproduction complete; independent verification PENDING."
+          "raw_value": "IN_PROGRESS \u2014 P7.1 reproduction package, FIX1 hardening, evidence index, schema inventory, author self-reproduction, and independent clean-clone reproduction at L9 `8e8b979` complete; G7 gate PASS/owner signoff NOT issued."
         },
         "Subphase / Gate / Tier": {
           "line_span": [
@@ -14859,311 +14948,386 @@
             8,
             8
           ],
-          "raw_value": "`af30b34be59a9ef9340cff85d149978dad38bbd5` (WAVE-09A1 FIX1 Part P hardening: M8/M9/M10/M11, S3/S4/S5/S7, A1\u2013A3 + fresh clean-clone `OFFLINE_TIER_A` + `verify-docs`), building on `2232ef5169463a920fbb60feb4a763de8c8bc6cb` (Amendment 1 A2 per-SHA fix), `4684141f6b80200e3c6eec7d7f23024a038cb2e5` (doc parity + `OFFLINE_TIER_A`), and `37e4ce943971991dfc73efc95f5a7faf6645c3bc` (clean-clone `ONLINE_BOOTSTRAP` + `TIER_B` + `TIER_C`)"
+          "raw_value": "`8e8b9796adc3cbdc5ea09ea06706861e6babdbd0` (L9 replacement preregistration lock v2; independent clean-clone `OFFLINE_TIER_A` + `TIER_B` + `verify-docs` + `TIER_C` reproduction at `repro-l9-8e8b979`), building on historical WAVE-09A1 self-reproduction `af30b34be59a9ef9340cff85d149978dad38bbd5` (FIX1 Part P hardening: M8/M9/M10/M11, S3/S4/S5/S7, A1\u2013A3), `2232ef5169463a920fbb60feb4a763de8c8bc6cb` (Amendment 1 A2 per-SHA fix), `4684141f6b80200e3c6eec7d7f23024a038cb2e5` (doc parity + `OFFLINE_TIER_A`), and `37e4ce943971991dfc73efc95f5a7faf6645c3bc` (clean-clone `ONLINE_BOOTSTRAP` + `TIER_B` + `TIER_C`)"
         }
       },
-      "receipt_git_blob_sha": "74a536ac428d409aa21840080331a607cace7b7d",
+      "receipt_git_blob_sha": "180d2d2be2880774fcde2b8347ae6ec976f59c4f",
       "receipt_path": "docs/gates/G7/P7.1_receipt.md"
     },
     {
       "adapter_id": "g7_receipt.v1",
-      "artifact_bindings": [
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "docs/benchmark/PROTOCOL.md",
-          "relative_path": "docs/benchmark/PROTOCOL.md",
-          "sha256": "b759e25f2463515cde6bc64fbb9b4b823392fcb1507209ca02952640e3bd9008"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "docs/benchmark/labels.v1.json",
-          "relative_path": "docs/benchmark/labels.v1.json",
-          "sha256": "40ba3b9e35486173adb7c6f47bbda1381a2a7a8706f66f6efa25ae22cd6bbaf7"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_baselines.py",
-          "relative_path": "tools/meterproof/p7_bench_baselines.py",
-          "sha256": "ecaab4109b40faf44e4933e35b989185f6f77daa001bd508ca2b832828097165"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_meterproof.py",
-          "relative_path": "tools/meterproof/p7_bench_meterproof.py",
-          "sha256": "efb19a00e92d9fd02bb0738b2d21b1116a5ec881088936ed140b6a0a42a737c2"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_sql.py",
-          "relative_path": "tools/meterproof/p7_bench_sql.py",
-          "sha256": "3dbcedb00e1af998713134bc1f9961398bfcf5de9ec9ecd89eb57513361d6d95"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_collect.py",
-          "relative_path": "tools/meterproof/p7_bench_collect.py",
-          "sha256": "2b328ba0240289cdf0e1489424049c24b42d3cee0e21334fc4ae359ddd4a5894"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_score.py",
-          "relative_path": "tools/meterproof/p7_bench_score.py",
-          "sha256": "de4c123c74cf60abef223812a2f0d3de837eb13e26e1dfcede94f1fa69f3c259"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_metrics.py",
-          "relative_path": "tools/meterproof/p7_bench_metrics.py",
-          "sha256": "2c088cd02e10b9ae66cd9591fc4f11ef3f8b724138c2eed0487a48b25f58cfe0"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tools/meterproof/p7_bench_manifest.py",
-          "relative_path": "tools/meterproof/p7_bench_manifest.py",
-          "sha256": "a8ec3a55bb87782b170f7bca84c5faf35cfd914935cb050d9133b83df7f47205"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tests/unit/test_p7_bench_evaluators.py",
-          "relative_path": "tests/unit/test_p7_bench_evaluators.py",
-          "sha256": "760161865efa96101d30050a041b316592d3eea728a64a5593a403a697788eaf"
-        },
-        {
-          "binding_role": "code",
-          "git_ref": "43874bf01b88e0355ad50960e3a43e20e3f5257e",
-          "line_span": [
-            57,
-            57
-          ],
-          "location_class": "IN_REPO",
-          "path": "tests/unit/test_p7_bench_protocol.py",
-          "relative_path": "tests/unit/test_p7_bench_protocol.py",
-          "sha256": "2a75bc4a36b36869e46d11d3174434443a249f8588d508efc2f7dd6bdd0289f0"
-        },
-        {
-          "binding_role": "owner_local",
-          "git_ref": null,
-          "line_span": [
-            58,
-            58
-          ],
-          "location_class": "OWNER_LOCAL",
-          "path": "<EVIDENCE_ROOT>/wave09/09a/p7.2/p72-unit-tests.log",
-          "relative_path": "wave09/09a/p7.2/p72-unit-tests.log",
-          "sha256": "30361f5ae15b2be2e994aff93eee88e48d568800e204b030788347a0344874b3"
-        }
-      ],
+      "artifact_bindings": [],
       "entry_id": "P7.2",
       "normalized": {
         "all_commit_references": [
           {
             "line_span": [
-              11,
-              11
+              9,
+              9
             ],
-            "raw_role": "Pre-registration commit SHA",
+            "raw_role": "Branch / Base HEAD",
             "role": "implementation",
             "scope": "current",
-            "sha": "43874bf01b88e0355ad50960e3a43e20e3f5257e"
+            "sha": "595da889ec3ef9c9297a2a1ccb0286cb2a5b233f"
+          },
+          {
+            "line_span": [
+              10,
+              10
+            ],
+            "raw_role": "Pre-cohort HEAD",
+            "role": "implementation",
+            "scope": "current",
+            "sha": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0"
           }
         ],
         "assertion_bindings": [
           {
-            "assertion_id": "P7.2_receipt:implementation:11",
+            "assertion_id": "P7.2_receipt:implementation:9",
             "assertion_scope": "current",
             "fresh_or_reused": "NOT_STATED",
             "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
             "line_span": [
-              11,
-              11
+              9,
+              9
             ],
             "role": "implementation",
-            "tested_sha": "43874bf01b88e0355ad50960e3a43e20e3f5257e"
+            "tested_sha": "595da889ec3ef9c9297a2a1ccb0286cb2a5b233f"
+          },
+          {
+            "assertion_id": "P7.2_receipt:implementation:10",
+            "assertion_scope": "current",
+            "fresh_or_reused": "NOT_STATED",
+            "fresh_or_reused_reason": "Fresh/reused classification not explicitly stated in assertion context",
+            "line_span": [
+              10,
+              10
+            ],
+            "role": "implementation",
+            "tested_sha": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0"
           }
         ],
         "current_status": "IN_PROGRESS",
-        "fresh_or_reused": "FRESH",
-        "historical_statuses": [],
-        "origin": "SYNTHETIC",
+        "fresh_or_reused": "MIXED",
+        "historical_statuses": [
+          {
+            "line_span": [
+              16,
+              16
+            ],
+            "status": "PASS"
+          }
+        ],
+        "origin": "SYNTHETIC, PILOT, PRODUCTION",
         "tested_source_shas": [
           {
             "line_span": [
-              11,
-              11
+              9,
+              9
             ],
-            "raw_role": "Pre-registration commit SHA",
+            "raw_role": "Branch / Base HEAD",
             "role": "implementation",
             "scope": "current",
-            "sha": "43874bf01b88e0355ad50960e3a43e20e3f5257e"
+            "sha": "595da889ec3ef9c9297a2a1ccb0286cb2a5b233f"
+          },
+          {
+            "line_span": [
+              10,
+              10
+            ],
+            "raw_role": "Pre-cohort HEAD",
+            "role": "implementation",
+            "scope": "current",
+            "sha": "8e8b9796adc3cbdc5ea09ea06706861e6babdbd0"
           }
         ],
         "tier": {
           "reason": "Tier not explicitly tabulated",
           "status": "NOT_STATED"
         },
-        "unresolved_sha_references": [
-          {
-            "line_span": [
-              12,
-              12
-            ],
-            "raw_ref": "20158bbea6a23298be1d006f4ff738d6a85afa9a",
-            "reason": "Unresolvable or ambiguous commit reference in repository"
-          }
-        ]
+        "unresolved_sha_references": []
       },
       "raw_fields": {
-        "Advisor / Reviewer status": {
-          "line_span": [
-            19,
-            19
-          ],
-          "raw_value": "`PENDING` (`NOT_REVIEWED` \u2014 advisor pre-09A2 protocol review required before live cohort execution)"
-        },
-        "Branch": {
-          "line_span": [
-            13,
-            13
-          ],
-          "raw_value": "`p7/wave-09-p7`"
-        },
-        "Data origin scope": {
-          "line_span": [
-            17,
-            17
-          ],
-          "raw_value": "`SYNTHETIC` benchmark corpus design (`wave06` / `wave07` / `wave07b` / `wave08` frozen; no live/provider/paid calls; USD `0`)"
-        },
-        "Dispatch scope": {
-          "line_span": [
-            10,
-            10
-          ],
-          "raw_value": "`WAVE-09A1` (Phase 3a protocol lock only; Phase 3b live cohort is explicitly deferred to `WAVE-09A2`)"
-        },
-        "Execution mode": {
-          "line_span": [
-            16,
-            16
-          ],
-          "raw_value": "Fresh offline unit/manifest validation (`p72-unit-tests.log`, manifest validator); **live cohort `NOT_RUN` in WAVE-09A1**"
-        },
-        "External test claims": {
-          "line_span": [
-            18,
-            18
-          ],
-          "raw_value": "None; no competitive or live benchmark claims are made prior to `WAVE-09A2`"
-        },
-        "Label manifest version": {
-          "line_span": [
-            15,
-            15
-          ],
-          "raw_value": "`labels.v1` (`docs/benchmark/labels.v1.json`)"
-        },
-        "Milestone / Subphase": {
+        "Branch / Base HEAD": {
           "line_span": [
             9,
             9
           ],
-          "raw_value": "`P7.2` (Benchmark Evaluation Protocol, Gold Corpus, Evaluators & Pre-Registration)"
+          "raw_value": "`p7/wave-09-p7` / `595da889ec3ef9c9297a2a1ccb0286cb2a5b233f` (`R7_EXT_COMPLETE_STOP` ops closeout)"
         },
-        "Pre-registration commit SHA": {
+        "Data origin scope": {
           "line_span": [
-            11,
-            11
+            15,
+            15
           ],
-          "raw_value": "`43874bf01b88e0355ad50960e3a43e20e3f5257e`"
+          "raw_value": "`SYNTHETIC` lab corpus design (`wave06`\u2013`wave08` frozen; no real/PILOT/PRODUCTION data; no paid calls)"
         },
-        "Pre-registration git tree SHA": {
+        "Dispatch scope": {
           "line_span": [
-            12,
-            12
+            8,
+            8
           ],
-          "raw_value": "`20158bbea6a23298be1d006f4ff738d6a85afa9a`"
+          "raw_value": "`WAVE-09A1` L9/F9 (replacement pre-registration lock v2 and offline verification only; confirmatory cohort deferred to `WAVE-09A2`)"
         },
-        "Protocol version": {
+        "Execution mode": {
           "line_span": [
             14,
             14
           ],
-          "raw_value": "`p7.2-protocol.v1`"
+          "raw_value": "Offline unit/manifest/static verification only (`USD 0`); live benchmark cohort **`WAVE-09A2` `NOT_RUN`**"
+        },
+        "Frozen `tools/meterproof/p5_execute.py` (untouched)": {
+          "line_span": [
+            66,
+            66
+          ],
+          "raw_value": "`54881a2e5593fa04e0aeb66b68860060815db2b49b7f653396a4ec2e6f8b05dd`"
+        },
+        "Healthy Flink JAR (pinned identity)": {
+          "line_span": [
+            65,
+            65
+          ],
+          "raw_value": "`cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`"
+        },
+        "Label manifest": {
+          "line_span": [
+            13,
+            13
+          ],
+          "raw_value": "`labels.v2.json`: `75` inventoried items unchanged; `29` primary independent cases (`10 SHOULD_VERIFY / 4 MUST_NOT_VERIFY / 3 SHADOW_DIVERGENT_REPORT_CORRECT / 11 MUST_ABSTAIN / 1 NOT_COMPARABLE`)"
+        },
+        "Milestone / Subphase": {
+          "line_span": [
+            7,
+            7
+          ],
+          "raw_value": "`P7.2` (Benchmark Evaluation Protocol, Gold Corpus, Evaluators & Pre-Registration)"
+        },
+        "Path": {
+          "line_span": [
+            56,
+            56
+          ],
+          "raw_value": "SHA-256"
+        },
+        "Pre-cohort HEAD": {
+          "line_span": [
+            10,
+            10
+          ],
+          "raw_value": "`8e8b9796adc3cbdc5ea09ea06706861e6babdbd0` (L9 lock v2; local commit only, not pushed/merged/tagged)"
+        },
+        "Pre-registration history": {
+          "line_span": [
+            11,
+            11
+          ],
+          "raw_value": "v1 at `43874bf01b88e0355ad50960e3a43e20e3f5257e` (tree `20158bbea6a23298be1d006f4ff738d6a85afa9a`) retained untouched in history; v2 replaces only the pre-run lock"
+        },
+        "Protocol version": {
+          "line_span": [
+            12,
+            12
+          ],
+          "raw_value": "`p7.2-protocol.v2` (`docs/benchmark/PROTOCOL_v2.md`), supersedes `docs/benchmark/PROTOCOL.md`"
+        },
+        "Reviewer status": {
+          "line_span": [
+            16,
+            16
+          ],
+          "raw_value": "`APPROVED_FOR_WAVE09A2` \u2014 independent L9 review `88750b62` (Muse Ember 1.1 Free) returned zero blockers after clean-clone P7.1 PASS at `8e8b979` (`3bd4f5d5`); `WAVE-09A2` remains `NOT_RUN`"
         },
         "Status": {
           "line_span": [
             3,
             3
           ],
-          "raw_value": "IN_PROGRESS (protocol pre-registered at `43874bf01b88e0355ad50960e3a43e20e3f5257e`; live benchmark cohort NOT_RUN pending WAVE-09A2)"
+          "raw_value": "IN_PROGRESS (L9 replacement pre-run registration lock v2 authored, offline verified, and independently reviewed `APPROVED_FOR_WAVE09A2`; clean-clone P7.1 PASS at `8e8b979`; confirmatory cohort `WAVE-09A2` is `NOT_RUN`, ready to launch)"
+        },
+        "`docs/benchmark/DEVIATIONS.md`": {
+          "line_span": [
+            60,
+            60
+          ],
+          "raw_value": "`4b2ab4afee24302936b54c8d40b4dee84361174a6afbd15e5cfb3853379b20d4`"
+        },
+        "`docs/benchmark/P7.2_R7_COVERAGE_MATRIX.md`": {
+          "line_span": [
+            63,
+            63
+          ],
+          "raw_value": "`e342814e2beba78a110aec500610ec5abb62cd7a7be5346c0ca33d1199230335`"
+        },
+        "`docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md`": {
+          "line_span": [
+            62,
+            62
+          ],
+          "raw_value": "`afe955db20a9559748e633c5fe98344f118bb062a64f2ef644a4549cee813060`"
+        },
+        "`docs/benchmark/PROTOCOL.md` (v1 retained)": {
+          "line_span": [
+            58,
+            58
+          ],
+          "raw_value": "`b759e25f2463515cde6bc64fbb9b4b823392fcb1507209ca02952640e3bd9008`"
+        },
+        "`docs/benchmark/PROTOCOL_v2.md`": {
+          "line_span": [
+            59,
+            59
+          ],
+          "raw_value": "`2c824a0d262fb6093fa20ef6597e3632767986cde92d772300506b31eca981df`"
+        },
+        "`docs/benchmark/labels.v2.json`": {
+          "line_span": [
+            61,
+            61
+          ],
+          "raw_value": "`a548b304cb21c620f9c0db74fee0e987f7bb7510ed3f5c209322a8210db17bc6`"
+        },
+        "`docs/evidence/frozen_flink_jar_identity.v1.json`": {
+          "line_span": [
+            64,
+            64
+          ],
+          "raw_value": "`1870b3b3de1e7242d6fef4471481566ef257724ef1d4439b11efcbd83110c8ae`"
+        },
+        "`tools/meterproof/p7_bench_baselines.py`": {
+          "line_span": [
+            72,
+            72
+          ],
+          "raw_value": "`3455eef497e7c41b69ed9dc3c09f73183d1048c841d6d8bc7183515d056ddfae`"
+        },
+        "`tools/meterproof/p7_bench_collect.py`": {
+          "line_span": [
+            73,
+            73
+          ],
+          "raw_value": "`a9cfb9f65241e731713d63d8f19be9799b75bf3db62c340daff32084cc37ec8a`"
+        },
+        "`tools/meterproof/p7_bench_manifest.py`": {
+          "line_span": [
+            74,
+            74
+          ],
+          "raw_value": "`420aa6ed2e4adffc760b8d37087d82bd424069b0e2b76957580d58fbdb97481e`"
+        },
+        "`tools/meterproof/p7_bench_meterproof.py`": {
+          "line_span": [
+            75,
+            75
+          ],
+          "raw_value": "`1ae5c594e5670bff952eae4c55c24b80e2c47040a902b02a2b9c7aad5d1b055a`"
+        },
+        "`tools/meterproof/p7_bench_metrics.py`": {
+          "line_span": [
+            76,
+            76
+          ],
+          "raw_value": "`4fec77f3d355b5d4a06c6be3b2130a946b2c402462d7dd08fe2db6fa32c5a87b`"
+        },
+        "`tools/meterproof/p7_bench_route_contract.py`": {
+          "line_span": [
+            77,
+            77
+          ],
+          "raw_value": "`84d6b0a479a9330b633f3997b6425ee25b81b18bfd3fdd5380aa142e96fc9c86`"
+        },
+        "`tools/meterproof/p7_bench_route_evidence.py`": {
+          "line_span": [
+            78,
+            78
+          ],
+          "raw_value": "`570a132e80d22432049db3b2e5c73548b0aedf6be7f2e6ccefd09ff1c0f0f198`"
+        },
+        "`tools/meterproof/p7_bench_route_exec.py`": {
+          "line_span": [
+            79,
+            79
+          ],
+          "raw_value": "`e73feb0ba3a0d51fb2b031161cdeee8b4aba7acf8a9f120a50f408cc7e811307`"
+        },
+        "`tools/meterproof/p7_bench_route_inputs.py`": {
+          "line_span": [
+            80,
+            80
+          ],
+          "raw_value": "`b9819816b280fbfb0c64caa55aff6c99299c82b73c9b90b0ed66fba9cc4e4d15`"
+        },
+        "`tools/meterproof/p7_bench_route_setup.py`": {
+          "line_span": [
+            81,
+            81
+          ],
+          "raw_value": "`c4f9023cbcc3ff7e23d91493b2bb96509f84c17084074700764584aa1ed5af91`"
+        },
+        "`tools/meterproof/p7_bench_route_stream.py`": {
+          "line_span": [
+            82,
+            82
+          ],
+          "raw_value": "`c28789da32e5210b97ac66539466c4c7c419eba697acbb51addc93f06db0dfff`"
+        },
+        "`tools/meterproof/p7_bench_routes.py`": {
+          "line_span": [
+            83,
+            83
+          ],
+          "raw_value": "`a935a7b25c27ccf675664b695a1250efecfadff4a9c651fcd45f418b485058d6`"
+        },
+        "`tools/meterproof/p7_bench_run.py`": {
+          "line_span": [
+            84,
+            84
+          ],
+          "raw_value": "`b11973bb4c910d965428a13d063fa6fec4fd5d526426506d014f6c3568d927b0`"
+        },
+        "`tools/meterproof/p7_bench_score.py`": {
+          "line_span": [
+            85,
+            85
+          ],
+          "raw_value": "`ac081b3ef43a516bd5395ab9ef6799e4cb86fc7d5f227e8153fe48f2fb72133d`"
+        },
+        "`tools/meterproof/p7_bench_sql.py`": {
+          "line_span": [
+            86,
+            86
+          ],
+          "raw_value": "`35d3288ea136894ad32cf222442d39619eb5d7c1ff9860d46a3465d0c49b89ab`"
+        },
+        "`tools/meterproof/p7_r7_evidence.py`": {
+          "line_span": [
+            87,
+            87
+          ],
+          "raw_value": "`8af1c81f2c6d041af5e500afaaf90fcff30eda88f249ecae5ede890246fe7a4e`"
+        },
+        "`tools/meterproof/p7_r7_launch.py`": {
+          "line_span": [
+            88,
+            88
+          ],
+          "raw_value": "`b782aea19c60fae7f66208001aa4e50103a4dc375acd8f160e7565762782a4c2`"
+        },
+        "`tools/meterproof/p7_r7_setup.py`": {
+          "line_span": [
+            89,
+            89
+          ],
+          "raw_value": "`ce28bcd7fd1ba65e786e621a80bebb015873a91bf70fbf42199284e00664c2bc`"
         }
       },
-      "receipt_git_blob_sha": "81dbe1d7f5dd114e645b262a01001cc15692c488",
+      "receipt_git_blob_sha": "79f3f841d80ade99953f49c8c86388fd96133aa4",
       "receipt_path": "docs/gates/G7/P7.2_receipt.md"
     }
   ],
   "entry_count": 53,
-  "index_ref": "7da5654e3abbd4d362837fdab43ed03d9533b157",
+  "index_ref": "f59e103496f0be0332b2cd650b612793c6b487bd",
   "schema": "meterproof.evidence_index.v1",
   "version": 1
 }
