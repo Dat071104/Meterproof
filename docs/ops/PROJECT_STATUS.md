@@ -1,4 +1,15 @@
-# SAFE PAUSE — `WAVE-09A1` CLOSED 100%, `WAVE-09A2` `cohort-v2-run-2` Passed 10/10 `SV` -> Resume `D-19` & `cohort-v2-run-3` (2026-12-23 `16:36 +07`)
+# READY FOR RESUME — Dual-Track Public `v1.0.0` Engineering Release + Official Plan v3.4 (2026-12-24 `11:45 +07`)
+
+Branch `p7/wave-09-p7` is clean and ready for the `~13:30 +07` session once GitHub is reachable. `WAVE-09A1` is 100% closed (code HEAD `4b73228`), and an integrated Dual-Track Master Plan has been locked in external reports (`MASTER_PLAN_INTERVIEW_AND_OFFICIAL_V34.md`):
+
+- **Public Engineering Surface (`origin/main`, SemVer `v1.0.0`):** Pure engineering repository free of internal agent scaffolding and gate-process terminology, adding a Prometheus/Grafana streaming load/backpressure/latency benchmark, Apache-2.0 Apicurio Schema Registry + `T13` schema-evolution/DLQ verification, and a clean 29-case comparative reconciliation accuracy report (`docs/benchmarks/reconciliation_accuracy.md`), delivered via Squash-and-Merge to `main` with stale wave branches removed after Owner approval.
+- **Internal Official Plan v3.4 Surface (local-only `archive/official-plan-v34-internal`):** Preserves full Core (`P0–P7 / G0–G7`), Lite (`L0–L3`), Atlas (`A0–A5`), and Adoption (`U0–U2`) governance and receipts locally so no planned track is deleted.
+
+RESUME_POINT: Resume at `~13:30 +07` on `p7/wave-09-p7` (code `4b73228`): snapshot local `archive/official-plan-v34-internal`, then execute Sprint 1 (Streaming Load/Latency Benchmark on `--profile obs` + Apicurio Schema Evolution `T13`), Sprint 2 (`D-19` + `cohort-v2-run-3` -> `reconciliation_accuracy.md` + internal G7 packet), and Sprint 3 (clean `release/v1.0.0`, CI refactor, Engineering Spec `README.md`, Owner Squash-and-Merge to `main`, stale remote branch cleanup, SemVer `v1.0.0`).
+
+---
+
+# Historical status: SAFE PAUSE — `WAVE-09A1` CLOSED 100%, `WAVE-09A2` `cohort-v2-run-2` Passed 10/10 `SV` -> Resume `D-19` & `cohort-v2-run-3` (2026-12-23 `16:36 +07`)
 
 Branch `p7/wave-09-p7` paused cleanly on Owner request (`16:36 +07`, `0` active processes/containers/volumes, `dataforge-postgres` healthy untouched, USD `0`, local commits only while corporate network blocked GitHub).
 

@@ -1,4 +1,41 @@
-# Current handoff: SAFE PAUSE during `WAVE-09A2` (`WAVE-09A1` 100% CLOSED; `cohort-v2-run-2` passed 10/10 `SV`, stopped at case 11 `mp004` shared-DB receipt namespace -> `D-19` & `cohort-v2-run-3` tonight)
+# Current handoff: READY FOR 13:30 +07 RESUME — Dual-Track Public `v1.0.0` (Zero AI Smell + Streaming Perf + Schema Evolution + 29-Case Benchmark) & Official Plan v3.4
+
+## Status
+ready_for_1330_resume - 2026-12-24 11:45 +07 (Owner requested integrated Master Plan + Handoff combining Senior/Middle DE public repo polish with Official Plan v3.4; execution starts ~13:30 +07 once Owner is home and GitHub unblocks. Repo 100% clean, `0` Meterproof processes/containers/volumes, `dataforge-postgres` healthy untouched, USD `0`.)
+
+Master Plan file (external persistent): `D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\MASTER_PLAN_INTERVIEW_AND_OFFICIAL_V34.md`.
+
+### Dual-Track Strategy (Reconciles Public Portfolio Polish + Official Plan v3.4)
+- **Surface A — Public GitHub `main` (`v1.0.0` SemVer, zero AI smell):**
+  - Strip `.agents/`, `.claude/`, `.codex/`, `ai-agent-workspace-pack/`, `AGENTS.md`, `CLAUDE*.md`, `GEMINI.md`, `ADVISOR_EXECUTOR_WORKFLOW.md`, `docs/ops/prompts/`, `meterproof-overlay-contracts.yml`, and never push `CV_EVIDENCE_MAP.md` / `TECHNICAL_QA.md` / `G7_GATE_RECEIPT.md`.
+  - Refactor public `.github/workflows/meterproof-ci.yml` & `tests/unit/test_repo_hygiene_placeholder.py` so public CI stays 100% green (`ruff`, `mypy`, `pytest`, `check_adr_scores`, `gitleaks`, `compose-and-migrations`, `mvn test`) without agent-pack dependencies.
+  - Rewrite `README.md` into pure Senior Engineering Spec voice (no `G0–G7`, `P0–P7`, `G1C`, `owner signoff PASS`, or `Lite/Atlas/Adoption PLANNED` table; rename proof table headers cleanly with receipt-exact `12/12` mutants killed = 8 engine + 4 oracle, `22.5K` WAL recovery, Architecture Mermaid + Trade-offs & Breaking Points).
+  - Squash-and-merge PR into `main`, delete stale remote branches (`p5/wave-07-p5`, `p6/wave-08-p6`, `p7/wave-09-p7`, `docs/readme-storefront`) after Owner confirms, and cut SemVer Release `v1.0.0`.
+- **Surface B — Internal Official Plan v3.4 (`archive/official-plan-v34-internal`, local-only, NEVER pushed to public `origin`):**
+  - Preserves 100% of Official Plan v3.4 governance (`Core P0–P7 / G0–G7` -> `Lite L0–L3` -> `Atlas A0–A5` via OpenRouter `:free` -> `Adoption U0–U2`) + private interview prep kit at `D:\DATA_ENGINEER\METERPROOF\.meterproof\interview-prep\`.
+  - Cloud account durable memory: **`523v0017`** (deferred; generate login commands and ask Owner only when starting a Cloud phase).
+
+### Verified CI Dependencies Found Before Stripping Public Branch
+1. `.github/workflows/meterproof-overlay-contracts.yml` (runs `validate_overlay.py`) -> remove on public `release/v1.0.0`.
+2. `.github/workflows/meterproof-ci.yml` lines 47–49 (`validate_overlay.py` + `ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py`) -> replace/clean on public `release/v1.0.0`.
+3. `tests/unit/test_repo_hygiene_placeholder.py` (imports `ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py`) -> clean on public `release/v1.0.0`.
+
+## RESUME_POINT
+RESUME_POINT: 2026-12-24 ~13:30 +07 on branch `p7/wave-09-p7` (code HEAD `4b7322889b97700417def22bba65e0a9a89139f6` + handoff commit). Read `D:\DATA_ENGINEER\METERPROOF\.meterproof\reports\MASTER_PLAN_INTERVIEW_AND_OFFICIAL_V34.md` first, then:
+1. **Sprint 0 (5 min):** Verify GitHub reachable, Docker healthy (`dataforge-postgres` untouched), snapshot local-only `git branch archive/official-plan-v34-internal HEAD`, confirm Free worker quota (`opencode2` Free DS 1214 Max & `opencode/muse-ember-1.1-free` via `--surface chat`; Go fallback only on limit; NEVER `-fast`).
+2. **Confirm execution order with Owner (or start directly per Owner choice):**
+   - **Sprint 1 (Middle Streaming DE High-ROI Upgrades, ~2.5–3.5h local, USD $0):**
+     - **1A:** Load, Backpressure & Latency Benchmark on `--profile full --profile obs` (Prometheus/Grafana) -> measure real `events/sec`, E2E `p50/p95/p99` WAL->Flink latency, Kafka lag, backpressure bottleneck, RocksDB checkpoint duration, capture real Grafana PNG -> `docs/benchmarks/streaming_performance.md`.
+     - **1B:** Apache-2.0 Apicurio Schema Registry (`--profile schema-registry`, `BACKWARD` mode) + Fault Scenario `T13` (compatible column addition passes without Flink restart; breaking schema change routes cleanly to DLQ without hanging Flink) -> `docs/benchmarks/schema_evolution.md`.
+   - **Sprint 2 (Core v1.0 29-Case Comparative Accuracy Benchmark, ~1.5–2h local, USD $0):**
+     - Implement `D-19` (`p7_bench_route_setup.py` per-case `mp004` + 29-case cross-case DB namespace isolation + static collision test, zero frozen Core edits) -> run `cohort-v2-run-3` (29/29 PASS) -> export clean public `docs/benchmarks/reconciliation_accuracy.md` (zero `WAVE-09`/`D-19`/`G7` jargon) + internal G7 receipt & local external interview kit (`D:\DATA_ENGINEER\METERPROOF\.meterproof\interview-prep\`).
+   - **Sprint 3 (Public "Zero AI Smell" Polish & Release `v1.0.0`, ~1–1.5h, GitHub Open):**
+     - Cut clean `release/v1.0.0`, strip all agent artifacts + refactor CI/tests, rewrite `README.md` to Engineering Spec voice, push PR & verify Actions 100% green -> Owner Squash-and-Merge to `main` -> delete stale remote wave branches -> cut SemVer Release `v1.0.0`.
+3. **Post-v1.0.0 Official Plan v3.4 (on local `dev/official-plan`):** `Lite (L0–L3)` -> `Atlas (A0–A5` OpenRouter `:free`) -> `Adoption (U0–U2)` -> Cloud (`523v0017` when Owner authorizes).
+
+---
+
+# Historical handoff: SAFE PAUSE during `WAVE-09A2` (`WAVE-09A1` 100% CLOSED; `cohort-v2-run-2` passed 10/10 `SV`, stopped at case 11 `mp004` shared-DB receipt namespace -> `D-19` & `cohort-v2-run-3` tonight)
 
 ## Status
 paused - 2026-12-23 16:36 +07 (Owner requested safe pause before commuting home. `WAVE-09A1` is 100% CLOSED with L9 `8e8b979`, Muse Ember `APPROVED_FOR_WAVE09A2`, clean-clone `P7.1` Tiers A/B/C PASS at `8e8b979`, and `WAVE-09A2` unlock `47b6829` + `D-18` fix `4b73228`; `cohort-v2-run-2` passed 10/10 `SHOULD_VERIFY` cases and stopped cleanly at case 11 `mp004-scope-a-mutant` with C4 `0`, `0` leftover containers/volumes, `0` active processes, USD `0`, local commits only while GitHub blocked.)
