@@ -250,7 +250,12 @@ def run_route_attempt(
         finally:
             # D-20: the Maven window stops kafka+connect together; the cdc
             # resume healthcheck does not prove the Debezium task is RUNNING.
-            ensure_connector_running(connector_name=connector)
+            # D-21: frozen p5_execute.py rotates the CDC role password each
+            # case, so after a Connect restart re-sync the current password.
+            ensure_connector_running(
+                connector_name=connector,
+                cdc_password=os.environ.get("METERPROOF_CDC_PG_PASSWORD"),
+            )
         assert maven_provenance is not None
         maven_provenance["cache_seed_receipt"] = str(maven_receipt_path)
         maven_provenance["cache_tree_sha256_at_seed"] = maven_cache["tree_sha256"]

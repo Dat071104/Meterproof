@@ -241,7 +241,10 @@ def prepare_case_source(
             )
             receipt_ids.extend(str(row["source_receipt_id"]) for row in imported)
         validate_route_paths(case_source=case_dir, api_clients=clients_file)
-        ensure_connector_running(connector_name=connector)
+        ensure_connector_running(
+            connector_name=connector,
+            cdc_password=os.environ.get("METERPROOF_CDC_PG_PASSWORD"),
+        )
         seal = capture_and_seal(
             dsn=dsn,
             root=repo_root,
@@ -298,7 +301,10 @@ def prepare_case_source(
             invocation_root=invocation_root,
             effective_paths=effective_paths,
         )
-        ensure_connector_running(connector_name=connector)
+        ensure_connector_running(
+            connector_name=connector,
+            cdc_password=os.environ.get("METERPROOF_CDC_PG_PASSWORD"),
+        )
         seal = capture_and_seal(
             dsn=dsn,
             root=repo_root,
@@ -362,7 +368,10 @@ def prepare_case_source(
         receipt_ids.extend(str(row["source_receipt_id"]) for row in imported)
         duplicate_event_id = stage["duplicate_event_id"]
         validate_route_paths(case_source=case_dir, api_clients=clients_file)
-        ensure_connector_running(connector_name=connector)
+        ensure_connector_running(
+            connector_name=connector,
+            cdc_password=os.environ.get("METERPROOF_CDC_PG_PASSWORD"),
+        )
         seal = capture_and_seal(
             dsn=dsn,
             root=repo_root,

@@ -43,12 +43,35 @@ def _status(connector_state: str, task_states: list[str]) -> dict[str, Any]:
 
 
 class FakeTransport:
-    """Scripted ``p4_cdc._http_json`` stand-in: GET consumes the script."""
+    """Scripted ``p4_cdc._http_json`` stand-in.
 
-    def __init__(self, script: list[Any]) -> None:
+    Status ``GET`` calls consume the script; connector ``/config`` GET/PUT
+    endpoints are answered from dedicated fixtures and recorded separately.
+    """
+
+    def __init__(
+        self,
+        script: list[Any],
+        *,
+        config_payload: Any = None,
+        put_response: tuple[int, Any] = (200, {}),
+    ) -> None:
         self.script = list(script)
         self.calls: list[tuple[str, str]] = []
         self._get_index = 0
+        self.config_payload = (
+            {
+                "name": CONNECTOR,
+                "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+                "database.password": "stale-old-password",
+                "database.user": "meterproof_cdc_reader",
+            }
+            if config_payload is None
+            else config_payload
+        )
+        self.put_response = put_response
+        self.config_gets = 0
+        self.put_bodies: list[Any] = []
 
     def __call__(
         self,
@@ -61,6 +84,17 @@ class FakeTransport:
         self.calls.append((method, url))
         if method == "POST":
             return 200, {}
+        if method == "PUT" and url.endswith("/config"):
+            self.put_bodies.append(body)
+            return self.put_response
+        if method == "GET" and url.endswith("/config"):
+            self.config_gets += 1
+            item = self.config_payload
+            if isinstance(item, BaseException):
+                raise item
+            if isinstance(item, tuple):
+                return item
+            return 200, dict(item)
         if self._get_index < len(self.script):
             item = self.script[self._get_index]
         else:
@@ -78,7 +112,11 @@ class FakeTransport:
 
     @property
     def gets(self) -> int:
-        return sum(1 for method, _url in self.calls if method == "GET")
+        return sum(1 for method, url in self.calls if method == "GET" and url.endswith("/status"))
+
+    @property
+    def put_urls(self) -> list[str]:
+        return [url for method, url in self.calls if method == "PUT"]
 
 
 def _ensure(transport: FakeTransport, clock: FakeClock, **overrides: Any) -> dict[str, Any]:
@@ -160,6 +198,84 @@ def test_ensure_fails_closed_on_timeout_when_never_running() -> None:
     assert transport.restarts == []
 
 
+def _auth_failed_status() -> dict[str, Any]:
+    payload = _status("FAILED", ["FAILED"])
+    payload["tasks"][0]["trace"] = (
+        "org.postgresql.util.PSQLException: FATAL: password authentication failed "
+        "for user meterproof_cdc_reader"
+    )
+    return payload
+
+
+def test_ensure_syncs_rotated_cdc_password_after_failed_auth_and_recovers() -> None:
+    new_pw = "new-rotated-cdc-password-value"
+    transport = FakeTransport(
+        [_auth_failed_status(), _status("RUNNING", ["RUNNING"])],
+        config_payload={
+            "name": CONNECTOR,
+            "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+            "database.user": "meterproof_cdc_reader",
+            "database.password": "stale-old-password",
+            "topic.prefix": "meterproof_cdc",
+        },
+    )
+    clock = FakeClock()
+    result = _ensure(transport, clock, cdc_password=new_pw)
+    assert result["connector"]["state"] == "RUNNING"
+    assert transport.config_gets == 1
+    assert transport.put_urls == [f"{CONNECT_URL}/connectors/{CONNECTOR}/config"]
+    assert len(transport.put_bodies) == 1
+    body = transport.put_bodies[0]
+    assert body["database.password"] == new_pw
+    assert "name" not in body
+    assert body["database.user"] == "meterproof_cdc_reader"
+    assert body["topic.prefix"] == "meterproof_cdc"
+    # Password resync itself must not consume the bounded restart budget.
+    assert transport.restarts == []
+
+
+def test_ensure_syncs_password_once_then_restarts_still_failed_task() -> None:
+    new_pw = "another-rotated-cdc-password"
+    transport = FakeTransport(
+        [
+            _auth_failed_status(),
+            _auth_failed_status(),
+            _status("RUNNING", ["RUNNING"]),
+        ],
+    )
+    clock = FakeClock()
+    # max_restarts=1 proves config resync does not exhaust the restart budget.
+    result = _ensure(transport, clock, cdc_password=new_pw, max_restarts=1)
+    assert result["connector"]["state"] == "RUNNING"
+    assert transport.config_gets == 1
+    assert len(transport.put_bodies) == 1
+    assert len(transport.restarts) == 1
+
+
+def test_ensure_fails_closed_on_persistent_auth_failure_without_leaking_password() -> None:
+    new_pw = "super-secret-rotated-password-xyz"
+    transport = FakeTransport([_auth_failed_status()])
+    clock = FakeClock()
+    with pytest.raises(RuntimeError, match="did not reach RUNNING") as excinfo:
+        _ensure(transport, clock, cdc_password=new_pw, max_restarts=2)
+    message = str(excinfo.value)
+    assert "FAILED" in message
+    assert CONNECTOR in message
+    assert new_pw not in message
+    # Sync is attempted at most once per call even when auth keeps failing.
+    assert transport.config_gets == 1
+    assert len(transport.put_bodies) == 1
+    assert len(transport.restarts) == 2
+
+
+def test_ensure_without_cdc_password_never_touches_connector_config() -> None:
+    transport = FakeTransport([_status("FAILED", ["FAILED"]), _status("RUNNING", ["RUNNING"])])
+    result = _ensure(transport, FakeClock())
+    assert result["connector"]["state"] == "RUNNING"
+    assert transport.config_gets == 0
+    assert transport.put_bodies == []
+
+
 def _java_build_fixture(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[dict[str, Any], list[str]]:
@@ -224,6 +340,23 @@ def test_build_java_mutant_jar_invokes_guard_after_resume_when_connector_given(
     assert order.index("resume") < order.index("ensure")
 
 
+def test_build_java_mutant_jar_forwards_cdc_password_to_guard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kwargs, _order = _java_build_fixture(tmp_path, monkeypatch)
+    seen: list[dict[str, Any]] = []
+
+    def fake_ensure(**call_kwargs: Any) -> dict[str, Any]:
+        seen.append(call_kwargs)
+        return _status("RUNNING", ["RUNNING"])
+
+    monkeypatch.setattr(route_stream, "ensure_connector_running", fake_ensure, raising=False)
+    route_stream.build_java_mutant_jar(
+        connector_name=CONNECTOR, cdc_password="rotated-cdc-password", **kwargs
+    )
+    assert seen and seen[0].get("cdc_password") == "rotated-cdc-password"
+
+
 def test_build_java_mutant_jar_without_connector_name_skips_guard(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -246,10 +379,9 @@ def test_route_exec_and_setup_wire_guard_after_build_and_before_capture() -> Non
     build_at = exec_text.index("maven_provenance = build_java_mutant_jar(")
     segment = exec_text[build_at : build_at + 2500]
     assert "finally:" in segment
-    assert "ensure_connector_running(connector_name=connector)" in segment
-    assert segment.index("finally:") < segment.index(
-        "ensure_connector_running(connector_name=connector)"
-    )
+    assert "ensure_connector_running(" in segment
+    assert 'os.environ.get("METERPROOF_CDC_PG_PASSWORD")' in segment
+    assert segment.index("finally:") < segment.index("ensure_connector_running(")
 
     setup_text = (ROOT / "tools/meterproof/p7_bench_route_setup.py").read_text(encoding="utf-8")
     seal_sites = [
@@ -261,7 +393,8 @@ def test_route_exec_and_setup_wire_guard_after_build_and_before_capture() -> Non
     previous = -1
     for site in seal_sites:
         window = setup_text[max(previous, site - 600) : site]
-        assert "ensure_connector_running(connector_name=connector)" in window
+        assert "ensure_connector_running(" in window
+        assert 'os.environ.get("METERPROOF_CDC_PG_PASSWORD")' in window
         previous = site
 
 
@@ -300,6 +433,7 @@ def test_prepare_case_source_t02_ensures_connector_before_capture_and_seal(
         "METERPROOF_CONNECT_PLUGINS_DIR",
         "METERPROOF_M2_DIR",
         "METERPROOF_API_CLIENTS_FILE",
+        "METERPROOF_CDC_PG_PASSWORD",
         "MYPY_CACHE_DIR",
         "DBT_TARGET_PATH",
         "DBT_LOG_PATH",
@@ -312,11 +446,14 @@ def test_prepare_case_source_t02_ensures_connector_before_capture_and_seal(
     monkeypatch.setenv("METERPROOF_CONNECT_PLUGINS_DIR", str(plugin_dir))
     monkeypatch.setenv("METERPROOF_P4_CUT_REGISTRY", str(ledger))
     monkeypatch.setenv("METERPROOF_POSTGRES_PORT", "55432")
+    monkeypatch.setenv("METERPROOF_CDC_PG_PASSWORD", "setup-rotated-cdc-password")
 
     order: list[str] = []
+    ensure_calls: list[dict[str, Any]] = []
 
     def fake_ensure(**call_kwargs: Any) -> dict[str, Any]:
         order.append(f"ensure:{call_kwargs.get('connector_name')}")
+        ensure_calls.append(call_kwargs)
         return _status("RUNNING", ["RUNNING"])
 
     monkeypatch.setattr(stream_module, "ensure_connector_running", fake_ensure, raising=False)
@@ -364,3 +501,4 @@ def test_prepare_case_source_t02_ensures_connector_before_capture_and_seal(
     )
     assert prepared["scope"] == "T02-TWO-ATTEMPTS"
     assert order == [f"ensure:{CONNECTOR}", "capture"]
+    assert ensure_calls and (ensure_calls[0].get("cdc_password") == "setup-rotated-cdc-password")

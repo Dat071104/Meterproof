@@ -147,6 +147,36 @@ def build_project_services_command(*, compose_file: Path, action: str) -> list[s
     raise ValueError(f"Unsupported project service action {action!r}")
 
 
+def _sync_connector_password(
+    transport: Callable[..., tuple[int, Any]],
+    config_url: str,
+    cdc_password: str,
+) -> str | None:
+    """Update ``database.password`` in a connector config without exposing the value.
+
+    Returns ``None`` on success or a redacted error string. The old config is
+    copied and any top-level ``name`` key is dropped because Connect's config
+    PUT expects only the config map. Neither request bodies nor response
+    payloads are ever embedded in error text because they may contain secrets.
+    """
+    try:
+        code, payload = transport("GET", config_url, timeout=10.0)
+    except (URLError, OSError) as exc:
+        return f"connector config read {type(exc).__name__}: {exc}"
+    if code != 200 or not isinstance(payload, dict):
+        return f"connector config read HTTP {code}"
+    config = dict(payload)
+    config.pop("name", None)
+    config["database.password"] = cdc_password
+    try:
+        put_code, _put_payload = transport("PUT", config_url, config)
+    except (URLError, OSError) as exc:
+        return f"connector config update {type(exc).__name__}: {exc}"
+    if put_code not in (200, 201):
+        return f"connector config update HTTP {put_code}"
+    return None
+
+
 def ensure_connector_running(
     connector_name: str,
     *,
@@ -158,6 +188,7 @@ def ensure_connector_running(
     transport: Callable[..., tuple[int, Any]] | None = None,
     monotonic: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
+    cdc_password: str | None = None,
 ) -> dict[str, Any]:
     """Wait until the connector and every task are ``RUNNING``; restart if ``FAILED``.
 
@@ -172,6 +203,13 @@ def ensure_connector_running(
     ``POST /connectors/{name}/restart?includeTasks=true&onlyFailed=true``,
     and fails closed with the last status payload on timeout/exhaustion.
     It returns immediately (one GET) when already ``RUNNING``.
+
+    When ``cdc_password`` is provided and the connector or a task is
+    ``FAILED``, it first re-syncs ``database.password`` into the connector
+    config once per call via ``GET``/``PUT /connectors/{name}/config`` (the
+    frozen P5 executor rotates the CDC role password on every case, so a
+    Connect restart otherwise reconnects with the stale bootstrap password).
+    The password value is never included in failure messages.
     """
     if not connector_name:
         raise ValueError("connector_name is required")
@@ -194,9 +232,11 @@ def ensure_connector_running(
     clock_sleep = sleep or time.sleep
     quoted = quote(connector_name, safe="")
     status_url = f"{base_url}/connectors/{quoted}/status"
+    config_url = f"{base_url}/connectors/{quoted}/config"
     restart_url = f"{base_url}/connectors/{quoted}/restart?includeTasks=true&onlyFailed=true"
     deadline = clock_monotonic() + timeout_seconds
     restarts = 0
+    password_sync_attempted = False
     last_status: Any = None
     last_error: str | None = None
     restart_exhausted = False
@@ -222,6 +262,15 @@ def ensure_connector_running(
                 ):
                     return payload
                 if connector_state == "FAILED" or any(state == "FAILED" for state in task_states):
+                    if cdc_password and not password_sync_attempted:
+                        password_sync_attempted = True
+                        sync_error = _sync_connector_password(
+                            effective_transport, config_url, cdc_password
+                        )
+                        if sync_error is not None:
+                            last_error = sync_error
+                        clock_sleep(poll_interval_seconds)
+                        continue
                     if restarts >= max_restarts:
                         restart_exhausted = True
                         break
@@ -560,12 +609,15 @@ def build_java_mutant_jar(
     deadline_monotonic: float,
     connector_name: str | None = None,
     connector_url: str | None = None,
+    cdc_password: str | None = None,
 ) -> dict[str, Any]:
     """Build one selected Java mutant offline while only project stream services are stopped.
 
     When ``connector_name`` is given, the Debezium connector is verified (and
     restarted if ``FAILED``) after the ``cdc`` services resume, because the
-    resume healthcheck does not prove connector/task state.
+    resume healthcheck does not prove connector/task state. ``cdc_password``
+    is forwarded so a rotated CDC role password can be re-synced into the
+    connector config before the task reconnects.
     """
     source_root = Path(str(materialization["source_root"])).resolve()
     stop_log = log_dir / "heavy-services-stop.log"
@@ -633,7 +685,11 @@ def build_java_mutant_jar(
         )
         resume_wall_seconds = round(time.monotonic() - command_started, 3)
         if connector_name is not None:
-            ensure_connector_running(connector_name=connector_name, connector_url=connector_url)
+            ensure_connector_running(
+                connector_name=connector_name,
+                connector_url=connector_url,
+                cdc_password=cdc_password,
+            )
     jar_path = build_dir / "meterproof-flink-candidate-0.1.0.jar"
     if not jar_path.is_file():
         raise FileNotFoundError(f"Offline Maven build did not produce {jar_path}")
