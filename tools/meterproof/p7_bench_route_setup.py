@@ -16,6 +16,7 @@ from tools.meterproof.p7_bench_route_inputs import (
     _insert_price_policy,
     _prepare_receipts_and_invoice,
     build_t02_input,
+    namespace_mp004_stage,
     select_mp004_stage,
 )
 from tools.meterproof.p7_bench_routes import (
@@ -319,8 +320,13 @@ def prepare_case_source(
 
         fixture_path = repo_root / "tests/fixtures/p5_mp004/mp004_incident.json"
         stage_name = "scope_b_timeout" if family == "mp004_timeout" else "scope_a_v0"
-        stage = select_mp004_stage(fixture_path, stage_name)
-        tenant_id = str(stage["tenant_id"])
+        # D-19: the shared cohort DB reuses the raw fixture tenant for both
+        # mp004-scope-a-v0 and mp004-scope-a-mutant, so every preparation
+        # (including retries) gets a fresh tenant namespace instead.
+        run_hex = secrets.token_hex(5)
+        raw_stage = select_mp004_stage(fixture_path, stage_name)
+        tenant_id = f"{raw_stage['tenant_id']}-{run_hex}"
+        stage = namespace_mp004_stage(raw_stage, tenant_id=tenant_id)
         period = dict(stage["period"])
         policy = dict(stage["policy"])
         unit_price = str(policy["unit_price_usd"])
@@ -363,7 +369,7 @@ def prepare_case_source(
             receipt_ids=receipt_ids,
             jar=healthy_jar,
             connector=connector,
-            run_label=f"mp004-{stage_name}",
+            run_label=f"mp004-{stage_name}-{run_hex}",
             duplicate_event_id=duplicate_event_id,
         )
         manifest = seal["manifest"]

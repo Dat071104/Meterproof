@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -159,6 +161,83 @@ def select_mp004_stage(fixture_path: Path, stage: str) -> dict[str, Any]:
             "policy": dict(fixture["price_policy"]),
         }
     raise ValueError(f"Unsupported MP-004 single-stage route {stage!r}")
+
+
+_MP004_IDENTITY_FIELDS = (
+    "source_receipt_id",
+    "source_event_id",
+    "logical_request_id",
+    "provider_attempt_id",
+    "provider_generation_id",
+    "provider_amount_evidence_id",
+)
+
+
+def namespace_mp004_stage(stage: dict[str, Any], *, tenant_id: str) -> dict[str, Any]:
+    """Rename every MP-004 DB identity under one fresh tenant namespace (D-19).
+
+    Mirrors the t02/manual convention: the caller mints a per-preparation
+    ``tenant_id`` and every receipt/event/request/attempt/generation,
+    invoice import/line/segment/reference, and the provider account ref is
+    prefixed with ``tenant_id-``. ``expected_facts`` is renamed equally (as
+    in frozen ``namespace_cases``) so it still equals the oracle rows built
+    from the namespaced identities, while the scorer's
+    ``normalize_fact_tokens`` strips the prefix back to canonical gold.
+    The input stage is not mutated.
+    """
+    prefix = f"{tenant_id}-"
+    identities: set[str] = set()
+    for item in stage["receipts"]:
+        for field in _MP004_IDENTITY_FIELDS:
+            value = item["body"].get(field)
+            if isinstance(value, str) and value:
+                identities.add(value)
+    invoice = stage["invoice"]
+    identities.add(str(invoice["invoice_import_id"]))
+    identities.update(str(segment) for segment in invoice["expected_segments"])
+    for row in invoice["rows"]:
+        identities.update(
+            {str(row["invoice_line_id"]), str(row["segment_id"]), str(row["source_reference"])}
+        )
+    identities.add(str(stage["provider_binding"]["provider_account_ref"]))
+    if stage.get("duplicate_event_id"):
+        identities.add(str(stage["duplicate_event_id"]))
+    pattern = re.compile("|".join(re.escape(s) for s in sorted(identities, key=len, reverse=True)))
+
+    def rename(value: Any) -> Any:
+        if isinstance(value, str):
+            return pattern.sub(lambda match: prefix + match.group(), value)
+        if isinstance(value, list):
+            return [rename(item) for item in value]
+        if isinstance(value, dict):
+            return {key: rename(item) for key, item in value.items()}
+        return value
+
+    namespaced = copy.deepcopy(stage)
+    namespaced["tenant_id"] = tenant_id
+    for item in namespaced["receipts"]:
+        body = item["body"]
+        for field in _MP004_IDENTITY_FIELDS:
+            value = body.get(field)
+            if isinstance(value, str) and value:
+                body[field] = prefix + value
+        body["tenant_id"] = tenant_id
+    namespaced["provider_binding"]["provider_account_ref"] = prefix + str(
+        stage["provider_binding"]["provider_account_ref"]
+    )
+    ns_invoice = namespaced["invoice"]
+    ns_invoice["invoice_import_id"] = prefix + str(invoice["invoice_import_id"])
+    ns_invoice["expected_segments"] = [
+        prefix + str(segment) for segment in invoice["expected_segments"]
+    ]
+    for row in ns_invoice["rows"]:
+        row["invoice_line_id"] = prefix + str(row["invoice_line_id"])
+        row["segment_id"] = prefix + str(row["segment_id"])
+        row["source_reference"] = prefix + str(row["source_reference"])
+    if namespaced.get("duplicate_event_id"):
+        namespaced["duplicate_event_id"] = prefix + str(stage["duplicate_event_id"])
+    namespaced["expected_facts"] = rename(stage["expected_facts"])
+    return namespaced
 
 
 def _insert_price_policy(
