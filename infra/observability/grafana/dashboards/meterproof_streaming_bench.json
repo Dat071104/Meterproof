@@ -1,0 +1,103 @@
+{
+  "uid": "meterproof-streaming-bench",
+  "title": "METERPROOF Streaming Load, Backpressure & Latency (SYNTHETIC Lab)",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "tags": ["meterproof", "streaming", "bench", "synthetic"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Flink Vertex Backpressure (ms/s)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "fieldConfig": {
+        "defaults": {"unit": "none", "min": 0, "max": 1000},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_vertex_backpressured_ms_per_second",
+          "legendFormat": "backpressured {{job_id}} {{vertex_id}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Flink Vertex Busy & Idle (ms/s)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "fieldConfig": {
+        "defaults": {"unit": "none", "min": 0, "max": 1000},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_vertex_busy_ms_per_second",
+          "legendFormat": "busy {{job_id}} {{vertex_id}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_vertex_idle_ms_per_second",
+          "legendFormat": "idle {{job_id}} {{vertex_id}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Flink Checkpoint Duration, State Size & Persisted Bytes",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_last_checkpoint_duration_ms",
+          "legendFormat": "duration_ms {{job_id}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_checkpoint_state_size_bytes",
+          "legendFormat": "state_size_bytes {{job_id}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_flink_checkpoint_persisted_bytes",
+          "legendFormat": "persisted_bytes {{job_id}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Kafka Topic End Offsets & PostgreSQL Retained WAL",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_kafka_topic_end_offset",
+          "legendFormat": "offset {{topic}}:{{partition}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "meterproof_pg_replication_slot_retained_wal_bytes",
+          "legendFormat": "wal_bytes {{slot_name}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "DLQ Arrivals (1m bounded increase)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "meterproof-prometheus"},
+          "expr": "increase(meterproof_dlq_events_total{reason_code=\"ALL\"}[1m])",
+          "legendFormat": "dlq_arrivals_1m"
+        }
+      ]
+    }
+  ]
+}

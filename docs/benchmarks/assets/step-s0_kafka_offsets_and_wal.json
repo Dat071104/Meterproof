@@ -1,0 +1,296 @@
+{
+  "caption": "Plotted from PromQL query_range; same expressions as the Grafana panel (not a Grafana screenshot).",
+  "exprs": [
+    "meterproof_kafka_topic_end_offset",
+    "meterproof_pg_replication_slot_retained_wal_bytes"
+  ],
+  "origin": "SYNTHETIC",
+  "panel": "kafka_offsets_and_wal",
+  "panel_title": "Kafka Topic End Offsets & PostgreSQL Retained WAL Bytes",
+  "point_count": 43,
+  "prometheus_source": "local --profile obs Prometheus query_range",
+  "queries": [
+    {
+      "expr": "meterproof_kafka_topic_end_offset",
+      "metric": "kafka_end_offset",
+      "response": {
+        "data": {
+          "result": [
+            {
+              "metric": {
+                "__name__": "meterproof_kafka_topic_end_offset",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "partition": "0",
+                "topic": "meterproof.app.events.v1"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "0"
+                ],
+                [
+                  1798119762.379,
+                  "0"
+                ],
+                [
+                  1798119766.379,
+                  "9"
+                ],
+                [
+                  1798119770.379,
+                  "9"
+                ],
+                [
+                  1798119774.379,
+                  "9"
+                ],
+                [
+                  1798119778.379,
+                  "9"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_kafka_topic_end_offset",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "partition": "0",
+                "topic": "meterproof.invoice.observations.v1"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "0"
+                ],
+                [
+                  1798119762.379,
+                  "0"
+                ],
+                [
+                  1798119766.379,
+                  "0"
+                ],
+                [
+                  1798119770.379,
+                  "0"
+                ],
+                [
+                  1798119774.379,
+                  "0"
+                ],
+                [
+                  1798119778.379,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_kafka_topic_end_offset",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "partition": "0",
+                "topic": "meterproof.provider.observations.v1"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "0"
+                ],
+                [
+                  1798119762.379,
+                  "0"
+                ],
+                [
+                  1798119766.379,
+                  "0"
+                ],
+                [
+                  1798119770.379,
+                  "0"
+                ],
+                [
+                  1798119774.379,
+                  "0"
+                ],
+                [
+                  1798119778.379,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_kafka_topic_end_offset",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "partition": "1",
+                "topic": "meterproof.app.events.v1"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "0"
+                ],
+                [
+                  1798119762.379,
+                  "0"
+                ],
+                [
+                  1798119766.379,
+                  "1"
+                ],
+                [
+                  1798119770.379,
+                  "1"
+                ],
+                [
+                  1798119774.379,
+                  "1"
+                ],
+                [
+                  1798119778.379,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_kafka_topic_end_offset",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "partition": "1",
+                "topic": "meterproof.invoice.observations.v1"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "0"
+                ],
+                [
+                  1798119762.379,
+                  "0"
+                ],
+                [
+                  1798119766.379,
+                  "0"
+                ],
+                [
+                  1798119770.379,
+                  "0"
+                ],
+                [
+                  1798119774.379,
+                  "0"
+                ],
+                [
+                  1798119778.379,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_kafka_topic_end_offset",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "partition": "1",
+                "topic": "meterproof.provider.observations.v1"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "0"
+                ],
+                [
+                  1798119762.379,
+                  "0"
+                ],
+                [
+                  1798119766.379,
+                  "0"
+                ],
+                [
+                  1798119770.379,
+                  "0"
+                ],
+                [
+                  1798119774.379,
+                  "0"
+                ],
+                [
+                  1798119778.379,
+                  "0"
+                ]
+              ]
+            }
+          ],
+          "resultType": "matrix"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "expr": "meterproof_pg_replication_slot_retained_wal_bytes",
+      "metric": "retained_wal_bytes",
+      "response": {
+        "data": {
+          "result": [
+            {
+              "metric": {
+                "__name__": "meterproof_pg_replication_slot_retained_wal_bytes",
+                "active": "true",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "slot_name": "meterproof_outbox_slot",
+                "wal_status": "reserved"
+              },
+              "values": [
+                [
+                  1798119758.379,
+                  "43072"
+                ],
+                [
+                  1798119762.379,
+                  "330912"
+                ],
+                [
+                  1798119766.379,
+                  "330912"
+                ],
+                [
+                  1798119770.379,
+                  "375336"
+                ],
+                [
+                  1798119774.379,
+                  "375336"
+                ],
+                [
+                  1798119778.379,
+                  "375336"
+                ],
+                [
+                  1798119782.379,
+                  "389856"
+                ]
+              ]
+            }
+          ],
+          "resultType": "matrix"
+        },
+        "status": "success"
+      }
+    }
+  ],
+  "query": {
+    "end_epoch": 1798119785.842,
+    "start_epoch": 1798119758.379,
+    "step": "4s"
+  },
+  "schema": "meterproof.streaming_bench.promql.v1",
+  "series_count": 7,
+  "step_id": "S0"
+}

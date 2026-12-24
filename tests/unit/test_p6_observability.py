@@ -982,6 +982,161 @@ def test_p6_wal_drill_fresh_cut_reconciliation_fails_on_missing_row_or_zero_mess
         )
 
 
+def test_exporter_emits_additive_flink_vertex_and_checkpoint_series_from_rest(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.meterproof import p6_exporter
+
+    def _fake_get(url: str, *, timeout: float = 2.5) -> tuple[int | None, Any]:
+        del timeout
+        if url.endswith("/jobs/overview"):
+            return 200, {
+                "jobs": [
+                    {"jid": "job-1", "state": "RUNNING"},
+                    {"jid": "job-2", "state": "FINISHED"},
+                ]
+            }
+        if url.endswith("/jobs/job-1/checkpoints"):
+            return 200, {
+                "counts": {"completed": 4},
+                "latest": {
+                    "completed": {
+                        "id": 4,
+                        "end_to_end_duration": 12.5,
+                        "state_size": 2048,
+                        "persisted_data": 1024,
+                        "latest_ack_timestamp": 1700000000000,
+                    }
+                },
+            }
+        if url.endswith("/jobs/job-2/checkpoints"):
+            return 200, {
+                "counts": {"completed": 1},
+                "latest": {"completed": {"id": 1, "state_size": 512, "persisted_data": 256}},
+            }
+        if url.endswith("/jobs/job-1"):
+            return 200, {
+                "jid": "job-1",
+                "state": "RUNNING",
+                "vertices": [{"id": "v-source"}, {"id": "v-op"}],
+            }
+        if "/jobs/job-1/vertices/v-source/subtasks/metrics" in url:
+            return 200, [
+                {
+                    "id": "subtask-0",
+                    "metrics": {
+                        "backPressuredTimeMsPerSecond": {"value": "400"},
+                        "busyTimeMsPerSecond": {"value": "100"},
+                        "idleTimeMsPerSecond": {"value": "500"},
+                    },
+                },
+                {
+                    "id": "subtask-1",
+                    "metrics": {
+                        "backPressuredTimeMsPerSecond": {"value": "600"},
+                        "busyTimeMsPerSecond": {"value": "300"},
+                        "idleTimeMsPerSecond": {"value": "100"},
+                    },
+                },
+            ]
+        if "/jobs/job-1/vertices/v-op/subtasks/metrics" in url:
+            return 200, [
+                {
+                    "id": "subtask-0",
+                    "metrics": {
+                        "backPressuredTimeMsPerSecond": "0",
+                        "busyTimeMsPerSecond": "1000",
+                        "idleTimeMsPerSecond": "0",
+                    },
+                }
+            ]
+        if url.endswith("/jobs/job-2"):
+            return 200, {"jid": "job-2", "state": "FINISHED", "vertices": []}
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(p6_exporter, "_http_get_json", _fake_get)
+    text = render_exporter_text(flink_url="http://flink.test")
+
+    assert 'meterproof_flink_checkpoint_state_size_bytes{job_id="job-1"} 2048' in text
+    assert 'meterproof_flink_checkpoint_persisted_bytes{job_id="job-1"} 1024' in text
+    assert 'meterproof_flink_checkpoint_state_size_bytes{job_id="job-2"} 512' in text
+    assert (
+        'meterproof_flink_vertex_backpressured_ms_per_second{job_id="job-1",vertex_id="v-source"} 500'
+        in text
+    )
+    assert (
+        'meterproof_flink_vertex_busy_ms_per_second{job_id="job-1",vertex_id="v-source"} 200'
+        in text
+    )
+    assert (
+        'meterproof_flink_vertex_idle_ms_per_second{job_id="job-1",vertex_id="v-source"} 300'
+        in text
+    )
+    assert (
+        'meterproof_flink_vertex_backpressured_ms_per_second{job_id="job-1",vertex_id="v-op"} 0'
+        in text
+    )
+    assert (
+        'meterproof_flink_vertex_busy_ms_per_second{job_id="job-1",vertex_id="v-op"} 1000' in text
+    )
+    assert 'meterproof_flink_vertex_idle_ms_per_second{job_id="job-1",vertex_id="v-op"} 0' in text
+
+
+def test_exporter_omits_new_flink_series_when_rest_unavailable_or_fields_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.meterproof import p6_exporter
+
+    def _fake_get(url: str, *, timeout: float = 2.5) -> tuple[int | None, Any]:
+        del timeout
+        if url.endswith("/jobs/overview"):
+            return 200, {"jobs": [{"jid": "job-x", "state": "RUNNING"}]}
+        if url.endswith("/jobs/job-x/checkpoints"):
+            return 200, {
+                "counts": {"completed": 2},
+                "latest": {"completed": {"id": 2, "end_to_end_duration": 9.0}},
+            }
+        if url.endswith("/jobs/job-x"):
+            return 200, {"jid": "job-x", "vertices": [{"id": "v-1"}]}
+        if "/jobs/job-x/vertices/v-1/subtasks/metrics" in url:
+            return 500, None
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(p6_exporter, "_http_get_json", _fake_get)
+    text = render_exporter_text(flink_url="http://flink.test")
+    assert "meterproof_flink_checkpoint_state_size_bytes" not in text
+    assert "meterproof_flink_checkpoint_persisted_bytes" not in text
+    assert "meterproof_flink_vertex_backpressured_ms_per_second" not in text
+    assert "meterproof_flink_vertex_busy_ms_per_second" not in text
+    assert "meterproof_flink_vertex_idle_ms_per_second" not in text
+    assert (
+        'meterproof_source_unavailable{component="flink_vertex_metrics",target="job-x:v-1"} 1'
+        in text
+    )
+
+
+def test_exporter_omits_all_flink_series_when_flink_rest_unreachable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.meterproof import p6_exporter
+
+    def _fake_get(url: str, *, timeout: float = 2.5) -> tuple[int | None, Any]:
+        del url, timeout
+        return None, None
+
+    monkeypatch.setattr(p6_exporter, "_http_get_json", _fake_get)
+    text = render_exporter_text(flink_url="http://flink.test")
+    assert "meterproof_flink_available 0" in text
+    for name in (
+        "meterproof_flink_checkpoint_state_size_bytes",
+        "meterproof_flink_checkpoint_persisted_bytes",
+        "meterproof_flink_vertex_backpressured_ms_per_second",
+        "meterproof_flink_vertex_busy_ms_per_second",
+        "meterproof_flink_vertex_idle_ms_per_second",
+    ):
+        assert name not in text
+
+
 def test_p6_runbook_verify_validates_json_assertions_and_marks_unexecuted_steps_pending(
     tmp_path: Path,
 ) -> None:

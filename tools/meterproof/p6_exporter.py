@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
 import subprocess
 import sys
@@ -356,6 +357,70 @@ def parse_kafka_consumer_group_output(raw: str) -> list[dict[str, Any]]:
             }
         )
     return entries
+
+
+_VERTEX_SUBTASK_METRICS: tuple[str, ...] = (
+    "backPressuredTimeMsPerSecond",
+    "hardBackPressuredTimeMsPerSecond",
+    "softBackPressuredTimeMsPerSecond",
+    "busyTimeMsPerSecond",
+    "idleTimeMsPerSecond",
+)
+
+
+def _coerce_metric_value(raw_value: Any) -> float | None:
+    if isinstance(raw_value, bool):
+        return None
+    if not isinstance(raw_value, int | float | str):
+        return None
+    try:
+        value = float(raw_value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _parse_vertex_subtask_metrics(payload: Sequence[Any]) -> dict[str, float]:
+    """Parse Flink vertex metrics REST (subtask list or per-metric aggregate list)."""
+    totals: dict[str, float] = {}
+    counts: dict[str, int] = {}
+    direct: dict[str, float] = {}
+    for item in payload:
+        if not isinstance(item, Mapping):
+            continue
+        metrics = item.get("metrics")
+        if isinstance(metrics, Mapping):
+            for metric_name in _VERTEX_SUBTASK_METRICS:
+                if metric_name not in metrics:
+                    continue
+                entry = metrics[metric_name]
+                raw_value = entry.get("value") if isinstance(entry, Mapping) else entry
+                value = _coerce_metric_value(raw_value)
+                if value is None:
+                    continue
+                totals[metric_name] = totals.get(metric_name, 0.0) + value
+                counts[metric_name] = counts.get(metric_name, 0) + 1
+            continue
+        metric_id = item.get("id")
+        if isinstance(metric_id, str) and metric_id in _VERTEX_SUBTASK_METRICS:
+            raw_aggregate = item["avg"] if "avg" in item else item.get("value")
+            value = _coerce_metric_value(raw_aggregate)
+            if value is not None:
+                direct[metric_id] = value
+    averaged = {name: totals[name] / counts[name] for name in totals if counts.get(name, 0) > 0}
+    averaged.update(direct)
+    if "backPressuredTimeMsPerSecond" not in averaged:
+        split_parts = [
+            averaged[key]
+            for key in (
+                "hardBackPressuredTimeMsPerSecond",
+                "softBackPressuredTimeMsPerSecond",
+            )
+            if key in averaged
+        ]
+        if split_parts:
+            averaged["backPressuredTimeMsPerSecond"] = sum(split_parts)
+    return averaged
 
 
 def collect_metrics_families(
@@ -782,6 +847,11 @@ def collect_metrics_families(
             cp_count_samples: list[MetricSample] = []
             cp_dur_samples: list[MetricSample] = []
             cp_age_samples: list[MetricSample] = []
+            cp_state_samples: list[MetricSample] = []
+            cp_persisted_samples: list[MetricSample] = []
+            vertex_bp_samples: list[MetricSample] = []
+            vertex_busy_samples: list[MetricSample] = []
+            vertex_idle_samples: list[MetricSample] = []
             for j in jobs:
                 jid = str(j.get("jid", ""))
                 if not jid:
@@ -789,7 +859,7 @@ def collect_metrics_families(
                 cp_code, cp_data = _http_get_json(f"{base_flink}/jobs/{jid}/checkpoints")
                 if cp_code != 200 or not isinstance(cp_data, dict):
                     unavailable_items.append(("flink_checkpoints", jid))
-                    continue
+                    cp_data = {}
                 counts = cp_data.get("counts") or {}
                 completed_count = counts.get("completed")
                 if isinstance(completed_count, int):
@@ -803,12 +873,32 @@ def collect_metrics_families(
                 latest_completed = (cp_data.get("latest") or {}).get("completed")
                 if isinstance(latest_completed, dict):
                     dur = latest_completed.get("end_to_end_duration")
-                    if isinstance(dur, int | float):
+                    if isinstance(dur, int | float) and not isinstance(dur, bool):
                         cp_dur_samples.append(
                             MetricSample(
                                 "meterproof_flink_last_checkpoint_duration_ms",
                                 {"job_id": jid},
                                 float(dur),
+                            )
+                        )
+                    state_size = latest_completed.get("state_size")
+                    if isinstance(state_size, int | float) and not isinstance(state_size, bool):
+                        cp_state_samples.append(
+                            MetricSample(
+                                "meterproof_flink_checkpoint_state_size_bytes",
+                                {"job_id": jid},
+                                float(state_size),
+                            )
+                        )
+                    persisted_data = latest_completed.get("persisted_data")
+                    if isinstance(persisted_data, int | float) and not isinstance(
+                        persisted_data, bool
+                    ):
+                        cp_persisted_samples.append(
+                            MetricSample(
+                                "meterproof_flink_checkpoint_persisted_bytes",
+                                {"job_id": jid},
+                                float(persisted_data),
                             )
                         )
                     ts_ms = latest_completed.get("latest_ack_timestamp") or latest_completed.get(
@@ -823,6 +913,60 @@ def collect_metrics_families(
                         )
                 elif j.get("state") == "RUNNING":
                     unavailable_items.append(("flink_completed_checkpoint", jid))
+                if j.get("state") != "RUNNING":
+                    continue
+                v_code, v_detail = _http_get_json(f"{base_flink}/jobs/{jid}")
+                if v_code != 200 or not isinstance(v_detail, dict):
+                    unavailable_items.append(("flink_job_vertices", jid))
+                    continue
+                vertices = v_detail.get("vertices")
+                if not isinstance(vertices, list):
+                    unavailable_items.append(("flink_job_vertices", jid))
+                    continue
+                for vertex in vertices:
+                    if not isinstance(vertex, dict):
+                        continue
+                    vid = str(vertex.get("id", ""))
+                    if not vid:
+                        continue
+                    v_code2, v_metrics = _http_get_json(
+                        f"{base_flink}/jobs/{jid}/vertices/{vid}/subtasks/metrics"
+                        "?get=hardBackPressuredTimeMsPerSecond,"
+                        "softBackPressuredTimeMsPerSecond,busyTimeMsPerSecond,"
+                        "idleTimeMsPerSecond"
+                    )
+                    if v_code2 != 200 or not isinstance(v_metrics, list):
+                        unavailable_items.append(("flink_vertex_metrics", f"{jid}:{vid}"))
+                        continue
+                    vertex_parsed = _parse_vertex_subtask_metrics(v_metrics)
+                    if not vertex_parsed:
+                        unavailable_items.append(("flink_vertex_metrics", f"{jid}:{vid}"))
+                        continue
+                    labels = {"job_id": jid, "vertex_id": vid}
+                    if "backPressuredTimeMsPerSecond" in vertex_parsed:
+                        vertex_bp_samples.append(
+                            MetricSample(
+                                "meterproof_flink_vertex_backpressured_ms_per_second",
+                                labels,
+                                vertex_parsed["backPressuredTimeMsPerSecond"],
+                            )
+                        )
+                    if "busyTimeMsPerSecond" in vertex_parsed:
+                        vertex_busy_samples.append(
+                            MetricSample(
+                                "meterproof_flink_vertex_busy_ms_per_second",
+                                labels,
+                                vertex_parsed["busyTimeMsPerSecond"],
+                            )
+                        )
+                    if "idleTimeMsPerSecond" in vertex_parsed:
+                        vertex_idle_samples.append(
+                            MetricSample(
+                                "meterproof_flink_vertex_idle_ms_per_second",
+                                labels,
+                                vertex_parsed["idleTimeMsPerSecond"],
+                            )
+                        )
             if cp_count_samples:
                 families.append(
                     PrometheusMetricFamily(
@@ -841,6 +985,24 @@ def collect_metrics_families(
                         cp_dur_samples,
                     )
                 )
+            if cp_state_samples:
+                families.append(
+                    PrometheusMetricFamily(
+                        "meterproof_flink_checkpoint_state_size_bytes",
+                        "gauge",
+                        "Bytes of latest completed Flink checkpoint state size reported by REST.",
+                        cp_state_samples,
+                    )
+                )
+            if cp_persisted_samples:
+                families.append(
+                    PrometheusMetricFamily(
+                        "meterproof_flink_checkpoint_persisted_bytes",
+                        "gauge",
+                        "Bytes of latest completed Flink checkpoint persisted data reported by REST.",
+                        cp_persisted_samples,
+                    )
+                )
             if cp_age_samples:
                 families.append(
                     PrometheusMetricFamily(
@@ -848,6 +1010,33 @@ def collect_metrics_families(
                         "gauge",
                         "Seconds elapsed since latest completed Flink checkpoint.",
                         cp_age_samples,
+                    )
+                )
+            if vertex_bp_samples:
+                families.append(
+                    PrometheusMetricFamily(
+                        "meterproof_flink_vertex_backpressured_ms_per_second",
+                        "gauge",
+                        "Average backPressuredTimeMsPerSecond across subtasks for a Flink vertex.",
+                        vertex_bp_samples,
+                    )
+                )
+            if vertex_busy_samples:
+                families.append(
+                    PrometheusMetricFamily(
+                        "meterproof_flink_vertex_busy_ms_per_second",
+                        "gauge",
+                        "Average busyTimeMsPerSecond across subtasks for a Flink vertex.",
+                        vertex_busy_samples,
+                    )
+                )
+            if vertex_idle_samples:
+                families.append(
+                    PrometheusMetricFamily(
+                        "meterproof_flink_vertex_idle_ms_per_second",
+                        "gauge",
+                        "Average idleTimeMsPerSecond across subtasks for a Flink vertex.",
+                        vertex_idle_samples,
                     )
                 )
         else:
