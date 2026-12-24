@@ -1,25 +1,25 @@
 # METERPROOF
 
 [![CI](https://github.com/Dat071104/Meterproof/actions/workflows/meterproof-ci.yml/badge.svg)](https://github.com/Dat071104/Meterproof/actions/workflows/meterproof-ci.yml)
-[![Overlay Contracts](https://github.com/Dat071104/Meterproof/actions/workflows/meterproof-overlay-contracts.yml/badge.svg)](https://github.com/Dat071104/Meterproof/actions/workflows/meterproof-overlay-contracts.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PostgreSQL 18.7](https://img.shields.io/badge/PostgreSQL-18.7-4169E1?logo=postgresql&logoColor=white)](docs/architecture/TOOLCHAIN_PINS.md)
 [![Debezium 3.7.1](https://img.shields.io/badge/Debezium-3.7.1-C8102E)](docs/architecture/TOOLCHAIN_PINS.md)
 [![Kafka 4.3.2](https://img.shields.io/badge/Kafka-4.3.2-231F20?logo=apachekafka&logoColor=white)](docs/architecture/TOOLCHAIN_PINS.md)
 [![Flink 2.2.1 Java 17](https://img.shields.io/badge/Flink-2.2.1%20(Java%2017)-E6526F?logo=apacheflink&logoColor=white)](docs/architecture/TOOLCHAIN_PINS.md)
 [![dbt 1.11.17](https://img.shields.io/badge/dbt-1.11.17-FF694B?logo=dbt&logoColor=white)](docs/architecture/TOOLCHAIN_PINS.md)
+[![Apicurio 3.4.1](https://img.shields.io/badge/Apicurio-3.4.1-8C4FFF)](docs/architecture/TOOLCHAIN_PINS.md)
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](docs/architecture/TOOLCHAIN_PINS.md)
 
-METERPROOF is a failure-aware reconciliation system for AI application usage, provider spend, and customer charges, proven with dual independent SQL/dbt and Flink pipelines plus an independent pure-Python oracle. It refuses to collapse timeouts, missing evidence, or engine divergence into a silent zero: every verdict is cut-bound, replayable, and backed by an executed gate receipt.
+METERPROOF reconciles model-provider usage, provider spend, and customer charges with two independent calculation paths — SQL/dbt batch and a Debezium/Kafka/Flink streaming shadow — checked by a small independent pure-Python oracle. It does not turn timeouts, missing evidence, or path divergence into a silent zero. Each result is bound to a sealed source cut and can be replayed from immutable inputs.
 
-> **Honest posture:** **local demo** · **no public deployment** · **Flink lab on demand** (`v3.4`). Core `P0–P6` are signed `PASS` (`G1 CONDITIONAL_GO (condition CLOSED)`); `P7 / G7` is `IN_PROGRESS` on `p7/wave-09-p7` with `7/7` r7 live feasibility probe groups accepted; local demo/lab external cost is USD `0` (historical G1C `SANDBOX` probe: USD `0.00000099`); default demo data is `SYNTHETIC`. Every claim in this repository links to an executed receipt in [`docs/gates/`](docs/gates/) or it is not made.
+**Release:** v1.0.0 · **Posture:** local demo · no public deployment · Flink lab on demand · synthetic demo data by default · external spend USD 0.
 
-## Architecture at a Glance
+## Architecture
 
 ```mermaid
 flowchart LR
     subgraph SRC["Three Evidence Sources"]
-        A1["Owner App"]
+        A1["Application"]
         A2["Provider Records"]
         A3["Invoice / Export"]
     end
@@ -43,7 +43,7 @@ flowchart LR
     VERDICT["Verification Decision<br/>VERIFIED / MISMATCH / INCOMPLETE / UNDETERMINED / NOT_COMPARABLE"]
     CUT --> VERDICT
 
-    REPORT["Immutable Report<br/>+ CAS-Fenced Pointer"]
+    REPORT["Immutable Report Versions<br/>+ CAS-Fenced Pointer"]
     VERDICT --> REPORT
 
     API["Read-Only verification_api"]
@@ -52,55 +52,50 @@ flowchart LR
     REPORT --> OBS
 ```
 
-A result is `VERIFIED` only inside an explicitly covered sealed scope. A missing known segment becomes `INCOMPLETE`, an unattributable timeout becomes `UNDETERMINED`, and engine-level divergence stays `DIFFERENT` rather than being mislabeled as a business `MISMATCH`.
+`VERIFIED` applies only inside a declared sealed scope. A known missing mandatory segment is `INCOMPLETE`, an unattributable timeout is `UNDETERMINED`, unequal inputs are `NOT_COMPARABLE`, and calculation divergence stays `DIFFERENT` until localized as a business `MISMATCH`. The comparator consumes path outputs and the sealed manifest; it does not recompute business rules.
 
-## Verified Correctness & Fault-Injection Proof (G4–G6 Signed Receipts)
+## Engineering Verification & Benchmarks
 
-| Gate | Verified Evidence | Receipt |
+Results are bounded to executed local synthetic/sandbox cuts at the cited source revisions; they do not extend to untested data, topics, or durations.
+
+| Area | Executed evidence (declared scope) | Detail |
 |---|---|---|
-| **G4 — Real CDC & Streaming Recovery** | Real Flink TaskManager `SIGKILL` after JDBC commit / before covering checkpoint recovers identical state and coordinates (`EQUAL`). Expired Kafka start offset fails closed with `OffsetUnavailableError` (no silent `earliest`/`latest` reset). A causal disabled-idempotency mutant detects duplicate effects (`1` vs `3` rows). | [G4_GATE_RECEIPT.md](docs/gates/G4/G4_GATE_RECEIPT.md) |
-| **G5 — Fault Lab, Mutation & MP-004 Incident** | `12/12` Fault Lab rows (`T01–T12`) passed. **`8/8` independent engine mutants killed** (`4` SQL `T06`, `3` Flink JAR `T07`, `1` `MP-004` SQL pricing on the covered baseline) + **`4/4` separate comparator/oracle meta-mutants killed (`T11`)**. `13/13` 3-way parity (`SQL == Flink == Pure-Python Oracle`, including `$0.025` half-even rounding). `MP-004` incident independent clean-stack replay matched `155/155` canonical business fields. `165/165` integration + `27/27` Maven unit/JDBC + `302` offline tests at G5 freeze. | [G5_GATE_RECEIPT.md](docs/gates/G5/G5_GATE_RECEIPT.md) · [MP-004](docs/gates/G5/MP-004/README.md) |
-| **G6 — Demo, Observability & Security** | `8/8` operational runbooks (`34/34` steps) passed. `10/10` Prometheus alert drills + `10/10` causal mutated controls. Admission-checked WAL pressure and fresh-cut recovery (`22,526` rows). Read-only `verification_api` with `N -> N-1` rollback preserving immutable report history. `202/202` full writer regression (`0` skipped) + `414` offline tests. Gitleaks full history/tree `0` leaks. USD `0`. | [G6_GATE_RECEIPT.md](docs/gates/G6/G6_GATE_RECEIPT.md) |
-| **P7 (`IN_PROGRESS`, `p7/wave-09-p7`)** | Clean-clone self-reproduction packaged ([`docs/REPRODUCE.md`](docs/REPRODUCE.md)), `53`-receipt hash-bound evidence index, and `7/7` live r7 feasibility probe groups (`14/14` cases) accepted with `C4 diff = 0` ahead of the formal `B0/B1/B2 vs METERPROOF` comparative cohort. | [TEST_EVIDENCE_INDEX.md](docs/evidence/TEST_EVIDENCE_INDEX.md) |
+| CDC & Streaming Crash Recovery (Debezium · Kafka · Flink Java 17) | Real PostgreSQL WAL → Debezium → Kafka → Flink Java 17 shadow. A TaskManager `SIGKILL` after JDBC commit and before the covering checkpoint recovered the same persisted keys, counts, and digest (`EQUAL`). An expired Kafka start offset failed closed with `OffsetUnavailableError` — no silent reset to earliest or latest. With the idempotency guard causally disabled, the same crash produced 3 valid duplicate-effect rows for 1 business key, versus 1 row without a crash, proving the guard is load-bearing. | [Reproduction runbook](docs/REPRODUCE.md) |
+| Fault Injection (12+1 Scenarios), Mutation Testing (12/12 Killed: 8 Engine + 4 Oracle) & 3-Way Parity | 12 fault scenarios plus the MP-004 incident replay. Engine mutants killed: 4 SQL, 3 Flink, 1 incident pricing rule. Comparator/oracle meta-mutants killed: 4. No mutant produced a false `VERIFIED` in the executed set; each localized to exact keys with a failure slice. 13/13 parity cases matched across SQL, Flink, and oracle, including a $0.025 half-even rounding case. | [Reproduction runbook](docs/REPRODUCE.md) |
+| Reconciliation Accuracy Benchmark (29-Case Comparative Suite) | 29 primary synthetic fault-injection scenarios across 4 strategies. METERPROOF persisted-verdict results: 13/13 affected `(origin, case, field)` localizations (2 of 15 targets missed), 10/11 abstention correctness on must-abstain scenarios, 3/3 shadow-defect detection, 0/10 false blocks on healthy scenarios, and 0/1 reconciliation-mismatch acceptance. Unsafe acceptance on 15 wrong/mismatch/insufficient-evidence scenarios: 1/15 METERPROOF vs 15/15 dbt-only, 5/15 totals parity, and 5/15 row diff. The one accepted duplicate-redelivery scenario is reported as a scored failure and not excluded; 75 total catalogue items include auxiliary tiers, repeats, and excluded cases outside the 29 primary denominator. | [docs/benchmarks/reconciliation_accuracy.md](docs/benchmarks/reconciliation_accuracy.md) |
+| Streaming Performance, Backpressure & Latency Benchmark (Prometheus · Grafana) | Single local Docker run, 6 stepped `SYNTHETIC` workloads over PostgreSQL → Debezium → Kafka → Flink (heap `HashMapStateBackend`, `ListState`): 1,316.85 s (21.95 min) benchmark wall; 4,213 of 5,060 expected admitted events. `S0`–`S3` completed; `S4` and `S4c` reached their 480 s caps with 1,569/2,000 and 1,584/2,000 admitted. Peak sink drain 20.537 events/s (`S0`, n=10) and peak Flink-duration job throughput 9.044 events/s (`S2`); `S4`/`S4c` drained ~3.3 events/s with operator busy mean 997.0/998.4 ms/s and source backpressure max 1,000 ms/s. Heap state ~1.0–1.1 KB per admitted record (last state size 1,460,405/1,461,629 bytes); checkpoint duration p95 132.3 s/116.8 s. The strict saturation rule did not trigger because Kafka bounds lag continued draining. | [docs/benchmarks/streaming_performance.md](docs/benchmarks/streaming_performance.md) |
+| Schema Evolution & DLQ Isolation (Apicurio BACKWARD Compatibility) | Apicurio Registry 3.4.1 (KafkaSQL) with `COMPATIBILITY=BACKWARD` and `VALIDITY=FULL`: adding an optional nullable property to closed `source_receipt.v1` registered as version 2; adding a required property was rejected on dry-run and real POST (`HTTP 400`, `RuleViolationException`, cause `/required/10`), versions stayed `["1","2"]`. Adding an optional named property to the open `cdc_transport_envelope.v1` was also rejected (`HTTP 400`, cause `/properties/source_identity/properties`), versions stayed `["1"]` — recorded as an observed compatibility-checker limit. Live `streaming-dlq`: healthy H1/H2 admitted across additive DDL with the same Flink job ID and `numRestarts=0`; hash-valid schema-breaking B1 was absent from `stream_inbox` and present in `meterproof.dlq.schema_violations` with reason `INVALID_RECEIPT`; healthy H3 admitted after isolation; 28 completed checkpoints. | [docs/benchmarks/schema_evolution.md](docs/benchmarks/schema_evolution.md) |
+| Observability, WAL Recovery (22.5K Rows) & Operational Runbooks | Exported-snapshot + pgoutput fresh-cut recovery restored 22,526 rows after admission-checked WAL pressure (bounded batch, switch, total, time, and disk checks; the 256 KiB checkpoint/query reservation is empirical for this fixture, not a universal bound). 8 runbooks verified step-by-step (34 steps). 10 alert drills fired and resolved; 10 mutated controls did not fire as healthy alerts. Missing database metrics are emitted as unavailable, not zero. | [Operations manual](docs/ops/OPERATIONS_MANUAL.md) |
+
+Transport is at-least-once; replay safety comes from transactional idempotent effects and sealed inputs.
+
+## Streaming Performance Highlights
+
+![Streaming latency and throughput](docs/benchmarks/assets/streaming_latency_throughput.png)
+
+*Measured per-step latency percentiles and sink/job throughput from the local `SYNTHETIC` run (`*` marks cap-timed-out partial populations).*
+
+![Backpressure and checkpoint state](docs/benchmarks/assets/streaming_backpressure_checkpoint.png)
+
+*Measured Flink vertex backpressure/busy/idle and checkpoint duration/state size; heap `HashMapStateBackend` + `ListState` backend.*
 
 ## Architecture Trade-offs & Breaking Points
 
-- **Why Flink Java 17 instead of PyFlink or Spark Structured Streaming?** Event-time watermarks, checkpoints, and keyed state stay under explicit JVM control without Python UDF serialization overhead, and the Java implementation stays cleanly independent from SQL/dbt and the Python oracle per [`ADR-001`](docs/adr/ADR_001_INDEPENDENT_PROCESSING.md).
-- **Why dual-path (SQL/dbt + Flink) + independent oracle + CAS pointer instead of one streaming job?** Removes single-implementation blind spots; source-consistent cuts per [`ADR-002`](docs/adr/ADR_002_SOURCE_MANIFEST.md) separate engine divergence (`DIFFERENT`) from business `MISMATCH` and evidence gaps (`INCOMPLETE`/`UNDETERMINED`); CAS-fenced publication per [`ADR-003`](docs/adr/ADR_003_PUBLICATION_AND_ISOLATION.md) prevents stale overwrites.
-- **Real current limits:** Local single-node Docker lab (`~7.61 GiB` shared allocation, `SYNTHETIC` data by default, USD `0`); at-least-once transport with idempotent effects and no end-to-end exactly-once claim; `VERIFIED` applies only to a declared sealed scope and never global completeness; empirical `256 KiB` WAL checkpoint/query reservation in G6 (`SEC-13` narrowed, not universally bounded); single-writer local SQLite cut-retirement ledger; unbounded Flink state TTL and cross-version checkpoint migration remain unproven.
-- **What breaks first at 100x scale:** Single-node PostgreSQL WAL/slot pressure and the local SQLite cut ledger break first, followed by JDBC sink write contention and unbounded RocksDB state growth. The cloud evolution path needs partitioned Kafka topics plus distributed transactional cut coordination, batched/async idempotent sink writes, retention-aligned RocksDB state TTL, and backward-compatible Schema Registry governance (e.g., Apache-2.0 Apicurio).
+- **Flink Java 17 over PyFlink/Spark here:** Direct JVM control of event-time watermarks, checkpoints, and keyed state avoids Python UDF serialization overhead and keeps streaming logic independent from SQL/dbt and the oracle. Cost: duplicated policy logic must be maintained in each implementation and can drift if spec changes are not replay-tested ([ADR-001](docs/adr/ADR_001_INDEPENDENT_PROCESSING.md)).
+- **Two paths + oracle + CAS pointer over one job:** Independent SQL/dbt and Flink candidates plus a comparator that does not recompute business rules reduce blind spots; sealed source-consistent cuts separate `DIFFERENT`/`NOT_COMPARABLE` from `MISMATCH`/`INCOMPLETE`/`UNDETERMINED`; immutable report versions with a CAS-fenced pointer stop stale publishers overwriting newer reports. Cost: more storage, manifest capture, and operational discipline ([ADR-002](docs/adr/ADR_002_SOURCE_MANIFEST.md), [ADR-003](docs/adr/ADR_003_PUBLICATION_AND_ISOLATION.md)).
+- **Current limits, stated plainly:** The Flink candidate uses heap-backed ListState (not RocksDB) with state TTL disabled, so unbounded-state safety and cross-version checkpoint migration are unproven. The lab is a single-node local Docker allocation (~7.61 GiB), the cut-retirement ledger is a local single-writer SQLite file, and demo data is synthetic by default.
+- **What saturates first at larger scale:** In the current lab, the per-record `JdbcCandidateSink` drain saturates before WAL growth becomes the limit, followed by single-node PostgreSQL WAL/replication-slot pressure, single-writer ledger contention, and heap state growth. The scaling path is partitioned Kafka topics, managed state with retention-aligned TTL, batched asynchronous idempotent sink writes, distributed transactional cut coordination, and BACKWARD-compatible schema checks (e.g., Apache-2.0 Apicurio).
 
-## Local Demo, Operations Disclosure & Quickstart
+## Quickstart
 
-- **Deployment boundary:** Runs strictly on the local Docker workstation (`SYNTHETIC` demo data by default; zero public cloud deployment, zero public DNS/TLS ingress, zero paid external API/model calls, USD `0`).
-- **On-demand cluster lab:** The PostgreSQL WAL -> Debezium -> Kafka -> Flink shadow pipeline (`--profile full`) and optional Prometheus/Grafana stack (`--profile obs`) run on demand locally for verification and replay drills, while the isolated local demo stack (`infra/compose/compose.p6-demo.yaml`) serves SQL/dbt-seeded immutable reports read-only through `verification_api`.
-- **Operations & runbooks:** [`docs/ops/OPERATIONS_MANUAL.md`](docs/ops/OPERATIONS_MANUAL.md) and [`docs/ops/runbooks/`](docs/ops/runbooks/).
+Clone v1.0.0, then follow [docs/REPRODUCE.md](docs/REPRODUCE.md) phase by phase. Maven builds run only inside `maven:3.10-eclipse-temurin-17`; no host JDK is used.
 
 | Tier | What it proves | How to run |
 |---|---|---|
-| **Tier A — Offline CI** | Contracts, unit tests, static checks, overlay, ADRs, and claims audit with no Docker or network needed | Follow Phase 1 in [`docs/REPRODUCE.md`](docs/REPRODUCE.md) |
-| **Tier B — Local Demo** | Read-only `verification_api` over SQL/dbt-seeded immutable reports, health/readiness, and `N -> N-1` rollback probe | Follow Phase 2 in [`docs/REPRODUCE.md`](docs/REPRODUCE.md) |
-| **Tier C — Full CDC + Flink Lab + MP-004** | Clean-clone differential MP-004 reproduction through real PostgreSQL WAL, Debezium, Kafka, Flink, dbt, and the pure-Python oracle | Follow Phase 3 in [`docs/REPRODUCE.md`](docs/REPRODUCE.md) |
+| **Tier A — Offline checks** | Formatting, types, contract/unit tests, ADR and hygiene checks with no Docker services | Phase 1 in [docs/REPRODUCE.md](docs/REPRODUCE.md) |
+| **Tier B — Local demo** | Read-only `verification_api` over SQL/dbt-seeded immutable reports, health/readiness, and application rollback `N -> N-1` with report history preserved | Phase 2 in [docs/REPRODUCE.md](docs/REPRODUCE.md) |
+| **Tier C — Streaming + incident replay** | Clean-clone differential replay through PostgreSQL WAL, Debezium, Kafka, Flink, dbt, and the oracle; capsule parity asserted | Phase 3 in [docs/REPRODUCE.md](docs/REPRODUCE.md) |
 
-## Program Tracks & Roadmap
+## License
 
-| Track | Milestones | Gate posture | Scope |
-|---|---|---|---|
-| **Core** | `P0–P7` | `G0, G2–G6 PASS`; `G1 CONDITIONAL_GO (condition CLOSED)`; `G7 IN_PROGRESS` | Evidence model, durable ingestion, temporal replay, CDC/Flink shadow, differential verifier, fault lab `T01–T12`, MP-004 incident, local demo/observability/security, reproducibility and benchmark preregistration |
-| **Lite** | `L0–L3` | `PLANNED` | Local-first CLI/SDK/GitHub Action over the same contracts, no cluster required |
-| **Atlas** | `A0–A5` | `PLANNED` | Read-only governed analytics and evidence-grounded AI incident analyst |
-| **Adoption** | `U0–U2` | `PLANNED` | Problem validation, onboarding, repeat-usage evidence |
-
-- Planned Post-G7 `Core v1.1` extensions (deferred until after the Core v1.0 G7 freeze): a Prometheus/Grafana streaming load, backpressure, and latency benchmark, plus an Apache-2.0 Schema Registry `T13` schema-evolution drill.
-
-## Start Here & License
-
-- Project authority and reading order: [`docs/METERPROOF_START_HERE.md`](docs/METERPROOF_START_HERE.md)
-- Reproduce locally (tier-by-tier from a clean clone): [`docs/REPRODUCE.md`](docs/REPRODUCE.md)
-- Gate & test evidence index: [`docs/evidence/TEST_EVIDENCE_INDEX.md`](docs/evidence/TEST_EVIDENCE_INDEX.md)
-- Current status and resume point: [`docs/ops/PROJECT_STATUS.md`](docs/ops/PROJECT_STATUS.md)
-- Architecture, ERD, and lineage: [`docs/architecture/ARCHITECTURE_DECISIONS.md`](docs/architecture/ARCHITECTURE_DECISIONS.md), [`docs/architecture/ERD.md`](docs/architecture/ERD.md), [`docs/architecture/LINEAGE_AND_TRACE.md`](docs/architecture/LINEAGE_AND_TRACE.md)
-- Milestones and gates: [`docs/milestones/MILESTONE_INDEX.md`](docs/milestones/MILESTONE_INDEX.md)
-- How the AI advisor/executor workflow runs: [`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`](docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md)
-
-License: Apache-2.0 (see [LICENSE](LICENSE)). Third-party components keep their own licenses.
+Apache-2.0 — see [LICENSE](LICENSE). Third-party components keep their own licenses.

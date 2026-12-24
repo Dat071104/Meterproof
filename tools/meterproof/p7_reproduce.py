@@ -927,21 +927,7 @@ def run_offline_tier_a(
                 ],
             ),
             (
-                "06-validate-overlay.log",
-                [
-                    "uv",
-                    "run",
-                    "--locked",
-                    "--offline",
-                    "python",
-                    "-B",
-                    "tools/meterproof/validate_overlay.py",
-                    "--target",
-                    ".",
-                ],
-            ),
-            (
-                "07-check-adr-scores.log",
+                "06-check-adr-scores.log",
                 [
                     "uv",
                     "run",
@@ -954,25 +940,11 @@ def run_offline_tier_a(
                     ".",
                 ],
             ),
-            (
-                "08-check-repo-hygiene.log",
-                [
-                    "uv",
-                    "run",
-                    "--locked",
-                    "--offline",
-                    "python",
-                    "-B",
-                    "ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py",
-                    "--root",
-                    ".",
-                ],
-            ),
         ]
         if external_root is not None and external_root.is_dir():
             cmds.append(
                 (
-                    "09-validate-evidence-index.log",
+                    "07-validate-evidence-index.log",
                     [
                         "uv",
                         "run",

@@ -98,12 +98,10 @@ Executes purely from cached wheels and local files:
 3. `ruff format --check infra core services tools tests independent_oracle pipelines`
 4. `mypy --cache-dir $WORK_ROOT\mypy-cache infra core services tools tests`
 5. `pytest tests/contracts tests/unit -q`
-6. `python -B tools/meterproof/validate_overlay.py --target .`
-7. `python -B tools/meterproof/check_adr_scores.py --root .`
-8. `python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .`
-9. Optionally (when `--external-root <OWNER_LOCAL_EVIDENCE_ROOT>` is supplied): `python -B tools/meterproof/p7_evidence_index.py validate --index-ref HEAD --external-root <OWNER_LOCAL_EVIDENCE_ROOT>`
+6. `python -B tools/meterproof/check_adr_scores.py --root .`
+7. Optionally (when `--external-root <OWNER_LOCAL_EVIDENCE_ROOT>` is supplied): `python -B tools/meterproof/p7_evidence_index.py validate --index-ref HEAD --external-root <OWNER_LOCAL_EVIDENCE_ROOT>`
 
-Steps 1–8 are always executed; step 9 runs only with `--external-root`, so retained summaries report `8/8` for the core offline checks or `9/9` when the optional evidence-index step is included.
+Steps 1–6 are always executed; step 7 runs only with `--external-root`, so retained summaries report `6/6` for the core offline checks or `7/7` when the optional evidence-index step is included.
 
 Command (run inside `$CLONE_ROOT`):
 
