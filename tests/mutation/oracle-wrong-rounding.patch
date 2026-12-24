@@ -1,0 +1,20 @@
+--- a/independent_oracle/oracle.py
++++ b/independent_oracle/oracle.py
+@@ -197,7 +197,7 @@
+     }
+     billable_units = len(app_successes)
+     customer_charge = (unit_price * billable_units).quantize(
+-        _CUSTOMER_SCALE, rounding=ROUND_HALF_EVEN
++        _CUSTOMER_SCALE, rounding="ROUND_HALF_UP"
+     )
+ 
+     providers = [receipt for receipt in included if receipt["source_kind"] == "PROVIDER"]
+@@ -412,7 +412,7 @@
+ 
+ def _format_money(value: Decimal, scale: int) -> str:
+     quantum = _CUSTOMER_SCALE if scale == 2 else _MONEY_SCALE
+-    return f"{value.quantize(quantum, rounding=ROUND_HALF_EVEN):.{scale}f}"
++    return f"{value.quantize(quantum, rounding="ROUND_HALF_UP"):.{scale}f}"
+ 
+ 
+ def _parse_timestamp(value: str, field: str) -> datetime:

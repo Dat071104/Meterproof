@@ -1,0 +1,130 @@
+{
+  "clean_reproduction": {
+    "checked_fields": [
+      "v0_facts",
+      "v0_digest",
+      "v0_report_view",
+      "mutant_keys",
+      "mutant_diff_digest",
+      "v1_facts",
+      "v1_digest",
+      "v1_report_view",
+      "timeout_facts",
+      "timeout_digest"
+    ],
+    "equal": true,
+    "mutant_diff_business_digest": "96150727782b15c55a4355ae704e1c7c0391470cf24d1b74db235df493568517",
+    "timeout_business_digest": "c220984e64cbe17d9ec50687e56b22b3909b4a0d0b24f9688adba0a30e83e54a",
+    "v0_business_digest": "a57381af5616e56a02be58d2152b8fdb3dff9c3f1c6e2b95936171c0c67bcbb1",
+    "v1_business_digest": "29e9556626ff04f6dfe1264a7e684f27d7254545ec595af6aad93bb7553256c8"
+  },
+  "origin": "SYNTHETIC",
+  "scope_a_mutant": {
+    "affected_business_keys": [
+      "MP004-BILLED.customer_charge_usd",
+      "MP004-BILLED.invoice_delta"
+    ],
+    "business_verdict": "UNDETERMINED",
+    "comparison_status": "DIFFERENT",
+    "diff_business_digest": "96150727782b15c55a4355ae704e1c7c0391470cf24d1b74db235df493568517",
+    "publication_blocked": true,
+    "status": "KILLED"
+  },
+  "scope_a_v0": {
+    "business_digest": "a57381af5616e56a02be58d2152b8fdb3dff9c3f1c6e2b95936171c0c67bcbb1",
+    "business_facts": {
+      "billable_units": 1,
+      "counted_invoice_source_event_ids": [
+        "invoice-event-mp004-line-1"
+      ],
+      "customer_charge_usd": "0.05",
+      "invoice_amount_usd": "0.050000000000",
+      "invoice_delta": "0.000000000000",
+      "known_provider_spend_usd": "0.020000000000",
+      "provider_generation_ids_counted": [
+        "mp004-gen-a",
+        "mp004-gen-b"
+      ],
+      "source_exclusions": [],
+      "unattributed_known_spend_usd": "0.000000000000",
+      "unresolved_items": []
+    },
+    "business_verdict": "VERIFIED",
+    "comparison_status": "EQUAL",
+    "report_business_digest": "f4f555654c565eb4f3bd30f47b5f31181b22b38ce4ce9f70cb1ce2161495af55",
+    "report_business_view": {
+      "billing_period_id": "2026-11-01_UTC",
+      "business_verdict": "VERIFIED",
+      "coverage_note": "Verified only for the declared sealed scope; SQL vs independent test oracle.",
+      "customer_charge_usd": "0.05",
+      "invoice_amount_usd": "0.050000000000",
+      "known_provider_spend_usd": "0.020000000000",
+      "origin": "SYNTHETIC",
+      "read_only": true,
+      "schema_version": "1",
+      "tenant_id": "mp004-covered-synthetic"
+    }
+  },
+  "scope_a_v1": {
+    "business_digest": "29e9556626ff04f6dfe1264a7e684f27d7254545ec595af6aad93bb7553256c8",
+    "business_facts": {
+      "billable_units": 1,
+      "counted_invoice_source_event_ids": [
+        "invoice-event-mp004-line-1"
+      ],
+      "customer_charge_usd": "0.05",
+      "invoice_amount_usd": "0.050000000000",
+      "invoice_delta": "0.000000000000",
+      "known_provider_spend_usd": "0.021000000000",
+      "provider_generation_ids_counted": [
+        "mp004-gen-a",
+        "mp004-gen-b"
+      ],
+      "source_exclusions": [],
+      "unattributed_known_spend_usd": "0.000000000000",
+      "unresolved_items": []
+    },
+    "business_verdict": "VERIFIED",
+    "comparison_status": "EQUAL",
+    "final_pointer_version": 2,
+    "final_report_count": 2,
+    "report_business_digest": "47f231add8acc1e15e9f02c141d92cf0179daf5398d8ce6533472fe9418a5ad5",
+    "report_business_view": {
+      "billing_period_id": "2026-11-01_UTC",
+      "business_verdict": "VERIFIED",
+      "coverage_note": "Verified only for the declared sealed scope; SQL vs independent test oracle.",
+      "customer_charge_usd": "0.05",
+      "invoice_amount_usd": "0.050000000000",
+      "known_provider_spend_usd": "0.021000000000",
+      "origin": "SYNTHETIC",
+      "read_only": true,
+      "schema_version": "1",
+      "tenant_id": "mp004-covered-synthetic"
+    },
+    "stale_republish_refused": true,
+    "v0_bytes_unchanged": true
+  },
+  "scope_b_timeout": {
+    "business_digest": "c220984e64cbe17d9ec50687e56b22b3909b4a0d0b24f9688adba0a30e83e54a",
+    "business_facts": {
+      "billable_units": 0,
+      "counted_invoice_source_event_ids": [
+        "invoice-event-mp004-timeout-line-1"
+      ],
+      "customer_charge_usd": "0.00",
+      "invoice_amount_usd": "0.000000000000",
+      "invoice_delta": "0.000000000000",
+      "known_provider_spend_usd": "0.000000000000",
+      "provider_generation_ids_counted": [],
+      "source_exclusions": [],
+      "unattributed_known_spend_usd": "0.000000000000",
+      "unresolved_items": [
+        "mp004-timeout-att-1: UNKNOWN_PROVIDER_OUTCOME with no linked provider receipt"
+      ]
+    },
+    "business_verdict": "UNDETERMINED",
+    "comparison_status": "EQUAL",
+    "publication_blocked": true,
+    "published_eligible": false
+  }
+}

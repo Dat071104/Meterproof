@@ -1,0 +1,61 @@
+{
+  "billing_period_id": "2026-11-01_UTC",
+  "covered_generation_ids": [
+    "gen-1795242639-CZ7ECiIMlbrr0uiadUH6",
+    "gen-1795242643-dxQSsntplML9qr7omLNZ",
+    "gen-1795242647-ZGFOi0XCT5A7e852U9Zp",
+    "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+    "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+    "gen-1795242659-gremjREslQ9iTTgPRUe7",
+    "gen-1795242663-4C4k3ImpGuTz4KAWCRqr",
+    "gen-1795242679-2UZZzu99XjFWVbKuHqL4",
+    "gen-1795242684-zg24SP0jEGRjfkxOkbEv"
+  ],
+  "covered_observations": {
+    "l3_timeouts": 3,
+    "l5_negative_lookup": 1,
+    "linked_p1_1_generation_ids": 9,
+    "provider_metadata_records": 9
+  },
+  "linked_attempt_ids": [
+    "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+    "10dc5abb-f67d-4461-ad51-4946f07f060d",
+    "16e058d1-ed5e-4b03-80fc-021c2129fd95",
+    "3d9b0009-2779-4b59-8800-5c13445be62b",
+    "7072905b-db47-4065-b9b6-967423875255",
+    "72087ab9-6c6f-4491-85c8-66e371ab8203",
+    "addc5ad0-e1da-4e19-9de1-88c927ef3396",
+    "b7c590ef-cbeb-444b-bb4b-b42bb85ea4ed",
+    "ba652b06-bd4d-490c-9404-763ec7466f03"
+  ],
+  "looked_up_generation_ids": [
+    "gen-0000000000-meterproof-l5-20261121",
+    "gen-1795242639-CZ7ECiIMlbrr0uiadUH6",
+    "gen-1795242643-dxQSsntplML9qr7omLNZ",
+    "gen-1795242647-ZGFOi0XCT5A7e852U9Zp",
+    "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+    "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+    "gen-1795242659-gremjREslQ9iTTgPRUe7",
+    "gen-1795242663-4C4k3ImpGuTz4KAWCRqr",
+    "gen-1795242679-2UZZzu99XjFWVbKuHqL4",
+    "gen-1795242684-zg24SP0jEGRjfkxOkbEv"
+  ],
+  "not_covered": [
+    "account_aggregate_usage_as_per_attempt_cost",
+    "invoice_records",
+    "nonzero_provider_cost_evidence",
+    "other_provider_accounts_or_providers",
+    "provider records without a captured P1.1 generation ID"
+  ],
+  "origin": "SANDBOX",
+  "period_end_exclusive": "2026-12-01T00:00:00Z",
+  "period_start_inclusive": "2026-11-01T00:00:00Z",
+  "provider_metadata_source": "GET /api/v1/generation",
+  "redaction_status": "SANITIZED",
+  "schema": "meterproof.p1.coverage-manifest.v1",
+  "scope_note": "Per-generation cost comes only from numeric generation metadata total_cost.",
+  "tenant_id": "meterproof-spike-sandbox",
+  "unresolved_generation_ids": [
+    "gen-0000000000-meterproof-l5-20261121"
+  ]
+}

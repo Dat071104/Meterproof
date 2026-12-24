@@ -1,0 +1,36 @@
+name: meterproof-p6-drill
+
+services:
+  drill-postgres:
+    image: postgres:18.7@sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: ${METERPROOF_DRILL_POSTGRES_USER:-meterproof_local}
+      POSTGRES_PASSWORD: ${METERPROOF_DRILL_POSTGRES_PASSWORD:-meterproof_local_only}
+      POSTGRES_DB: ${METERPROOF_DRILL_POSTGRES_DB:-meterproof}
+    command:
+      - postgres
+      - -c
+      - wal_level=${METERPROOF_DRILL_WAL_LEVEL:-logical}
+      - -c
+      - max_wal_senders=${METERPROOF_DRILL_MAX_WAL_SENDERS:-4}
+      - -c
+      - max_replication_slots=${METERPROOF_DRILL_MAX_WAL_SLOTS:-4}
+      - -c
+      - max_slot_wal_keep_size=${METERPROOF_DRILL_MAX_SLOT_WAL_KEEP_SIZE:-32MB}
+      - -c
+      - shared_buffers=${METERPROOF_DRILL_SHARED_BUFFERS:-128MB}
+    ports:
+      - 127.0.0.1:${METERPROOF_DRILL_POSTGRES_PORT:-54339}:5432
+    volumes:
+      - drill_postgres_data:/var/lib/postgresql
+    shm_size: 128mb
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  drill_postgres_data:

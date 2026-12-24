@@ -1,0 +1,11 @@
+--- a/pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java
++++ b/pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java
+@@ -49,7 +49,7 @@
+       JsonNode meta = cfg.meta(r.sourceReceiptId());
+       JsonSupport.require(meta.hasNonNull("admitted_at"), "missing metadata");
+       // The seal proves admission; v1 knowledge membership uses first_observed_at only.
+-      if (at(r, "first_observed_at").isAfter(cut)) continue;
++      if (at(r, "first_observed_at").isAfter(cut) || Instant.parse(meta.path("admitted_at").asText()).isAfter(cut)) continue;
+       ValidatedReceipt previous = unique.putIfAbsent(r.identity(), r);
+       if (previous != null)
+         JsonSupport.require(previous.payload().equals(r.payload()), "payload conflict");

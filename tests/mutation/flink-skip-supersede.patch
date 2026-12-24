@@ -1,0 +1,11 @@
+--- a/pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java
++++ b/pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java
+@@ -84,7 +84,7 @@
+                         meta.path("provider_id").asText(),
+                         meta.path("provider_account_ref").asText(),
+                         r.field("provider_generation_id"))));
+-        providers.merge(key, r, (a, b) -> revisionCompare(a, b, cfg) >= 0 ? a : b);
++        providers.putIfAbsent(key, r);
+       }
+     }
+     return new Selection(anchors, providers);

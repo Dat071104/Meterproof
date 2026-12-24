@@ -1,0 +1,16 @@
+--- a/pipelines/dbt/models/facts/fct_customer_charge.sql
++++ b/pipelines/dbt/models/facts/fct_customer_charge.sql
+@@ -56,11 +56,11 @@
+     policy.currency,
+     policy.unit_price_usd,
+     policy.rounding_mode,
+-    {{ round_half_even('policy.billable_units * policy.unit_price_usd') }}::numeric(24, 2) as customer_charge_usd,
++    {{ round_half_even('(policy.billable_units * 2) * policy.unit_price_usd') }}::numeric(24, 2) as customer_charge_usd,
+     invoice.invoice_amount_usd,
+     (
+         invoice.invoice_amount_usd
+-        - {{ round_half_even('policy.billable_units * policy.unit_price_usd') }}::numeric(24, 2)
++        - {{ round_half_even('(policy.billable_units * 2) * policy.unit_price_usd') }}::numeric(24, 2)
+     )::numeric(24, 12) as invoice_delta,
+     coalesce(invoice.counted_invoice_source_event_ids, array[]::text[]) as counted_invoice_source_event_ids,
+     invoice.invoice_amount_usd is not null as invoice_in_scope

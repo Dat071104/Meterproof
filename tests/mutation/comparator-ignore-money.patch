@@ -1,0 +1,11 @@
+--- a/core/comparator/p5_diff.py
++++ b/core/comparator/p5_diff.py
+@@ -31,7 +31,7 @@
+                 }
+             )
+             continue
+-        for field in sorted(a[key].keys() | b[key].keys()):
++        for field in sorted((a[key].keys() | b[key].keys()) - {"known_provider_spend_usd"}):
+             av = {"present": field in a[key]}
+             bv = {"present": field in b[key]}
+             if field in a[key]:

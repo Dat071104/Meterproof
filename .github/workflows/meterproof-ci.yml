@@ -1,0 +1,100 @@
+name: meterproof-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meterproof-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set uv paths outside the checkout
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/meterproof-venv" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.11.20
+          enable-cache: true
+      - name: Install locked environments
+        run: uv sync --locked --all-groups
+      - name: Lint and format
+        run: |
+          uv run --locked ruff check infra core services tools tests independent_oracle pipelines
+          uv run --locked ruff format --check infra core services tools tests independent_oracle pipelines
+      - name: Type check
+        run: uv run --locked mypy --cache-dir "$RUNNER_TEMP/mypy-cache" infra core services tools tests
+      # P5 offline verifier/import/semantics/harness tests live in tests/unit; live stacks stay opt-in.
+      - name: Contracts and unit tests (including offline P5 controls)
+        run: uv run --locked pytest tests/contracts tests/unit -q
+      - name: Check ADR scores
+        run: uv run --locked python tools/meterproof/check_adr_scores.py --root .
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Scan full Git history and working tree
+        run: |
+          docker pull zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          docker run --rm -v "$PWD:/repo:ro" -w /repo zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git --config .gitleaks.toml --redact=100 --exit-code 1 .
+          docker run --rm -v "$PWD:/repo:ro" -w /repo zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir --config .gitleaks.toml --redact=100 --exit-code 1 .
+
+  compose-and-migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set uv paths outside the checkout
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/meterproof-venv" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.11.20
+          enable-cache: true
+      - name: Validate Compose profile configuration
+        run: |
+          for profile in db cdc stream full obs schema-registry; do
+            docker compose -f infra/compose/compose.yaml --profile "$profile" config --quiet
+          done
+      - name: Install locked environments
+        run: uv sync --locked --all-groups
+      - name: Start database and run migration smoke
+        env:
+          METERPROOF_DB_SMOKE: "1"
+          METERPROOF_DATABASE_URL: postgresql+psycopg://meterproof_local:meterproof_local_only@127.0.0.1:54329/meterproof
+        run: |
+          docker compose -f infra/compose/compose.yaml --profile db up -d --wait --pull always
+          uv run --locked pytest tests/integration/test_migration_smoke.py -q
+      - name: Tear down database profile
+        if: always()
+        run: docker compose -f infra/compose/compose.yaml --profile db down -v --remove-orphans
+
+  flink-unit:
+    runs-on: ubuntu-latest
+    container:
+      image: maven:3.10-eclipse-temurin-17@sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255
+      options: --memory=1g --memory-swap=1g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Independent Java unit tests only
+        working-directory: pipelines/flink_java
+        run: mvn -B test

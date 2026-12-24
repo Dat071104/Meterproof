@@ -1,0 +1,8 @@
+{
+  "case_id": "F3_WRONG_INVOICE_AMOUNT",
+  "comparison_status": "EQUAL",
+  "manifest_sha256": "2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20",
+  "oracle_sha256": "dbe43384b77051fef5d15771ca031c95612b6070773f74caccdccc6f9469bc17",
+  "schema": "meterproof.p1.spike-digests.v1",
+  "sql_sha256": "dbe43384b77051fef5d15771ca031c95612b6070773f74caccdccc6f9469bc17"
+}

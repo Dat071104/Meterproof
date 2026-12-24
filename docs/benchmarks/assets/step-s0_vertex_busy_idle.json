@@ -1,0 +1,44 @@
+{
+  "caption": "Plotted from PromQL query_range; same expressions as the Grafana panel (not a Grafana screenshot).",
+  "exprs": [
+    "meterproof_flink_vertex_busy_ms_per_second",
+    "meterproof_flink_vertex_idle_ms_per_second"
+  ],
+  "origin": "SYNTHETIC",
+  "panel": "vertex_busy_idle",
+  "panel_title": "Flink Vertex Busy & Idle (ms/s)",
+  "point_count": 0,
+  "prometheus_source": "local --profile obs Prometheus query_range",
+  "queries": [
+    {
+      "expr": "meterproof_flink_vertex_busy_ms_per_second",
+      "metric": "vertex_busy",
+      "response": {
+        "data": {
+          "result": [],
+          "resultType": "matrix"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "expr": "meterproof_flink_vertex_idle_ms_per_second",
+      "metric": "vertex_idle",
+      "response": {
+        "data": {
+          "result": [],
+          "resultType": "matrix"
+        },
+        "status": "success"
+      }
+    }
+  ],
+  "query": {
+    "end_epoch": 1798119785.842,
+    "start_epoch": 1798119758.379,
+    "step": "4s"
+  },
+  "schema": "meterproof.streaming_bench.promql.v1",
+  "series_count": 0,
+  "step_id": "S0"
+}

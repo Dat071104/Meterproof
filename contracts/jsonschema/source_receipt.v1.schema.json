@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meterproof.local/contracts/source-receipt.v1.schema.json",
+  "title": "METERPROOF v1 observed source receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_receipt_id",
+    "source_event_id",
+    "origin",
+    "source_kind",
+    "tenant_id",
+    "logical_request_id",
+    "occurred_at",
+    "first_observed_at",
+    "outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "source_receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "enum": [
+        "PRODUCTION",
+        "PILOT",
+        "SANDBOX",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kind": {
+      "enum": [
+        "APP",
+        "PROVIDER",
+        "INVOICE"
+      ]
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "logical_request_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "provider_attempt_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "provider_generation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_committed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "first_observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "outcome": {
+      "enum": [
+        "REQUEST_INTENT",
+        "APP_OBSERVED_SUCCESS",
+        "APP_OBSERVED_FAILURE",
+        "UNKNOWN_PROVIDER_OUTCOME",
+        "PROVIDER_CONFIRMED_BILLED",
+        "PROVIDER_CONFIRMED_NOT_BILLED",
+        "INVOICE_OBSERVED"
+      ]
+    },
+    "known_provider_cost_usd": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+    },
+    "provider_amount_evidence_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "billing_period_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "source_reference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "redaction_status": {
+      "enum": [
+        "SANITIZED",
+        "RESTRICTED"
+      ]
+    },
+    "invoice_amount_usd": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "APP"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "REQUEST_INTENT",
+              "APP_OBSERVED_SUCCESS",
+              "APP_OBSERVED_FAILURE",
+              "UNKNOWN_PROVIDER_OUTCOME"
+            ]
+          },
+          "logical_request_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "known_provider_cost_usd": {
+            "const": null,
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+          },
+          "provider_amount_evidence_id": {
+            "const": null
+          }
+        },
+        "required": [
+          "outcome",
+          "logical_request_id"
+        ],
+        "not": {
+          "required": [
+            "invoice_amount_usd"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "APP"
+          },
+          "outcome": {
+            "enum": [
+              "APP_OBSERVED_SUCCESS",
+              "APP_OBSERVED_FAILURE",
+              "UNKNOWN_PROVIDER_OUTCOME"
+            ]
+          }
+        },
+        "required": [
+          "source_kind",
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "provider_attempt_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "provider_attempt_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "PROVIDER"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "PROVIDER_CONFIRMED_BILLED",
+              "PROVIDER_CONFIRMED_NOT_BILLED"
+            ]
+          },
+          "provider_generation_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "outcome",
+          "provider_attempt_id",
+          "provider_generation_id"
+        ],
+        "not": {
+          "required": [
+            "invoice_amount_usd"
+          ]
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "provider_attempt_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "logical_request_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "provider_attempt_id": {
+                "type": "null"
+              },
+              "logical_request_id": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "PROVIDER"
+          },
+          "outcome": {
+            "const": "PROVIDER_CONFIRMED_BILLED"
+          }
+        },
+        "required": [
+          "source_kind",
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_provider_cost_usd": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+          },
+          "provider_amount_evidence_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "known_provider_cost_usd",
+          "provider_amount_evidence_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "PROVIDER"
+          },
+          "outcome": {
+            "const": "PROVIDER_CONFIRMED_NOT_BILLED"
+          }
+        },
+        "required": [
+          "source_kind",
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_provider_cost_usd": {
+            "const": null,
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "INVOICE"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "INVOICE_OBSERVED"
+          },
+          "logical_request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "billing_period_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "invoice_amount_usd": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+          },
+          "provider_attempt_id": {
+            "const": null
+          },
+          "provider_generation_id": {
+            "const": null
+          },
+          "known_provider_cost_usd": {
+            "const": null,
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+          },
+          "provider_amount_evidence_id": {
+            "const": null
+          }
+        },
+        "required": [
+          "outcome",
+          "logical_request_id",
+          "billing_period_id",
+          "source_reference",
+          "invoice_amount_usd"
+        ]
+      }
+    }
+  ]
+}

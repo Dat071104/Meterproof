@@ -1,0 +1,175 @@
+{
+  "caption": "Plotted from PromQL query_range; same expressions as the Grafana panel (not a Grafana screenshot).",
+  "exprs": [
+    "meterproof_flink_last_checkpoint_duration_ms"
+  ],
+  "origin": "SYNTHETIC",
+  "panel": "checkpoint_duration",
+  "panel_title": "Flink Last Checkpoint Duration (ms)",
+  "point_count": 28,
+  "prometheus_source": "local --profile obs Prometheus query_range",
+  "queries": [
+    {
+      "expr": "meterproof_flink_last_checkpoint_duration_ms",
+      "metric": "checkpoint_duration",
+      "response": {
+        "data": {
+          "result": [
+            {
+              "metric": {
+                "__name__": "meterproof_flink_last_checkpoint_duration_ms",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "1364a0b59eadd577f627e3b69734679f"
+              },
+              "values": [
+                [
+                  1798119852.372,
+                  "84"
+                ],
+                [
+                  1798119856.372,
+                  "6931"
+                ],
+                [
+                  1798119860.372,
+                  "6931"
+                ],
+                [
+                  1798119864.372,
+                  "312"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_last_checkpoint_duration_ms",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "9404bdeebac17812be53b2ed9c02b025"
+              },
+              "values": [
+                [
+                  1798119820.372,
+                  "169"
+                ],
+                [
+                  1798119824.372,
+                  "169"
+                ],
+                [
+                  1798119828.372,
+                  "169"
+                ],
+                [
+                  1798119832.372,
+                  "169"
+                ],
+                [
+                  1798119836.372,
+                  "169"
+                ],
+                [
+                  1798119840.372,
+                  "169"
+                ],
+                [
+                  1798119844.372,
+                  "169"
+                ],
+                [
+                  1798119848.372,
+                  "169"
+                ],
+                [
+                  1798119852.372,
+                  "169"
+                ],
+                [
+                  1798119856.372,
+                  "169"
+                ],
+                [
+                  1798119860.372,
+                  "169"
+                ],
+                [
+                  1798119864.372,
+                  "169"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_last_checkpoint_duration_ms",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "fc8dd57b93a85d397cfd85c21f1af6ff"
+              },
+              "values": [
+                [
+                  1798119820.372,
+                  "192"
+                ],
+                [
+                  1798119824.372,
+                  "192"
+                ],
+                [
+                  1798119828.372,
+                  "192"
+                ],
+                [
+                  1798119832.372,
+                  "192"
+                ],
+                [
+                  1798119836.372,
+                  "192"
+                ],
+                [
+                  1798119840.372,
+                  "192"
+                ],
+                [
+                  1798119844.372,
+                  "192"
+                ],
+                [
+                  1798119848.372,
+                  "192"
+                ],
+                [
+                  1798119852.372,
+                  "192"
+                ],
+                [
+                  1798119856.372,
+                  "192"
+                ],
+                [
+                  1798119860.372,
+                  "192"
+                ],
+                [
+                  1798119864.372,
+                  "192"
+                ]
+              ]
+            }
+          ],
+          "resultType": "matrix"
+        },
+        "status": "success"
+      }
+    }
+  ],
+  "query": {
+    "end_epoch": 1798119866.731,
+    "start_epoch": 1798119820.372,
+    "step": "4s"
+  },
+  "schema": "meterproof.streaming_bench.promql.v1",
+  "series_count": 3,
+  "step_id": "S2"
+}

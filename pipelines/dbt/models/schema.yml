@@ -1,0 +1,178 @@
+version: 2
+
+models:
+  - name: stg_source_manifest
+    columns:
+      - name: tenant_id
+        data_tests: [not_null]
+      - name: run_id
+        data_tests: [not_null]
+      - name: manifest_sha256
+        data_tests: [not_null]
+      - name: candidate_source_exclusions
+        data_tests: [not_null]
+      - name: origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [PRODUCTION, PILOT, SANDBOX, SYNTHETIC]
+      - name: price_policy_version
+        data_tests: [not_null]
+
+  - name: stg_source_receipts
+    columns:
+      - name: tenant_id
+        data_tests: [not_null]
+      - name: source_receipt_id
+        data_tests: [not_null]
+      - name: source_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [APP, PROVIDER, INVOICE]
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - REQUEST_INTENT
+                  - APP_OBSERVED_SUCCESS
+                  - APP_OBSERVED_FAILURE
+                  - UNKNOWN_PROVIDER_OUTCOME
+                  - PROVIDER_CONFIRMED_BILLED
+                  - PROVIDER_CONFIRMED_NOT_BILLED
+                  - INVOICE_OBSERVED
+      - name: origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [PRODUCTION, PILOT, SANDBOX, SYNTHETIC]
+      - name: known_provider_cost_usd
+        data_tests:
+          - money
+      - name: invoice_amount_usd
+        data_tests:
+          - money
+
+  - name: stg_price_policies
+    columns:
+      - name: tenant_id
+        data_tests: [not_null]
+      - name: price_policy_version
+        data_tests: [not_null]
+      - name: unit_price_usd
+        data_tests:
+          - not_null
+          - money
+      - name: rounding_mode
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ROUND_HALF_EVEN, ROUND_HALF_UP, ROUND_DOWN]
+
+  - name: int_candidate_scope
+    columns:
+      - name: case_id
+        data_tests: [not_null]
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [tenant_id, run_id, case_id]
+
+  - name: int_candidate_receipts
+    columns:
+      - name: case_id
+        data_tests: [not_null]
+      - name: source_receipt_id
+        data_tests: [not_null]
+      - name: source_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [APP, PROVIDER, INVOICE]
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - REQUEST_INTENT
+                  - APP_OBSERVED_SUCCESS
+                  - APP_OBSERVED_FAILURE
+                  - UNKNOWN_PROVIDER_OUTCOME
+                  - PROVIDER_CONFIRMED_BILLED
+                  - PROVIDER_CONFIRMED_NOT_BILLED
+                  - INVOICE_OBSERVED
+      - name: known_provider_cost_usd
+        data_tests:
+          - money
+      - name: invoice_amount_usd
+        data_tests:
+          - money
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [tenant_id, run_id, case_id, source_receipt_id]
+
+  - name: fct_billable_units
+    columns:
+      - name: tenant_id
+        data_tests: [not_null]
+      - name: case_id
+        data_tests: [not_null]
+      - name: billable_units
+        data_tests: [not_null]
+
+  - name: fct_provider_spend
+    columns:
+      - name: tenant_id
+        data_tests: [not_null]
+      - name: case_id
+        data_tests: [not_null]
+      - name: known_provider_spend_usd
+        data_tests:
+          - money
+      - name: unattributed_known_spend_usd
+        data_tests:
+          - money
+
+  - name: fct_customer_charge
+    columns:
+      - name: tenant_id
+        data_tests: [not_null]
+      - name: case_id
+        data_tests: [not_null]
+      - name: origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [PRODUCTION, PILOT, SANDBOX, SYNTHETIC]
+      - name: billable_units
+        data_tests: [not_null]
+      - name: unit_price_usd
+        data_tests:
+          - not_null
+          - money
+      - name: customer_charge_usd
+        data_tests:
+          - not_null
+          - money
+      - name: invoice_amount_usd
+        data_tests:
+          - money
+      - name: invoice_delta
+        data_tests:
+          - money:
+              arguments:
+                allow_negative: true
+
+  - name: mart_candidate
+    columns:
+      - name: case_id
+        data_tests: [not_null, unique]
+      - name: origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [PRODUCTION, PILOT, SANDBOX, SYNTHETIC]
+      - name: facts
+        data_tests: [not_null]

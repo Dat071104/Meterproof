@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meterproof.local/contracts/cdc-transport-envelope.v1.schema.json",
+  "title": "METERPROOF CDC transport envelope v1 (extensible transport-only outer fields; strict v1 receipt payload)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "envelope_schema",
+    "source_identity",
+    "debezium",
+    "payload"
+  ],
+  "properties": {
+    "envelope_schema": {
+      "const": "meterproof.cdc.transport.v1"
+    },
+    "source_identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "tenant_id",
+        "source_kind",
+        "source_event_id",
+        "payload_sha256"
+      ],
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "enum": [
+            "APP",
+            "PROVIDER",
+            "INVOICE"
+          ]
+        },
+        "source_event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "invoice_import_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "debezium": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "op",
+        "lsn_provenance",
+        "tx_id_provenance"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "r",
+            "c"
+          ]
+        },
+        "snapshot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lsn": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lsn_provenance": {
+          "enum": [
+            "source.lsn",
+            "unavailable_in_snapshot"
+          ]
+        },
+        "tx_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tx_id_provenance": {
+          "enum": [
+            "source.txId",
+            "unavailable_in_snapshot"
+          ]
+        },
+        "ts_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

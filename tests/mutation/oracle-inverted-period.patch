@@ -1,0 +1,11 @@
+--- a/independent_oracle/oracle.py
++++ b/independent_oracle/oracle.py
+@@ -164,7 +164,7 @@
+             # A linked generation with no admitted APP anchor is not priced as zero.
+             continue
+         occurred_at = _parse_timestamp(occurred_text, "occurred_at")
+-        if occurred_at < start or occurred_at >= end:
++        if start <= occurred_at < end:
+             # Pinned temporal cuts retain cross-period anchors/history. Ordinary
+             # half-open period filtering is not evidence incompleteness.
+             if cut is None:

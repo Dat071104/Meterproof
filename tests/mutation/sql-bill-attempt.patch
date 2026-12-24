@@ -1,0 +1,11 @@
+--- a/pipelines/dbt/models/facts/fct_billable_units.sql
++++ b/pipelines/dbt/models/facts/fct_billable_units.sql
+@@ -14,7 +14,7 @@
+               and intent.logical_request_id is not null
+         )::bigint
+         {% else %}
+-        count(distinct receipt.logical_request_id) filter (
++        count(distinct receipt.provider_attempt_id) filter (
+             where receipt.source_kind = 'APP'
+               and receipt.outcome = 'APP_OBSERVED_SUCCESS'
+               and receipt.is_in_source_cut

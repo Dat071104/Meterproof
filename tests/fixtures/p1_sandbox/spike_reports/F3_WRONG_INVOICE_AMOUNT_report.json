@@ -1,0 +1,19 @@
+{
+  "business_verdict": "MISMATCH",
+  "comparison_status": "EQUAL",
+  "coverage_summary": "synthetic invoice duplicate, late line, and wrong amount",
+  "manifest_sha256": "2d92de93c10cd08b071309b5bb7a0593edbdd247bcb3d02bee14a3730245ae20",
+  "origin": "SYNTHETIC",
+  "policy_version": "demo-v1",
+  "published_eligible": false,
+  "run_id": "p1.4-F3_WRONG_INVOICE_AMOUNT-2d92de93c10c",
+  "schema_version": "1",
+  "scope": "invoice reconciliation as known at source cut",
+  "source_exclusions": [],
+  "test_receipts": [
+    "sql_output_sha256:fc2002c4ad0d0db9316b71769c6b5c58eab74667fb949cd0fa4c4e6eb397ca35",
+    "oracle_output_sha256:fc2002c4ad0d0db9316b71769c6b5c58eab74667fb949cd0fa4c4e6eb397ca35",
+    "candidate_sha256:dbe43384b77051fef5d15771ca031c95612b6070773f74caccdccc6f9469bc17"
+  ],
+  "unresolved_items": []
+}

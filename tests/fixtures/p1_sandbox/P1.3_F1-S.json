@@ -1,0 +1,217 @@
+{
+  "schema": "meterproof.p1.fixture.v1",
+  "fixture_id": "F1-S_l2_retry_pair",
+  "origin": "SANDBOX",
+  "billing_period": {
+    "start": "2026-11-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z",
+    "time_zone": "UTC",
+    "billing_period_id": "2026-11-01_UTC"
+  },
+  "price_policy": {
+    "price_policy_version": "demo-v1",
+    "billable_unit_rule": "distinct logical_request_id with at least one APP_OBSERVED_SUCCESS; at most one per request",
+    "unit_price_usd": "0.05",
+    "rounding_mode": "ROUND_HALF_EVEN",
+    "name": "demo-v1",
+    "currency": "USD"
+  },
+  "source_cut": {
+    "rule": "include source receipts with first_observed_at <= as_known_at",
+    "as_known_at": "2026-12-01T00:00:00Z"
+  },
+  "scope": {
+    "invoice_exclusion": "No invoice evidence is supplied or claimed for this SANDBOX F1-S case.",
+    "invoice_included": false,
+    "description": "one L2 logical request, its two successful app-observed attempts, and both linked provider generations"
+  },
+  "source_snapshot_references": [
+    {
+      "path": "tests/fixtures/p1_sandbox/p1.1_app_observations.json",
+      "sha256": "cae50fc8c276fcdb62c5aa786df959104d0bb32a3392a0c471dcb74eecd9f95e"
+    },
+    {
+      "path": "tests/fixtures/p1_sandbox/provider_evidence_snapshot.json",
+      "sha256": "166a9708347e31f64c627243073d0a2b9fe888dba35883ce72cf872e4575d3f3"
+    }
+  ],
+  "provider_scope": {
+    "complete_within_fixture": true,
+    "generation_ids": [
+      "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "gen-1795242655-V1llaEzF5ib83nvXUEgi"
+    ],
+    "coverage_note": "Both L2 attempts for this logical request have linked generation metadata; this does not claim account-wide provider completeness."
+  },
+  "receipts": [
+    {
+      "first_observed_at": "2026-11-21T06:30:48.110Z",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "occurred_at": "2026-11-21T06:30:48.109Z",
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "provider_amount_evidence_id": null,
+      "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+      "provider_generation_id": null,
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "b8a04f44-c60c-4caf-8c03-e0374899010f",
+      "source_kind": "APP",
+      "source_receipt_id": "4f293fe9-29ef-4892-aa0c-2c8da636e0eb",
+      "tenant_id": "meterproof-spike-sandbox"
+    },
+    {
+      "first_observed_at": "2026-11-21T06:30:51.596Z",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "occurred_at": "2026-11-21T06:30:51.596Z",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "provider_amount_evidence_id": null,
+      "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+      "provider_generation_id": "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "6b0a087b-648d-4d33-925e-cb3acdc71de4",
+      "source_kind": "APP",
+      "source_receipt_id": "bd82711f-2205-43ac-94a9-b778af8e057d",
+      "tenant_id": "meterproof-spike-sandbox"
+    },
+    {
+      "first_observed_at": "2026-11-21T06:30:51.884Z",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "occurred_at": "2026-11-21T06:30:51.884Z",
+      "origin": "SANDBOX",
+      "outcome": "REQUEST_INTENT",
+      "provider_amount_evidence_id": null,
+      "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+      "provider_generation_id": null,
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "e0f195e8-61cd-4f9b-b2ef-d0ee5a698548",
+      "source_kind": "APP",
+      "source_receipt_id": "2d227fa8-242d-41e1-8a62-8d2792dc0bdf",
+      "tenant_id": "meterproof-spike-sandbox"
+    },
+    {
+      "first_observed_at": "2026-11-21T06:30:55.576Z",
+      "known_provider_cost_usd": null,
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "occurred_at": "2026-11-21T06:30:55.576Z",
+      "origin": "SANDBOX",
+      "outcome": "APP_OBSERVED_SUCCESS",
+      "provider_amount_evidence_id": null,
+      "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+      "provider_generation_id": "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "25393072-188b-419e-848b-a0c256f8adbf",
+      "source_kind": "APP",
+      "source_receipt_id": "c340a437-25ab-4e6f-b1a0-60128911aa70",
+      "tenant_id": "meterproof-spike-sandbox"
+    },
+    {
+      "billing_period_id": "2026-11-01_UTC",
+      "first_observed_at": "2026-11-21T08:30:01.004Z",
+      "known_provider_cost_usd": "0",
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "occurred_at": "2026-11-21T06:30:51.063Z",
+      "origin": "SANDBOX",
+      "outcome": "PROVIDER_CONFIRMED_BILLED",
+      "provider_amount_evidence_id": "p1.2-generation-bd64568f9ddc9c9e22fa16615eec15f274b0e15591d36ca36a79b13ed847b711",
+      "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+      "provider_generation_id": "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "source_kind": "PROVIDER",
+      "source_receipt_id": "p1.2-generation-bd64568f9ddc9c9e22fa16615eec15f274b0e15591d36ca36a79b13ed847b711",
+      "source_reference": "OpenRouter GET /api/v1/generation",
+      "tenant_id": "meterproof-spike-sandbox"
+    },
+    {
+      "billing_period_id": "2026-11-01_UTC",
+      "first_observed_at": "2026-11-21T08:30:06.434Z",
+      "known_provider_cost_usd": "0",
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "occurred_at": "2026-11-21T06:30:55.071Z",
+      "origin": "SANDBOX",
+      "outcome": "PROVIDER_CONFIRMED_BILLED",
+      "provider_amount_evidence_id": "p1.2-generation-2c0e974a3e7b5413f5ee66c8cf499677acdfb0391f134e2799563da3a9d9baaf",
+      "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+      "provider_generation_id": "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+      "redaction_status": "SANITIZED",
+      "schema_version": "1",
+      "source_event_id": "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+      "source_kind": "PROVIDER",
+      "source_receipt_id": "p1.2-generation-2c0e974a3e7b5413f5ee66c8cf499677acdfb0391f134e2799563da3a9d9baaf",
+      "source_reference": "OpenRouter GET /api/v1/generation",
+      "tenant_id": "meterproof-spike-sandbox"
+    }
+  ],
+  "generation_id_sources": [
+    {
+      "provider_generation_id": "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "generation_id_source": "response_header:X-Generation-Id"
+    },
+    {
+      "provider_generation_id": "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+      "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "completion_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "prompt_sha256": "d85f47a7c1a1967e98aa379ce7b8324299670c1b9a0e3b4ca129afb26d6375ab",
+      "generation_id_source": "response_header:X-Generation-Id"
+    }
+  ],
+  "provider_metadata": [
+    {
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "provider_generation_id": "gen-1795242651-3AvRRdWEZs8X39sJbLLk",
+      "known_provider_cost_usd": "0",
+      "provider_attempt_id": "08ae8d3f-6164-4b57-8a91-2506542ac5ae",
+      "metadata": {
+        "cancelled": false,
+        "created_at": "2026-11-21T06:30:51.063Z",
+        "created_at_source": "generation_metadata.created_at",
+        "finish_reason": "stop",
+        "generation_time": "551",
+        "latency": "402",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
+        "native_tokens_completion": 20,
+        "native_tokens_prompt": 23,
+        "provider_name": "Nvidia",
+        "tokens_completion": 18,
+        "tokens_prompt": 8,
+        "total_cost": "0"
+      }
+    },
+    {
+      "logical_request_id": "e09a774b-8603-40ad-af05-abda875f5b75",
+      "provider_generation_id": "gen-1795242655-V1llaEzF5ib83nvXUEgi",
+      "known_provider_cost_usd": "0",
+      "provider_attempt_id": "72087ab9-6c6f-4491-85c8-66e371ab8203",
+      "metadata": {
+        "cancelled": false,
+        "created_at": "2026-11-21T06:30:55.071Z",
+        "created_at_source": "generation_metadata.created_at",
+        "finish_reason": "stop",
+        "generation_time": "516",
+        "latency": "425",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
+        "native_tokens_completion": 14,
+        "native_tokens_prompt": 23,
+        "provider_name": "Nvidia",
+        "tokens_completion": 12,
+        "tokens_prompt": 8,
+        "total_cost": "0"
+      }
+    }
+  ],
+  "redaction_status": "SANITIZED"
+}

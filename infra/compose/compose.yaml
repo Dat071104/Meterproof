@@ -1,0 +1,281 @@
+name: meterproof
+
+# The artifacts profile is deliberately omitted while the official object-store
+# license question is pending; see docs/architecture/TOOLCHAIN_PINS.md.
+services:
+  postgres:
+    image: postgres:18.7@sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a
+    profiles: [db, cdc, full]
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: ${METERPROOF_POSTGRES_USER:-meterproof_local}
+      POSTGRES_PASSWORD: ${METERPROOF_POSTGRES_PASSWORD:-meterproof_local_only}
+      POSTGRES_DB: ${METERPROOF_POSTGRES_DB:-meterproof}
+    command:
+      - postgres
+      - -c
+      - wal_level=${METERPROOF_WAL_LEVEL:-logical}
+      - -c
+      - max_wal_senders=${METERPROOF_MAX_WAL_SENDERS:-4}
+      - -c
+      - max_replication_slots=${METERPROOF_MAX_REPLICATION_SLOTS:-4}
+      - -c
+      - max_slot_wal_keep_size=${METERPROOF_MAX_SLOT_WAL_KEEP_SIZE:-1024MB}
+      - -c
+      - shared_buffers=${METERPROOF_SHARED_BUFFERS:-128MB}
+    ports:
+      - 127.0.0.1:${METERPROOF_POSTGRES_PORT:-54329}:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    shm_size: 128mb
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  kafka:
+    image: apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
+    profiles: [cdc, stream, full, schema-registry]
+    mem_limit: 1024m
+    environment:
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: ${METERPROOF_KAFKA_HEAP_OPTS:--Xms256m -Xmx512m}
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports:
+      - 127.0.0.1:${METERPROOF_KAFKA_PORT:-29092}:29092
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: [CMD-SHELL, "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 8s
+      retries: 20
+      start_period: 20s
+
+  connect:
+    image: quay.io/debezium/connect:3.7.1.Final@sha256:1589366704e1e016bad42b15fbdb364ba48780c61d0094197ca8632cb1271539
+    profiles: [cdc, full]
+    mem_limit: 1280m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: meterproof_connect_configs
+      OFFSET_STORAGE_TOPIC: meterproof_connect_offsets
+      STATUS_STORAGE_TOPIC: meterproof_connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_FLUSH_INTERVAL_MS: ${METERPROOF_CONNECT_OFFSET_FLUSH_MS:-2000}
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_PLUGIN_PATH: /kafka/connect,/kafka/connect/meterproof-plugins
+      KAFKA_HEAP_OPTS: ${METERPROOF_CONNECT_HEAP_OPTS:--Xms256m -Xmx640m}
+    ports:
+      - 127.0.0.1:${METERPROOF_CONNECT_PORT:-8083}:8083
+    volumes:
+      - ${METERPROOF_CONNECT_PLUGINS_DIR:-../../pipelines/debezium/plugins}:/kafka/connect/meterproof-plugins:ro
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS http://localhost:8083/connector-plugins | grep -q PostgresConnector']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  flink-jobmanager:
+    image: flink:2.2.1-java17@sha256:55ccb2ad4b98362c3f3503c5a6d7cd00b92eb25e38815ddaf0be5903ade54ffe
+    profiles: [stream, full]
+    mem_limit: 1024m
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command: jobmanager
+    environment:
+      METERPROOF_SINK_JDBC_URL: ${METERPROOF_SINK_JDBC_URL:-jdbc:postgresql://postgres:5432/meterproof}
+      METERPROOF_P4_TERMINAL_FAULT: ${METERPROOF_P4_TERMINAL_FAULT:-}
+      METERPROOF_P4_HOLD_EVENT: ${METERPROOF_P4_HOLD_EVENT:-}
+      METERPROOF_P4_CONSUME_ORDER: ${METERPROOF_P4_CONSUME_ORDER:-}
+      METERPROOF_SINK_PG_USER: meterproof_stream_sink
+      METERPROOF_SINK_PG_PASSWORD: ${METERPROOF_SINK_PG_PASSWORD:-}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        jobmanager.memory.process.size: 768m
+        taskmanager.memory.process.size: 1280m
+        taskmanager.numberOfTaskSlots: 1
+        parallelism.default: 1
+        state.checkpoints.dir: file:///opt/meterproof/checkpoints
+        execution.checkpointing.dir: file:///opt/meterproof/checkpoints
+    ports:
+      - 127.0.0.1:${METERPROOF_FLINK_PORT:-8081}:8081
+    volumes:
+      - ${METERPROOF_FLINK_CHECKPOINTS_DIR:-/tmp/meterproof-flink-checkpoints}:/opt/meterproof/checkpoints
+    healthcheck:
+      test: [CMD-SHELL, "/opt/flink/bin/flink list -m localhost:8081 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 8s
+      retries: 20
+      start_period: 25s
+
+  flink-taskmanager:
+    image: flink:2.2.1-java17@sha256:55ccb2ad4b98362c3f3503c5a6d7cd00b92eb25e38815ddaf0be5903ade54ffe
+    profiles: [stream, full]
+    mem_limit: 1640m
+    depends_on:
+      flink-jobmanager:
+        condition: service_healthy
+    command: taskmanager
+    environment:
+      METERPROOF_SINK_JDBC_URL: ${METERPROOF_SINK_JDBC_URL:-jdbc:postgresql://postgres:5432/meterproof}
+      METERPROOF_P4_TERMINAL_FAULT: ${METERPROOF_P4_TERMINAL_FAULT:-}
+      METERPROOF_P4_HOLD_EVENT: ${METERPROOF_P4_HOLD_EVENT:-}
+      METERPROOF_P4_CONSUME_ORDER: ${METERPROOF_P4_CONSUME_ORDER:-}
+      METERPROOF_SINK_PG_USER: meterproof_stream_sink
+      METERPROOF_SINK_PG_PASSWORD: ${METERPROOF_SINK_PG_PASSWORD:-}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        jobmanager.memory.process.size: 768m
+        taskmanager.memory.process.size: 1280m
+        taskmanager.numberOfTaskSlots: 1
+        parallelism.default: 1
+        state.checkpoints.dir: file:///opt/meterproof/checkpoints
+        execution.checkpointing.dir: file:///opt/meterproof/checkpoints
+    volumes:
+      - ${METERPROOF_FLINK_CHECKPOINTS_DIR:-/tmp/meterproof-flink-checkpoints}:/opt/meterproof/checkpoints
+    healthcheck:
+      test: [CMD-SHELL, "/opt/flink/bin/flink list -m flink-jobmanager:8081 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 8s
+      retries: 20
+      start_period: 25s
+
+  apicurio:
+    image: apicurio/apicurio-registry:3.4.1@sha256:b60915d376d026340cb677286017e4f1df9351a3e4f95acbe63e0d43ab7dd962
+    profiles: [schema-registry]
+    mem_limit: 768m
+    cpus: 1.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      APICURIO_STORAGE_KIND: kafkasql
+      APICURIO_KAFKASQL_BOOTSTRAP_SERVERS: kafka:9092
+      APICURIO_KAFKASQL_TOPIC: ${METERPROOF_APICURIO_JOURNAL_TOPIC:-meterproof_apicurio_journal}
+      APICURIO_KAFKASQL_SNAPSHOTS_TOPIC: ${METERPROOF_APICURIO_SNAPSHOTS_TOPIC:-meterproof_apicurio_snapshots}
+      APICURIO_EVENTS_KAFKA_TOPIC: ${METERPROOF_APICURIO_EVENTS_TOPIC:-meterproof_apicurio_events}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m
+    ports:
+      - 127.0.0.1:${METERPROOF_APICURIO_PORT:-8086}:8080
+    healthcheck:
+      test: [CMD-SHELL, "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  verify-api:
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile.verify_api
+      args:
+        METERPROOF_SERVICE_VERSION: ${METERPROOF_SERVICE_VERSION:-0.1.0}
+    profiles: [verify-api]
+    mem_limit: 256m
+    environment:
+      METERPROOF_VERIFICATION_API_HOST: 0.0.0.0
+      METERPROOF_VERIFICATION_API_PORT: "8001"
+      METERPROOF_VERIFICATION_DATABASE_URL: ${METERPROOF_VERIFICATION_DATABASE_URL:-}
+      METERPROOF_VERIFICATION_API_CLIENTS_FILE: /run/meterproof/verification-clients.json
+      METERPROOF_PUBLIC_DEMO_TENANT: ${METERPROOF_PUBLIC_DEMO_TENANT:-}
+      METERPROOF_SERVICE_VERSION: ${METERPROOF_SERVICE_VERSION:-0.1.0}
+    ports:
+      - 127.0.0.1:${METERPROOF_VERIFICATION_API_PORT:-8001}:8001
+    healthcheck:
+      test: [CMD-SHELL, "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=2)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  prometheus:
+    image: prom/prometheus:v3.2.1@sha256:6927e0919a144aa7616fd0137d4816816d42f6b816de3af269ab065250859a62
+    profiles: [obs]
+    mem_limit: 256m
+    cpus: 0.5
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=256MB
+      - --web.enable-lifecycle
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - 127.0.0.1:${METERPROOF_PROMETHEUS_PORT:-9090}:9090
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: [CMD-SHELL, "wget -qO- http://127.0.0.1:9090/-/ready >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  grafana:
+    image: grafana/grafana:11.5.2@sha256:8b37a2f028f164ce7b9889e1765b9d6ee23fec80f871d156fbf436d6198d32b7
+    profiles: [obs]
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: ${METERPROOF_GRAFANA_ADMIN_USER:-meterproof_local}
+      GF_SECURITY_ADMIN_PASSWORD: ${METERPROOF_GRAFANA_ADMIN_PASSWORD:-local_ephemeral_only}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_ENABLE_ALPHA: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+    ports:
+      - 127.0.0.1:${METERPROOF_GRAFANA_PORT:-3000}:3000
+    volumes:
+      - ../observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ../observability/grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ../observability/grafana/dashboards:/etc/grafana/provisioning/dashboards/json:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: [CMD-SHELL, "wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  postgres_data:
+  kafka_data:
+  prometheus_data:
+  grafana_data:
