@@ -1,4 +1,274 @@
+# READY FOR RESUME — Dual-Track Public `v1.0.0` Engineering Release + Official Plan v3.4 (2026-12-24 `11:45 +07`)
+
+Branch `p7/wave-09-p7` is clean and ready for the `~13:30 +07` session once GitHub is reachable. `WAVE-09A1` is 100% closed (code HEAD `4b73228`), and an integrated Dual-Track Master Plan has been locked in external reports (`MASTER_PLAN_INTERVIEW_AND_OFFICIAL_V34.md`):
+
+- **Public Engineering Surface (`origin/main`, SemVer `v1.0.0`):** Pure engineering repository free of internal agent scaffolding and gate-process terminology, adding a Prometheus/Grafana streaming load/backpressure/latency benchmark, Apache-2.0 Apicurio Schema Registry + `T13` schema-evolution/DLQ verification, and a clean 29-case comparative reconciliation accuracy report (`docs/benchmarks/reconciliation_accuracy.md`), delivered via Squash-and-Merge to `main` with stale wave branches removed after Owner approval.
+- **Internal Official Plan v3.4 Surface (local-only `archive/official-plan-v34-internal`):** Preserves full Core (`P0–P7 / G0–G7`), Lite (`L0–L3`), Atlas (`A0–A5`), and Adoption (`U0–U2`) governance and receipts locally so no planned track is deleted.
+
+RESUME_POINT: Resume at `~13:30 +07` on `p7/wave-09-p7` (code `4b73228`): snapshot local `archive/official-plan-v34-internal`, then execute Sprint 1 (Streaming Load/Latency Benchmark on `--profile obs` + Apicurio Schema Evolution `T13`), Sprint 2 (`D-19` + `cohort-v2-run-3` -> `reconciliation_accuracy.md` + internal G7 packet), and Sprint 3 (clean `release/v1.0.0`, CI refactor, Engineering Spec `README.md`, Owner Squash-and-Merge to `main`, stale remote branch cleanup, SemVer `v1.0.0`).
+
+---
+
+# Historical status: SAFE PAUSE — `WAVE-09A1` CLOSED 100%, `WAVE-09A2` `cohort-v2-run-2` Passed 10/10 `SV` -> Resume `D-19` & `cohort-v2-run-3` (2026-12-23 `16:36 +07`)
+
+Branch `p7/wave-09-p7` paused cleanly on Owner request (`16:36 +07`, `0` active processes/containers/volumes, `dataforge-postgres` healthy untouched, USD `0`, local commits only while corporate network blocked GitHub).
+
+| Milestone / Wave | Commit / Evidence | Status |
+|---|---|---|
+| `WAVE-09A1` — `r7-ext` 4/4 live (`11/11` total, `29/30` cohort, `5/5` classes) | `595da88` | **DONE** |
+| `WAVE-09A1` — `L9` Replacement Lock v2 (`PROTOCOL_v2.md`, `DEVIATIONS.md`, `labels.v2.json` 29 cases) | `8e8b979` (`673 passed`) | **DONE** |
+| `WAVE-09A1` — Independent L9 Review (Muse Ember 1.1 Free `88750b62`) | **`APPROVED_FOR_WAVE09A2`** (0 blockers) | **DONE** |
+| `WAVE-09A1` — Clean-Clone `P7.1` Repro at `8e8b979` (`3bd4f5d5`, Tiers A/B/`verify-docs`/C) | `47b6829` (`BIT_REPRODUCIBLE`, MP-004 `27/27`, C4 `0`) | **DONE** |
+| `WAVE-09A2` — `D-17` cohort admission unlock + `D-18` `p7-sv-04` receipt schema fix + static test | `47b6829`, `4b73228` (`681 passed`, 48/48 receipts valid) | **DONE** |
+| `WAVE-09A2` — `cohort-v2-run-2` (`2253.932 s`, C4 `0`, `0` leftovers) | **10/10 `SHOULD_VERIFY` PASSED**; stopped case 11 (`mp004-scope-a-mutant` shared-DB receipt `200` vs `201`) | **PAUSED -> `D-19` & `cohort-v2-run-3`** |
+
+RESUME_POINT: Safe-paused cleanly on `p7/wave-09-p7` (code `4b73228`). Tonight: fix `D-19` per-case `mp004` (and cross-case 29-case uniqueness) DB namespacing + static collision test in `p7_bench_route_setup.py` (zero frozen Core edits) -> launch `cohort-v2-run-3` (`29/29` PASS) -> `RESULTS.md` + `WAVE-09B` (`P7.3`, `P7.4`, unsigned `G7_GATE_RECEIPT.md` for Owner signoff).
+
+---
+
+# Historical status: Amendment 13 `R7_EXT_COMPLETE_STOP` — `11/11` Live Feasibility Groups Accepted (`29/30` Cohort, `5/5` Classes), Next `L9/F9` (2026-12-23)
+
+Branch `p7/wave-09-p7` completed Amendment 13 A13-P3 (`4/4 PASS`) and A13-P4 (`4/4 live ACCEPTED`) on clean HEAD `4fd9292869d88e4b1b6970ca81e8d92cbab8a89c` (code commit `4091827494e8bfe7bc591dd2342b403f54509108`; frozen Core untouched; USD `0`, local-only commits while GitHub remote is blocked).
+
+| Stage / Group | Outcome | Evidence / Notes |
+|---|---|---|
+| Prior `r7a`–`r7g` | **7/7 ACCEPTED (`14/14` cases)** | Immutable prior live evidence (`H18` carried `18040.537 s`, `C4 = 0`). |
+| A13-P3 Rehearsals | **4/4 PASS (`rehearsal-51, 53, 54, 55`)** | `a13-p3-complete.json` SHA-256 `3f6001be...` (`C4 = 0`, `8` cases, `4` SQL mutants, `live_launches = 0`, USD `0`); paused `rehearsal-52` retained untouched. |
+| `r7x1b-attempt-1` | **ACCEPTED (`854.672 s`, `C4 = 0`)** | `p7-ma-02-unlinked-provider-spend` (B0/B1/B2 ACCEPT -> METERPROOF ABSTAIN) + `t06-sql-wrong-revision-key` (B0 ACCEPT -> METERPROOF ABSTAIN). |
+| `r7x2-attempt-1` | **ACCEPTED (`1352.065 s`, `C4 = 0`)** | `p7-mnv-01-reconciliation-mismatch` (B0/B1/B2 ACCEPT -> METERPROOF REJECT `CORE_ESTABLISHED_MISMATCH`) + `p7-mnv-03-sql-round-half-up-covered` (B0 ACCEPT -> METERPROOF ABSTAIN). *(Disclosed: blocked duplicate launch `FileExistsError`, `live_started_count = 1`, `live_check.py` exit `0`.)* |
+| `r7x3-attempt-1` | **ACCEPTED (`1245.380 s`, `C4 = 0`)** | `p7-nc-01-cut-mismatch` (B0/B1/B2 ACCEPT -> METERPROOF `NOT_COMPARABLE`) + `t02-two-attempts` (`EQUAL/VERIFIED/PUBLISHED`, all ACCEPT); `transient_retry_samples = 1`. |
+| `r7x4-attempt-1` | **ACCEPTED (`1295.062 s`, `C4 = 0`)** | `t06-sql-bill-attempt` + `t06-sql-closed-end` (B0 ACCEPT -> METERPROOF ABSTAIN). |
+| Totals & Clocks | **`11/11` groups (`22/22` slots, `29/30` cohort, `5/5` classes)** | `p7-ma-01` `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary); `M2` `4/5` (manifest-path `1/2`); `H18-ext` `4747.179 s / 14400 s` (`H18` total `22787.716 s` + `1336.689 s` non-accepted `r7x1-attempt-1`); `E4-ext` `9117.738 s / 21600 s`; `issues = 0`, `USD 0`. |
+
+RESUME_POINT: `R7_EXT_COMPLETE_STOP` reached cleanly (`progress.json` SHA-256 `429dd03b...`, Checkpoint `3.19`). Next: execute `L9` (`feat(p7.2): replacement preregistration lock v2`) + `F9` offline checks locally -> independent review (Muse Ember 1.1 Free) -> independent clean-clone `P7.1` -> `WAVE-09A2` 29-case cohort -> `WAVE-09B` (`P7.3`, `P7.4`, unsigned `G7_GATE_RECEIPT.md` for Owner signature).
+
+---
+
+# Historical status: SAFE PAUSE — Amendment 13 A13-P1/P2 Complete, A13-P3 `1/4` PASS (`rehearsal-51/r7x1b`), PR #1 CI Green (2026-12-23)
+
+Branch `p7/wave-09-p7` paused cleanly on Owner request (`2026-12-23 00:25 +07`). Code commit `4091827494e8bfe7bc591dd2342b403f54509108` (A13-P1), Amendment 13 docs `3dcd1943bfe45facc83d3ecfd05f7522fba65e33` (A13-P2), followed by this ops-only pause closeout commit.
+
+| Item | Status | Evidence / Notes |
+|---|---|---|
+| Flagship `README.md` + GitHub Actions CI | **DONE / GREEN** | `aeb03f1`, `f319efb` on `p7/wave-09-p7`; GitHub Actions `meterproof-ci.yml` Run `51060337152` **4/4 PASS**, `meterproof-overlay-contracts.yml` **PASS**. |
+| Clean Docs-Only PR #1 onto `main` | **OPEN / CI GREEN** | `docs/readme-storefront` (`ca014bc`) -> `https://github.com/Dat071104/Meterproof/pull/1`; awaiting Owner merge on GitHub. |
+| Amendment 12 (`r7x1`–`r7x5`) | **STOPPED -> OPTION 1** | `e746ca8`, `cc69519`; A12-P3 `5/5 PASS` (`rehearsal-46..50`); live `r7x1-attempt-1` cleanly stopped (`1336.689 s`, C4 `0`, non-accepted retained) at `p7-ma-01-incomplete-invoice-segment` due to frozen `tools/meterproof/p5_execute.py:169-173` (`ValueError: invoice coverage not closed`). |
+| Amendment 13 (`r7x1b`, `r7x2`–`r7x4`) | **A13-P1/P2 DONE; A13-P3 `1/4` PAUSED** | Owner selected **Option 1**: frozen `p5_execute.py` untouched; `p7-ma-01` recorded `EXCLUDED / ROUTE_INFEASIBLE` (P5 `T08` auxiliary); `r7x1b` (`p7-ma-02-unlinked-provider-spend`, `t06-sql-wrong-revision-key`) committed (`4091827`, `3dcd194`). `rehearsal-51/r7x1b` **PASS** (`C4 diff=0`, `1` SQL mutant); `rehearsal-52/r7x2` paused mid-postflight (retained untouched); `r7x3`/`r7x4` rehearsals and A13-P4 live runs unstarted. |
+| Counters & Clocks | **WITHIN CAPS** | Prior live `r7`: `7/7` (`14/14` cases) ACCEPTED; `r7-ext`: `0/4` live; `M2` `4/5` (manifest-path `1/2`); `H18` carried `18040.537 s` + `1336.689 s` non-accepted `r7x1-attempt-1`; `H18-ext` cap `14400 s`; `E4-ext` cap `21600 s` (unanchored); **USD 0**. |
+
+RESUME_POINT: Safe-paused on `p7/wave-09-p7` (code `4091827`). On resume: re-verify live git/Docker/resources, re-pin `WAVE-09A1_A13_CONTINUE/driver.py` `EXPECT_HEAD` to clean ops HEAD, leave paused `rehearsal-52` untouched, complete remaining 3/4 offline rehearsals (`rehearsal-53/r7x2`, `rehearsal-54/r7x3`, `rehearsal-55/r7x4`) -> `a13-p3-complete.json`, then execute A13-P4 serial live `r7x1b-attempt-1` -> `r7x2-attempt-1` -> `r7x3-attempt-1` -> `r7x4-attempt-1` via OpenCode2 Free (`--surface chat`), stopping at `R7_EXT_COMPLETE_STOP` before `L9/F9`.
+
+---
+
+# Historical status: Amendment 11 A11-P4 7/7 live accepted; A11-P3 7/7 PASS; planned COVERAGE_SHORTFALL STOP (2026-12-22)
+
+Amendment 11 is complete through A11-P4 on branch `p7/wave-09-p7` in the sole writer lane under Antigravity coordination. Clean ops HEAD `377723d106ef4c1058a108e7c666eebc0521078f` (A11-docs), source commit `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (A11-P1 bounded retry for transient vanished-container `docker stats` race in `tools/meterproof/p7_integrity.py`); `git diff --quiet 9c0a441..377723d -- tools docs/benchmark/labels.v2.json` exit 0 (only five docs/ops files differ).
+
+| Stage | Observed |
+|---|---|
+| A11-P3 | **7/7 PASS** offline M3 rehearsals in fresh roots `rehearsal-39/r7a` .. `rehearsal-45/r7g` on `9c0a441`; all preflight/launcher/postflight native 0; setup/evidence contracts valid and journal-hash bound; 14 cases, 9 mutant materializations, duplicate-delivery audit required for `t01-duplicate-redelivery`, `mp004-scope-a-v0`, `mp004-scope-a-mutant`; `live_launches` 0, no Docker/network/database query; wall `13419.671157 s` outside E4/H18; USD 0. Receipt `a11-p3-complete.json` SHA-256 `26a621a883afb176e7bca243bc7f14d136357596acb5cc94864b906c34647931`. |
+| A11-P4 helpers | External `WAVE-09A1_A11_CONTINUE/h16_precheck.py` and `live_check.py` pinned `SOURCE_SHA=377723d`, allowed `r7e/r7f/r7g` attempts `4/1/1`, E4 anchored from `r7e-attempt-4` `live_started`, H18 from `h18_carried_at_a11_start`, explicit `h18_4h_checkpoint_crossed` and `transient_retry_samples` in `progress.json`/acceptance/stdout. |
+| `r7e-attempt-4` ACCEPTED | Live `1912.615 s` (`live_started` `2026-12-22T07:15:32.468347+00:00`, `live_completed` `2026-12-22T07:47:25.084949+00:00`), wrapper `2180.168 s`, all stages/H16/postflight native 0, `gate_failures []`; cases `p7-sd-01-flink-skip-supersede-covered` (`272.767 s`, bundle `3dce99bc85fda5ebad65208cb159b550c383d9bbae1ab8a04cc2b02f4568e414`) and `t07-flink-skip-supersede` (`228.779 s`, bundle `d7f34ea09180d942e307d2a5e688a5264526bfde724815724e71594ba689bfa4`); mutant JAR `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96` vs healthy `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`; both setup `VALID`/`OK`, realized `CORRECT`/`DIVERGENT`, Core `BOUND`/`OK` `DIFFERENT` `UNDETERMINED` `DENIED`; B0 ACCEPT, B1 REJECT, B2 REJECT, METERPROOF ABSTAIN; `transient_retry_samples 1` (sample `07:33:55.986410Z` recorded `transient_retry_count=1` after ephemeral Maven container vanished; A11-P1 retry succeeded live); internal and external C4 diff 0. |
+| `r7f-attempt-1` ACCEPTED | Live `1994.302 s` (`live_started` `2026-12-22T08:15:27.943424+00:00`, `live_completed` `2026-12-22T08:48:42.246268+00:00`), wrapper `2263.512 s`, all stages/H16/postflight native 0, `gate_failures []`; cases `p7-sd-02-flink-reverse-anchor-covered` (`326.743 s`, bundle `20285e8ae57047c655ce58077c8cdca5bf6ae88f563d92734e50deadcb5b7070`) and `t07-flink-reverse-anchor` (`258.940 s`, bundle `096f1625f0b20b5567114d702155a6e6ac1ec82c6ecadc89fca15169abfbec83`); mutant JAR `8d19a7ea6b4fa5ba2e6b7f3991435fec6264b8a585082a9261e4b6d2f4ba5b3d` vs healthy `cbafb8fa...`; same setup/realized/Core/evaluator outcomes; `transient_retry_samples 0`; C4 diff 0; H18 cumulative `16098.749 s` (`04:28:18.749`) crossed the `14400 s` four-hour checkpoint during this run (cumulative offset `295.553 s` after `live_started`, about `08:20:23.496 UTC`), `h18_seconds + 3600 = 19698.749 < 25200`. |
+| `r7g-attempt-1` ACCEPTED | Live `1941.788 s` (`live_started` `2026-12-22T09:17:52.881244+00:00`, `live_completed` `2026-12-22T09:50:14.669567+00:00`), wrapper `2205.188 s`, all stages/H16/postflight native 0, `gate_failures []`; cases `p7-sd-03-flink-drop-late-admitted-covered` (`281.841 s`, bundle `5bdb4315b90f959a95ba3ce13b08ce0382a8d3ed8d9f3bf26e52e7c1b6a50281`) and `t07-flink-drop-late-admitted` (`229.632 s`, bundle `1a6a9cdfab254134b6122eec4958be9e1dfae0694945e1defd2376abdfad1b35`); mutant JAR `9d7e9a9bd8de7e6015259ae1f729715c6347f7a5e7032b5860603605ab963b2f` vs healthy `cbafb8fa...`; same setup/realized/Core/evaluator outcomes; `transient_retry_samples 0`; C4 diff 0. |
+| Final state | Accepted live groups **7/7** (`r7a`-`r7g`), cases **14/14**; `progress.json` `issues 0`, all internal C4 `diff_count 0`, all Core `BOUND`/`OK`; M2 `4/5` total (manifest-path `1/2`); USD 0; H18 cumulative `18040.537 s` (`05:00:40.537`) of `07:00:00` (4h checkpoint crossed; `7159.463 s` remaining); E4 anchor `2026-12-22T07:15:32.468347+00:00`, elapsed `9991.948204 s` (`02:46:31.948204`) of `08:00:00` at `r7g-attempt-1` postflight end `2026-12-22T17:02:04.416551+07:00`, remaining `18808.051796 s`; `transient_retry_samples 1`; repo clean at `377723d`; zero Meterproof containers/volumes; `dataforge-postgres` `running|healthy|0|false` untouched; `r7e-attempt-1..3` and all prior roots retained untouched; `r7a`-`r7d` not rerun; no source/architecture change; no L9/F9/cohort, no gate PASS/signature, no push/merge/amend/rebase. |
+
+Exact nine-shape `COVERAGE_SHORTFALL` list remains awaiting owner decision before L9/F9/cohort: `t02-two-attempts`; T06 `.05` population `t06-sql-bill-attempt`, `t06-sql-closed-end`, `t06-sql-wrong-revision-key`; P7 MA `p7-ma-01-incomplete-invoice-segment`, `p7-ma-02-unlinked-provider-spend`; `p7-mnv-01-reconciliation-mismatch`; `p7-mnv-03-sql-round-half-up-covered`; `p7-nc-01-cut-mismatch`. Evidence: external execution report Checkpoints 3.16-3.18.
+
+RESUME_POINT: PLANNED `COVERAGE_SHORTFALL STOP` after A11-P4 accepted all 7/7 live groups and 14/14 cases on clean HEAD `377723d` (code `9c0a441`): `r7e-attempt-4` live `1912.615 s`, `r7f-attempt-1` live `1994.302 s` (H18 4-hour checkpoint crossed), `r7g-attempt-1` live `1941.788 s`; all setup `VALID`/`OK`, realized `CORRECT`/`DIVERGENT`, Core `BOUND`/`OK` `DIFFERENT` `UNDETERMINED` `DENIED`, evaluator outputs complete, valid bundles, internal/external C4 diff 0, OOM false, no Meterproof containers/volumes, `dataforge-postgres` healthy untouched, repo clean. Final counters: 7/7 groups, 14/14 cases; M2 `4/5` (manifest-path `1/2`); H18 `18040.537 s` (`05:00:40.537`) of `07:00:00` (4h crossed; `7159.463 s` remaining); E4 elapsed `9991.948204 s` (`02:46:31.948204`) of `08:00:00` from anchor `2026-12-22T07:15:32.468347+00:00`, remaining `18808.051796 s`; `transient_retry_samples 1`; USD 0. Do NOT start L9, F9 or the P7.2 cohort; do not rerun `r7a`-`r7g` or touch retained roots; nine-shape COVERAGE_SHORTFALL list awaits owner decision; no PASS/signature/push/merge/amend/rebase.
+
+---
+
+# Historical status: Amendment 11 A11-P1 complete; A11-P3 handoff (2026-12-22)
+
+Amendment 11 A11-P1 `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (ops docs commit A11-P2 follows) is complete on branch `p7/wave-09-p7` in the sole writer lane under Antigravity coordination. It adds `_is_transient_container_vanish_error(stderr)` and a narrow bounded retry (`max_attempts=3`, `retry_delay_s=0.5`, keyword-only) to `sample_docker_stats()` in `tools/meterproof/p7_integrity.py`: only transient vanished-container `docker stats`/`docker inspect` errors (`eof`, `no such container`, `no such object`, `is not running`, excluding daemon-down/connection/permission errors) and Docker `-- / --` placeholder memory are retried from a fresh `docker ps -q`, with `transient_retry_count` recorded only when `attempt > 1`. `docker ps -q` failures, non-transient daemon/permission errors and other malformed memory strings fail closed immediately; persistent transient errors still raise `RuntimeError`; surviving-container `OOMKilled=true` is still flagged after retry. Fail-before: 6 failed / 6 passed in `tests/unit/test_p7_integrity.py` (unexpected keyword `retry_delay_s`/`max_attempts`, missing helper). Pass-after: targeted `13 passed`; full P7 unit suite `202 passed`; Ruff check/format exit 0; Mypy 280 source files exit 0; `git diff --check` exit 0. Offline only: no Docker, live runner, network, database or paid calls; USD 0.
+
+Adjudication of `r7e-attempt-3`: both Java/Flink mutant cases (`p7-sd-01-flink-skip-supersede-covered`, `t07-flink-skip-supersede`) passed runner-level execution (offline Maven build, real Flink, `check_setup_conformance == VALID/OK`, Core verdicts, realized scores, evaluator decisions, valid bundles, C4 diff 0; 45/45 samples `oom_killed_any=false`, >= 238.38 GB free disk), but finalization raised `IntegrityError: Resource supervisor failure` due to a TOCTOU race in `tools/meterproof/p7_integrity.py:sample_docker_stats` when ephemeral `--rm` Maven container `thirsty_goldstine` exited between `docker ps -q` and `docker stats --no-stream *ids` (`17:26:20Z` gap between samples 19 and 20). This is a sampler race, not a route-evidence/label/scorer/provenance/frozen-code defect. r7a–r7d remain accepted (4/7 groups, 8/14 cases) and are not rerun; `r7e-attempt-1..3` remain retained non-acceptance untouched; `r7f-attempt-1`/`r7g-attempt-1` never launched. Because `p7_integrity.py` is in `route_lock_inventory()`, Amendment 6 M3 requires A11-P3 all seven offline rehearsals r7a-r7g in fresh roots on `9c0a441`; only after 7/7 does A11-P4 start Docker Desktop and run fresh serial live `r7e-attempt-4` -> `r7f-attempt-1` -> `r7g-attempt-1` to the planned `COVERAGE_SHORTFALL STOP`. Clocks/counters (owner-authorized): M2 `4/5` total, explicitly counting Amendment 11 (manifest-path remains `1/2`); E4 fresh 8-hour window anchored from next `live_started` (first `live_started` of A11-P4 / `r7e-attempt-4`), dev/rehearsal outside E4; H18 ceiling unchanged `07:00:00`, `03:23:11.832` (`12191.832 s`) carried, 4-hour checkpoint (`14400 s`) `00:36:48.168` (`2208.168 s`) ahead, `03:36:48.168` remaining until ceiling; USD 0; OpenCode Free (`opencode2`, DeepSeek V4.1 Flash 1214 Free / Muse Ember 1.1 Free, no fast variant) under Antigravity coordination; no push/merge/amend/rebase; no gate PASS/signature. Evidence: `docs/ops/prompts/WAVE-09A1_FIX1_AMENDMENT_11.md`.
+
+RESUME_POINT: Executor resumes A11-P3 on `p7/wave-09-p7` code commit `9c0a441c2290e04a7ea11d3c6ca3e3a7b4c391ea` (A11-P1; ops docs commit A11-P2 follows): reverify live Git/CI/resources/cap and run all seven fresh offline `--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>` roots on `9c0a441`, validating native 0, `setup-contract.json`, `evidence-contract.json`, both journal hashes and full postflight. No Docker in A11-P3. Only after 7/7: start Docker Desktop, run fresh live `r7e-attempt-4`, then accepted-condition serial `r7f-attempt-1` and `r7g-attempt-1`, ending at planned `COVERAGE_SHORTFALL STOP`. No PASS/signature/push/merge/amend/rebase.
+
+---
+
+# Historical status: Amendment 10 A10-P3 7/7 PASS; A10-P4 r7e-attempt-3 STOP; 4/7 live groups accepted (2026-12-22)
+
+Amendment 10 A10-P1 `ed6f337`, A10-P2 `1ce9a20` and A10-docs `3eb64a8` remain on branch `p7/wave-09-p7` (clean ops HEAD `3eb64a805fae698891bb1d3a03f2c20a7bb6e8fe`; code tree identical to `1ce9a20`; `git diff --quiet 1ce9a20..3eb64a8 -- tools docs/benchmark/labels.v2.json` exit 0). A10-P3 is **7/7 PASS** at offline/prelaunch scope: fresh roots `rehearsal-32/r7a` .. `rehearsal-38/r7g`, all driver/validate native 0, setup/evidence contracts valid and journal-hash bound, 14 cases, 9 mutant materializations, 3 duplicate-delivery-audit-required cases, `live_launches` 0, wall `7260.137894 s` outside E4/H18, USD 0; consolidated receipt `a10-p3-complete.json` SHA-256 `16cd84309a209b9d1b19a6a1c2b34b2f12766c7e689279182e80e14932d49f02` (external Checkpoint 3.14). Read-only in-memory enrichment of retained `r7e-attempt-2` bundle provenance confirmed `check_setup_conformance` `(False, "MISSING_JAR_BUILD_PROVENANCE")` -> `(True, "OK")`.
+
+A10-P4 ran only fresh live `r7e-attempt-3` and is **STOPPED**: preflight/H16/postflight native 0 with `gate_failures []`; launcher native 1 after `1461.902 s` live (`live_started` `2026-12-21T17:14:29.169152+00:00`, `live_completed` `2026-12-21T17:38:51.072146+00:00`; wrapper `1730.205 s`). Both cases PASSED at runner level: `p7-sd-01-flink-skip-supersede-covered` `275.531 s` (bundle `d30e5de5866a700bc8e64c882a44d3c5c544396b20e4a4d08c62f0a50b4b003e`) and `t07-flink-skip-supersede` `227.519 s` (bundle `a26a1c2b623b7b1794f6d5dfff752c5daf3a53d200daed0289e440dfa9361066`); both setup `VALID`/`OK`, realized scores `CORRECT`/`DIVERGENT` (`predicted_vs_realized_match=true`), Core `BOUND`/`OK` with comparison `DIFFERENT`, business_verdict `UNDETERMINED`, publication `DENIED`; B0 ACCEPT, B1 REJECT (`B1_TOTALS_MISMATCH`), B2 REJECT (`B2_ROW_DIFF_NONEMPTY`), METERPROOF ABSTAIN (`CORE_UNDETERMINED`); mutant JAR SHA-256 `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96` distinct from healthy `cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f`, confirming A10 Java provenance remediation live. The runner then exited native 1 at `tools/meterproof/p7_reproduce.py:608` with `IntegrityError: Resource supervisor failure: ['resource_sample_error: docker stats resource sample failed (1): EOF\n']` via `p7_bench_run.py:1413` after `run_summary.json` was written (2 records, `failed_or_invalid_cases: []`, 45 embedded resource samples); `invocation-timing.json`/`resource-samples.json` were not written before finalization. This is an infrastructure/resource-sampler transient, not a route-evidence/label/scorer/provenance failure. `live_check.py` not run because launcher native 1; no `r7e-acceptance.json`; `r7e-attempt-3` retained non-acceptance; `r7f-attempt-1`/`r7g-attempt-1` never launched and roots absent; `r7e-attempt-1`/`r7e-attempt-2` retained untouched; all prior roots untouched. External and internal C4 diff 0; OOM false; postflight Meterproof containers/volumes absent; `processes_after 0`; git clean at `3eb64a8`; `dataforge-postgres` `running|healthy|0|false` untouched; host/Docker free bytes `238,189,056,000`/`870,282,170,368`. Evidence: external execution report Checkpoints 3.14-3.15. Counters/clocks: accepted live groups `4/7` (`r7a`-`r7d`, `8/14` cases); M2 `3/5` total (manifest-path `1/2`); USD 0; no retry consumed; H18 cumulative including failed `r7e-attempt-3` `12191.832 s` (`03:23:11.832`) of `07:00:00` (4-hour checkpoint `14400 s` not reached, `00:36:48.168` away; `03:36:48.168` to ceiling); E4 fresh window anchored at `r7e-attempt-3` `live_started` `2026-12-21T17:14:29.169152+00:00`, elapsed `1922.376608 s` (`00:32:02.376608`) of `08:00:00` at postflight end `2026-12-22T00:46:31.545760+07:00`, remaining `26877.623392 s` (`07:27:57.623392`). Exact nine-shape `COVERAGE_SHORTFALL` list from Checkpoint 3.13 remains awaiting owner adjudication; planned 7/7 STOP not reached. No PASS/signature/push/merge/amend/rebase.
+
+RESUME_POINT: STOPPED for advisor/owner adjudication after A10-P4 `r7e-attempt-3` launcher exited native 1 with `IntegrityError: Resource supervisor failure: ['resource_sample_error: docker stats resource sample failed (1): EOF\n']` at `tools/meterproof/p7_reproduce.py:608` (via `p7_bench_run.py:1413`) although both cases PASSED at runner level with setup `VALID`/`OK`, mutant JAR SHA-256 `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96`, valid bundles/evaluations, Core BOUND/OK DIFFERENT UNDETERMINED DENIED, external and internal C4 diff 0, clean resources and `dataforge-postgres` healthy untouched. `live_check.py` not run; `r7e-attempt-3` retained non-acceptance; `r7f-attempt-1`/`r7g-attempt-1` never launched. Retain all roots untouched; do not rerun `r7e` or start `r7f`/`r7g` without new adjudication; no L9/F9/P7.2 cohort/PASS/signature. Accepted live groups `4/7` (`r7a`-`r7d`, `8/14` cases); A10-P3 `7/7` PASS on code `1ce9a20` (ops HEAD `3eb64a8`, identical code tree); M2 `3/5` total (manifest-path `1/2`); H18 cumulative `12191.832 s` (`03:23:11.832`) of `07:00:00` (4h checkpoint `14400 s` not reached, `00:36:48.168` away; `03:36:48.168` to ceiling); E4 fresh window anchored `2026-12-21T17:14:29.169152+00:00`, elapsed `1922.376608 s` (`00:32:02.376608`) of `08:00:00` at postflight end `2026-12-22T00:46:31.545760+07:00`, remaining `26877.623392 s` (`07:27:57.623392`); USD 0.
+
+---
+
+# Historical status: Amendment 10 A10-P1/P2 complete; executor A10-P3 handoff (2026-12-21)
+
+Amendment 10 A10-P1 and A10-P2 are complete in the sole writer lane under Antigravity coordination.
+A10-P1 `ed6f3378f75d535fc7ff3c08471856c29fe6e856` adds shared Maven-image provenance helpers
+(`extract_image_digest_sha256`, `compute_build_command_sha256`, `build_maven_image_provenance`) in
+`tools/meterproof/p7_bench_route_stream.py`, binds `build_java_mutant_jar` provenance with `kind=maven-image`,
+`image_digest_sha256` and `build_command_sha256`, and adds `git -c core.longpaths=true` to both
+`materialize_p7_mutant` apply calls. A10-P2 `1ce9a2086dedbc3739baf333c3a7e7cea2e83625` makes
+`tools/meterproof/p7_r7_evidence.py` use the shared Java provenance helper, exact non-Java `frozen-reference`
+provenance, real mutant materialization and real source binding, and call `build_setup_conformance` +
+`check_setup_conformance` for every case with `setup_conformance_check` receipts and fail-closed errors.
+Fail-before: A10-P1 2 failed; A10-P2 6 failed. Pass-after: A10-P1 targeted 16 passed; A10-P2 targeted
+14 passed; full P7 unit suite `195 passed`; Ruff check/format exit 0; Mypy 280 source files exit 0;
+`git diff --check` exit 0. Read-only in-memory enrichment of retained `r7e-attempt-2` bundle provenance
+returned `(True, "OK")` (was `(False, "MISSING_JAR_BUILD_PROVENANCE")`). No Docker, live runner, case,
+network, database or paid calls; USD 0. r7a–r7d accepted 4/7 groups (8/14 cases); r7e-attempt-1 and
+r7e-attempt-2 retained non-acceptance. Counters: M2 3/5 total (manifest-path 1/2); E4 fresh 8h from next
+`live_started` (A10-P4 first); H18 cap 7h with 02:58:49.930 (10729.930 s) carried, 4h checkpoint still ahead
+(01:01:10.070 to checkpoint, 04:01:10.070 to ceiling); no push/merge/amend/rebase or gate PASS/signature.
+OpenCode Free (`opencode2`, DeepSeek V4.1 Flash 1214 Free / Muse Ember 1.1 Free, no fast variant) under
+Antigravity coordination. Evidence: `docs/ops/prompts/WAVE-09A1_FIX1_AMENDMENT_10.md`.
+
+RESUME_POINT: Executor resumes A10-P3 on `p7/wave-09-p7` code commit `1ce9a2086dedbc3739baf333c3a7e7cea2e83625`
+(A10-P2; ops docs commit follows): reverify live Git/CI/resources/cap and run all seven fresh offline
+`--rehearse` invocations r7a-r7g in fresh `probe-r7/rehearsal-<n>` roots on 1ce9a20, validating native 0,
+`setup-contract.json`, `evidence-contract.json`, both journal hashes and full postflight. No Docker in A10-P3.
+Only after 7/7: start Docker Desktop, run fresh live `r7e-attempt-3`, then accepted-condition serial
+`r7f-attempt-1` and `r7g-attempt-1`, retaining r7a–r7d accepted and r7e-attempt-1/r7e-attempt-2 non-acceptance,
+ending at planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
+
+---
+
+# Historical status: Amendment 9 A9-P4 r7e-attempt-2 STOP; 4/7 live groups accepted; advisor replan required (2026-12-21)
+
+Amendment 9 executor continuation accepted A9-P3 7/7 PASS (rehearsals on clean ops HEAD 718cdf8, code commit 4bc9e9e, identical tree; consolidated receipt `a9-p3-complete.json` SHA-256 `a38d020849fe87b4efe5553f65299846c1a2e4495bcd4ac6e39f8c8e92136619`) and 4/7 live groups (r7a, r7b, r7c, r7d = 8/14 cases). Owner/advisor adjudication (2026-12-21, Option 1) enabled host `git config --global core.longpaths true` with zero P7 source changes (`git diff --quiet 4bc9e9e..718cdf8 -- tools docs/benchmark/labels.v2.json` exit 0), so M3 re-rehearsal was not triggered and A9-P3 7/7 stands. Helper/receipt pin updated to ops HEAD 718cdf8 and H18 carried 9531.249 s (disclosed in Checkpoint 3.13). Fresh live `r7e-attempt-2` then failed after `live_started`: launcher native 1 after 1198.681 live seconds, postflight native 0, C4 diff 0, resources clean, dataforge healthy untouched; case `p7-sd-01-flink-skip-supersede-covered` attempt 1 failed in 254.514 s after long-path remediation succeeded (Java mutant materialized; offline Maven build native 0 `BUILD SUCCESS`; mutant JAR SHA-256 `22efbe8fe3b54270b698f41516d044d9c1c1b32ee4628032288340b3c7a2de96`; B0 `b0_46f028ad8d09_50bbb8a0680942b5`; real mutant Flink `p44-run-57ab0c0446cb`; Core BOUND/OK DIFFERENT `known_provider_spend_usd` UNDETERMINED DENIED; B0/B1/B2/METERPROOF outputs; valid bundle) but `evaluation-results.json` scored `INVALID_SETUP` / `MISSING_JAR_BUILD_PROVENANCE`, realized scores `NOT_MEASURED`, and `p7_bench_route_evidence.py:461` raised. Cause (code-read): `maven_provenance` from `build_java_mutant_jar` overrides `frozen-reference` provenance at `p7_bench_route_evidence.py:292` and lacks `kind`/`image_digest_sha256`/`build_command_sha256` required by `p7_bench_score.py:157-173` `check_setup_conformance`; rehearsal fixture `p7_r7_evidence.py:185-200` also lacks them but offline rehearsal never calls `check_setup_conformance`. `t07-flink-skip-supersede` never started; `r7f`/`r7g` never launched. `r7e-attempt-1` and `r7e-attempt-2` retained non-acceptance untouched; all prior roots untouched. Counters: accepted live groups 4/7 (8/14 cases); A9-P3 7/7; M2 2/5 total (manifest-path 1/2); USD 0; no retry consumed; no PASS/signature. Clocks at r7e-attempt-2 postflight end `2026-12-21T16:20:06.404545+07:00`: E4 wall-continuous 02:05:07.809517 (7507.809517 s) of 08:00:00 from anchor `2026-12-21T07:14:58.595028+00:00` (05:54:52.190483 remaining; ~25 min adjudication pause disclosed); H18 monitored-live cumulative 02:58:49.930 (10729.930 s) of 07:00:00 (04:01:10.070 remaining; four-hour checkpoint 14400 s not reached, 01:01:10.070 away). Evidence: external execution report Checkpoints 3.10-3.13. Nine-shape COVERAGE_SHORTFALL list remaining for owner adjudication: `t02-two-attempts`; T06 `.05` `t06-sql-bill-attempt`, `t06-sql-closed-end`, `t06-sql-wrong-revision-key`; P7 MA `p7-ma-01-incomplete-invoice-segment`, `p7-ma-02-unlinked-provider-spend`; `p7-mnv-01-reconciliation-mismatch`; `p7-mnv-03-sql-round-half-up-covered`; `p7-nc-01-cut-mismatch`.
+
+RESUME_POINT: STOPPED for advisor replan after live r7e-attempt-2 materialized the Java mutant, built the offline Maven JAR, ran real mutant Flink (`p44-run-57ab0c0446cb`), produced Core/evaluators and a valid bundle, but scored `INVALID_SETUP` / `MISSING_JAR_BUILD_PROVENANCE` at `tools/meterproof/p7_bench_route_evidence.py:461` because `maven_provenance` from `build_java_mutant_jar` overrides `frozen-reference` provenance and lacks `kind`/`image_digest_sha256`/`build_command_sha256` required by `check_setup_conformance`; launcher native 1, postflight native 0, C4 diff 0, resources clean, `t07-flink-skip-supersede` never started. Retain `r7e-attempt-2`, `r7e-attempt-1` and all existing roots untouched; do not rerun r7e, do not start r7f/r7g, do not run L9/F9/P7.2 cohort; no retry consumed; no PASS/signature. Accepted live groups 4/7 (r7a, r7b, r7c, r7d = 8/14 cases); A9-P3 7/7 PASS on ops HEAD 718cdf8 (code commit 4bc9e9e, identical code tree); host `core.longpaths=true` verified. Clocks: E4 wall-continuous 02:05:07.809517 elapsed of 08:00:00 from anchor `2026-12-21T07:14:58.595028+00:00` at r7e-attempt-2 postflight end `2026-12-21T16:20:06.404545+07:00`, 05:54:52.190483 remaining; H18 monitored-live cumulative 02:58:49.930 (10729.930 s) of 07:00:00, 04:01:10.070 remaining; four-hour checkpoint not reached; M2 2/5 total (manifest-path 1/2); USD 0. Advisor/owner must adjudicate the Java mutant setup-conformance provenance mismatch and authorize any source fix (new commit, helper re-pin, Amendment 6 M3 re-rehearsal) before any fresh r7e attempt or r7f/r7g; then resume serial A9-P4 and preserve the planned COVERAGE_SHORTFALL STOP after r7g. Ops closeout commit follows; any next live continuation must re-pin helpers to the new ops HEAD.
+
+---
+
+# Historical status: Amendment 9 A9-P3 7/7 PASS; A9-P4 r7d accepted; STOP at live r7e-attempt-1 Windows long-path failure (2026-12-21)
+
+Amendment 9 executor continuation completed A9-P3 (7/7 offline rehearsals PASS on clean ops HEAD `471295ace1b6647c8484dd9d1d07d15c94e2d8eb`, code commit `4bc9e9eb2236de58e219fd1ece3d07921f897c0a`; code tree identical; fresh roots rehearsal-24/25/26/28/29/30/31; rehearsal-27 retained untouched as shell-timeout interruption; consolidated receipt `a9-p3-complete.json` SHA-256 `a38d020849fe87b4efe5553f65299846c1a2e4495bcd4ac6e39f8c8e92136619`) and accepted fresh live `r7d-attempt-2` (4/7 groups, 8/14 cases; live 1141.93 s; cases mp004-scope-b-timeout and mp004-scope-a-mutant; helper `live_check.py` source pin corrected from code commit 4bc9e9e to actual HEAD 471295a, disclosed in Checkpoint 3.11 with no rerun/source change/M2 consumption). Fresh live `r7e-attempt-1` then failed before case execution: launcher native 1 after 899.642 live seconds, postflight native 0, C4 diff 0, resources clean, dataforge healthy untouched; case p7-sd-01-flink-skip-supersede-covered attempt 1 raised `ValueError: patch cannot be materialized: error: pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java: Filename too long` (first live Java-kind mutant; 263-character `mutant-trial/source` path; host `git config core.longpaths` unset; Git 2.53.0.windows.2); t07-flink-skip-supersede never started. This is not a route-evidence/contract/comparison defect; r7e-attempt-1 is retained non-acceptance and r7f/r7g were not started. Counters: accepted live groups 4/7 (8/14 cases); A9-P3 7/7; M2 2/5 total (manifest-path 1/2); USD 0; H18 monitored-live cumulative 02:38:51.249 (9531.249 s) of 07:00:00 (04:21:08.751 remaining; four-hour checkpoint not reached); E4 wall-continuous 01:01:49.129 (3709.128945 s) of 08:00:00 from anchor 2026-12-21T07:14:58.595028+00:00 at r7e postflight end 2026-12-21T15:16:47.723973+07:00 (06:58:10.871 remaining). Evidence: external execution report Checkpoints 3.10-3.12.
+
+RESUME_POINT: STOPPED for advisor replan after live r7e-attempt-1 failed before case execution: p7-sd-01-flink-skip-supersede-covered attempt 1 raised `ValueError: patch cannot be materialized: error: pipelines/flink_java/src/main/java/io/meterproof/flink/CandidateEvaluator.java: Filename too long` (263-character `mutant-trial/source` path; host `git config core.longpaths` unset; Git 2.53.0.windows.2); launcher native 1, postflight native 0, C4 diff 0, resources clean; t07-flink-skip-supersede never started. Retain r7e-attempt-1 and all existing roots untouched; do not rerun r7e, do not start r7f/r7g, do not run L9/F9/P7.2 cohort; no retry consumed; no PASS/signature. Accepted live groups 4/7 (r7a,r7b,r7c,r7d = 8/14 cases); A9-P3 7/7 PASS on ops HEAD 471295a (code commit 4bc9e9e, identical code tree). Clocks: E4 wall-continuous 01:01:49.129 elapsed of 08:00:00 from anchor 2026-12-21T07:14:58.595028+00:00 at r7e postflight end 2026-12-21T15:16:47.723973+07:00, 06:58:10.871 remaining; H18 monitored-live cumulative 02:38:51.249 (9531.249 s) of 07:00:00, 04:21:08.751 remaining; M2 2/5 total (manifest-path 1/2); USD 0. Advisor/owner must decide remediation for Windows long-path Java mutant materialization (owner-approved host git core.longpaths=true, or p7 trial-path/git-apply change requiring new source commit, driver/live_check re-pin and Amendment 6 M3 re-rehearsal) before any fresh r7e attempt or r7f/r7g; then resume serial A9-P4 and preserve the planned COVERAGE_SHORTFALL STOP after r7g.
+
+---
+
+# Historical: Amendment 9 A9-P1/P2 complete; executor A9-P3 handoff (2026-12-21)
+
+Amendment 9 A9-P1/P2 complete in the sole writer lane under Antigravity coordination. A9-P1 `d78b1dd`: single
+source of truth for duplicate-delivery families in `p7_bench_routes.py`, imported by route contract/evidence/
+routes, plus static contract-collector parity controls and omitted-artifact negative control. A9-P2 `4bc9e9e`:
+offline `--rehearse` exercises evidence collection and route-contract validation on fixtures for every invocation
+case, writing `evidence-contract.json` and journal hash binding, failing immediately on mismatch. Fail-before:
+A9-P1 4 controls failed (including route `duplicate_delivery` false and collector family set missing
+`mp004_v0_mutant`); A9-P2 rehearsal mismatch control failed (`DID NOT RAISE`). Pass-after: full P7 173 passed,
+Ruff check/format exit 0, Mypy 279 source files exit 0, `git diff --check` exit 0. No Docker/live launch/case/
+network/paid calls/probe-root writes; USD 0. r7a/r7b/r7c accepted (3/7 groups, 6/14 cases); r7d-attempt-1 retained
+non-acceptance (`MISSING_DUPLICATE_DELIVERY_AUDIT`). M2 plumbing corrections updated to 2/5 total, explicitly
+counting Amendment 9; fresh E4 8-hour window from next `live_started`; H18 cap remains 7h (~02:05 used). Docker
+Desktop must be started before A9-P4 live runs.
+
+RESUME_POINT: Executor resumes A9-P3 on `p7/wave-09-p7` code commit `4bc9e9eb2236de58e219fd1ece3d07921f897c0a`
+(A9-P2; ops docs commit follows this handoff). Reverify live Git/CI/resources/cap, process/port/images/JAR, both
+reserves/OOM, H16 and C4; then run all seven fresh offline `--rehearse` invocations r7a-r7g in fresh
+`probe-r7/rehearsal-<n>` roots on 4bc9e9e, no Docker/live runner, validating native 0, `setup-contract.json`,
+`evidence-contract.json`, both journal hash bindings and full postflight. Do not start A9-P4 until 7/7. Then start
+Docker Desktop and run fresh live `r7d-attempt-2`; only if accepted run fresh r7e/r7f/r7g serially and stop at the
+planned COVERAGE_SHORTFALL STOP. No PASS/signature/push/merge/amend/rebase.
+
+# Advisor correction: P3 handoff to Terra (2026-12-11)
+
+Advisor correction: the automated watcher nudges after Checkpoint 2.90 were advisor messages, not owner instructions or a routing override. Checkpoints 2.91-2.92 misattributed those nudges to the owner; they remain unchanged in the append-only execution report. The question at 2.91 was correct, and the inference of an owner override at 2.92 was incorrect. Owner routing stands: Sol P1-P2 only; Terra P3-P5. P1-P2 code remains at 3067322275fa5ac57ad2fb8f592d4038e2b79ea5. Advisor accepted the careful P3 rehearsals as valid evidence. P3 is now 6/7 complete: rehearsal-17/r7a, 18/r7b, 19/r7c, 20/r7d, 21/r7e, 22/r7f, all on clean 3067322275fa5ac57ad2fb8f592d4038e2b79ea5. At correction receipt r7f was already running; only its atomic rehearsal plus C4/resource postflight was finished. The serial scheduler was stopped, and r7g and all live launches remain unstarted. All six before/after C4 comparisons diff0, both disk reserves pass, OOM false, no Meterproof resources remain; final process inventory has no launcher, runner, uv, C4/supervisor, scheduler or robocopy. Dataforge remains running|healthy|0|false. M2 remains1/5 total and manifest-path1/2; E4 paused00:40:31.867; H18 carried00:46:32.420; USD0. P4 attempt-8 allowance0/1; accepted live groups0/7, no new live case/bundle; retained attempt-7 unchanged.
+
+RESUME_POINT: Terra executor resumes P3 with the single remaining invocation r7g in fresh probe-r7/rehearsal-23/r7g on the unchanged P2 source. Reverify live Git/CI/resources/cap, process/port/images/JAR, both reserves/OOM, H16 and C4; then invoke the committed launcher with --rehearse and validate its setup-contract.json plus journal SHA and full postflight. Do not rerun or edit roots17-22; the advisor confirmed them valid. Current four tracked handoff/status/log edits are uncommitted ops only; review them under the executor work order before any staging/commit, with explicit paths. No launcher/runner source changed after the six rehearsals. Only after P3 is7/7 and all gates pass, Terra may use P4's single fresh r7a-attempt-8 live launch; another route-evidence failure ends r7 for advisor replan. P5 remains conditional on accepted r7a and ends at the planned COVERAGE_SHORTFALL STOP. Keep all counters/clocks, USD0, frozen/protected/secret and unrelated-workload boundaries. The stopped remaining_rehearsals.py scheduler must not be restarted; use only the remaining r7g invocation. No PASS/signature, push/merge/tag/rebase/amend.
+
+# Amendment 8 P1-P2 complete; executor P3 handoff (2026-12-10)
+
+Amendment 8 P1-P2 complete in the sole writer lane; P1 c002450; P2 in this commit. Inherited terminal STOP ops first preserved at 420ca8d. Full P7 157 passed, Ruff check/format, Mypy (276 source files) and diff check native 0. Before P1: 3 identity controls failed and 2 negative controls passed; after P1: 9 passed. Before P2: 2 rehearsal controls failed; after P2: actual pre-P1 resolver read from Git 420ca8d makes r7a rehearsal fail on MNV02, while current resolver passes. All seven pairs' real patch-application checks passed only in unit temp dirs; these are not P3 rehearsals. No Docker, runner C4, case or live launch. USD 0. No package/image/provider/cloud activity or probe-root writes. Retained attempt-7 unchanged; original MNV02 remains INVALID_SETUP/NOT_MEASURED and the invocation non-acceptance. Its memory-copy identity correction passes remaining scorer checks (WRONG/DIVERGENT, predicted match true), informative only.
+
+RESUME_POINT: Executor Terra resumes at Amendment 8 P3: verify live Git/CI/resource state and use the P2 commit for seven fresh r7a-r7g --rehearse invocations under its authorized boundary, with new setup-contract.json and journal hash binding for every group. Existing M2 counters continue: 1/5 total, manifest-path 1/2. E4 remains paused 00:40:31.867; H18 monitored-live carried 00:46:32.420. P1-P3 are outside E4. No P3-P5 executed here. P4 permits exactly one fresh r7a-attempt-8 only after P3 and all gates; another route-evidence failure ends the r7 programme for advisor replan. P5 serial later groups only after accepted r7a; preserve planned COVERAGE_SHORTFALL STOP. No PASS/signature.
+
+# Amendment 8 P1-P2 fixer continuation (2026-12-10)
+
+Owner-ratified Amendment 8 P1-P2 only; sole writer lane. Inherited ops committed first at 420ca8d. P1 identity fix complete; P2 next. No Docker/C4/case/live launch, provider/cloud calls, downloads, or probe-root writes. USD 0. E4 paused 00:40:31.867; H18 carried 00:46:32.420; M2 1/5 total and manifest-path 1/2. P3-P5 reserved for executor. Retained MNV02 is non-acceptance; informative memory-copy identity correction yields VALID/WRONG/DIVERGENT and predicted match true.
+
+## WAVE-09A1 FIX1 Amendment 7 N3 STOP (2026-12-10)
+
+The sole live r7a-attempt-7 exited native 1. SV01 attempt 1 passed; MNV02 attempt 1 failed with INVALID_SETUP / PATCH_SHA_MISMATCH (observed 36d8ecae2bc4a6113185a79a3e08f82f56ffe7c0c3656688fdc65ea12d886841; expected a9541f88cee35ae43639049fc6bbb82aee3fe12ff3f5d07b9087add3085e78f7). Root cause not adjudicated. Both case bundles contain bound Core decisions for their exact publication run IDs; MNV02 remains NOT_MEASURED for scoring. Internal and external C4 comparisons show zero differences; postflight reserves passed, OOM false, no Meterproof containers/volumes, dataforge healthy. USD 0.
+
+N2 7/7; N3 1/1 consumed; M2 corrections 1/5 total and manifest-path 1/2; accepted live groups 0/7; one valid case bundle of 14 attempted scope. No r7b-r7g live run. Source commit 4abd0ab; ops-only HEAD cf4f5ce. Live 1093.527 s; H18 cumulative approximately 00:46:32.420. E4 conservatively through postflight approximately 00:40:31.867. Evidence: external WAVE-09A1_EXECUTION_REPORT.md Checkpoints 2.84-2.87 and retained probe-r7/r7a-attempt-7.
+
+RESUME_POINT: STOPPED. Preserve all evidence; do not retry r7a, start r7b-r7g, or alter code under this dispatch. Advisor/owner must adjudicate the patch identity failure and authorize any continuation.
+## WAVE-09A1 FIX1 Amendment 7 — N2 complete; executor handoff to Codex Terra (2026-12-10)
+
+- **Owner routing:** advisor assigned Codex `gpt-6.1-terra` as executor through 2026-12-31. This executor completed only the r7g rehearsal and its postflight, then handed off; no N3 live launch was started.
+- **Branch / HEAD:** `p7/wave-09-p7` / `4abd0ab591bfa4b1d812507147ff3796091f51e4`. N1 canonical JSON evidence comparison is committed at `4abd0ab`.
+- **N2:** all seven fresh r7a-r7g rehearsals pass on `4abd0ab`; rehearsal roots 9, 10, 11, 12, 14, 15 and 16. Rehearsal-13 remains an executor-handoff interruption, retained unchanged. Rehearsals are prelaunch qualification only, excluded from acceptance.
+- **N2 final r7g evidence:** committed launcher native0; locked offline uv sync/admission native0; Python3.13.9; no `live_started` or runner output. Before/after/retained C4 comparisons are `diff_count: 0`; host/Docker disk reserves exceed 2 GiB; Docker OOM false; no Meterproof containers/volumes; `dataforge-postgres` healthy and untouched. See `<EVIDENCE_ROOT>/reports/WAVE-09A1_EXECUTION_REPORT.md`, Checkpoints 2.80-2.81.
+- **Counters / clocks:** M2 corrections 1/5 total and 1/2 for manifest-path cause; N3 `r7a-attempt-7` 0/1; accepted live groups/bundles 0/7 and 0/14; historical case attempts 1 (attempt-6 SV01 failed). E4 remains paused at 00:14:29.893 until next `live_started`; H18 cumulative monitored-live 00:28:18.893; USD0.
+- **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS, signoff, or review request. RISK-0028 and RISK-0029 OPEN; RISK-0030 CLOSED.
+
+RESUME_POINT: Codex Terra begins N3 only: full fresh H17/H18/C4/process/port/image/JAR/H16 preflight in `probe-r7/r7a-attempt-7`, then exactly one live r7a launch through the committed launcher. Monitor it to exit; do not duplicate it. No r7b-r7g live launch unless r7a is accepted. Preserve the planned ROUTE_INFEASIBLE / COVERAGE_SHORTFALL STOP after r7g.
+
+## Historical WAVE-09A1 FIX1 Amendment 4 STOPPED at K3 attempt4 launch (2026-12-09)
+
+- **Owner ratification:** Dat approved Amendment 4 at approximately 21:30 +07; no Sol critique. Amendment 4 is committed at 5fd527e; the previous E4 STOP remains historical.
+- **Branch / HEAD:** p7/wave-09-p7 / 8c3c49da9e933570d2a9222eb2277cbe2684d0c7. K1 source commit 8c3c49d; route source/runtime lock remains 53a8136.
+- **K1:** pre-C4/Compose runtime guard committed with repo-map refresh. It checks active sys.prefix, Python3.13.9, and 11 imported/queried distributions against uv.lock, and writes evidence/ENVIRONMENT_NOT_ADMITTED on refusal.
+- **K1 verification:** baseline fail-first controls native1; after change all 100 P7 unit tests pass, Ruff/format/Mypy/diff all native0. Separate verifier copied the retained cache and offline uv sync exited0; actual uv guard admitted all 11 locked distributions. No live run.
+- **E4 inherited counters:** prior E4 active time 02:29:24; H18 monitored time 00:13:49; attempt-3 environment refusal is one non-accepting case attempt and consumes zero matrix slots. Accepted bundles 0/14, accepted groups 0/7.
+- **K2:** complete. Fresh K2 outer clock began 2026-12-09 22:25:56 +07 with attempt4 P7.1 uv-cache copy. Source/copy manifests match (7,446 files / 155,754,208 bytes); locked offline all-groups sync native0 in 6.019s; actual venv admission native0 at Python3.13.9, 11 exact locked distributions.
+- **K3 STOP:** the sole attempt4 launch exited native2 after 1.447s because the launch helper passed a null protected-root argument. Argparse exited before run_benchmark, K1 admission, C4 bracket, Compose or cases. K3 allowance1/1 consumed; attempt4 cases0; attempt3 remains one non-accepting environment-refusal attempt. No retry/K4 group authorized.
+- **Post-failure:** external H17 C4 compare diff0; no Meterproof resources; disk/memory/OOM checks pass; dataforge-postgres healthy/untouched. K2 outer elapsed at 23:38:24 was 01:12:28, remaining 03:47:32. Prior E4 active02:29:24 and H18 live00:13:49 remain.
+- **Status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; cohort NOT_RUN; no PASS/signoff/review. RISK-0028 OPEN; RISK-0029 OPEN; RISK-0030 CLOSED; USD0.
+
+RESUME_POINT: STOPPED. Preserve attempt4 launch artifacts and post-failure C4/resource receipts. Do not run K4, r7b-r7g, cohort, L9 or F9 under this order. Further work requires a new owner-ratified scope.
+
+---
+## Historical Amendment 2 STOP at r7a (2026-12-09)
+- **Final E4 disposition:** STOPPED after the one corrected retry. Runner native exit 1 after 828.769 s; the sole SV01 attempt failed before DBT because dbt-core package metadata was absent; MNV02 and r7b-r7g did not execute. No retry remains.
+- **Evidence:** no valid bundle or B1 result. Protocol end-check matched; C4 integrity_match true, diff_count 0; runner teardown completed; independent post-run disk/memory/ownership checks pass; no Meterproof resources; dataforge-postgres healthy/untouched.
+- **Counters:** runner process starts 2; matrix slot attempted 1/7, accepted 0/7; case attempts 1/14; corrected retry 1/1 consumed; monitored live 00:13:49/04:00:00. Outage-adjusted outer elapsed at runner completion 02:29:24; 02:30:36 remained, but the STOP gate ends this cycle.
+- P7.2 cohort NOT_RUN; L9/F9/E6 not reached; no PASS, signoff or review request. RISK-0029 remains OPEN.
+- Untracked WAVE-09A1_FIX1_AMENDMENT_4.md appeared after the STOP and is not staged or treated as owner authorization.
+- **r7a startup root cause:** one package-entry invocation exited 1 before any case because file-path execution omitted repo root; fixed launcher form is package-module execution, confirmed by native-0 import/help controls. Attempt 2 project teardown and C4 exit 0, diff 0. Attempt 3 is fresh; retry allowance remains unused.
+- **Counters/budget at 20:49:58:** runner process starts 1; matrix slots admitted 0/7; case attempts 0/14; corrected retry consumed 0/1; monitored live 0/4h. Outage-adjusted active outer elapsed 02:08:32, remaining 02:51:28.
+- **Restart/admission:** owner excludes approx. 17:05–20:05 downtime; at 20:26:02 active E4 elapsed 01:44:36, remaining 03:15:23, monitored live 0/4h. Attempt 1 is preserved, no case/retry consumed. Fresh H17/H16 C4-zero-diff admission is in probe-r7/r7a-attempt-2; r7a is next.
+
+- **Branch / HEAD:** `p7/wave-09-p7` / `53a81363ae4f91451cb6debb0f6d8173058313ec`.
+- **Commits:** Amendment 3 `a3b367e`; G1 correction `103c9a6`; capability table `c2692f8`; E3 routes `acc7a0c626fd01c39b5940688b37e4639873c1f2`; matrix `38a5105a975c4152e043f8544936a6f134ac48a3`; runtime-lock/H16 evidence hardening `1260b13750c5402d3fcb05aaf8e67136692768d5`, `53a8136`.
+- **E3:** 92 P7 unit tests, Ruff/format/Mypy/diff exit 0; registration-only preflight 30 exact cases in order, 0 unsupported. No cohort or live route is qualified.
+- **E4:** counters `0/7` invocations, `0/14` cases, retries `0`, monitored live `0/4h`. Matrix admits r7a-r7g and records nine incompatible shapes outside the 14-case cap.
+- **Preflight:** port 54339 outside excluded ranges and listener-free; local images and frozen healthy JAR verified; host/Docker reserves >2 GiB; no Meterproof runner/resources; dataforge-postgres healthy/untouched.
+- **Project status:** P7 IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; G7 unsigned, no PASS/signoff. RISK-0029 OPEN; RISK-0030 CLOSED; RISK-0028 OPEN. USD 0.
+- **RESUME_POINT:** do not launch more groups under this authorization. Preserve all r7a attempt directories and final C4/resource receipts. A new owner-authorized scoped order is required for offline dbt-core metadata and remaining route coverage.
+
+---
+
+
+
+## Prior checkpoint: WAVE-09A1 FIX1 continuation 2 E2 STOP (adjudicated by Amendment 3)
+
+- **Branch / HEAD:** `p7/wave-09-p7` / `eb995f29b15957f1d2e65934ff53cec5323593d1`.
+- **Commits:** Amendment 2 `47f6b00`; Part L offline pre-lock checkpoint `de57bbd`; E1 M7 identity correction `8c152740`; E2 primary capability table `eb995f2`.
+- **E2 finding:** seven T06/T07 observations declare 13 batch keys while frozen `prepare_manual` selects 12 `.05` rows or one `.025` row. The scorer rejects missing batch keys. Correcting the labels would change the locked population/projection; combining cuts would require frozen semantics. See `docs/benchmark/P7.2_ROUTE_CAPABILITY_TABLE.md` and the external execution report.
+- **Status:** P7 remains IN_PROGRESS; P7.1 independent reproduction PENDING; P7.2 cohort NOT_RUN; r7 NOT_RUN; G7 no PASS/signoff. The order STOPPED before E3/E4. USD 0, no paid/provider/cloud/image/package activity.
+- **Integrity:** current C4 vs retained baseline `integrity_match=true`, `diff_count=0`; no Meterproof resources; dataforge-postgres untouched.
+- **RESUME_POINT:** do not launch more groups under this authorization. Preserve all r7a attempt directories and final C4/resource receipts. A new owner-authorized scoped order is required for offline dbt-core metadata and remaining route coverage.
+
+---
  METERPROOF project status (project-specific; pack still owns generic handoff)
+
+## WAVE-09A1 ready for protocol review - P7.1 self-reproduction and P7.2 pre-registration lock (p7/wave-09-p7) (2026-12-08)
+
+- **Branch / Pre-reg SHA:** `p7/wave-09-p7` (`P7.1` clean-clone re-anchored at `2232ef5`; `P7.2` pre-registration lock committed at `43874bf01b88e0355ad50960e3a43e20e3f5257e`, tree `20158bbea6a23298be1d006f4ff738d6a85afa9a`).
+- **Completed Scope (`WAVE-09A1`):**
+  - P7.1 reproduction package (`docs/REPRODUCE.md`, `tools/meterproof/p7_reproduce.py`, per-SHA tier directories + no-overwrite guard, `440 passed` clean-clone Tier A at `2232ef5`, offline `verify-docs` `0` diffs against retained Tier B inventory; `docs/gates/G7/P7.1_receipt.md` updated; independent verification `PENDING`).
+  - P7.2 protocol pre-registration (`docs/benchmark/PROTOCOL.md`, `docs/benchmark/labels.v1.json` with `75` inventoried / `30` primary independent cases, `B0`/`B1`/`B2`/`MP` collectors, H2 gold scorer, H6/H7/H9 metrics, unit tests `11 passed`; `docs/gates/G7/P7.2_receipt.md` protocol-only, live cohort `NOT_RUN` pending `WAVE-09A2`).
+  - Evidence index (`tools/meterproof/p7_evidence_index.py`, `docs/evidence/evidence_index.v1.json`, `docs/evidence/TEST_EVIDENCE_INDEX.md`) and C4 read-only integrity preserved (`diff_count: 0` against `c4-before.json`).
+- **Next:** Advisor P7.1 independent reproduction + P7.2 protocol review (`Stage: WAVE-09A1 PROTOCOL_REVIEW_REQUESTED`), then `WAVE-09A2` live cohort authorization.
+- **P7 Status:** IN_PROGRESS (docs/milestones/core/P7.md, docs/milestones/milestones.json); USD 0; 0 Meterproof containers/volumes.
+
+## WAVE-09A1 started - P7.1 reproduction package and P7.2 preregistration (p7/wave-09-p7) (2026-12-08)
+
+- **Branch / Base:** p7/wave-09-p7 from main @ 2d89bc0 (G6 signed PASS); order committed unchanged at d123c84 (docs/ops/prompts/WAVE-09_P7.md Rev 2).
+- **Active Scope:** WAVE-09A1 (Phase 0, Step 0, P7.1 reproduction package + clean-clone self-reproduction, P7.2 protocol/gold/manifest/evaluators/preregistration, Phase 4A closeout). Live benchmark cohort (Phase 3b) is deferred to WAVE-09A2 after protocol review.
+- **P7 Status:** IN_PROGRESS (docs/milestones/core/P7.md, docs/milestones/milestones.json); USD 0; local Docker only.
+
 
 ## G6 signed PASS (2026-12-08)
 
@@ -36,7 +306,7 @@ P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF. Release boxes, owner block and all C1 
 
 
 - **Contract revision:** v3.4 Architecture & Milestone Overlay
-- **Design status:** G6 signed PASS by Dat (2026-12-08); P6 = PASS. P7 and Lite/Atlas/Adoption need a new owner-authorized order.
+- **Design status:** G6 signed PASS by Dat (2026-12-08); P6 = PASS. P7 IN_PROGRESS under WAVE-09A1 (p7/wave-09-p7); Lite/Atlas/Adoption remain NOT_STARTED.
 - **Repository:** `D:\DATA_ENGINEER\METERPROOF\Meterproof` → `github.com/Dat071104/Meterproof` (public), branch `p6/wave-08-p6`; push, remote CI and fast-forward of `main` after green CI authorized by Dat (2026-12-08)
 - **Roles:** owner approves; Claude Code = advisor/reviewer; Codex = executor (`docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md`)
 - **Historical FIX3 state (superseded below):** G2 signed PASS by Dat at `686fd44`; local `main` fast-forwarded to that commit and push remains pending with the owner. WAVE-05 P3.1-P3.4 is active on `p3/wave-05-p3.1-p3.4`.
@@ -335,7 +605,7 @@ RESUME_POINT: /meterproof-advisor review WAVE-05 FIX3; then /meterproof-advisor 
 P4.2 CDC identities, offset vectors, schema guards, and retention evidence complete (`docs/gates/G4/P4.2_receipt.md`, `IN_PROGRESS`, advisor review pending). Added `pipelines/flink_java/contracts/{cdc_transport_envelope,offset_vector}.v1.schema.json` and `tools/meterproof/p4_identities.py`. Offline `test_p4_identities_contracts.py` (`1 passed`) and live `test_p4_identities_retention.py` (`4 passed in 61.00s`) prove raw-delivery audit + dead-letter blocking with unchanged `provider_attempts`, scratch Kafka expiry `OffsetUnavailableError`, capped pause/resume recovery (`396,896 -> 56` WAL bytes, `10` rows, `0` gaps), and transport-only probe additive DDL. D15 canonical-effect discharge deferred to P4.4. USD 0; local Docker only; unrelated workloads untouched.
 RESUME_POINT: Continue WAVE-06 Phase 3 (P4.3) independent Flink Java job, 2.2.1 checkpoint compatibility probe, and isolated JDBC sink.
 
-## WAVE-06 D11 two-attempt escalation � 2026-12-03
+## WAVE-06 D11 two-attempt escalation — 2026-12-03
 Earlier inherited-probe BLOCKED superseded by advisor clarification. Instrumented probe now built offline twice from source in pinned Maven/1GiB cap; both live attempts fail terminal-checkpoint deadline on unchanged Flink2.2.1. Attempt2 job0e21a24d1b965125b7bf1ad27e096fda FAILED; verification exit1; no terminal commit, no acceptance. Root cause remains probe/lifecycle, not proven runtime incompatibility. HEAD19c3b5e unchanged; Java work untracked/uncommitted. Report: external reports/WAVE-06_EXECUTION_REPORT.md with full hashes/commands/logs. USD 0, no unrelated resource changes, no running probe, no cleanup/signoff.
 RESUME_POINT: advisor reviews blocking endInput wait against snapshot/notification lifecycle and saved attempt1/2 evidence before next fix; remaining P4.3/P4.4/Phase5 including orchestration invariants still due.
 
@@ -347,7 +617,7 @@ RESUME_POINT: Stop co-advisor task. Advisor reviews commit5750f6b and external e
 ## WAVE-06 P4.3 checkpoint (2026-12-03)
 Independent finite Java candidate and isolated JDBC sink have bounded executed evidence; receipt docs/gates/G4/P4.3_receipt.md (IN_PROGRESS, advisor review pending). Seven Java/JDBC tests and offline package; strict transport negative fixed; transactional/coverage mutants detected; bounded job + completed finalized checkpoint and actual watermark; actual TaskManager commit-before-checkpoint kill/recovery; sealed raw-input replay coverage. No P4.4 source-cut/comparator or G4 approval inferred. USD 0, unchanged pins, no provider/key/push/merge/signoff. Continue Phase4 then Phase5, not a human checkpoint pause.
 
-## WAVE-06 Phase4 evidence STOP � 2026-12-03 (current)
+## WAVE-06 Phase4 evidence STOP — 2026-12-03 (current)
 P4.3 commit38ccc1c remains; Phase4 same-cut comparisons/T01/T03/T10/order permutations have executed evidence, but mandatory T04 finite within/beyond5second evidence remains unavailable after2bounded attempts. Latest jobFINISHED/EQUAL yet all8pre-record watermarksMIN, finite0/within0/beyond0; strict verifier process1. This is instrumentation uncertainty, not proven Flink incompatibility. No Phase4commit, no Phase5/READY_FOR_REVIEW/G4signoff. Receipt docs/gates/G4/P4.4_receipt.md; external report and wave06/p44-t04-stop-evidence.json retain exact commands/hashes/traces.
 RESUME_POINT: advisor reviews effective watermark interval and source/union callback/availability instrumentation before another attempt, then corrected bounded evidence -> finish Phase4 and Phase5 including requested Orchestration invariants. USD 0, no provider/key/push/merge/signoff; resources retained for diagnosis, dataforge untouched.
 
@@ -571,8 +841,8 @@ G5 signed PASS by Dat (recorded by the advisor on Dat's explicit instruction): d
 ## WAVE-08A started - P6.1 & non-obs P6.3 (p6/wave-08-p6) - 2026-12-05
 - **Branch / Base:** p6/wave-08-p6 from main @ a7ff5d5 (G5 PASS); order committed at 5ffded9 (docs/ops/prompts/WAVE-08_P6.md, Rev 2).
 - **Active Scope:** WAVE-08A (Phase 0 + Phase 1 P6.1 + Phase 2 non-obs P6.3), IN_PROGRESS (USD 0, local Docker only). Obs-dependent P6.3 items, P6.2, P6.4, and G6 packet are deferred to WAVE-08B after advisor review.
-- **RESUME_POINT:** Phase 0 complete; starting Phase 1 (P6.1) - pure serializer extraction in core/publication/publisher.py, migration 0011, services/verification_api, OpenAPI contract, and ADR_007.
-- **Phase 0 STOP (2026-12-05):** Stopped before Phase 1 on ALLOWED WRITES gap (	ests/integration/test_migration_smoke.py:250 and 	ests/e2e/test_p2_vertical_slice.py:204 need DROP SCHEMA IF EXISTS meterproof_read_model CASCADE when  011 creates meterproof_read_model per G3/G5/G12). See D:/DATA_ENGINEER/METERPROOF/.meterproof/wave08/phase0-allowed-writes-stop.json.
+- **RESUME_POINT:** do not launch more groups under this authorization. Preserve all r7a attempt directories and final C4/resource receipts. A new owner-authorized scoped order is required for offline dbt-core metadata and remaining route coverage.
+- **Phase 0 STOP (2026-12-05):** Stopped before Phase 1 on ALLOWED WRITES gap (	ests/integration/test_migration_smoke.py:250 and 	ests/e2e/test_p2_vertical_slice.py:204 need DROP SCHEMA IF EXISTS meterproof_read_model CASCADE when 0011 creates meterproof_read_model per G3/G5/G12). See D:/DATA_ENGINEER/METERPROOF/.meterproof/wave08/phase0-allowed-writes-stop.json.
 
 
 ## WAVE-08A closeout -- READY_FOR_REVIEW (2026-12-05)

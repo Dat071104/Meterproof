@@ -1,0 +1,155 @@
+{
+  "app_entries": {
+    "META-INF/services/": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "META-INF/services/com.fasterxml.jackson.core.JsonFactory": {
+      "sha256": "8bf715fbf4c33436cce55f9269fc331eb255c322233cdedae4456297b338aaf0",
+      "size": 39
+    },
+    "META-INF/services/com.fasterxml.jackson.core.ObjectCodec": {
+      "sha256": "a64943b0a3e7e5734e94fe6d71173a92b8c0f83ef650305b44ac438b07b88cc1",
+      "size": 44
+    },
+    "META-INF/services/com.fasterxml.jackson.databind.Module": {
+      "sha256": "9f48e0ad0f955d7d73a7b3ef56faa5f0aff5a97bfef7d8bcaa7438020155032d",
+      "size": 100
+    },
+    "META-INF/services/java.sql.Driver": {
+      "sha256": "eadab89824c6de5c20fba24bb9c9733d6ec854a60243e6536fb7a9e70d2cecee",
+      "size": 22
+    },
+    "META-INF/services/org.apache.flink.table.factories.Factory": {
+      "sha256": "61ca558299bc1b8179d472356232e31a25514a567839ce5e1d31feb99e3862e6",
+      "size": 1011
+    },
+    "META-INF/services/org.apache.kafka.common.config.provider.ConfigProvider": {
+      "sha256": "c711f6a79a09127c779d314b604e225a206c7470772650e30faf0884ed5138c6",
+      "size": 974
+    },
+    "io/meterproof/": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "io/meterproof/flink/": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "io/meterproof/flink/CandidateEvaluator$Evaluation.class": {
+      "sha256": "e6910582cf6b8ca4d8f6433f64a2acea611907ab07475024a6c9c485da2d8dd3",
+      "size": 10430
+    },
+    "io/meterproof/flink/CandidateEvaluator$Selection.class": {
+      "sha256": "891dff663f2ac3fadc8e66b870bc64b921f5870fa90e70d90228adb55494dc2b",
+      "size": 2170
+    },
+    "io/meterproof/flink/CandidateEvaluator.class": {
+      "sha256": "45ea2ff8fb398e19e3c654befb86e300ea61a912338c180f336564cd05e9bd35",
+      "size": 9122
+    },
+    "io/meterproof/flink/CandidateJob.class": {
+      "sha256": "dc152307afe3ffe7a6386e1bd6dd60d5b36b82c36e13f01d67192ea5a9236f43",
+      "size": 6663
+    },
+    "io/meterproof/flink/CandidateOperator.class": {
+      "sha256": "1c5632b7fd7dc8dffbe46b822ad2547f39ea7cacc0820663165ef142187fd096",
+      "size": 19524
+    },
+    "io/meterproof/flink/CandidateResult$1.class": {
+      "sha256": "b61ce9b4c7d0b8d31e0f81d4a70237e7e7656a4dcb3cb128e03e1a5531f87c1b",
+      "size": 749
+    },
+    "io/meterproof/flink/CandidateResult.class": {
+      "sha256": "b37b4d292a1697c3eb53c39c41b137fd0ee20fe9c2718858eb6f64d5978a2e6b",
+      "size": 4132
+    },
+    "io/meterproof/flink/CandidateSources.class": {
+      "sha256": "88b124c1feed7f40920e527c64fa72dd0e872ecc183b3ea7500230fa15f379c4",
+      "size": 12261
+    },
+    "io/meterproof/flink/CheckpointCompatibilityProbe$FinalizationOperator.class": {
+      "sha256": "20158fb38a3e05ca6a98e370dfc9ce45954ececd8664beb9d60a890d5dfd3f54",
+      "size": 7083
+    },
+    "io/meterproof/flink/CheckpointCompatibilityProbe.class": {
+      "sha256": "39126c014cc3c210518c5e7572c18ba4ed0778835621bfa7314253390ac539de",
+      "size": 9018
+    },
+    "io/meterproof/flink/CheckpointGatedKafkaSource$GatedReader.class": {
+      "sha256": "74e74f402aa0a33364534a1127fe2108e50b28e80ff26ee5143233c323033bb0",
+      "size": 7524
+    },
+    "io/meterproof/flink/CheckpointGatedKafkaSource$TrackingOutput$1.class": {
+      "sha256": "ac87f7c1384ccfd1edd3e4c9288d347043880de3a344ef46b1d7184aacd8c33c",
+      "size": 2187
+    },
+    "io/meterproof/flink/CheckpointGatedKafkaSource$TrackingOutput.class": {
+      "sha256": "a02ba0788936a972a27d8c88733300451477737937c30e74ade469cb335cd7ee",
+      "size": 2836
+    },
+    "io/meterproof/flink/CheckpointGatedKafkaSource.class": {
+      "sha256": "dd5ea26975da4dcd4bf749e66fd1a1f5883125b0ece57d55ad844f0f6f54faa7",
+      "size": 5397
+    },
+    "io/meterproof/flink/CompletionFiles.class": {
+      "sha256": "532dc361bad34aaba6e9046738d82ba43ab61867a1617c2b907a77306aec050f",
+      "size": 4045
+    },
+    "io/meterproof/flink/CoverageClosure.class": {
+      "sha256": "c0c09bf6c7f0995dff04c92c53eda90aaa4e3b506a484c28a5fd773d4ccb32aa",
+      "size": 4293
+    },
+    "io/meterproof/flink/FrozenReceiptSchema.class": {
+      "sha256": "002b7b9541011b8ba2674c75e4acbe81a6ff719154ba6ef08acdabd7b68c69f2",
+      "size": 3798
+    },
+    "io/meterproof/flink/JdbcCandidateSink$TerminalReceipt.class": {
+      "sha256": "cfc13dd9d2ccc9fd8313784ab8a741557d13f837ac1438afebe33fb77e96a3b4",
+      "size": 1902
+    },
+    "io/meterproof/flink/JdbcCandidateSink.class": {
+      "sha256": "47d4b0fd195fc21ff47a215eb92ba8d92c043f81f86ec030104edf1da86f98ce",
+      "size": 17016
+    },
+    "io/meterproof/flink/JsonSupport.class": {
+      "sha256": "0cc336a37ccfae4f9fb412e9471319ca3f84a8c89cecf60263519a890805da77",
+      "size": 2977
+    },
+    "io/meterproof/flink/RawDeserializer.class": {
+      "sha256": "47af3eaacc89b18196c0b79bdd1de36f0dc905d3e7fd1aa3a12314e8e1c3a89a",
+      "size": 2883
+    },
+    "io/meterproof/flink/ReceiptValidationException.class": {
+      "sha256": "090bc529651cf5ed3ffcdfde1eccf7d9e347d434fb87e22b53dd3b91b840eccc",
+      "size": 610
+    },
+    "io/meterproof/flink/ReceiptValidator.class": {
+      "sha256": "2c4aadf999449bd28f6f81d0d4a1c63ec552749a49275c52478cf4569e350c2f",
+      "size": 6903
+    },
+    "io/meterproof/flink/SidecarConfig.class": {
+      "sha256": "06af4ebe705537b7d161a5219e9ebd25de7cac4ffe36cb97627cc5918025277f",
+      "size": 8498
+    },
+    "io/meterproof/flink/SidecarValidationException.class": {
+      "sha256": "15b30835509814f52c940ad36a32b0b58fd44ec2793d13ff26eede362f1a81d0",
+      "size": 425
+    },
+    "io/meterproof/flink/ValidatedReceipt.class": {
+      "sha256": "277c5bfeeaf53915c97d8b0e7955740ef76e4c5351be14a12bdf8f31e60b8a1a",
+      "size": 3783
+    },
+    "io/meterproof/flink/WatermarkAndClosurePolicy.class": {
+      "sha256": "608acb6ca3752d6bfefc76bcf94e3fa047fbc758f12f09e00bba2c5667ce141d",
+      "size": 3219
+    }
+  },
+  "entries_digest_sha256": "beec28909809bc257c1932c33b5dc2812d05dacdcece1c0fd53cea512beeed0a",
+  "entry_count": 7647,
+  "frozen_reference_source": "G5 healthy JAR (cbafb8fa...)",
+  "jar_name": "meterproof-flink-candidate-0.1.0.jar",
+  "non_maven_entries_digest_sha256": "841b5d7ece55a1371812303d5f20e22615883429c19469f3e0533eb46949b5da",
+  "schema": "meterproof.jar_identity.v1",
+  "sha256": "cbafb8fa4723f9428c4ed9ef33efd43cce549f7d196295c7e35c22f048e3220f"
+}

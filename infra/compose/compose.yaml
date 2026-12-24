@@ -37,7 +37,7 @@ services:
 
   kafka:
     image: apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
-    profiles: [cdc, stream, full]
+    profiles: [cdc, stream, full, schema-registry]
     mem_limit: 1024m
     environment:
       CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
@@ -168,6 +168,30 @@ services:
       timeout: 8s
       retries: 20
       start_period: 25s
+
+  apicurio:
+    image: apicurio/apicurio-registry:3.4.1@sha256:b60915d376d026340cb677286017e4f1df9351a3e4f95acbe63e0d43ab7dd962
+    profiles: [schema-registry]
+    mem_limit: 768m
+    cpus: 1.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      APICURIO_STORAGE_KIND: kafkasql
+      APICURIO_KAFKASQL_BOOTSTRAP_SERVERS: kafka:9092
+      APICURIO_KAFKASQL_TOPIC: ${METERPROOF_APICURIO_JOURNAL_TOPIC:-meterproof_apicurio_journal}
+      APICURIO_KAFKASQL_SNAPSHOTS_TOPIC: ${METERPROOF_APICURIO_SNAPSHOTS_TOPIC:-meterproof_apicurio_snapshots}
+      APICURIO_EVENTS_KAFKA_TOPIC: ${METERPROOF_APICURIO_EVENTS_TOPIC:-meterproof_apicurio_events}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m
+    ports:
+      - 127.0.0.1:${METERPROOF_APICURIO_PORT:-8086}:8080
+    healthcheck:
+      test: [CMD-SHELL, "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
 
   verify-api:
     build:

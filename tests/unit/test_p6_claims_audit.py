@@ -1,127 +1,64 @@
-"""Static claims and topology honesty audit across public docs, receipts, and UI HTML (F11/F13/G19)."""
+"""Static claims and signoff-aware milestone/gate honesty audit (F11/F13/G19/H15)."""
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
 
+from tools.meterproof.claims_audit import audit_claims_texts
+
 ROOT = Path(__file__).resolve().parents[2]
 
-FORBIDDEN_UNSUPPORTED_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\b99\.9+%\s*(?:uptime|sla|availability)\b", re.IGNORECASE),
-    re.compile(r"\b24/7\s+production\s+deployment\b", re.IGNORECASE),
-    re.compile(r"\bcontinuous\s+24/7\s+flink\s+cluster\b", re.IGNORECASE),
-    re.compile(r"\bpublic\s+cloud\s+production\s+url\b", re.IGNORECASE),
-    re.compile(r"\bproduction[- ]ready\b|\bready\s+for\s+production\b", re.IGNORECASE),
-    re.compile(r"\bexactly[- ]once\b", re.IGNORECASE),
-    re.compile(
-        r"\b100%\s*(?:accura(?:te|cy)|complete(?:ness)?)\b|\bglobal(?:ly)?\s+complete(?:ness)?\b",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"\bguaranteed\s+(?:uptime|sla|availability)\b|\b(?:uptime|sla|availability)\s+(?:is\s+)?guaranteed\b",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"\bmoney\s+saved\b|\bsaved\s+\$\d+|\bsynthetic\s+savings\b|\$\d[\d,]*(?:\.\d+)?\s+(?:saved|savings)\b",
-        re.IGNORECASE,
-    ),
-)
+_SIGNED_G6_EXAMPLE = """# G6 Gate Receipt — Example
+Status: PASS (owner signed: Example Owner, 2026-12-08)
+**Gate status: PASS** (owner signed: Example Owner, 2026-12-08)
+**P6 status: PASS**
 
-_ALWAYS_FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"sk-or-v1-[a-zA-Z0-9]{10,}"),
-)
+## Owner block
 
-_DIRECT_NEGATION = re.compile(
-    r"\b(?:no|not|never|without|neither|nor|cannot|can't|forbid|prohibit|reject|unsupported)\s+"
-    r"(?:(?:general|end-to-end|guaranteed|claims?\s+of)\s+){0,2}$",
-    re.IGNORECASE,
-)
-# Enumerated non-claims are an explicit grammar, not an arbitrary sentence prefix.
-_NEGATED_LIST = re.compile(
-    r"\b(?:no|never|without)\s+"
-    r"(?:(?:production[- ]ready|uptime|availability|end-to-end\s+exactly-once|exactly-once|"
-    r"provider\s+completeness|global\s+completeness|money-saved|savings)"
-    r"(?:\s*[,/]\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)?)+\s+claims?(?:\s+is\s+made)?",
-    re.IGNORECASE,
-)
+- **Decision:** PASS
+- **Owner:** Example Owner
+- **Signature:** Signed in example fixture
+- **Date:** 2026-12-08
+"""
 
+_UNSIGNED_G6_EXAMPLE = """# G6 Gate Receipt — Example
+**Gate status: PENDING_OWNER_SIGNOFF**
+**P6 status: IN_PROGRESS**
 
-_CLAUSE_BOUNDARY = re.compile(
-    r"\n|;|!|(?<!\d)\.(?!\d)"
-    r"|\b(?:but|however|yet|whereas|although|though|nevertheless|nonetheless|while)\b"
-    r"|,\s+(?:and\s+)?(?:it|this|the\s+\w+|we)\s+(?:is|are|was|were|offers?|provides?|remains?)\b",
-    re.IGNORECASE,
-)
+## Owner block
 
+- **Decision:** ______________________________
+- **Owner:** _________________________________
+- **Signature:** _____________________________
+- **Date:** __________________________________
+"""
 
-def _is_explicit_non_claim(body: str, start: int, end: int) -> bool:
-    """Return True only when the match sits inside an explicit negation or non-claim clause."""
-    before_boundaries = [m.end() for m in _CLAUSE_BOUNDARY.finditer(body, 0, start)]
-    clause_start = max(before_boundaries) if before_boundaries else 0
-    after_match = _CLAUSE_BOUNDARY.search(body, end)
-    clause_end = after_match.start() if after_match else len(body)
+_SIGNED_G7_EXAMPLE = """# G7 Gate Receipt — Example
+Status: PASS (owner signed: Example Owner, 2026-12-09)
+**Gate status: PASS**
+**P7 status: PASS**
 
-    prefix = body[clause_start:start]
-    suffix = body[end:clause_end]
-    clause = body[clause_start:clause_end]
-    if any(
-        m.start() <= start - clause_start and m.end() >= end - clause_start
-        for m in _NEGATED_LIST.finditer(clause)
-    ):
-        return True
-    direct = _DIRECT_NEGATION.search(prefix) is not None
-    trailing = (
-        re.match(
-            r"\s+(?:claims?\s+)?(?:is\s+not\s+made|(?:is\s+)?not\s+claimed|never\s+claimed)\b",
-            suffix,
-            re.IGNORECASE,
-        )
-        is not None
-    )
-    # 'no exactly-once processing is guaranteed' contains an affirmative predicate.
-    if re.search(r"\b(?:is|are)\s+guaranteed\b", suffix, re.IGNORECASE):
-        return False
-    return direct or trailing
+## Owner block
 
+- **Decision:** PASS
+- **Owner:** Example Owner
+- **Signature:** Signed in example fixture
+- **Date:** 2026-12-09
+"""
 
-def audit_claims_texts(texts: dict[str, str]) -> list[str]:
-    """Validate required honest disclosures and reject unsupported operational/SLA claims."""
-    errors: list[str] = []
+_UNSIGNED_G7_EXAMPLE = """# G7 Gate Receipt — Example
+**Gate status: PENDING_OWNER_SIGNOFF**
+**P7 status: IN_PROGRESS**
 
-    readme = texts.get("README.md", "")
-    manual = texts.get("docs/ops/OPERATIONS_MANUAL.md", "")
-    html_src = texts.get("services/verification_api/html.py", "")
-    p6_card = texts.get("docs/milestones/core/P6.md", "")
+## Owner block
 
-    for required_phrase in (
-        "local demo",
-        "no public deployment",
-        "Flink lab on demand",
-    ):
-        if required_phrase.lower() not in readme.lower():
-            errors.append(f"README.md missing disclosure: {required_phrase!r}")
-        if required_phrase.lower() not in manual.lower():
-            errors.append(f"OPERATIONS_MANUAL.md missing disclosure: {required_phrase!r}")
-
-    if "SYNTHETIC" not in html_src:
-        errors.append("services/verification_api/html.py missing SYNTHETIC / origin disclosure")
-    if "IN_PROGRESS" not in p6_card:
-        errors.append("docs/milestones/core/P6.md must remain IN_PROGRESS without owner signoff")
-
-    for name, body in texts.items():
-        for pattern in _ALWAYS_FORBIDDEN_PATTERNS:
-            if pattern.search(body):
-                errors.append(f"{name}: matches forbidden unsupported claim {pattern.pattern}")
-        for pattern in FORBIDDEN_UNSUPPORTED_PATTERNS:
-            for match in pattern.finditer(body):
-                if not _is_explicit_non_claim(body, match.start(), match.end()):
-                    errors.append(f"{name}: matches forbidden unsupported claim {pattern.pattern}")
-                    break
-
-    return errors
+- **Decision:** ______________________________
+- **Owner:** _________________________________
+- **Signature:** _____________________________
+- **Date:** __________________________________
+"""
 
 
 def test_p6_claims_audit_passes_on_repository_files() -> None:
@@ -151,7 +88,7 @@ def test_p6_claims_audit_negative_control_rejects_sla_and_missing_disclosure() -
     assert any("README.md missing disclosure" in e for e in errors)
     assert any("forbidden unsupported claim" in e for e in errors)
     assert any("OPERATIONS_MANUAL.md missing disclosure" in e for e in errors)
-    assert any("P6.md must remain IN_PROGRESS" in e for e in errors)
+    assert any("P6.md" in e for e in errors)
 
 
 def _valid_base_texts() -> dict[str, str]:
@@ -168,7 +105,7 @@ def _valid_base_texts() -> dict[str, str]:
             "<div>SYNTHETIC origin; never global completeness; "
             "no production-ready, availability, exactly-once, or savings claim.</div>"
         ),
-        "docs/milestones/core/P6.md": "Status: IN_PROGRESS",
+        "docs/milestones/core/P6.md": "**Status:** IN_PROGRESS · **Owner:** none",
     }
 
 
@@ -212,3 +149,123 @@ def test_p6_claims_audit_allows_scoped_verdicts_and_explicit_limitations() -> No
         "offers no exactly-once guarantee, and is never globally complete."
     )
     assert audit_claims_texts(scoped) == []
+
+
+def test_signoff_aware_valid_pairs_pass_with_historical_decoys() -> None:
+    # Clean P6 PASS + signed G6 PASS (no historical IN_PROGRESS text)
+    p6_clean_signed = _valid_base_texts()
+    p6_clean_signed["docs/milestones/core/P6.md"] = "**Status:** PASS · **Owner:** Example Owner\n"
+    p6_clean_signed["docs/gates/G6/G6_GATE_RECEIPT.md"] = _SIGNED_G6_EXAMPLE
+    assert audit_claims_texts(p6_clean_signed) == []
+
+    # P6 PASS + signed G6 PASS (with historical IN_PROGRESS decoy text)
+    p6_signed = _valid_base_texts()
+    p6_signed["docs/milestones/core/P6.md"] = (
+        "# P6\nSections below that say IN_PROGRESS are historical.\n"
+        "P6 IN_PROGRESS; G6 PENDING_OWNER_SIGNOFF.\n"
+        "**Status:** PASS · **Evidence:** G6 signed PASS\n"
+    )
+    p6_signed["docs/gates/G6/G6_GATE_RECEIPT.md"] = (
+        _SIGNED_G6_EXAMPLE + "\nHistorical snapshot: PENDING_OWNER_SIGNOFF and IN_PROGRESS.\n"
+    )
+    assert audit_claims_texts(p6_signed) == []
+
+    # P6 IN_PROGRESS + unsigned G6 (with historical PASS mention in prose)
+    p6_unsigned = _valid_base_texts()
+    p6_unsigned["docs/milestones/core/P6.md"] = (
+        "# P6\nG5 signed PASS earlier.\n**Status:** IN_PROGRESS · **Owner:** none\n"
+    )
+    p6_unsigned["docs/gates/G6/G6_GATE_RECEIPT.md"] = _UNSIGNED_G6_EXAMPLE
+    assert audit_claims_texts(p6_unsigned) == []
+
+    # P7 IN_PROGRESS + unsigned G7, and P7 PASS + signed G7
+    p7_unsigned = dict(p6_signed)
+    p7_unsigned["docs/milestones/core/P7.md"] = (
+        "# P7\nG6 signed PASS earlier.\n**Status:** IN_PROGRESS · **Owner:** Dat\n"
+    )
+    p7_unsigned["docs/gates/G7/G7_GATE_RECEIPT.md"] = _UNSIGNED_G7_EXAMPLE
+    assert audit_claims_texts(p7_unsigned) == []
+
+    p7_signed = dict(p6_signed)
+    p7_signed["docs/milestones/core/P7.md"] = "**Status:** PASS · **Owner:** Dat\n"
+    p7_signed["docs/gates/G7/G7_GATE_RECEIPT.md"] = _SIGNED_G7_EXAMPLE
+    assert audit_claims_texts(p7_signed) == []
+
+
+def test_signoff_aware_rejects_mismatches_and_historical_decoy_without_header() -> None:
+    # Card PASS + unsigned receipt -> error
+    card_pass_unsigned = _valid_base_texts()
+    card_pass_unsigned["docs/milestones/core/P6.md"] = "**Status:** PASS"
+    card_pass_unsigned["docs/gates/G6/G6_GATE_RECEIPT.md"] = _UNSIGNED_G6_EXAMPLE
+    assert audit_claims_texts(card_pass_unsigned)
+
+    # Card PASS + missing receipt -> error
+    card_pass_no_receipt = _valid_base_texts()
+    card_pass_no_receipt["docs/milestones/core/P6.md"] = "**Status:** PASS"
+    assert audit_claims_texts(card_pass_no_receipt)
+
+    # Card IN_PROGRESS + signed receipt -> error
+    card_prog_signed = _valid_base_texts()
+    card_prog_signed["docs/milestones/core/P6.md"] = "**Status:** IN_PROGRESS"
+    card_prog_signed["docs/gates/G6/G6_GATE_RECEIPT.md"] = _SIGNED_G6_EXAMPLE
+    assert audit_claims_texts(card_prog_signed)
+
+    # Historical IN_PROGRESS prose cannot satisfy P6 PASS + unsigned G6
+    decoy = _valid_base_texts()
+    decoy["docs/milestones/core/P6.md"] = "Historical note: IN_PROGRESS.\n**Status:** PASS\n"
+    decoy["docs/gates/G6/G6_GATE_RECEIPT.md"] = _UNSIGNED_G6_EXAMPLE
+    assert audit_claims_texts(decoy)
+
+    # P7 PASS + unsigned G7 -> error, and P7 IN_PROGRESS + signed G7 -> error
+    p7_bad_pass = _valid_base_texts()
+    p7_bad_pass["docs/milestones/core/P7.md"] = "**Status:** PASS"
+    p7_bad_pass["docs/gates/G7/G7_GATE_RECEIPT.md"] = _UNSIGNED_G7_EXAMPLE
+    assert audit_claims_texts(p7_bad_pass)
+
+    p7_bad_prog = _valid_base_texts()
+    p7_bad_prog["docs/milestones/core/P7.md"] = "**Status:** IN_PROGRESS"
+    p7_bad_prog["docs/gates/G7/G7_GATE_RECEIPT.md"] = _SIGNED_G7_EXAMPLE
+    assert audit_claims_texts(p7_bad_prog)
+
+
+@pytest.mark.parametrize(
+    "bad_p6_card",
+    [
+        "# P6\nNo status header at all (IN_PROGRESS only in prose).",
+        "Status:",
+        "**Status:** UNKNOWN_TOKEN",
+        "**Status:** PASS\nStatus: IN_PROGRESS",
+        "Status: PASS\nStatus: PASS",
+    ],
+)
+def test_signoff_aware_rejects_absent_malformed_and_duplicate_milestone_headers(
+    bad_p6_card: str,
+) -> None:
+    texts = _valid_base_texts()
+    texts["docs/milestones/core/P6.md"] = bad_p6_card
+    texts["docs/gates/G6/G6_GATE_RECEIPT.md"] = _SIGNED_G6_EXAMPLE
+    assert audit_claims_texts(texts)
+
+
+@pytest.mark.parametrize(
+    "bad_owner_block",
+    [
+        "",
+        "## Owner block\n- **Decision:** PASS\n- **Owner:** TBD\n- **Signature:** ok\n- **Date:** 2026-12-08\n",
+        "## Owner block\n- **Decision:** PASS\n- **Owner:** Dat\n- **Signature:** PENDING\n- **Date:** 2026-12-08\n",
+        "## Owner block\n- **Decision:** PASS\n- **Owner:** Dat\n- **Signature:** _____\n- **Date:** 2026-12-08\n",
+        "## Owner block\n- **Decision:** PASS\n- **Owner:** Dat\n- **Signature:** <sign>\n- **Date:** 2026-12-08\n",
+        "## Owner block\n- **Decision:** PASS\n- **Owner:** Dat\n- **Signature:** signed\n- **Date:** not-a-date\n",
+        "## Owner block\n- **Decision:** PENDING\n- **Owner:** Dat\n- **Signature:** signed\n- **Date:** 2026-12-08\n",
+        "## Owner block\n- **Decision:** PASS\n- **Owner:** Dat\n- **Signature:** ok\n- **Date:** 2026-12-08\n\n## Owner block\n- **Decision:** PASS\n- **Owner:** Dat\n- **Signature:** ok\n- **Date:** 2026-12-08\n",
+    ],
+)
+def test_signoff_aware_rejects_missing_duplicate_or_placeholder_owner_blocks(
+    bad_owner_block: str,
+) -> None:
+    texts = _valid_base_texts()
+    texts["docs/milestones/core/P6.md"] = "**Status:** PASS"
+    texts["docs/gates/G6/G6_GATE_RECEIPT.md"] = (
+        "# G6\nStatus: PASS\n**Gate status: PASS**\n\n" + bad_owner_block
+    )
+    assert audit_claims_texts(texts)

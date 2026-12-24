@@ -1,0 +1,835 @@
+{
+  "code_sha": "cf0e7514361a033d99d7054f962b4cfb1a1f643e",
+  "flink_jar": {
+    "relative_name": "meterproof-flink-candidate-0.1.0.jar",
+    "sha256": "a717125dbdf93b61b96637f5181d7efe79a755d4755c6074a2d6abeb139a857c"
+  },
+  "live": {
+    "b1": {
+      "dlq_record": {
+        "key": "t13-tenant-d60db33edd|APP|t13-tenant-d60db33edd-b1",
+        "value": {
+          "detected_at_epoch_ms": 1798123411177,
+          "dlq_schema": "meterproof.dlq.v1",
+          "error_detail": "frozen schema rejected receipt",
+          "offset": 2,
+          "partition": 0,
+          "raw_record": "{\"envelope_schema\":\"meterproof.cdc.transport.v1\",\"source_identity\":{\"tenant_id\":\"t13-tenant-d60db33edd\",\"source_kind\":\"APP\",\"source_event_id\":\"t13-tenant-d60db33edd-b1\",\"event_type\":\"source.received\",\"payload_sha256\":\"012f5b14e97eec652057bc11509dfd8e17481a8afca86dc155d7585aac7593ef\",\"invoice_import_id\":null},\"debezium\":{\"op\":\"c\",\"snapshot\":\"false\",\"lsn\":32233896,\"lsn_provenance\":\"source.lsn\",\"tx_id\":779,\"tx_id_provenance\":\"source.txId\",\"ts_ms\":1798123410994},\"payload\":{\"origin\":\"SYNTHETIC\",\"outcome\":\"REQUEST_INTENT\",\"tenant_id\":\"t13-tenant-d60db33edd\",\"occurred_at\":1763200800,\"source_kind\":\"APP\",\"schema_version\":\"1\",\"source_event_id\":\"t13-tenant-d60db33edd-b1\",\"redaction_status\":\"SANITIZED\",\"first_observed_at\":\"2026-11-15T10:00:01Z\",\"source_receipt_id\":\"t13-tenant-d60db33edd-rcpt-b1\",\"logical_request_id\":\"t13-tenant-d60db33edd-request\"}}",
+          "reason_code": "INVALID_RECEIPT",
+          "source_topic": "meterproof.app.events.v1"
+        }
+      },
+      "event_id": "t13-tenant-d60db33edd-b1",
+      "in_inbox": false,
+      "mutation": "occurred_at changed from ISO string to integer",
+      "payload_sha256": "012f5b14e97eec652057bc11509dfd8e17481a8afca86dc155d7585aac7593ef",
+      "receipt_id": "t13-tenant-d60db33edd-rcpt-b1"
+    },
+    "cancel_http_status": 202,
+    "connector_status": {
+      "connector": {
+        "state": "RUNNING",
+        "version": "3.7.1.Final",
+        "worker_id": "192.168.176.4:8083"
+      },
+      "name": "meterproof-outbox-connector",
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "version": "3.7.1.Final",
+          "worker_id": "192.168.176.4:8083"
+        }
+      ],
+      "type": "source"
+    },
+    "execution_id": "t13-d60db33edd",
+    "final_job_state_before_cancel": "RUNNING",
+    "h1": {
+      "event_id": "t13-tenant-d60db33edd-h1",
+      "in_inbox": true,
+      "job": {
+        "checkpoints": {
+          "completed_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "counts": {
+            "completed": 8,
+            "failed": 6,
+            "in_progress": 0,
+            "restored": 0,
+            "total": 14
+          },
+          "latest_completed": {
+            "alignment_buffered": 0,
+            "checkpoint_type": "CHECKPOINT",
+            "checkpointed_size": 2731,
+            "className": "completed",
+            "discarded": false,
+            "end_to_end_duration": 45,
+            "external_path": "file:/opt/meterproof/checkpoints/candidate/f7d21ed2aa8ae58be05fcb3b85ad9ae8/chk-8",
+            "id": 8,
+            "is_savepoint": false,
+            "latest_ack_timestamp": 1798123409581,
+            "num_acknowledged_subtasks": 1,
+            "num_subtasks": 1,
+            "persisted_data": 0,
+            "processed_data": 0,
+            "savepointFormat": null,
+            "state_size": 2731,
+            "status": "COMPLETED",
+            "tasks": {},
+            "trigger_timestamp": 1798123409536
+          }
+        },
+        "duration": 8044,
+        "jid": "f7d21ed2aa8ae58be05fcb3b85ad9ae8",
+        "name": "meterproof-independent-candidate-streaming-dlq",
+        "num_restarts": 0,
+        "start-time": 1798123401739,
+        "state": "RUNNING",
+        "status-counts": {
+          "CANCELED": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "DEPLOYING": 0,
+          "FAILED": 0,
+          "FINISHED": 0,
+          "INITIALIZING": 0,
+          "RECONCILING": 0,
+          "RUNNING": 1,
+          "SCHEDULED": 0
+        }
+      },
+      "payload_sha256": "b0f5afe3af9287118550c3cb8400e8ad198c13019871e4ce33b10dab51d45851",
+      "receipt_id": "t13-tenant-d60db33edd-rcpt-h1"
+    },
+    "h2": {
+      "event_id": "t13-tenant-d60db33edd-h2",
+      "in_inbox": true,
+      "job": {
+        "checkpoints": {
+          "completed_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "counts": {
+            "completed": 8,
+            "failed": 6,
+            "in_progress": 0,
+            "restored": 0,
+            "total": 14
+          },
+          "latest_completed": {
+            "alignment_buffered": 0,
+            "checkpoint_type": "CHECKPOINT",
+            "checkpointed_size": 2731,
+            "className": "completed",
+            "discarded": true,
+            "end_to_end_duration": 45,
+            "external_path": "file:/opt/meterproof/checkpoints/candidate/f7d21ed2aa8ae58be05fcb3b85ad9ae8/chk-8",
+            "id": 8,
+            "is_savepoint": false,
+            "latest_ack_timestamp": 1798123409581,
+            "num_acknowledged_subtasks": 1,
+            "num_subtasks": 1,
+            "persisted_data": 0,
+            "processed_data": 0,
+            "savepointFormat": null,
+            "state_size": 2731,
+            "status": "COMPLETED",
+            "tasks": {},
+            "trigger_timestamp": 1798123409536
+          }
+        },
+        "duration": 9187,
+        "jid": "f7d21ed2aa8ae58be05fcb3b85ad9ae8",
+        "name": "meterproof-independent-candidate-streaming-dlq",
+        "num_restarts": 0,
+        "start-time": 1798123401739,
+        "state": "RUNNING",
+        "status-counts": {
+          "CANCELED": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "DEPLOYING": 0,
+          "FAILED": 0,
+          "FINISHED": 0,
+          "INITIALIZING": 0,
+          "RECONCILING": 0,
+          "RUNNING": 1,
+          "SCHEDULED": 0
+        }
+      },
+      "payload_sha256": "791d52ce58ec724d4244587b11ad0d8bfd30a9ac62f919f38612eb7a41db811c",
+      "receipt_id": "t13-tenant-d60db33edd-rcpt-h2"
+    },
+    "h3": {
+      "event_id": "t13-tenant-d60db33edd-h3",
+      "in_inbox": true,
+      "job": {
+        "checkpoints": {
+          "completed_ids": [
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "counts": {
+            "completed": 28,
+            "failed": 6,
+            "in_progress": 1,
+            "restored": 0,
+            "total": 35
+          },
+          "latest_completed": {
+            "alignment_buffered": 0,
+            "checkpoint_type": "CHECKPOINT",
+            "checkpointed_size": 4793,
+            "className": "completed",
+            "discarded": false,
+            "end_to_end_duration": 45,
+            "external_path": "file:/opt/meterproof/checkpoints/candidate/f7d21ed2aa8ae58be05fcb3b85ad9ae8/chk-28",
+            "id": 28,
+            "is_savepoint": false,
+            "latest_ack_timestamp": 1798123419580,
+            "num_acknowledged_subtasks": 1,
+            "num_subtasks": 1,
+            "persisted_data": 0,
+            "processed_data": 0,
+            "savepointFormat": null,
+            "state_size": 4793,
+            "status": "COMPLETED",
+            "tasks": {},
+            "trigger_timestamp": 1798123419535
+          }
+        },
+        "duration": 18377,
+        "jid": "f7d21ed2aa8ae58be05fcb3b85ad9ae8",
+        "name": "meterproof-independent-candidate-streaming-dlq",
+        "num_restarts": 0,
+        "start-time": 1798123401739,
+        "state": "RUNNING",
+        "status-counts": {
+          "CANCELED": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "DEPLOYING": 0,
+          "FAILED": 0,
+          "FINISHED": 0,
+          "INITIALIZING": 0,
+          "RECONCILING": 0,
+          "RUNNING": 1,
+          "SCHEDULED": 0
+        }
+      },
+      "payload_sha256": "e23d2f88abf051d8b739ac7a1a5aadc100e5d97faf1211afc025df0f0542dc49",
+      "receipt_id": "t13-tenant-d60db33edd-rcpt-h3"
+    },
+    "inbox": [
+      {
+        "committed_at": "2026-12-24 14:43:29.256559+00",
+        "first_offset": 0,
+        "first_partition": 0,
+        "first_topic": "meterproof.app.events.v1",
+        "payload_sha256": "b0f5afe3af9287118550c3cb8400e8ad198c13019871e4ce33b10dab51d45851",
+        "source_event_id": "t13-tenant-d60db33edd-h1",
+        "source_kind": "APP",
+        "source_receipt_id": "t13-tenant-d60db33edd-rcpt-h1",
+        "tenant_id": "t13-tenant-d60db33edd"
+      },
+      {
+        "committed_at": "2026-12-24 14:43:30.195506+00",
+        "first_offset": 1,
+        "first_partition": 0,
+        "first_topic": "meterproof.app.events.v1",
+        "payload_sha256": "791d52ce58ec724d4244587b11ad0d8bfd30a9ac62f919f38612eb7a41db811c",
+        "source_event_id": "t13-tenant-d60db33edd-h2",
+        "source_kind": "APP",
+        "source_receipt_id": "t13-tenant-d60db33edd-rcpt-h2",
+        "tenant_id": "t13-tenant-d60db33edd"
+      },
+      {
+        "committed_at": "2026-12-24 14:43:37.247901+00",
+        "first_offset": 3,
+        "first_partition": 0,
+        "first_topic": "meterproof.app.events.v1",
+        "payload_sha256": "e23d2f88abf051d8b739ac7a1a5aadc100e5d97faf1211afc025df0f0542dc49",
+        "source_event_id": "t13-tenant-d60db33edd-h3",
+        "source_kind": "APP",
+        "source_receipt_id": "t13-tenant-d60db33edd-rcpt-h3",
+        "tenant_id": "t13-tenant-d60db33edd"
+      }
+    ],
+    "initial_job": {
+      "checkpoints": {
+        "completed_ids": [
+          1
+        ],
+        "counts": {
+          "completed": 1,
+          "failed": 6,
+          "in_progress": 1,
+          "restored": 0,
+          "total": 8
+        },
+        "latest_completed": {
+          "alignment_buffered": 0,
+          "checkpoint_type": "CHECKPOINT",
+          "checkpointed_size": 1708,
+          "className": "completed",
+          "discarded": true,
+          "end_to_end_duration": 265,
+          "external_path": "file:/opt/meterproof/checkpoints/candidate/f7d21ed2aa8ae58be05fcb3b85ad9ae8/chk-1",
+          "id": 1,
+          "is_savepoint": false,
+          "latest_ack_timestamp": 1798123406300,
+          "num_acknowledged_subtasks": 1,
+          "num_subtasks": 1,
+          "persisted_data": 0,
+          "processed_data": 0,
+          "savepointFormat": null,
+          "state_size": 1708,
+          "status": "COMPLETED",
+          "tasks": {},
+          "trigger_timestamp": 1798123406035
+        }
+      },
+      "duration": 6885,
+      "jid": "f7d21ed2aa8ae58be05fcb3b85ad9ae8",
+      "name": "meterproof-independent-candidate-streaming-dlq",
+      "num_restarts": 0,
+      "start-time": 1798123401739,
+      "state": "RUNNING",
+      "status-counts": {
+        "CANCELED": 0,
+        "CANCELING": 0,
+        "CREATED": 0,
+        "DEPLOYING": 0,
+        "FAILED": 0,
+        "FINISHED": 0,
+        "INITIALIZING": 0,
+        "RECONCILING": 0,
+        "RUNNING": 1,
+        "SCHEDULED": 0
+      }
+    },
+    "job_id": "f7d21ed2aa8ae58be05fcb3b85ad9ae8",
+    "raw_delivery_audit_counts": [
+      {
+        "count": 3,
+        "disposition": "ADMITTED"
+      }
+    ],
+    "submit_output_tail": [
+      "Job has been submitted with JobID f7d21ed2aa8ae58be05fcb3b85ad9ae8"
+    ],
+    "table_evolution": {
+      "applied": true,
+      "statement": "ALTER TABLE meterproof.outbox_events ADD COLUMN bench_note text"
+    },
+    "tenant_id": "t13-tenant-d60db33edd"
+  },
+  "origin": "SYNTHETIC",
+  "registry": {
+    "artifacts": {
+      "cdc_transport_envelope.v1": {
+        "artifact_id": "cdc_transport_envelope.v1",
+        "breaking_v3": null,
+        "compatible_v2": {
+          "accepted": false,
+          "change": "add named optional nullable source_identity.bench_note property to an additionalProperties=true object (Apicurio 3.4.1 BACKWARD treats the new named property constraint as a properties narrowing)",
+          "dry_run": {
+            "artifact_id": "cdc_transport_envelope.v1",
+            "body": {
+              "causes": [
+                {
+                  "context": "/properties/source_identity/properties",
+                  "description": "The 'properties' constraints were narrowed to accept fewer objects."
+                }
+              ],
+              "detail": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties] Causes: The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties",
+              "name": "RuleViolationException",
+              "ruleViolation": {
+                "causes": [
+                  {
+                    "context": "/properties/source_identity/properties",
+                    "description": "The 'properties' constraints were narrowed to accept fewer objects."
+                  }
+                ],
+                "ruleType": "COMPATIBILITY"
+              },
+              "status": 400,
+              "title": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties]"
+            },
+            "dry_run": true,
+            "ok": false,
+            "rejection": {
+              "causes": [
+                {
+                  "context": "/properties/source_identity/properties",
+                  "description": "The 'properties' constraints were narrowed to accept fewer objects."
+                }
+              ],
+              "detail": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties] Causes: The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties",
+              "http_status": 400,
+              "name": "RuleViolationException",
+              "rule_type": "COMPATIBILITY",
+              "title": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties]"
+            },
+            "status": 400,
+            "version": "2"
+          },
+          "register": {
+            "artifact_id": "cdc_transport_envelope.v1",
+            "body": {
+              "causes": [
+                {
+                  "context": "/properties/source_identity/properties",
+                  "description": "The 'properties' constraints were narrowed to accept fewer objects."
+                }
+              ],
+              "detail": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties] Causes: The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties",
+              "name": "RuleViolationException",
+              "ruleViolation": {
+                "causes": [
+                  {
+                    "context": "/properties/source_identity/properties",
+                    "description": "The 'properties' constraints were narrowed to accept fewer objects."
+                  }
+                ],
+                "ruleType": "COMPATIBILITY"
+              },
+              "status": 400,
+              "title": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties]"
+            },
+            "dry_run": false,
+            "ok": false,
+            "rejection": {
+              "causes": [
+                {
+                  "context": "/properties/source_identity/properties",
+                  "description": "The 'properties' constraints were narrowed to accept fewer objects."
+                }
+              ],
+              "detail": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties] Causes: The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties",
+              "http_status": 400,
+              "name": "RuleViolationException",
+              "rule_type": "COMPATIBILITY",
+              "title": "Incompatible artifact: cdc_transport_envelope.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [The 'properties' constraints were narrowed to accept fewer objects. at /properties/source_identity/properties]"
+            },
+            "status": 400,
+            "version": "2"
+          },
+          "schema_sha256": "80da4609b218f660336cffdb2485095de3f7bdf439ea3cf700667db650b4379d",
+          "versions_after_attempt": {
+            "count": 1,
+            "latest_version": "1",
+            "versions": [
+              {
+                "artifactId": "cdc_transport_envelope.v1",
+                "artifactType": "JSON",
+                "contentId": 4,
+                "createdOn": "2026-12-24T14:42:26Z",
+                "globalId": 4,
+                "groupId": "meterproof",
+                "modifiedBy": "",
+                "modifiedOn": "2026-12-24T14:42:26Z",
+                "owner": "",
+                "state": "ENABLED",
+                "version": "1"
+              }
+            ]
+          }
+        },
+        "registered": {
+          "artifact_id": "cdc_transport_envelope.v1",
+          "body": {
+            "artifact": {
+              "artifactId": "cdc_transport_envelope.v1",
+              "artifactType": "JSON",
+              "createdOn": "2026-12-24T14:42:26Z",
+              "groupId": "meterproof",
+              "modifiedBy": "",
+              "modifiedOn": "2026-12-24T14:42:26Z",
+              "name": "cdc_transport_envelope.v1",
+              "owner": ""
+            },
+            "version": {
+              "artifactId": "cdc_transport_envelope.v1",
+              "artifactType": "JSON",
+              "contentId": 4,
+              "createdOn": "2026-12-24T14:42:26Z",
+              "globalId": 4,
+              "groupId": "meterproof",
+              "modifiedBy": "",
+              "modifiedOn": "2026-12-24T14:42:26Z",
+              "owner": "",
+              "state": "ENABLED",
+              "version": "1"
+            }
+          },
+          "ok": true,
+          "rejection": null,
+          "status": 200,
+          "version": "1"
+        },
+        "rules": {
+          "COMPATIBILITY": {
+            "configured": {
+              "body": null,
+              "config": "BACKWARD",
+              "ok": true,
+              "rule_type": "COMPATIBILITY",
+              "status": 204
+            },
+            "readback": {
+              "body": {
+                "config": "BACKWARD",
+                "ruleType": "COMPATIBILITY"
+              },
+              "config": "BACKWARD",
+              "ok": true,
+              "rule_type": "COMPATIBILITY",
+              "status": 200
+            }
+          },
+          "VALIDITY": {
+            "configured": {
+              "body": null,
+              "config": "FULL",
+              "ok": true,
+              "rule_type": "VALIDITY",
+              "status": 204
+            },
+            "readback": {
+              "body": {
+                "config": "FULL",
+                "ruleType": "VALIDITY"
+              },
+              "config": "FULL",
+              "ok": true,
+              "rule_type": "VALIDITY",
+              "status": 200
+            }
+          }
+        },
+        "source_path": "pipelines/flink_java/contracts/cdc_transport_envelope.v1.schema.json",
+        "source_sha256": "9e7a8ff57165879876afbc79cebfec6f2dedf8d8ff2af22c85c35a62eaa36793"
+      },
+      "source_receipt.v1": {
+        "artifact_id": "source_receipt.v1",
+        "breaking_v3": {
+          "change": "add required bench_required_break property",
+          "dry_run": {
+            "artifact_id": "source_receipt.v1",
+            "body": {
+              "causes": [
+                {
+                  "context": "/required/10",
+                  "description": "A property was made 'required'."
+                }
+              ],
+              "detail": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10] Causes: A property was made 'required'. at /required/10",
+              "name": "RuleViolationException",
+              "ruleViolation": {
+                "causes": [
+                  {
+                    "context": "/required/10",
+                    "description": "A property was made 'required'."
+                  }
+                ],
+                "ruleType": "COMPATIBILITY"
+              },
+              "status": 400,
+              "title": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10]"
+            },
+            "dry_run": true,
+            "ok": false,
+            "rejection": {
+              "causes": [
+                {
+                  "context": "/required/10",
+                  "description": "A property was made 'required'."
+                }
+              ],
+              "detail": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10] Causes: A property was made 'required'. at /required/10",
+              "http_status": 400,
+              "name": "RuleViolationException",
+              "rule_type": "COMPATIBILITY",
+              "title": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10]"
+            },
+            "status": 400,
+            "version": "3"
+          },
+          "register_attempt": {
+            "artifact_id": "source_receipt.v1",
+            "body": {
+              "causes": [
+                {
+                  "context": "/required/10",
+                  "description": "A property was made 'required'."
+                }
+              ],
+              "detail": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10] Causes: A property was made 'required'. at /required/10",
+              "name": "RuleViolationException",
+              "ruleViolation": {
+                "causes": [
+                  {
+                    "context": "/required/10",
+                    "description": "A property was made 'required'."
+                  }
+                ],
+                "ruleType": "COMPATIBILITY"
+              },
+              "status": 400,
+              "title": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10]"
+            },
+            "dry_run": false,
+            "ok": false,
+            "rejection": {
+              "causes": [
+                {
+                  "context": "/required/10",
+                  "description": "A property was made 'required'."
+                }
+              ],
+              "detail": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10] Causes: A property was made 'required'. at /required/10",
+              "http_status": 400,
+              "name": "RuleViolationException",
+              "rule_type": "COMPATIBILITY",
+              "title": "Incompatible artifact: source_receipt.v1 [JSON], num of incompatible diffs: {1}, list of diff types: [A property was made 'required'. at /required/10]"
+            },
+            "status": 400,
+            "version": "3"
+          },
+          "schema_sha256": "2e6cdb726891077302c4613d0382e0716dfee4b0420a4e6003dd26781be4ca72",
+          "versions_after_rejection": {
+            "count": 2,
+            "latest_version": "2",
+            "versions": [
+              {
+                "artifactId": "source_receipt.v1",
+                "artifactType": "JSON",
+                "contentId": 1,
+                "createdOn": "2026-12-24T14:42:24Z",
+                "globalId": 1,
+                "groupId": "meterproof",
+                "modifiedBy": "",
+                "modifiedOn": "2026-12-24T14:42:24Z",
+                "owner": "",
+                "state": "ENABLED",
+                "version": "1"
+              },
+              {
+                "artifactId": "source_receipt.v1",
+                "artifactType": "JSON",
+                "contentId": 2,
+                "createdOn": "2026-12-24T14:42:25Z",
+                "globalId": 3,
+                "groupId": "meterproof",
+                "modifiedBy": "",
+                "modifiedOn": "2026-12-24T14:42:25Z",
+                "owner": "",
+                "state": "ENABLED",
+                "version": "2"
+              }
+            ]
+          }
+        },
+        "compatible_v2": {
+          "accepted": true,
+          "change": "add optional nullable bench_trace_id property",
+          "dry_run": {
+            "artifact_id": "source_receipt.v1",
+            "body": {
+              "artifactId": "source_receipt.v1",
+              "artifactType": "JSON",
+              "contentId": 2,
+              "createdOn": "2026-12-24T14:42:25Z",
+              "globalId": 2,
+              "groupId": "meterproof",
+              "modifiedBy": "",
+              "modifiedOn": "2026-12-24T14:42:25Z",
+              "owner": "",
+              "state": "ENABLED",
+              "version": "2"
+            },
+            "dry_run": true,
+            "ok": true,
+            "rejection": null,
+            "status": 200,
+            "version": "2"
+          },
+          "register": {
+            "artifact_id": "source_receipt.v1",
+            "body": {
+              "artifactId": "source_receipt.v1",
+              "artifactType": "JSON",
+              "contentId": 2,
+              "createdOn": "2026-12-24T14:42:25Z",
+              "globalId": 3,
+              "groupId": "meterproof",
+              "modifiedBy": "",
+              "modifiedOn": "2026-12-24T14:42:25Z",
+              "owner": "",
+              "state": "ENABLED",
+              "version": "2"
+            },
+            "dry_run": false,
+            "ok": true,
+            "rejection": null,
+            "status": 200,
+            "version": "2"
+          },
+          "schema_sha256": "ad7effbda7e6eadf280239508c2fc0725c652ef242c5a987eb049ce29e0635a8",
+          "versions_after_attempt": {
+            "count": 2,
+            "latest_version": "2",
+            "versions": [
+              {
+                "artifactId": "source_receipt.v1",
+                "artifactType": "JSON",
+                "contentId": 1,
+                "createdOn": "2026-12-24T14:42:24Z",
+                "globalId": 1,
+                "groupId": "meterproof",
+                "modifiedBy": "",
+                "modifiedOn": "2026-12-24T14:42:24Z",
+                "owner": "",
+                "state": "ENABLED",
+                "version": "1"
+              },
+              {
+                "artifactId": "source_receipt.v1",
+                "artifactType": "JSON",
+                "contentId": 2,
+                "createdOn": "2026-12-24T14:42:25Z",
+                "globalId": 3,
+                "groupId": "meterproof",
+                "modifiedBy": "",
+                "modifiedOn": "2026-12-24T14:42:25Z",
+                "owner": "",
+                "state": "ENABLED",
+                "version": "2"
+              }
+            ]
+          }
+        },
+        "registered": {
+          "artifact_id": "source_receipt.v1",
+          "body": {
+            "artifact": {
+              "artifactId": "source_receipt.v1",
+              "artifactType": "JSON",
+              "createdOn": "2026-12-24T14:42:24Z",
+              "groupId": "meterproof",
+              "modifiedBy": "",
+              "modifiedOn": "2026-12-24T14:42:24Z",
+              "name": "source_receipt.v1",
+              "owner": ""
+            },
+            "version": {
+              "artifactId": "source_receipt.v1",
+              "artifactType": "JSON",
+              "contentId": 1,
+              "createdOn": "2026-12-24T14:42:24Z",
+              "globalId": 1,
+              "groupId": "meterproof",
+              "modifiedBy": "",
+              "modifiedOn": "2026-12-24T14:42:24Z",
+              "owner": "",
+              "state": "ENABLED",
+              "version": "1"
+            }
+          },
+          "ok": true,
+          "rejection": null,
+          "status": 200,
+          "version": "1"
+        },
+        "rules": {
+          "COMPATIBILITY": {
+            "configured": {
+              "body": null,
+              "config": "BACKWARD",
+              "ok": true,
+              "rule_type": "COMPATIBILITY",
+              "status": 204
+            },
+            "readback": {
+              "body": {
+                "config": "BACKWARD",
+                "ruleType": "COMPATIBILITY"
+              },
+              "config": "BACKWARD",
+              "ok": true,
+              "rule_type": "COMPATIBILITY",
+              "status": 200
+            }
+          },
+          "VALIDITY": {
+            "configured": {
+              "body": null,
+              "config": "FULL",
+              "ok": true,
+              "rule_type": "VALIDITY",
+              "status": 204
+            },
+            "readback": {
+              "body": {
+                "config": "FULL",
+                "ruleType": "VALIDITY"
+              },
+              "config": "FULL",
+              "ok": true,
+              "rule_type": "VALIDITY",
+              "status": 200
+            }
+          }
+        },
+        "source_path": "contracts/jsonschema/source_receipt.v1.schema.json",
+        "source_sha256": "e549c05f4b7c40ff295622573586754385fcc2b05b634888c4981ab1d3bb7ba9"
+      }
+    },
+    "base_url_is_loopback": true,
+    "group": {
+      "body": {
+        "createdOn": "2026-12-24T14:42:23Z",
+        "description": "METERPROOF schema governance",
+        "groupId": "meterproof",
+        "modifiedBy": "",
+        "modifiedOn": "2026-12-24T14:42:23Z",
+        "owner": ""
+      },
+      "created": true,
+      "ok": true,
+      "status": 200
+    },
+    "system_info": {
+      "builtOn": "2026-12-14T13:17:03Z",
+      "description": "High performance, runtime registry for schemas and API designs.",
+      "name": "Apicurio Registry (KafkaSQL)",
+      "version": "3.4.1"
+    }
+  },
+  "schema": "meterproof.t13.schema_evolution_results.v1"
+}

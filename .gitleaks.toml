@@ -16,3 +16,17 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''^tools/meterproof/p6_phase3_drills\.py$''']
 regexes = ['''^MeterproofApi429Rate$''']
+
+[[allowlists]]
+description = "Benchmark protocol file SHA-256 digests in results.v1.json next to auth/api/key file paths are digests, not credentials"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/benchmark/results\.v1\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "Benchmark case ID t01-duplicate-redelivery following t06-sql-wrong-revision-key in test_p7_r7_launch.py is a test case identifier, not an API key"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^tests/unit/test_p7_r7_launch\.py$''']
+regexes = ['''^t01-duplicate-redelivery$''']

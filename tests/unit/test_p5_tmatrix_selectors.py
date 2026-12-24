@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_all_twelve_tmatrix_selectors_are_registered_with_no_skip_contracts() -> None:
-    expected_rows = [f"T{i:02d}" for i in range(1, 13)]
+    expected_rows = [f"T{i:02d}" for i in range(1, 14)]
     assert sorted(SELECTORS) == expected_rows
     for row_id in expected_rows:
         sel = SELECTORS[row_id]

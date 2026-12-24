@@ -1,6 +1,6 @@
-# Planned lineage, trust boundaries and F1 trace
+# Implemented lineage, trust boundaries, source-cut path, and F1 trace
 
-**State:** Planned design; the P0.2 F1 fixture is synthetic contract evidence, not an executed SQL/dbt–Flink replay. No source cut, SQL candidate, Flink checkpoint, sink receipt, publication or public report was produced by P0.2.
+**State:** Implemented Core through G6 (Alembic `0001`–`0011`, `services/ingestion_api`, `services/durable_worker`, `services/verification_api`, `pipelines/dbt`, `pipelines/debezium`, `pipelines/flink_java`, `independent_oracle`, `core/comparator`, `core/publication`, and optional `--profile obs`). Lite (`L0`–`L3`) and Atlas (`A0`–`A5`) remain unimplemented (`NOT_STARTED`). Note: `METERPROOF_ARCHITECTURE.svg` and `METERPROOF_ARCHITECTURE.dot` are preserved as **pre-P7 rendering** artifacts; `METERPROOF_CORE_ATLAS_LITE.drawio` is updated to the implemented Core topology.
 
 ## Source event to read surfaces
 
@@ -52,14 +52,16 @@ flowchart LR
   subgraph S6[Publication and read boundary]
     ELIGIBLE{VERIFIED + EQUAL + no unresolved?}
     CAS[Immutable report version + CAS pointer]
-    READ[Versioned read-only API]
-    COREUI[Core incident UI]
-    ATLAS[Atlas read-only explanations]
+    READ[Versioned read-only verification_api /v1 & /ui via meterproof_read_model RLS views]
+    OBS[Optional --profile obs: p6_exporter / Prometheus / Grafana]
+    COREUI[Core demo UI /ui]
+    ATLAS[Atlas read-only explanations - planned]
     DEC --> ELIGIBLE
     ELIGIBLE -->|yes| CAS --> READ
     ELIGIBLE -->|no: fail closed| STOP[No pointer change]
     READ --> COREUI
     READ --> ATLAS
+    READ -. metrics :9101 .-> OBS
     READ -. optional sanitized export .-> USER
   end
   subgraph S7[Separate local trust boundary]
@@ -85,8 +87,8 @@ The Core read API feeds Core UI and Atlas as versioned read-only consumers. If a
 | Fixture → independent oracle | Hand-reviewed fixture facts | F1 logical request R-001; attempts A/B; generations A/B; receipt/event IDs; fixture SHA | Expected facts and Decimal self-check in `tests/contracts/test_expected_facts.py`; later P1.4 adds a separate oracle | Unknown timeout without linked provider receipt → UNDETERMINED for spend; unlinked billed amount → unattributed and UNDETERMINED. |
 | Candidates + oracle → comparator | Row-level comparison slice | Manifest SHA, scope/policy/code SHAs, stable keys, Decimal values | Same-cut assertions and row-level diff artifacts | Unequal cuts → NOT_COMPARABLE; candidate disagreement on a comparable cut → DIFFERENT and a blocked candidate with a failure slice; when candidates agree on a comparable cut whose evidence shows an invoice/charge contradiction → EQUAL comparison + MISMATCH business verdict. |
 | Comparator → decision | `verification_decisions` | Origin, coverage, source exclusions, unresolved items, scope, comparison status | Decision receipt plus tests and exact coverage evidence | `DIFFERENT`, `NOT_COMPARABLE` and `ERROR` allow only INCOMPLETE/UNDETERMINED; known missing segment → INCOMPLETE; unresolved attribution/timeout → UNDETERMINED; VERIFIED requires EQUAL and empty unresolved list. |
-| Decision → CAS publication | Immutable report version and pointer update | Tenant, scope, previous version/fence, report version ID | CAS transaction receipt; T05/T09; eligibility check | Only VERIFIED + EQUAL + no unresolved is eligible; every other verdict leaves pointer unchanged. |
-| Read API → Core/Atlas; local input → Lite | Versioned read-only API response; Lite local report | Report version/tenant for Core reads; local fixture IDs for Lite | Read authorization and version ID; Atlas citation/abstention traces; Lite local manifest | Cross-tenant access is denied (T12); Lite cannot claim provider completeness or Core stream guarantees. |
+| Decision → CAS publication | `report_versions`, `report_pointers`, `pointer_movements`, `publication_executions` | Tenant, scope, previous version/fence, report version ID | CAS transaction receipt; T05/T09; `finalize_p5_execution` eligibility check | Only `VERIFIED` + `EQUAL` + clean coverage is eligible; every other verdict leaves pointer unchanged; stale fences fail with `StalePublication`. |
+| Read API → Core UI / `--profile obs` / local input → Lite | `services/verification_api` (`/v1`, `/ui`, `/healthz`, `/readyz`), `meterproof_read_model.v_published_reports`, `meterproof_read_model.v_published_scope_summaries`, `meterproof_read_model.v_report_pointers`, `meterproof_read_model.v_pointer_movements`, `meterproof_read_model.v_approved_incidents`, `meterproof_read_model.v_demo_tenants` security-barrier views (`p6_view_owner_tenant_select` RLS), `compose.p6-demo.yaml` vs `compose.yaml --profile full` / `--profile obs` | `meterproof_read` (`SELECT`-only), `meterproof_view_owner`, `meterproof_metrics` | Read authorization, RLS tenant GUC isolation, `405` on non-GET writes, strict CSP HTML, `demo_internal` (`internal: true`) egress isolation | Cross-tenant access denied (`404`/0 RLS rows); Lite cannot claim provider completeness or Core stream guarantees. |
 
 ## F1 — two billed attempts, one logical request
 
@@ -105,4 +107,4 @@ This walk uses the exact IDs and values in `tests/fixtures/contracts/F1_two_bill
 
 ## Diagram consistency
 
-The existing `docs/architecture/METERPROOF_CORE_ATLAS_LITE.drawio` already shows the transactional outbox, PostgreSQL WAL/Debezium/Kafka/Flink path, frozen manifest, independent candidates, comparator, CAS publication and distinct Lite/Atlas boundaries. ADR-005 records those semantics without changing the topology; the editable draw.io and companion `.dot`/`.svg` files remain unchanged.
+`docs/architecture/METERPROOF_CORE_ATLAS_LITE.drawio` (2 editable pages) is updated to the implemented Core through G6 (`services/verification_api`, `compose.p6-demo.yaml` demo vs `compose.yaml` lab profiles, `--profile obs`, `report_pointers` / `pointer_movements` CAS path, and `source_manifests` / sealed bundle source cut). `docs/architecture/METERPROOF_ARCHITECTURE.svg` and `docs/architecture/METERPROOF_ARCHITECTURE.dot` are **pre-P7 rendering** artifacts retained without regeneration because no diagram CLI renderer is installed.

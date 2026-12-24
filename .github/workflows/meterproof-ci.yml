@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Set uv paths outside the checkout
         run: |
           echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
@@ -43,10 +43,6 @@ jobs:
       # P5 offline verifier/import/semantics/harness tests live in tests/unit; live stacks stay opt-in.
       - name: Contracts and unit tests (including offline P5 controls)
         run: uv run --locked pytest tests/contracts tests/unit -q
-      - name: Validate overlay and repository hygiene
-        run: |
-          uv run --locked python tools/meterproof/validate_overlay.py --target .
-          uv run --locked python ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root . --warn-only-artifacts
       - name: Check ADR scores
         run: uv run --locked python tools/meterproof/check_adr_scores.py --root .
 
@@ -76,7 +72,7 @@ jobs:
           enable-cache: true
       - name: Validate Compose profile configuration
         run: |
-          for profile in db cdc stream full; do
+          for profile in db cdc stream full obs schema-registry; do
             docker compose -f infra/compose/compose.yaml --profile "$profile" config --quiet
           done
       - name: Install locked environments
@@ -92,8 +88,7 @@ jobs:
         if: always()
         run: docker compose -f infra/compose/compose.yaml --profile db down -v --remove-orphans
 
-  flink-unit-optional:
-    if: github.event_name == 'workflow_dispatch'
+  flink-unit:
     runs-on: ubuntu-latest
     container:
       image: maven:3.10-eclipse-temurin-17@sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255

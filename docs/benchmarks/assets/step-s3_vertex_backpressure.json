@@ -1,0 +1,365 @@
+{
+  "caption": "Plotted from PromQL query_range; same expressions as the Grafana panel (not a Grafana screenshot).",
+  "exprs": [
+    "meterproof_flink_vertex_backpressured_ms_per_second"
+  ],
+  "origin": "SYNTHETIC",
+  "panel": "vertex_backpressure",
+  "panel_title": "Flink Vertex Backpressure (ms/s)",
+  "point_count": 72,
+  "prometheus_source": "local --profile obs Prometheus query_range",
+  "queries": [
+    {
+      "expr": "meterproof_flink_vertex_backpressured_ms_per_second",
+      "metric": "vertex_backpressure",
+      "response": {
+        "data": {
+          "result": [
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "4124466a82600d046065eccbc65a20bf",
+                "vertex_id": "1dd2eb40b0971d6d849b9e4a69494c88"
+              },
+              "values": [
+                [
+                  1798119898.5,
+                  "0"
+                ],
+                [
+                  1798119902.5,
+                  "0"
+                ],
+                [
+                  1798119906.5,
+                  "0"
+                ],
+                [
+                  1798119910.5,
+                  "0"
+                ],
+                [
+                  1798119914.5,
+                  "0"
+                ],
+                [
+                  1798119918.5,
+                  "0"
+                ],
+                [
+                  1798119922.5,
+                  "0"
+                ],
+                [
+                  1798119926.5,
+                  "0"
+                ],
+                [
+                  1798119930.5,
+                  "0"
+                ],
+                [
+                  1798119934.5,
+                  "0"
+                ],
+                [
+                  1798119938.5,
+                  "0"
+                ],
+                [
+                  1798119942.5,
+                  "0"
+                ],
+                [
+                  1798119946.5,
+                  "0"
+                ],
+                [
+                  1798119950.5,
+                  "0"
+                ],
+                [
+                  1798119954.5,
+                  "0"
+                ],
+                [
+                  1798119958.5,
+                  "0"
+                ],
+                [
+                  1798119962.5,
+                  "0"
+                ],
+                [
+                  1798119966.5,
+                  "0"
+                ],
+                [
+                  1798119970.5,
+                  "0"
+                ],
+                [
+                  1798119974.5,
+                  "0"
+                ],
+                [
+                  1798119978.5,
+                  "0"
+                ],
+                [
+                  1798119982.5,
+                  "0"
+                ],
+                [
+                  1798119986.5,
+                  "0"
+                ],
+                [
+                  1798119990.5,
+                  "0"
+                ],
+                [
+                  1798119994.5,
+                  "0"
+                ],
+                [
+                  1798119998.5,
+                  "0"
+                ],
+                [
+                  1798120002.5,
+                  "0"
+                ],
+                [
+                  1798120006.5,
+                  "0"
+                ],
+                [
+                  1798120010.5,
+                  "0"
+                ],
+                [
+                  1798120014.5,
+                  "0"
+                ],
+                [
+                  1798120018.5,
+                  "0"
+                ],
+                [
+                  1798120022.5,
+                  "0"
+                ],
+                [
+                  1798120026.5,
+                  "0"
+                ],
+                [
+                  1798120030.5,
+                  "0"
+                ],
+                [
+                  1798120034.5,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "4124466a82600d046065eccbc65a20bf",
+                "vertex_id": "605b35e407e90cda15ad084365733fdd"
+              },
+              "values": [
+                [
+                  1798119898.5,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "4124466a82600d046065eccbc65a20bf",
+                "vertex_id": "bc764cd8ddf7a0cff126f51c16239658"
+              },
+              "values": [
+                [
+                  1798119898.5,
+                  "0"
+                ],
+                [
+                  1798119902.5,
+                  "0"
+                ],
+                [
+                  1798119906.5,
+                  "0"
+                ],
+                [
+                  1798119910.5,
+                  "0"
+                ],
+                [
+                  1798119914.5,
+                  "0"
+                ],
+                [
+                  1798119918.5,
+                  "1000"
+                ],
+                [
+                  1798119922.5,
+                  "1000"
+                ],
+                [
+                  1798119926.5,
+                  "1000"
+                ],
+                [
+                  1798119930.5,
+                  "1000"
+                ],
+                [
+                  1798119934.5,
+                  "1000"
+                ],
+                [
+                  1798119938.5,
+                  "1000"
+                ],
+                [
+                  1798119942.5,
+                  "1000"
+                ],
+                [
+                  1798119946.5,
+                  "1000"
+                ],
+                [
+                  1798119950.5,
+                  "1000"
+                ],
+                [
+                  1798119954.5,
+                  "1000"
+                ],
+                [
+                  1798119958.5,
+                  "1000"
+                ],
+                [
+                  1798119962.5,
+                  "1000"
+                ],
+                [
+                  1798119966.5,
+                  "1000"
+                ],
+                [
+                  1798119970.5,
+                  "1000"
+                ],
+                [
+                  1798119974.5,
+                  "1000"
+                ],
+                [
+                  1798119978.5,
+                  "1000"
+                ],
+                [
+                  1798119982.5,
+                  "999"
+                ],
+                [
+                  1798119986.5,
+                  "999"
+                ],
+                [
+                  1798119990.5,
+                  "854"
+                ],
+                [
+                  1798119994.5,
+                  "854"
+                ],
+                [
+                  1798119998.5,
+                  "854"
+                ],
+                [
+                  1798120002.5,
+                  "604"
+                ],
+                [
+                  1798120006.5,
+                  "604"
+                ],
+                [
+                  1798120010.5,
+                  "604"
+                ],
+                [
+                  1798120014.5,
+                  "437"
+                ],
+                [
+                  1798120018.5,
+                  "271"
+                ],
+                [
+                  1798120022.5,
+                  "271"
+                ],
+                [
+                  1798120026.5,
+                  "271"
+                ],
+                [
+                  1798120030.5,
+                  "104"
+                ],
+                [
+                  1798120034.5,
+                  "104"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "4124466a82600d046065eccbc65a20bf",
+                "vertex_id": "feca28aff5a3958840bee985ee7de4d3"
+              },
+              "values": [
+                [
+                  1798119898.5,
+                  "0"
+                ]
+              ]
+            }
+          ],
+          "resultType": "matrix"
+        },
+        "status": "success"
+      }
+    }
+  ],
+  "query": {
+    "end_epoch": 1798120042.105,
+    "start_epoch": 1798119866.5,
+    "step": "4s"
+  },
+  "schema": "meterproof.streaming_bench.promql.v1",
+  "series_count": 4,
+  "step_id": "S3"
+}
