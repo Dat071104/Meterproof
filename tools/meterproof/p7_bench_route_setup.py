@@ -191,6 +191,7 @@ def prepare_case_source(
             make_api_app,
             post_and_drain,
         )
+        from tools.meterproof.p7_bench_route_stream import ensure_connector_running
 
         trial = dict(trial)
         scope = str(trial["scope"])
@@ -240,6 +241,7 @@ def prepare_case_source(
             )
             receipt_ids.extend(str(row["source_receipt_id"]) for row in imported)
         validate_route_paths(case_source=case_dir, api_clients=clients_file)
+        ensure_connector_running(connector_name=connector)
         seal = capture_and_seal(
             dsn=dsn,
             root=repo_root,
@@ -261,6 +263,7 @@ def prepare_case_source(
         ).hexdigest()
     elif family == "t02":
         from tools.meterproof.p5_mp004_support import capture_and_seal
+        from tools.meterproof.p7_bench_route_stream import ensure_connector_running
 
         tenant_id = "t02-" + secrets.token_hex(5)
         t02 = build_t02_input(tenant_id=tenant_id)
@@ -295,6 +298,7 @@ def prepare_case_source(
             invocation_root=invocation_root,
             effective_paths=effective_paths,
         )
+        ensure_connector_running(connector_name=connector)
         seal = capture_and_seal(
             dsn=dsn,
             root=repo_root,
@@ -317,6 +321,7 @@ def prepare_case_source(
         expected_facts = dict(t02["expected_facts"])
     elif family in {"mp004_v0", "mp004_v0_mutant", "mp004_timeout"}:
         from tools.meterproof.p5_mp004_support import capture_and_seal, post_and_drain
+        from tools.meterproof.p7_bench_route_stream import ensure_connector_running
 
         fixture_path = repo_root / "tests/fixtures/p5_mp004/mp004_incident.json"
         stage_name = "scope_b_timeout" if family == "mp004_timeout" else "scope_a_v0"
@@ -357,6 +362,7 @@ def prepare_case_source(
         receipt_ids.extend(str(row["source_receipt_id"]) for row in imported)
         duplicate_event_id = stage["duplicate_event_id"]
         validate_route_paths(case_source=case_dir, api_clients=clients_file)
+        ensure_connector_running(connector_name=connector)
         seal = capture_and_seal(
             dsn=dsn,
             root=repo_root,

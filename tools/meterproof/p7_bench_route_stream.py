@@ -8,9 +8,11 @@ import re
 import shutil
 import subprocess
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
+from urllib.error import URLError
+from urllib.parse import quote
 
 from tools.meterproof.p7_bench_routes import validate_invocation_paths
 
@@ -143,6 +145,111 @@ def build_project_services_command(*, compose_file: Path, action: str) -> list[s
             "never",
         ]
     raise ValueError(f"Unsupported project service action {action!r}")
+
+
+def ensure_connector_running(
+    connector_name: str,
+    *,
+    connector_url: str | None = None,
+    timeout_seconds: float = 60.0,
+    max_restarts: int = 3,
+    poll_interval_seconds: float = 0.5,
+    restart_backoff_seconds: float = 1.0,
+    transport: Callable[..., tuple[int, Any]] | None = None,
+    monotonic: Callable[[], float] | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> dict[str, Any]:
+    """Wait until the connector and every task are ``RUNNING``; restart if ``FAILED``.
+
+    Connect's container healthcheck only proves the plugin listing answers,
+    not that the registered Debezium connector/task survived a simultaneous
+    Kafka+Connect restart (the Maven resource window). This guard polls
+    ``GET /connectors/{name}/status`` through a transport with the
+    ``p4_cdc._http_json`` shape (lazily imported from ``p4_cdc`` when no
+    transport is injected, so offline imports stay light), tolerates
+    transient ``URLError``/``OSError``/404/500 answers while Connect boots,
+    restarts a ``FAILED`` connector/task at most ``max_restarts`` times via
+    ``POST /connectors/{name}/restart?includeTasks=true&onlyFailed=true``,
+    and fails closed with the last status payload on timeout/exhaustion.
+    It returns immediately (one GET) when already ``RUNNING``.
+    """
+    if not connector_name:
+        raise ValueError("connector_name is required")
+    if timeout_seconds < 0:
+        raise ValueError("timeout_seconds must not be negative")
+    if max_restarts < 0:
+        raise ValueError("max_restarts must not be negative")
+    if poll_interval_seconds < 0 or restart_backoff_seconds < 0:
+        raise ValueError("poll/restart intervals must not be negative")
+    effective_transport = transport
+    base_url = connector_url.rstrip("/") if connector_url else None
+    if effective_transport is None or base_url is None:
+        from tools.meterproof.p4_cdc import _connect_url, _http_json
+
+        if effective_transport is None:
+            effective_transport = _http_json
+        if base_url is None:
+            base_url = _connect_url(None)
+    clock_monotonic = monotonic or time.monotonic
+    clock_sleep = sleep or time.sleep
+    quoted = quote(connector_name, safe="")
+    status_url = f"{base_url}/connectors/{quoted}/status"
+    restart_url = f"{base_url}/connectors/{quoted}/restart?includeTasks=true&onlyFailed=true"
+    deadline = clock_monotonic() + timeout_seconds
+    restarts = 0
+    last_status: Any = None
+    last_error: str | None = None
+    restart_exhausted = False
+    while clock_monotonic() < deadline:
+        try:
+            code, payload = effective_transport("GET", status_url, timeout=10.0)
+        except (URLError, OSError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        else:
+            if code == 200 and isinstance(payload, dict):
+                last_status = payload
+                connector = payload.get("connector")
+                connector_state = connector.get("state") if isinstance(connector, dict) else None
+                raw_tasks = payload.get("tasks")
+                tasks = raw_tasks if isinstance(raw_tasks, list) else []
+                task_states = [
+                    task.get("state") if isinstance(task, dict) else None for task in tasks
+                ]
+                if (
+                    connector_state == "RUNNING"
+                    and tasks
+                    and all(state == "RUNNING" for state in task_states)
+                ):
+                    return payload
+                if connector_state == "FAILED" or any(state == "FAILED" for state in task_states):
+                    if restarts >= max_restarts:
+                        restart_exhausted = True
+                        break
+                    restarts += 1
+                    try:
+                        restart_code, restart_payload = effective_transport("POST", restart_url)
+                    except (URLError, OSError) as exc:
+                        last_error = f"restart {type(exc).__name__}: {exc}"
+                    else:
+                        if restart_code not in (200, 201, 202, 204):
+                            last_error = (
+                                f"connector restart HTTP {restart_code}: {restart_payload!r}"
+                            )
+                    clock_sleep(restart_backoff_seconds * restarts)
+                    continue
+            else:
+                last_status = payload
+                last_error = f"connector status HTTP {code}: {payload!r}"
+        clock_sleep(poll_interval_seconds)
+    reason = (
+        f"connector {connector_name} did not reach RUNNING: stayed FAILED after "
+        f"{restarts} restart(s)"
+        if restart_exhausted
+        else f"connector {connector_name} did not reach RUNNING within {timeout_seconds}s"
+    )
+    raise RuntimeError(
+        f"{reason}: restarts={restarts} last_status={last_status!r} last_error={last_error!r}"
+    )
 
 
 def create_stream_input(
@@ -451,8 +558,15 @@ def build_java_mutant_jar(
     maven_image: str,
     effective_paths: Mapping[str, str | Path],
     deadline_monotonic: float,
+    connector_name: str | None = None,
+    connector_url: str | None = None,
 ) -> dict[str, Any]:
-    """Build one selected Java mutant offline while only project stream services are stopped."""
+    """Build one selected Java mutant offline while only project stream services are stopped.
+
+    When ``connector_name`` is given, the Debezium connector is verified (and
+    restarted if ``FAILED``) after the ``cdc`` services resume, because the
+    resume healthcheck does not prove connector/task state.
+    """
     source_root = Path(str(materialization["source_root"])).resolve()
     stop_log = log_dir / "heavy-services-stop.log"
     build_log = log_dir / "maven-build.log"
@@ -518,6 +632,8 @@ def build_java_mutant_jar(
             resume_command, cwd=project_root, log_path=resume_log, timeout_seconds=240
         )
         resume_wall_seconds = round(time.monotonic() - command_started, 3)
+        if connector_name is not None:
+            ensure_connector_running(connector_name=connector_name, connector_url=connector_url)
     jar_path = build_dir / "meterproof-flink-candidate-0.1.0.jar"
     if not jar_path.is_file():
         raise FileNotFoundError(f"Offline Maven build did not produce {jar_path}")

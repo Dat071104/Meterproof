@@ -65,6 +65,7 @@ def run_route_attempt(
     from tools.meterproof.p7_bench_route_stream import (
         build_java_mutant_jar,
         create_stream_input,
+        ensure_connector_running,
         prepare_t01_transport,
         seed_maven_cache_for_invocation,
     )
@@ -234,17 +235,23 @@ def run_route_attempt(
             evidence_path=maven_receipt_path,
         )
         assert materialization is not None
-        maven_provenance = build_java_mutant_jar(
-            materialization=materialization,
-            invocation_root=invocation_root,
-            build_dir=attempt_dir / "mutant-trial" / "build",
-            m2_dir=m2_dir,
-            log_dir=attempt_dir / "mutant-trial",
-            compose_file=repo_root / COMPOSE,
-            maven_image=MAVEN_IMAGE,
-            effective_paths=current_environment_write_paths(),
-            deadline_monotonic=deadline_monotonic,
-        )
+        try:
+            maven_provenance = build_java_mutant_jar(
+                materialization=materialization,
+                invocation_root=invocation_root,
+                build_dir=attempt_dir / "mutant-trial" / "build",
+                m2_dir=m2_dir,
+                log_dir=attempt_dir / "mutant-trial",
+                compose_file=repo_root / COMPOSE,
+                maven_image=MAVEN_IMAGE,
+                effective_paths=current_environment_write_paths(),
+                deadline_monotonic=deadline_monotonic,
+            )
+        finally:
+            # D-20: the Maven window stops kafka+connect together; the cdc
+            # resume healthcheck does not prove the Debezium task is RUNNING.
+            ensure_connector_running(connector_name=connector)
+        assert maven_provenance is not None
         maven_provenance["cache_seed_receipt"] = str(maven_receipt_path)
         maven_provenance["cache_tree_sha256_at_seed"] = maven_cache["tree_sha256"]
         java_jar_path = Path(maven_provenance["jar_path"])
