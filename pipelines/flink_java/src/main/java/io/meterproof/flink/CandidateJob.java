@@ -38,6 +38,17 @@ public final class CandidateJob {
     String order = System.getenv("METERPROOF_P4_CONSUME_ORDER");
     // Explicit ordered-test interval; the production 5 s bound / 1 s idleness stay unchanged.
     if (order != null && !order.isEmpty()) env.getConfig().setAutoWatermarkInterval(50L);
+    if ("streaming-dlq".equals(System.getenv("METERPROOF_FLINK_MODE"))) {
+      // Env-gated streaming mode: schema failures route to the DLQ side output; default sealed
+      // replay path below is unchanged.
+      var source = CandidateSources.buildStreamingDlq(env);
+      var guarded = source.process(new SchemaGuardOperator());
+      guarded.getSideOutput(SchemaGuardOperator.DLQ_TAG).sinkTo(SchemaGuardOperator.dlqSink());
+      guarded.transform(
+          "independent-candidate", Types.STRING, new CandidateOperator(sidecar, bounds, args[2]));
+      env.execute("meterproof-independent-candidate-streaming-dlq");
+      return;
+    }
     var inputs = CandidateSources.build(env, cfg, starts, ends, order);
     if (inputs == null) throw new IllegalArgumentException("no source partitions");
     inputs.transform(

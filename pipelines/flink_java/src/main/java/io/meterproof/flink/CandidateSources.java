@@ -86,6 +86,26 @@ final class CandidateSources {
     return stream;
   }
 
+  /** Unbounded streaming source for the DLQ-isolation lab mode; never used by sealed replay. */
+  static org.apache.flink.streaming.api.datastream.DataStream<String> buildStreamingDlq(
+      StreamExecutionEnvironment env) {
+    KafkaSource<String> source =
+        KafkaSource.<String>builder()
+            .setBootstrapServers("kafka:9092")
+            .setGroupId("meterproof-streaming-dlq")
+            .setTopics(
+                List.of(
+                    "meterproof.app.events.v1",
+                    "meterproof.provider.observations.v1",
+                    "meterproof.invoice.observations.v1"))
+            .setStartingOffsets(
+                OffsetsInitializer.committedOffsets(
+                    org.apache.kafka.clients.consumer.OffsetResetStrategy.LATEST))
+            .setDeserializer(new RawDeserializer())
+            .build();
+    return env.fromSource(source, watermarks(), "streaming-dlq-kafka");
+  }
+
   private static WatermarkStrategy<String> watermarks() {
     return WatermarkStrategy.<String>forBoundedOutOfOrderness(Duration.ofSeconds(5))
         .withIdleness(Duration.ofSeconds(1))

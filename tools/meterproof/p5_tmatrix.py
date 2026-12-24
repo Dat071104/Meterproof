@@ -170,6 +170,22 @@ SELECTORS: dict[str, RowSelector] = {
         no_skip_condition="METERPROOF_DB_SMOKE=1; 0 skipped; includes causal auth-guard negative control.",
         description="Real API auth with synthetic ephemeral tokens, 404/403/401, zero writes, causal control.",
     ),
+    "T13": RowSelector(
+        row_id="T13",
+        tier="registry+CDC+Flink+DLQ",
+        kind="pytest",
+        command=["pytest", "tests/integration/test_t13_schema_evolution.py"],
+        flags=[],
+        expected_count=1,
+        no_skip_condition=(
+            "METERPROOF_SCHEMA_REGISTRY_SMOKE=1; 0 skipped; live Apicurio v3 + CDC + "
+            "streaming-dlq Flink job + DLQ topic."
+        ),
+        description=(
+            "Apicurio BACKWARD/FULL schema evolution plus live streaming-dlq schema-break "
+            "isolation without Flink restart or loss."
+        ),
+    ),
 }
 
 
