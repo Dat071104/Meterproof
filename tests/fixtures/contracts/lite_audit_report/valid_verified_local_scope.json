@@ -1,0 +1,59 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 0,
+    "exclusions": []
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.020000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.050000000000"
+  },
+  "business_verdict": "VERIFIED_LOCAL_SCOPE",
+  "findings": [],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "e4a2df578435e0d327975b26b34e8ba36bd1b95b93f07e7fe89c9a98db872c08",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "bcb9e4fd63945e9f141bc9d0fa6623ed6a290b00f041eeed6a3ad7a7ccc022bb",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "policy",
+      "sha256": "e9e8db94ae81ecc114c8291bce4c948d9743d5aeb64cd8c7fd6121ba017b43d2",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "72c86f7f16461f3836973dd24fdd88808415deb4137968a74f616942427d7741",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

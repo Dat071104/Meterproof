@@ -55,3 +55,6 @@ evidence/raw/
 *.swp
 .DS_Store
 Thumbs.db
+
+# --- Local Claude/agent settings ---
+.claude/settings.local.json

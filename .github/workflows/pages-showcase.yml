@@ -1,0 +1,76 @@
+name: pages-showcase
+
+# Manual-only static showcase build and GitHub Pages deployment (workflow_dispatch ONLY).
+# Pushing to main NEVER auto-deploys Pages. Every action is pinned to a real 40-char
+# commit SHA verified via the GitHub API. The deployed bundle is strictly static
+# SYNTHETIC USD 0/month HTML/JSON/PNG with zero backend, zero scripts, and strict CSP.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  build-showcase:
+    name: Build, verify, and upload deterministic static showcase artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set uv paths outside the checkout
+        shell: bash
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/meterproof-venv" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.11.20
+          enable-cache: true
+      - name: Install locked environments
+        run: uv sync --locked --all-groups
+      - name: Build static showcase outside checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --locked python -B tools/release/build_showcase.py --out-dir "$RUNNER_TEMP/showcase" --source-commit "$GITHUB_SHA"
+          test ! -e showcase
+      - name: Verify showcase manifest and generated files exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/showcase/showcase_manifest.json"
+          test -s "$RUNNER_TEMP/showcase/index.html"
+          test -s "$RUNNER_TEMP/showcase/lite/01_covered_billed.html"
+          test -s "$RUNNER_TEMP/showcase/atlas/overview.html"
+          cat "$RUNNER_TEMP/showcase/showcase_manifest.json"
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Upload static showcase bundle for GitHub Pages
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: ${{ runner.temp }}/showcase
+
+  deploy-showcase:
+    name: Deploy static SYNTHETIC showcase to GitHub Pages
+    needs: build-showcase
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

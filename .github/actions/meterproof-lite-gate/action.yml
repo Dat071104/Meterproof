@@ -1,0 +1,202 @@
+name: METERPROOF Lite Gate
+description: Local-only Lite audit gate emitting JSON, SARIF 2.1.0 and JUnit with honest unknown handling; no uploads or telemetry.
+inputs:
+  app-logs:
+    description: Local app_logs.v1 JSONL/CSV export path
+    required: true
+  provider-records:
+    description: Local provider_records.v1 JSON/CSV export path
+    required: true
+  policy:
+    description: Local policy.v1 JSON policy path
+    required: true
+  invoice:
+    description: Optional local invoice_export.v1 CSV path
+    required: false
+    default: ""
+  partial:
+    description: Optional comma-separated partial declarations (app-logs,provider-records,invoice)
+    required: false
+    default: ""
+  origin:
+    description: Provenance label (USER_LOCAL_EXPORT, SANDBOX, or SYNTHETIC)
+    required: false
+    default: USER_LOCAL_EXPORT
+  fail-on:
+    description: Gate failure policy (mismatch, incomplete, undetermined, any-non-verified)
+    required: false
+    default: any-non-verified
+  output-dir:
+    description: Local folder for deterministic gate artifacts (must be new/empty)
+    required: false
+    default: meterproof-lite-out
+  emit-sarif:
+    description: Emit SARIF 2.1.0 artifact when true
+    required: false
+    default: "true"
+  emit-junit:
+    description: Emit JUnit XML artifact when true
+    required: false
+    default: "true"
+  python-version:
+    description: Python version for the local runner (Lite requires 3.13)
+    required: false
+    default: "3.13"
+outputs:
+  verdict:
+    description: Audit business verdict (VERIFIED_LOCAL_SCOPE, MISMATCH, INCOMPLETE, UNDETERMINED)
+    value: ${{ steps.gate.outputs.verdict }}
+  exit-code:
+    description: Gate exit code (0 policy passed, 1 policy tripped, 4 input/config error)
+    value: ${{ steps.gate.outputs.exit-code }}
+  passed:
+    description: True only when the configured fail-on policy passed; never means verified for INCOMPLETE/UNDETERMINED
+    value: ${{ steps.gate.outputs.passed }}
+  report-json:
+    description: Path to deterministic gate JSON artifact
+    value: ${{ steps.gate.outputs.report-json }}
+  sarif-path:
+    description: Path to deterministic SARIF 2.1.0 artifact when emitted
+    value: ${{ steps.gate.outputs.sarif-path }}
+  junit-path:
+    description: Path to deterministic JUnit XML artifact when emitted
+    value: ${{ steps.gate.outputs.junit-path }}
+runs:
+  using: composite
+  steps:
+    - name: Set up Python for local Lite gate
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Run local-only METERPROOF Lite gate
+      id: gate
+      shell: bash
+      env:
+        MP_APP_LOGS: ${{ inputs.app-logs }}
+        MP_PROVIDER_RECORDS: ${{ inputs.provider-records }}
+        MP_POLICY: ${{ inputs.policy }}
+        MP_INVOICE: ${{ inputs.invoice }}
+        MP_PARTIAL: ${{ inputs.partial }}
+        MP_ORIGIN: ${{ inputs.origin }}
+        MP_FAIL_ON: ${{ inputs.fail-on }}
+        MP_OUTPUT_DIR: ${{ inputs.output-dir }}
+        MP_EMIT_SARIF: ${{ inputs.emit-sarif }}
+        MP_EMIT_JUNIT: ${{ inputs.emit-junit }}
+      run: |
+        set -u
+        out_dir="$MP_OUTPUT_DIR"
+        output_file="${GITHUB_OUTPUT:-/dev/null}"
+        emit_outputs() {
+          local rc="$1"
+          local verdict="$2"
+          local passed="$3"
+          local report="$4"
+          local sarif="$5"
+          local junit="$6"
+          local delimiter="MP_LITE_GATE_${RANDOM}_${RANDOM}_$$"
+          cat >> "$output_file" <<EOF_$delimiter
+        verdict=$verdict
+        exit-code=$rc
+        passed=$passed
+        report-json=$report
+        sarif-path=$sarif
+        junit-path=$junit
+        EOF_$delimiter
+        }
+        if [ -z "$out_dir" ]; then
+          echo "meterproof-lite-gate: output-dir must not be empty" >&2
+          exit 4
+        fi
+        if [ "$(printf '%s' "$out_dir" | tr -d '\000-\037\177')" != "$out_dir" ]; then
+          echo "meterproof-lite-gate: output-dir contains control characters" >&2
+          exit 4
+        fi
+        case "${MP_EMIT_SARIF:-}" in
+          true|false) ;;
+          *)
+            echo "meterproof-lite-gate: emit-sarif must be true or false" >&2
+            emit_outputs 4 "" false "" "" ""
+            exit 4
+            ;;
+        esac
+        case "${MP_EMIT_JUNIT:-}" in
+          true|false) ;;
+          *)
+            echo "meterproof-lite-gate: emit-junit must be true or false" >&2
+            emit_outputs 4 "" false "" "" ""
+            exit 4
+            ;;
+        esac
+        partial_args=()
+        if [ -n "${MP_PARTIAL:-}" ]; then
+          IFS=',' read -r -a partial_items <<< "$MP_PARTIAL"
+          for item in "${partial_items[@]}"; do
+            trimmed="${item#"${item%%[![:space:]]*}"}"
+            trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+            if [ -z "$trimmed" ]; then
+              echo "meterproof-lite-gate: partial contains an empty entry" >&2
+              emit_outputs 4 "" false "" "" ""
+              exit 4
+            fi
+            partial_args+=(--partial "$trimmed")
+          done
+        fi
+        if ! mkdir -p "$out_dir"; then
+          echo "meterproof-lite-gate: output-dir cannot be created" >&2
+          emit_outputs 4 "" false "" "" ""
+          exit 4
+        fi
+        json_path="$out_dir/meterproof-lite-gate.json"
+        sarif_path="$out_dir/meterproof-lite-gate.sarif"
+        junit_path="$out_dir/meterproof-lite-gate.junit.xml"
+        capture_file="$(mktemp "${RUNNER_TEMP:-/tmp}/meterproof-lite-gate.XXXXXX")"
+        cleanup() {
+          rm -f "$capture_file"
+        }
+        trap cleanup EXIT
+        cmd=(meterproof gate --app-logs "$MP_APP_LOGS" --provider-records "$MP_PROVIDER_RECORDS" --policy "$MP_POLICY" --origin "$MP_ORIGIN" --fail-on "$MP_FAIL_ON" --output-json "$json_path")
+        if [ -n "${MP_INVOICE:-}" ]; then
+          cmd+=(--invoice "$MP_INVOICE")
+        fi
+        if [ "${#partial_args[@]}" -gt 0 ]; then
+          cmd+=("${partial_args[@]}")
+        fi
+        if [ "${MP_EMIT_SARIF:-}" = "true" ]; then
+          cmd+=(--output-sarif "$sarif_path")
+        fi
+        if [ "${MP_EMIT_JUNIT:-}" = "true" ]; then
+          cmd+=(--output-junit "$junit_path")
+        fi
+        set +e
+        "${cmd[@]}" > "$capture_file" 2>&1
+        rc=$?
+        cat "$capture_file"
+        passed=false
+        if [ "$rc" -eq 0 ]; then
+          passed=true
+        fi
+        if [ "$rc" -eq 0 ] || [ "$rc" -eq 1 ]; then
+          verdict="$(sed -n 's/.*business_verdict=\([A-Z_]*\).*/\1/p' "$capture_file" | head -n 1)"
+          if [ -f "$json_path" ]; then
+            report_json="$json_path"
+          else
+            report_json=""
+          fi
+          if [ "${MP_EMIT_SARIF:-}" = "true" ] && [ -f "$sarif_path" ]; then
+            sarif_out="$sarif_path"
+          else
+            sarif_out=""
+          fi
+          if [ "${MP_EMIT_JUNIT:-}" = "true" ] && [ -f "$junit_path" ]; then
+            junit_out="$junit_path"
+          else
+            junit_out=""
+          fi
+        else
+          verdict=""
+          report_json=""
+          sarif_out=""
+          junit_out=""
+        fi
+        emit_outputs "$rc" "$verdict" "$passed" "$report_json" "$sarif_out" "$junit_out"
+        exit "$rc"

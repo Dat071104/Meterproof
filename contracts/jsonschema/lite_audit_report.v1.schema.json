@@ -1,0 +1,1296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meterproof.local/contracts/lite-audit-report.v1.schema.json",
+  "title": "METERPROOF Lite local audit report v1",
+  "description": "Local-export audit report contract for products/lite. It records a local-scope verdict and explicitly disclaims Kafka/Flink streaming replay, WAL/CDC verification, CAS publication, and complete provider attribution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "guarantee_tier",
+    "core_streaming_replay_executed",
+    "origin",
+    "generator_version",
+    "period",
+    "policy_version",
+    "coverage",
+    "totals",
+    "business_verdict",
+    "findings",
+    "inputs",
+    "weakened_guarantees_notice"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "meterproof.lite_audit_report.v1"
+    },
+    "guarantee_tier": {
+      "const": "LITE_LOCAL_EXPORT_ONLY"
+    },
+    "core_streaming_replay_executed": {
+      "const": false
+    },
+    "origin": {
+      "enum": [
+        "USER_LOCAL_EXPORT",
+        "SANDBOX",
+        "SYNTHETIC"
+      ]
+    },
+    "generator_version": {
+      "$ref": "#/$defs/non_blank_string"
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "timezone",
+        "boundary"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "boundary": {
+          "const": "[start, end)"
+        }
+      }
+    },
+    "policy_version": {
+      "$ref": "#/$defs/non_blank_string"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app_logs_covered",
+        "provider_records_covered",
+        "invoice_supplied",
+        "invoice_covered",
+        "unlinked_timeouts_count",
+        "exclusions"
+      ],
+      "properties": {
+        "app_logs_covered": {
+          "type": "boolean"
+        },
+        "provider_records_covered": {
+          "type": "boolean"
+        },
+        "invoice_supplied": {
+          "type": "boolean"
+        },
+        "invoice_covered": {
+          "type": "boolean"
+        },
+        "unlinked_timeouts_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_blank_string"
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "known_provider_spend",
+        "unattributed_provider_spend",
+        "customer_charge",
+        "billable_units",
+        "invoice_amount"
+      ],
+      "properties": {
+        "currency": {
+          "const": "USD"
+        },
+        "known_provider_spend": {
+          "$ref": "#/$defs/nullable_amount_12_string"
+        },
+        "unattributed_provider_spend": {
+          "$ref": "#/$defs/nullable_amount_12_string"
+        },
+        "customer_charge": {
+          "$ref": "#/$defs/nullable_customer_charge_string"
+        },
+        "billable_units": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "invoice_amount": {
+          "$ref": "#/$defs/nullable_amount_12_string"
+        }
+      }
+    },
+    "business_verdict": {
+      "enum": [
+        "VERIFIED_LOCAL_SCOPE",
+        "MISMATCH",
+        "INCOMPLETE",
+        "UNDETERMINED"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/input_provenance"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "const": "app_logs"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "const": "provider_records"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "const": "policy"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "weakened_guarantees_notice": {
+      "$ref": "#/$defs/non_blank_string"
+    }
+  },
+  "$defs": {
+    "non_blank_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "fixed_point_usd_string": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+    },
+    "amount_12_string": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/fixed_point_usd_string"
+        },
+        {
+          "type": "string",
+          "pattern": "\\.[0-9]{12}$"
+        }
+      ]
+    },
+    "customer_charge_string": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/fixed_point_usd_string"
+        },
+        {
+          "type": "string",
+          "pattern": "\\.[0-9]{2}$"
+        }
+      ]
+    },
+    "nullable_amount_12_string": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/amount_12_string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullable_customer_charge_string": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/customer_charge_string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "category",
+        "severity",
+        "summary",
+        "source_ids",
+        "suggestion"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "category": {
+          "enum": [
+            "invoice_difference",
+            "unlinked_timeout",
+            "unlinked_attempt",
+            "unattributed_provider_spend",
+            "conflicting_link",
+            "multiple_generations",
+            "coverage_gap",
+            "outcome_normalized",
+            "duplicate_ignored",
+            "unlinked_not_billed"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "ERROR",
+            "WARNING",
+            "INFO"
+          ]
+        },
+        "summary": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "source_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_blank_string"
+          }
+        },
+        "suggestion": {
+          "$ref": "#/$defs/non_blank_string"
+        }
+      },
+      "allOf": [
+        {
+          "title": "error-finding-requires-invoice-difference",
+          "if": {
+            "required": [
+              "severity"
+            ],
+            "properties": {
+              "severity": {
+                "const": "ERROR"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "const": "invoice_difference"
+              }
+            }
+          }
+        },
+        {
+          "title": "warning-finding-requires-warning-category",
+          "if": {
+            "required": [
+              "severity"
+            ],
+            "properties": {
+              "severity": {
+                "const": "WARNING"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "enum": [
+                  "unlinked_timeout",
+                  "unlinked_attempt",
+                  "unattributed_provider_spend",
+                  "conflicting_link",
+                  "multiple_generations",
+                  "coverage_gap"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "title": "info-finding-requires-info-category",
+          "if": {
+            "required": [
+              "severity"
+            ],
+            "properties": {
+              "severity": {
+                "const": "INFO"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "enum": [
+                  "outcome_normalized",
+                  "duplicate_ignored",
+                  "unlinked_not_billed"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "input_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "sha256",
+        "rows_accepted",
+        "rows_excluded"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "app_logs",
+            "provider_records",
+            "policy",
+            "invoice"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rows_accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows_excluded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "title": "invoice-not-supplied-forces-not-covered",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "invoice_supplied"
+            ],
+            "properties": {
+              "invoice_supplied": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "properties": {
+              "invoice_covered": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-not-supplied-requires-exclusion",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "invoice_supplied"
+            ],
+            "properties": {
+              "invoice_supplied": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "properties": {
+              "exclusions": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-covered-requires-amount",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "invoice_covered"
+            ],
+            "properties": {
+              "invoice_covered": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "properties": {
+              "invoice_amount": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-uncovered-requires-null-amount",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "invoice_covered"
+            ],
+            "properties": {
+              "invoice_covered": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "properties": {
+              "invoice_amount": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "provider-covered-requires-known-spend",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "provider_records_covered"
+            ],
+            "properties": {
+              "provider_records_covered": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "properties": {
+              "known_provider_spend": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "app-covered-requires-billable-and-charge",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "app_logs_covered"
+            ],
+            "properties": {
+              "app_logs_covered": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "properties": {
+              "billable_units": {
+                "type": "integer"
+              },
+              "customer_charge": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "billable-units-and-customer-charge-paired",
+      "if": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "required": [
+              "billable_units"
+            ],
+            "properties": {
+              "billable_units": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "totals": {
+            "properties": {
+              "customer_charge": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "totals": {
+            "properties": {
+              "customer_charge": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "known-and-unattributed-spend-paired",
+      "if": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "required": [
+              "known_provider_spend"
+            ],
+            "properties": {
+              "known_provider_spend": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "totals": {
+            "properties": {
+              "unattributed_provider_spend": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "totals": {
+            "properties": {
+              "unattributed_provider_spend": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "unlinked-timeout-forces-nonfinal-and-finding",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "unlinked_timeouts_count"
+            ],
+            "properties": {
+              "unlinked_timeouts_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "business_verdict": {
+            "enum": [
+              "INCOMPLETE",
+              "UNDETERMINED"
+            ]
+          },
+          "findings": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "unlinked_timeout"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "coverage-gap-forces-incomplete",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": [
+                  "app_logs_covered"
+                ],
+                "properties": {
+                  "app_logs_covered": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "required": [
+                  "provider_records_covered"
+                ],
+                "properties": {
+                  "provider_records_covered": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "required": [
+                  "invoice_supplied",
+                  "invoice_covered"
+                ],
+                "properties": {
+                  "invoice_supplied": {
+                    "const": true
+                  },
+                  "invoice_covered": {
+                    "const": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "business_verdict": {
+            "const": "INCOMPLETE"
+          }
+        }
+      }
+    },
+    {
+      "title": "incomplete-requires-coverage-gap-condition",
+      "if": {
+        "required": [
+          "business_verdict"
+        ],
+        "properties": {
+          "business_verdict": {
+            "const": "INCOMPLETE"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": [
+                  "app_logs_covered"
+                ],
+                "properties": {
+                  "app_logs_covered": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "required": [
+                  "provider_records_covered"
+                ],
+                "properties": {
+                  "provider_records_covered": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "required": [
+                  "invoice_supplied",
+                  "invoice_covered"
+                ],
+                "properties": {
+                  "invoice_supplied": {
+                    "const": true
+                  },
+                  "invoice_covered": {
+                    "const": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "incomplete-requires-coverage-gap-finding",
+      "if": {
+        "required": [
+          "business_verdict"
+        ],
+        "properties": {
+          "business_verdict": {
+            "const": "INCOMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "coverage_gap"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "incomplete-requires-exclusion",
+      "if": {
+        "required": [
+          "business_verdict"
+        ],
+        "properties": {
+          "business_verdict": {
+            "const": "INCOMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "coverage": {
+            "properties": {
+              "exclusions": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "verified-allows-only-info-findings",
+      "if": {
+        "required": [
+          "business_verdict"
+        ],
+        "properties": {
+          "business_verdict": {
+            "const": "VERIFIED_LOCAL_SCOPE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "enum": [
+                    "outcome_normalized",
+                    "duplicate_ignored",
+                    "unlinked_not_billed"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "undetermined-requires-warning-other-than-coverage-gap",
+      "if": {
+        "required": [
+          "business_verdict"
+        ],
+        "properties": {
+          "business_verdict": {
+            "const": "UNDETERMINED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "enum": [
+                    "unlinked_timeout",
+                    "unlinked_attempt",
+                    "unattributed_provider_spend",
+                    "conflicting_link",
+                    "multiple_generations"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "mismatch-requires-covered-invoice-and-invoice-difference-finding",
+      "if": {
+        "required": [
+          "business_verdict"
+        ],
+        "properties": {
+          "business_verdict": {
+            "const": "MISMATCH"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "coverage": {
+            "properties": {
+              "invoice_supplied": {
+                "const": true
+              }
+            }
+          },
+          "findings": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "invoice_difference"
+                }
+              }
+            },
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "enum": [
+                    "invoice_difference",
+                    "outcome_normalized",
+                    "duplicate_ignored",
+                    "unlinked_not_billed"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-supplied-requires-invoice-input",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "invoice_supplied"
+            ],
+            "properties": {
+              "invoice_supplied": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "inputs"
+        ],
+        "properties": {
+          "inputs": {
+            "minItems": 4,
+            "contains": {
+              "type": "object",
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "const": "invoice"
+                }
+              }
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-not-supplied-forbids-invoice-input",
+      "if": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "required": [
+              "invoice_supplied"
+            ],
+            "properties": {
+              "invoice_supplied": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "inputs"
+        ],
+        "properties": {
+          "inputs": {
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    {
+      "title": "nonzero-unattributed-spend-requires-finding-and-nonfinal-verdict",
+      "if": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "required": [
+              "unattributed_provider_spend"
+            ],
+            "properties": {
+              "unattributed_provider_spend": {
+                "type": "string",
+                "pattern": "[1-9]"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "business_verdict": {
+            "enum": [
+              "INCOMPLETE",
+              "UNDETERMINED"
+            ]
+          },
+          "findings": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "unattributed_provider_spend"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-difference-requires-covered-invoice",
+      "if": {
+        "required": [
+          "findings"
+        ],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "invoice_difference"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "invoice_covered": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "invoice-difference-requires-customer-charge",
+      "if": {
+        "required": [
+          "findings"
+        ],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "invoice_difference"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "totals"
+        ],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "properties": {
+              "customer_charge": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "unlinked-timeout-finding-requires-timeout-count",
+      "if": {
+        "required": [
+          "findings"
+        ],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "category": {
+                  "const": "unlinked_timeout"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "unlinked_timeouts_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

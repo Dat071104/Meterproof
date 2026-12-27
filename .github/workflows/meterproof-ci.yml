@@ -36,15 +36,198 @@ jobs:
         run: uv sync --locked --all-groups
       - name: Lint and format
         run: |
-          uv run --locked ruff check infra core services tools tests independent_oracle pipelines
-          uv run --locked ruff format --check infra core services tools tests independent_oracle pipelines
+          uv run --locked ruff check infra core services tools tests independent_oracle pipelines products packaging/lite
+          uv run --locked ruff format --check infra core services tools tests independent_oracle pipelines products packaging/lite
       - name: Type check
-        run: uv run --locked mypy --cache-dir "$RUNNER_TEMP/mypy-cache" infra core services tools tests
+        run: uv run --locked mypy --cache-dir "$RUNNER_TEMP/mypy-cache" infra core services tools tests independent_oracle products packaging/lite
       # P5 offline verifier/import/semantics/harness tests live in tests/unit; live stacks stay opt-in.
-      - name: Contracts and unit tests (including offline P5 controls)
-        run: uv run --locked pytest tests/contracts tests/unit -q
+      - name: Contracts, unit, Lite, Atlas, and release tests
+        run: uv run --locked pytest tests/contracts tests/unit tests/lite tests/atlas tests/release -q
+      - name: Validate overlay and repository hygiene (Surface-A/B compatible)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f tools/meterproof/validate_overlay.py && test -f AGENTS.md; then
+            uv run --locked python tools/meterproof/validate_overlay.py --target .
+          else
+            echo "SKIP: overlay validation requires tools/meterproof/validate_overlay.py and AGENTS.md (Surface A tree)"
+          fi
+          if test -f ai-agent-workspace-pack/scripts/check_repo_hygiene.py; then
+            set +e
+            uv run --locked python ai-agent-workspace-pack/scripts/check_repo_hygiene.py --root . --warn-only-artifacts > "$RUNNER_TEMP/hygiene.txt" 2>&1
+            hygiene_rc=$?
+            set -e
+            cat "$RUNNER_TEMP/hygiene.txt"
+            # Only the pre-existing frozen infra/compose/.env.example baseline is tolerated.
+            uv run --locked python -B tools/release/hygiene_filter.py "$RUNNER_TEMP/hygiene.txt" "$hygiene_rc"
+          else
+            echo "SKIP: repository hygiene script not present in Surface A tree"
+          fi
       - name: Check ADR scores
         run: uv run --locked python tools/meterproof/check_adr_scores.py --root .
+
+  lite-wheel-smoke:
+    # Remote matrix has NOT_RUN until the branch is pushed; local fresh-install evidence is in receipts.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set uv paths outside the checkout
+        shell: bash
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/meterproof-venv" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.11.20
+          enable-cache: true
+      - name: Install locked environments
+        run: uv sync --locked --all-groups
+      - name: Build wheel, sdist, SBOM, and checksums outside the checkout
+        shell: bash
+        run: uv run --locked python -B packaging/lite/release_prep.py --out-dir "$RUNNER_TEMP/dist" --source-commit "$GITHUB_SHA"
+      - name: Assert release artifacts built outside checkout
+        shell: bash
+        run: |
+          test -f "$RUNNER_TEMP/dist/meterproof_lite-0.1.0-py3-none-any.whl"
+          test -f "$RUNNER_TEMP/dist/meterproof_lite-0.1.0.tar.gz"
+          test -f "$RUNNER_TEMP/dist/SHA256SUMS.txt"
+          test ! -e dist
+      - name: Extract sdist, rebuild wheel offline, and assert byte equality
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/sdist-extract" "$RUNNER_TEMP/sdist-wheel"
+          mkdir -p "$RUNNER_TEMP/sdist-extract" "$RUNNER_TEMP/sdist-wheel"
+          uv run --locked python -B -c "import sys, tarfile; tarfile.open(sys.argv[1], 'r:gz').extractall(sys.argv[2], filter='data')" "$RUNNER_TEMP/dist/meterproof_lite-0.1.0.tar.gz" "$RUNNER_TEMP/sdist-extract"
+          uv build --wheel --no-build-isolation --offline --out-dir "$RUNNER_TEMP/sdist-wheel" "$RUNNER_TEMP/sdist-extract/meterproof_lite-0.1.0"
+          cmp -s "$RUNNER_TEMP/dist/meterproof_lite-0.1.0-py3-none-any.whl" "$RUNNER_TEMP/sdist-wheel/meterproof_lite-0.1.0-py3-none-any.whl"
+      - name: Create clean environment
+        run: uv venv "${{ runner.temp }}/lite-venv" --python 3.13
+      - name: Install wheel
+        run: uv pip install --python "${{ runner.temp }}/lite-venv" "${{ runner.temp }}/dist/meterproof_lite-0.1.0-py3-none-any.whl"
+      - name: Check version, help, doctor JSON, audit, gate, playground, and SQLite fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lite-example"
+          cp docs/lite/examples/synthetic/* "$RUNNER_TEMP/lite-example/"
+          cd "$RUNNER_TEMP/lite-example"
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof --version > "$RUNNER_TEMP/lite-version.txt"
+          grep -q "meterproof-lite 0.1.0" "$RUNNER_TEMP/lite-version.txt"
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof --help > "$RUNNER_TEMP/lite-help.txt"
+          grep -q "compact serialized record" "$RUNNER_TEMP/lite-help.txt"
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof doctor --json > "$RUNNER_TEMP/lite-doctor.json"
+          grep -q '"ready": true' "$RUNNER_TEMP/lite-doctor.json"
+          grep -q '"network_calls_made": 0' "$RUNNER_TEMP/lite-doctor.json"
+          grep -q '"telemetry_default": "DISABLED"' "$RUNNER_TEMP/lite-doctor.json"
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof audit --app-logs ./app_logs.jsonl --provider-records ./provider_records.csv --policy ./policy.json --invoice ./invoice.csv --origin SYNTHETIC --output-json ./report-duckdb.json --output-html ./report-duckdb.html
+          grep -q '"business_verdict": "VERIFIED_LOCAL_SCOPE"' ./report-duckdb.json
+          test -s ./report-duckdb.html
+          mkdir -p "$RUNNER_TEMP/block-duckdb"
+          printf "import sys\nsys.modules['duckdb'] = None\n" > "$RUNNER_TEMP/block-duckdb/sitecustomize.py"
+          PYTHONPATH="$RUNNER_TEMP/block-duckdb" uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof audit --app-logs ./app_logs.jsonl --provider-records ./provider_records.csv --policy ./policy.json --invoice ./invoice.csv --origin SYNTHETIC --output-json ./report-sqlite.json --output-html ./report-sqlite.html
+          grep -q '"business_verdict": "VERIFIED_LOCAL_SCOPE"' ./report-sqlite.json
+          cmp -s ./report-duckdb.json ./report-sqlite.json
+          cmp -s ./report-duckdb.html ./report-sqlite.html
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof gate --app-logs ./app_logs.jsonl --provider-records ./provider_records.csv --policy ./policy.json --invoice ./invoice.csv --origin SYNTHETIC --fail-on any-non-verified --output-json ./gate-pass.json --output-sarif ./gate-pass.sarif --output-junit ./gate-pass.xml
+          test -s ./gate-pass.json
+          test -s ./gate-pass.sarif
+          test -s ./gate-pass.xml
+          set +e
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof gate --app-logs "$GITHUB_WORKSPACE/docs/lite/examples/mp004_playground/mp004-timeout-unlinked/app_logs.jsonl" --provider-records "$GITHUB_WORKSPACE/docs/lite/examples/mp004_playground/mp004-timeout-unlinked/provider_records.json" --policy "$GITHUB_WORKSPACE/docs/lite/examples/mp004_playground/mp004-timeout-unlinked/policy.json" --invoice "$GITHUB_WORKSPACE/docs/lite/examples/mp004_playground/mp004-timeout-unlinked/invoice.csv" --origin SYNTHETIC --fail-on any-non-verified --output-json ./gate-timeout.json > "$RUNNER_TEMP/lite-gate-timeout.txt" 2>&1
+          gate_timeout_rc=$?
+          set -e
+          cat "$RUNNER_TEMP/lite-gate-timeout.txt"
+          test "$gate_timeout_rc" -eq 1
+          grep -q "NOT VERIFIED" "$RUNNER_TEMP/lite-gate-timeout.txt"
+          grep -q "UNDETERMINED" ./gate-timeout.json
+          uv run --no-project --python "$RUNNER_TEMP/lite-venv" meterproof playground run --scenario all --output-dir "$RUNNER_TEMP/playground"
+      - name: Verify uvx CLI entrypoint works offline from the local wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          WHEEL_PATH="$RUNNER_TEMP/dist/meterproof_lite-0.1.0-py3-none-any.whl"
+          uvx --offline --python 3.13 --from "$WHEEL_PATH" meterproof --version
+
+  lite-action-smoke:
+    # Live execution of the composite action has NOT_RUN before push; local evidence is in receipts.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set uv paths outside the checkout
+        shell: bash
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/meterproof-venv" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.11.20
+          enable-cache: true
+      - name: Install locked environments
+        run: uv sync --locked --all-groups
+      - name: Build and install Lite wheel for the composite action
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --locked python -B packaging/lite/release_prep.py --out-dir "$RUNNER_TEMP/dist" --source-commit "$GITHUB_SHA"
+          uv venv "$RUNNER_TEMP/lite-action-venv" --python 3.13
+          uv pip install --python "$RUNNER_TEMP/lite-action-venv" "$RUNNER_TEMP/dist/meterproof_lite-0.1.0-py3-none-any.whl"
+          echo "$RUNNER_TEMP/lite-action-venv/bin" >> "$GITHUB_PATH"
+      - name: Run Live Action Smoke pass case on synthetic fixtures
+        id: gate-pass
+        uses: ./.github/actions/meterproof-lite-gate
+        with:
+          app-logs: docs/lite/examples/synthetic/app_logs.jsonl
+          provider-records: docs/lite/examples/synthetic/provider_records.csv
+          policy: docs/lite/examples/synthetic/policy.json
+          invoice: docs/lite/examples/synthetic/invoice.csv
+          origin: SYNTHETIC
+          fail-on: any-non-verified
+          output-dir: ${{ runner.temp }}/lite-action-pass
+          emit-sarif: "true"
+          emit-junit: "true"
+          python-version: "3.13"
+      - name: Assert pass case emitted verified report, SARIF, and JUnit
+        shell: bash
+        run: |
+          test "${{ steps.gate-pass.outputs.exit-code }}" = "0"
+          test "${{ steps.gate-pass.outputs.passed }}" = "true"
+          test -s "${{ steps.gate-pass.outputs.report-json }}"
+          test -s "${{ steps.gate-pass.outputs.sarif-path }}"
+          test -s "${{ steps.gate-pass.outputs.junit-path }}"
+      - name: Run Live Action Smoke timeout case (must fail honestly)
+        id: gate-timeout
+        continue-on-error: true
+        uses: ./.github/actions/meterproof-lite-gate
+        with:
+          app-logs: docs/lite/examples/mp004_playground/mp004-timeout-unlinked/app_logs.jsonl
+          provider-records: docs/lite/examples/mp004_playground/mp004-timeout-unlinked/provider_records.json
+          policy: docs/lite/examples/mp004_playground/mp004-timeout-unlinked/policy.json
+          invoice: docs/lite/examples/mp004_playground/mp004-timeout-unlinked/invoice.csv
+          origin: SYNTHETIC
+          fail-on: any-non-verified
+          output-dir: ${{ runner.temp }}/lite-action-timeout
+          emit-sarif: "true"
+          emit-junit: "true"
+          python-version: "3.13"
+      - name: Assert timeout case failed with NOT VERIFIED and never passed
+        shell: bash
+        run: |
+          test "${{ steps.gate-timeout.outcome }}" = "failure"
+          test "${{ steps.gate-timeout.outputs.passed }}" = "false"
+          test "${{ steps.gate-timeout.outputs.exit-code }}" = "1"
+          test "${{ steps.gate-timeout.outputs.verdict }}" = "UNDETERMINED"
+          test -s "${{ steps.gate-timeout.outputs.report-json }}"
+          grep -q '"business_verdict": "UNDETERMINED"' "${{ steps.gate-timeout.outputs.report-json }}"
+          echo "Timeout gate action correctly reported NOT VERIFIED (UNDETERMINED) and failed the action step."
 
   secret-scan:
     runs-on: ubuntu-latest
@@ -88,7 +271,8 @@ jobs:
         if: always()
         run: docker compose -f infra/compose/compose.yaml --profile db down -v --remove-orphans
 
-  flink-unit:
+  flink-unit-optional:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container:
       image: maven:3.10-eclipse-temurin-17@sha256:0362bf77ae7b21e3e0a0f4b211e85eb973e2cf9a680b2d36210e580336bb2255

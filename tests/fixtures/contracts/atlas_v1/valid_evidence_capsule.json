@@ -1,0 +1,290 @@
+{
+  "schema_version": "atlas_evidence_capsule.v1",
+  "binding_key": {
+    "tenant_id": "tenant-synthetic-a",
+    "report_version_id": "ver-2026-11-001",
+    "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "run_id": "run-2026-11-001",
+    "scope": "synthetic-scope",
+    "billing_period_id": "2026-11-01_UTC",
+    "origin": "SYNTHETIC"
+  },
+  "pointer_status": "CURRENT",
+  "evidence_state": "COMPLETE",
+  "coverage_passed": true,
+  "previous_report_version_id": null,
+  "redaction_note": "SANITIZED_ALLOWLIST_ONLY_NO_RAW_PAYLOAD",
+  "nodes": [
+    {
+      "node_id": "KPI:report.business_verdict",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.business_verdict"
+    },
+    {
+      "node_id": "KPI:report.comparison_status",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.comparison_status"
+    },
+    {
+      "node_id": "KPI:report.coverage_passed",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.coverage_passed"
+    },
+    {
+      "node_id": "KPI:report.known_provider_spend_usd",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.known_provider_spend_usd"
+    },
+    {
+      "node_id": "KPI:report.customer_charge_usd",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.customer_charge_usd"
+    },
+    {
+      "node_id": "KPI:report.invoice_amount_usd",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.invoice_amount_usd"
+    },
+    {
+      "node_id": "KPI:report.spend_vs_invoice_discrepancy_usd",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.spend_vs_invoice_discrepancy_usd"
+    },
+    {
+      "node_id": "KPI:report.coverage.unresolved_count",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.coverage.unresolved_count"
+    },
+    {
+      "node_id": "KPI:report.coverage.exclusion_count",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.coverage.exclusion_count"
+    },
+    {
+      "node_id": "KPI:report.coverage.receipt_count",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.coverage.receipt_count"
+    },
+    {
+      "node_id": "KPI:report.billable_units",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.billable_units"
+    },
+    {
+      "node_id": "KPI:report.usage.request_intents",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.usage.request_intents"
+    },
+    {
+      "node_id": "KPI:report.usage.provider_attempts",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.usage.provider_attempts"
+    },
+    {
+      "node_id": "KPI:report.retry_rate",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.retry_rate"
+    },
+    {
+      "node_id": "KPI:report.unknown_rate",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.unknown_rate"
+    },
+    {
+      "node_id": "KPI:report.unknown_count",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.unknown_count"
+    },
+    {
+      "node_id": "KPI:report.confirmed_provider_spend_breakdown",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.confirmed_provider_spend_breakdown"
+    },
+    {
+      "node_id": "KPI:report.unlinked_spend_usd",
+      "node_type": "KPI",
+      "tenant_id": "tenant-synthetic-a",
+      "metric_key": "report.unlinked_spend_usd"
+    },
+    {
+      "node_id": "REPORT_VERSION:ver-2026-11-001",
+      "node_type": "REPORT_VERSION",
+      "tenant_id": "tenant-synthetic-a",
+      "report_version_id": "ver-2026-11-001",
+      "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "node_id": "COVERAGE_CUT:ver-2026-11-001",
+      "node_type": "COVERAGE_CUT",
+      "tenant_id": "tenant-synthetic-a",
+      "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "run_id": "run-2026-11-001",
+      "evidence_state": "COMPLETE",
+      "coverage_passed": true
+    },
+    {
+      "node_id": "POINTER_LINEAGE:ver-2026-11-001",
+      "node_type": "POINTER_LINEAGE",
+      "tenant_id": "tenant-synthetic-a",
+      "previous_report_version_id": null,
+      "current_pointer_version": 1,
+      "pointer_status": "CURRENT"
+    },
+    {
+      "node_id": "SOURCE_REF:0",
+      "node_type": "SOURCE_REF",
+      "tenant_id": "tenant-synthetic-a",
+      "source_ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "source_kind": "REPORT_SOURCE_REF"
+    },
+    {
+      "node_id": "SOURCE_REF:1",
+      "node_type": "SOURCE_REF",
+      "tenant_id": "tenant-synthetic-a",
+      "source_ref": "MANIFEST:aaaaaaaaaaaaaaaa",
+      "source_kind": "MANIFEST"
+    }
+  ],
+  "edges": [
+    {
+      "from_node_id": "KPI:report.business_verdict",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.comparison_status",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.coverage_passed",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.known_provider_spend_usd",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.customer_charge_usd",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.invoice_amount_usd",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.spend_vs_invoice_discrepancy_usd",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.coverage.unresolved_count",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.coverage.exclusion_count",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.coverage.receipt_count",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.billable_units",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.usage.request_intents",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.usage.provider_attempts",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.retry_rate",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.unknown_rate",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.unknown_count",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.confirmed_provider_spend_breakdown",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "KPI:report.unlinked_spend_usd",
+      "to_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "relation": "KPI_TO_REPORT_VERSION"
+    },
+    {
+      "from_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "to_node_id": "COVERAGE_CUT:ver-2026-11-001",
+      "relation": "REPORT_VERSION_TO_COVERAGE_CUT"
+    },
+    {
+      "from_node_id": "REPORT_VERSION:ver-2026-11-001",
+      "to_node_id": "POINTER_LINEAGE:ver-2026-11-001",
+      "relation": "REPORT_VERSION_TO_POINTER_LINEAGE"
+    },
+    {
+      "from_node_id": "COVERAGE_CUT:ver-2026-11-001",
+      "to_node_id": "SOURCE_REF:0",
+      "relation": "COVERAGE_CUT_TO_SOURCE_REF"
+    },
+    {
+      "from_node_id": "COVERAGE_CUT:ver-2026-11-001",
+      "to_node_id": "SOURCE_REF:1",
+      "relation": "COVERAGE_CUT_TO_SOURCE_REF"
+    }
+  ],
+  "source_refs": [
+    {
+      "source_ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "source_kind": "REPORT_SOURCE_REF",
+      "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "scope": "synthetic-scope"
+    },
+    {
+      "source_ref": "MANIFEST:aaaaaaaaaaaaaaaa",
+      "source_kind": "MANIFEST",
+      "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

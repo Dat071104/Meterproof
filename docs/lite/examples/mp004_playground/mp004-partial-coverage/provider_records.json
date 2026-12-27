@@ -1,0 +1,29 @@
+{
+  "schema_version": "provider_records.v1",
+  "records": [
+    {
+      "schema_version": "provider_records.v1",
+      "source_receipt_id": "mp004-rcpt-prov-a",
+      "provider_generation_id": "mp004-gen-a",
+      "provider": "openrouter",
+      "model": "synthetic/mp004-model",
+      "observed_at": "2026-11-15T10:00:04Z",
+      "outcome": "PROVIDER_CONFIRMED_BILLED",
+      "provider_cost_usd": "0.012",
+      "provider_attempt_id": "mp004-att-a",
+      "currency": "USD"
+    },
+    {
+      "schema_version": "provider_records.v1",
+      "source_receipt_id": "mp004-rcpt-prov-b-v1",
+      "provider_generation_id": "mp004-gen-b",
+      "provider": "openrouter",
+      "model": "synthetic/mp004-model",
+      "observed_at": "2026-11-15T10:00:08Z",
+      "outcome": "PROVIDER_CONFIRMED_BILLED",
+      "provider_cost_usd": "0.009",
+      "provider_attempt_id": "mp004-att-b",
+      "currency": "USD"
+    }
+  ]
+}

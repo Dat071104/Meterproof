@@ -1,0 +1,846 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meterproof.local/contracts/jsonschema/atlas_report_metrics.v1.schema.json",
+  "title": "METERPROOF Atlas governed report metrics v1",
+  "description": "Read-only, version-keyed KPI mart contract over immutable published verification_api report/coverage payloads. Maps the 18 canonical report.* catalogue keys from A0.2 (the report.coverage_passed + evidence_state row is emitted as report.coverage_passed with evidence_state carried verbatim at top level). Unknown is never zero; the eight NOT_PROJECTED_IN_V1 metrics are locked to UNKNOWN / SOURCE_NOT_PROJECTED_IN_V1 in v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "binding_key",
+    "pointer_status",
+    "stale_warning",
+    "published_eligible",
+    "evidence_state",
+    "metrics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "atlas_report_metrics.v1"
+    },
+    "binding_key": {
+      "$ref": "#/$defs/binding_key"
+    },
+    "pointer_status": {
+      "enum": [
+        "CURRENT",
+        "NOT_CURRENT_VERSION",
+        "UNKNOWN_POINTER_STATUS"
+      ]
+    },
+    "stale_warning": {
+      "type": "boolean"
+    },
+    "published_eligible": {
+      "type": "boolean"
+    },
+    "evidence_state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "UNDETERMINED",
+        "PENDING",
+        null
+      ],
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report.business_verdict",
+        "report.comparison_status",
+        "report.coverage_passed",
+        "report.known_provider_spend_usd",
+        "report.customer_charge_usd",
+        "report.invoice_amount_usd",
+        "report.spend_vs_invoice_discrepancy_usd",
+        "report.coverage.unresolved_count",
+        "report.coverage.exclusion_count",
+        "report.coverage.receipt_count",
+        "report.billable_units",
+        "report.usage.request_intents",
+        "report.usage.provider_attempts",
+        "report.retry_rate",
+        "report.unknown_rate",
+        "report.unknown_count",
+        "report.confirmed_provider_spend_breakdown",
+        "report.unlinked_spend_usd"
+      ],
+      "properties": {
+        "report.business_verdict": {
+          "$ref": "#/$defs/metric_enum"
+        },
+        "report.comparison_status": {
+          "$ref": "#/$defs/metric_enum"
+        },
+        "report.coverage_passed": {
+          "$ref": "#/$defs/metric_bool"
+        },
+        "report.known_provider_spend_usd": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_usd"
+            },
+            {
+              "properties": {
+                "value": {
+                  "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{12}$",
+                  "allOf": [
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+                      }
+                    },
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "^-0(?:\\.[0]+)?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+        },
+        "report.customer_charge_usd": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_usd"
+            },
+            {
+              "properties": {
+                "value": {
+                  "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+                  "allOf": [
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+                      }
+                    },
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "^-0(?:\\.[0]+)?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+        },
+        "report.invoice_amount_usd": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_usd"
+            },
+            {
+              "properties": {
+                "value": {
+                  "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{12}$",
+                  "allOf": [
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+                      }
+                    },
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "^-0(?:\\.[0]+)?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+        },
+        "report.spend_vs_invoice_discrepancy_usd": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_usd"
+            },
+            {
+              "properties": {
+                "value": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{12}$",
+                  "allOf": [
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+                      }
+                    },
+                    {
+                      "not": {
+                        "type": "string",
+                        "pattern": "^-0(?:\\.[0]+)?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+        },
+        "report.coverage.unresolved_count": {
+          "$ref": "#/$defs/metric_count"
+        },
+        "report.coverage.exclusion_count": {
+          "$ref": "#/$defs/metric_count"
+        },
+        "report.coverage.receipt_count": {
+          "$ref": "#/$defs/metric_count"
+        },
+        "report.billable_units": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_count"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.usage.request_intents": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_count"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.usage.provider_attempts": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_count"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.retry_rate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_ratio"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.unknown_rate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_ratio"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.unknown_count": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_count"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.confirmed_provider_spend_breakdown": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_usd"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ]
+        },
+        "report.unlinked_spend_usd": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/metric_usd"
+            },
+            {
+              "$ref": "#/$defs/not_projected_metric"
+            }
+          ],
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "non_blank_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "bounded_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "sha256_hex": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "binding_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "report_version_id",
+        "source_manifest_sha256",
+        "run_id",
+        "scope",
+        "billing_period_id",
+        "origin"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "report_version_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "source_manifest_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "run_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "scope": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "billing_period_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "origin": {
+          "enum": [
+            "PRODUCTION",
+            "PILOT",
+            "SANDBOX",
+            "SYNTHETIC"
+          ]
+        }
+      }
+    },
+    "unknown_reason": {
+      "enum": [
+        "NO_EVIDENCE",
+        "NOT_IN_REPORT_VERSION",
+        "NOT_COMPARABLE",
+        "UNRESOLVED_ATTRIBUTION",
+        "INCOMPLETE_COVERAGE",
+        "INVOICE_ABSENT",
+        "SOURCE_NOT_PROJECTED_IN_V1",
+        "TOOL_ERROR"
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "state",
+        "unit",
+        "unknown_reason"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "null"
+          ],
+          "not": {
+            "type": "string",
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "state": {
+          "enum": [
+            "KNOWN",
+            "UNKNOWN"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "USD",
+            "COUNT",
+            "RATIO",
+            "ENUM",
+            "BOOL"
+          ]
+        },
+        "unknown_reason": {
+          "enum": [
+            "NO_EVIDENCE",
+            "NOT_IN_REPORT_VERSION",
+            "NOT_COMPARABLE",
+            "UNRESOLVED_ATTRIBUTION",
+            "INCOMPLETE_COVERAGE",
+            "INVOICE_ABSENT",
+            "SOURCE_NOT_PROJECTED_IN_V1",
+            "TOOL_ERROR",
+            null
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "title": "unknown-metric-requires-null-value-and-reason",
+          "if": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "unknown_reason"
+            ],
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "unknown_reason": {
+                "$ref": "#/$defs/unknown_reason"
+              }
+            }
+          }
+        },
+        {
+          "title": "known-metric-requires-value-and-null-unknown-reason",
+          "if": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "unknown_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "title": "known-usd-metric-value-is-decimal-string",
+          "if": {
+            "required": [
+              "state",
+              "unit"
+            ],
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              },
+              "unit": {
+                "enum": [
+                  "USD",
+                  "RATIO"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$",
+                "not": {
+                  "type": "string",
+                  "pattern": "(?:[\\u0000-\\u001f\\u007f\\r\\n]|^-0(?:\\.[0]+)?$)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "known-count-metric-value-is-non-negative-integer",
+          "if": {
+            "required": [
+              "state",
+              "unit"
+            ],
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              },
+              "unit": {
+                "const": "COUNT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "title": "known-bool-metric-value-is-boolean",
+          "if": {
+            "required": [
+              "state",
+              "unit"
+            ],
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              },
+              "unit": {
+                "const": "BOOL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "title": "known-enum-metric-value-is-non-blank-string",
+          "if": {
+            "required": [
+              "state",
+              "unit"
+            ],
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              },
+              "unit": {
+                "const": "ENUM"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "type": "string",
+                  "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "metric_usd": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/metric"
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "USD"
+            }
+          }
+        }
+      ]
+    },
+    "metric_count": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/metric"
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "COUNT"
+            }
+          }
+        }
+      ]
+    },
+    "metric_ratio": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/metric"
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "RATIO"
+            }
+          }
+        }
+      ]
+    },
+    "metric_enum": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/metric"
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "ENUM"
+            }
+          }
+        }
+      ]
+    },
+    "metric_bool": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/metric"
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "BOOL"
+            }
+          }
+        }
+      ]
+    },
+    "not_projected_metric": {
+      "allOf": [
+        {
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "state": {
+              "const": "UNKNOWN"
+            },
+            "unknown_reason": {
+              "const": "SOURCE_NOT_PROJECTED_IN_V1"
+            }
+          },
+          "required": [
+            "state",
+            "unknown_reason"
+          ]
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "title": "non-current-pointer-requires-stale-warning",
+      "if": {
+        "required": [
+          "pointer_status"
+        ],
+        "properties": {
+          "pointer_status": {
+            "enum": [
+              "NOT_CURRENT_VERSION",
+              "UNKNOWN_POINTER_STATUS"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stale_warning": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "title": "verified-verdict-requires-complete-equal-passed-coverage",
+      "if": {
+        "required": [
+          "metrics"
+        ],
+        "properties": {
+          "metrics": {
+            "required": [
+              "report.business_verdict"
+            ],
+            "properties": {
+              "report.business_verdict": {
+                "properties": {
+                  "value": {
+                    "const": "VERIFIED"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_state": {
+            "const": "COMPLETE"
+          },
+          "metrics": {
+            "properties": {
+              "report.coverage_passed": {
+                "properties": {
+                  "value": {
+                    "const": true
+                  }
+                }
+              },
+              "report.comparison_status": {
+                "properties": {
+                  "value": {
+                    "const": "EQUAL"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "unknown-invoice-requires-unknown-discrepancy",
+      "if": {
+        "required": [
+          "metrics"
+        ],
+        "properties": {
+          "metrics": {
+            "required": [
+              "report.invoice_amount_usd"
+            ],
+            "properties": {
+              "report.invoice_amount_usd": {
+                "properties": {
+                  "state": {
+                    "const": "UNKNOWN"
+                  }
+                },
+                "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "metrics": {
+            "properties": {
+              "report.spend_vs_invoice_discrepancy_usd": {
+                "properties": {
+                  "state": {
+                    "const": "UNKNOWN"
+                  }
+                },
+                "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "non-complete-evidence-requires-published-eligible-false",
+      "if": {
+        "required": [
+          "evidence_state"
+        ],
+        "properties": {
+          "evidence_state": {
+            "not": {
+              "const": "COMPLETE"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "published_eligible": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "title": "complete-evidence-requires-published-eligible-true",
+      "if": {
+        "required": [
+          "evidence_state"
+        ],
+        "properties": {
+          "evidence_state": {
+            "const": "COMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "published_eligible": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+schema_version,source_receipt_id,provider_generation_id,provider,model,observed_at,outcome,provider_cost_usd,provider_attempt_id,currency
+provider_records.v1,p-1,gen-1,synthetic-provider,synthetic-model,2026-12-01T10:00:05Z,PROVIDER_CONFIRMED_BILLED,0.012,att-1,USD

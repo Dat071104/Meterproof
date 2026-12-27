@@ -1,0 +1,26 @@
+{
+  "schema_version": "atlas_model_allowlist.v1",
+  "allowlist_version": "2026-12-25.v1",
+  "models": [
+    {
+      "model_id": "z-ai/glm-5.3:free",
+      "prompt_price_usd": "0",
+      "completion_price_usd": "0"
+    },
+    {
+      "model_id": "deepseek/deepseek-r1:free",
+      "prompt_price_usd": "0",
+      "completion_price_usd": "0"
+    },
+    {
+      "model_id": "meta-llama/llama-3.3-70b-instruct:free",
+      "prompt_price_usd": "0",
+      "completion_price_usd": "0"
+    },
+    {
+      "model_id": "google/gemma-3-27b-it:free",
+      "prompt_price_usd": "0",
+      "completion_price_usd": "0"
+    }
+  ]
+}

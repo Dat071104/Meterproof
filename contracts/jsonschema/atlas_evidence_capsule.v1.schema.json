@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meterproof.local/contracts/jsonschema/atlas_evidence_capsule.v1.schema.json",
+  "title": "METERPROOF Atlas typed evidence capsule v1",
+  "description": "Sanitized, version-keyed evidence lineage graph: KPI metric nodes -> report version -> coverage cut -> allowlisted source refs -> pointer lineage. Raw payloads, prompts, completions, provider keys, and invoice lines are forbidden by allowlist-only fields and additionalProperties false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "binding_key",
+    "pointer_status",
+    "evidence_state",
+    "coverage_passed",
+    "redaction_note",
+    "nodes",
+    "edges",
+    "source_refs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "atlas_evidence_capsule.v1"
+    },
+    "binding_key": {
+      "$ref": "#/$defs/binding_key"
+    },
+    "pointer_status": {
+      "enum": [
+        "CURRENT",
+        "NOT_CURRENT_VERSION",
+        "UNKNOWN_POINTER_STATUS"
+      ]
+    },
+    "evidence_state": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "UNDETERMINED",
+        "PENDING",
+        "UNKNOWN"
+      ],
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "coverage_passed": {
+      "type": "boolean"
+    },
+    "redaction_note": {
+      "const": "SANITIZED_ALLOWLIST_ONLY_NO_RAW_PAYLOAD"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "uniqueItems": true
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "items": {
+        "$ref": "#/$defs/edge"
+      },
+      "uniqueItems": true
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/source_ref"
+      }
+    },
+    "previous_report_version_id": {
+      "$ref": "#/$defs/nullable_bounded_id"
+    }
+  },
+  "$defs": {
+    "non_blank_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "bounded_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "node_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "nullable_bounded_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      },
+      "maxLength": 128
+    },
+    "sha256_hex": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "nullable_sha256_hex": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "date_time_string": {
+      "type": "string",
+      "minLength": 1,
+      "format": "date-time",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    },
+    "metric_key": {
+      "enum": [
+        "report.business_verdict",
+        "report.comparison_status",
+        "report.coverage_passed",
+        "report.known_provider_spend_usd",
+        "report.customer_charge_usd",
+        "report.invoice_amount_usd",
+        "report.spend_vs_invoice_discrepancy_usd",
+        "report.coverage.unresolved_count",
+        "report.coverage.exclusion_count",
+        "report.coverage.receipt_count",
+        "report.billable_units",
+        "report.usage.request_intents",
+        "report.usage.provider_attempts",
+        "report.retry_rate",
+        "report.unknown_rate",
+        "report.unknown_count",
+        "report.confirmed_provider_spend_breakdown",
+        "report.unlinked_spend_usd"
+      ]
+    },
+    "binding_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "report_version_id",
+        "source_manifest_sha256",
+        "run_id",
+        "scope",
+        "billing_period_id",
+        "origin"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "report_version_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "source_manifest_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "run_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "scope": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "billing_period_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "origin": {
+          "enum": [
+            "PRODUCTION",
+            "PILOT",
+            "SANDBOX",
+            "SYNTHETIC"
+          ]
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "node_type",
+        "tenant_id"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/node_id"
+        },
+        "node_type": {
+          "enum": [
+            "KPI",
+            "REPORT_VERSION",
+            "COVERAGE_CUT",
+            "SOURCE_REF",
+            "POINTER_LINEAGE"
+          ]
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "metric_key": {
+          "$ref": "#/$defs/metric_key"
+        },
+        "report_version_id": {
+          "$ref": "#/$defs/nullable_bounded_id"
+        },
+        "source_manifest_sha256": {
+          "$ref": "#/$defs/nullable_sha256_hex"
+        },
+        "run_id": {
+          "$ref": "#/$defs/nullable_bounded_id"
+        },
+        "evidence_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE",
+            "UNDETERMINED",
+            "PENDING",
+            "UNKNOWN",
+            null
+          ],
+          "not": {
+            "type": "string",
+            "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+          }
+        },
+        "coverage_passed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "source_ref": {
+          "$ref": "#/$defs/source_ref_string"
+        },
+        "source_kind": {
+          "enum": [
+            "REPORT_SOURCE_REF",
+            "MANIFEST",
+            null
+          ],
+          "not": {
+            "type": "string",
+            "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+          }
+        },
+        "previous_report_version_id": {
+          "$ref": "#/$defs/nullable_bounded_id"
+        },
+        "current_pointer_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "pointer_status": {
+          "enum": [
+            "CURRENT",
+            "NOT_CURRENT_VERSION",
+            "UNKNOWN_POINTER_STATUS",
+            null
+          ],
+          "not": {
+            "type": "string",
+            "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "title": "kpi-node-requires-metric-key",
+          "if": {
+            "required": [
+              "node_type"
+            ],
+            "properties": {
+              "node_type": {
+                "const": "KPI"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "metric_key"
+            ],
+            "properties": {
+              "metric_key": {
+                "$ref": "#/$defs/metric_key"
+              },
+              "report_version_id": false,
+              "source_manifest_sha256": false,
+              "run_id": false,
+              "evidence_state": false,
+              "coverage_passed": false,
+              "source_ref": false,
+              "source_kind": false,
+              "previous_report_version_id": false,
+              "current_pointer_version": false,
+              "pointer_status": false
+            }
+          }
+        },
+        {
+          "title": "report-version-node-requires-identity",
+          "if": {
+            "required": [
+              "node_type"
+            ],
+            "properties": {
+              "node_type": {
+                "const": "REPORT_VERSION"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "report_version_id",
+              "source_manifest_sha256"
+            ],
+            "properties": {
+              "report_version_id": {
+                "$ref": "#/$defs/bounded_id"
+              },
+              "source_manifest_sha256": {
+                "$ref": "#/$defs/sha256_hex"
+              },
+              "metric_key": false,
+              "run_id": false,
+              "evidence_state": false,
+              "coverage_passed": false,
+              "source_ref": false,
+              "source_kind": false,
+              "previous_report_version_id": false,
+              "current_pointer_version": false,
+              "pointer_status": false
+            }
+          }
+        },
+        {
+          "title": "coverage-cut-node-requires-lineage-fields",
+          "if": {
+            "required": [
+              "node_type"
+            ],
+            "properties": {
+              "node_type": {
+                "const": "COVERAGE_CUT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source_manifest_sha256",
+              "run_id",
+              "evidence_state",
+              "coverage_passed"
+            ],
+            "properties": {
+              "source_manifest_sha256": {
+                "$ref": "#/$defs/sha256_hex"
+              },
+              "run_id": {
+                "$ref": "#/$defs/bounded_id"
+              },
+              "evidence_state": {
+                "enum": [
+                  "COMPLETE",
+                  "INCOMPLETE",
+                  "UNDETERMINED",
+                  "PENDING",
+                  "UNKNOWN"
+                ]
+              },
+              "coverage_passed": {
+                "type": "boolean"
+              },
+              "metric_key": false,
+              "report_version_id": false,
+              "source_ref": false,
+              "source_kind": false,
+              "previous_report_version_id": false,
+              "current_pointer_version": false,
+              "pointer_status": false
+            }
+          }
+        },
+        {
+          "title": "source-ref-node-requires-source-ref",
+          "if": {
+            "required": [
+              "node_type"
+            ],
+            "properties": {
+              "node_type": {
+                "const": "SOURCE_REF"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source_ref",
+              "source_kind"
+            ],
+            "properties": {
+              "source_ref": {
+                "$ref": "#/$defs/source_ref_string"
+              },
+              "source_kind": {
+                "enum": [
+                  "REPORT_SOURCE_REF",
+                  "MANIFEST"
+                ]
+              },
+              "metric_key": false,
+              "report_version_id": false,
+              "source_manifest_sha256": false,
+              "run_id": false,
+              "evidence_state": false,
+              "coverage_passed": false,
+              "previous_report_version_id": false,
+              "current_pointer_version": false,
+              "pointer_status": false
+            }
+          }
+        },
+        {
+          "title": "pointer-lineage-node-requires-pointer-fields",
+          "if": {
+            "required": [
+              "node_type"
+            ],
+            "properties": {
+              "node_type": {
+                "const": "POINTER_LINEAGE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "previous_report_version_id",
+              "current_pointer_version",
+              "pointer_status"
+            ],
+            "properties": {
+              "pointer_status": {
+                "enum": [
+                  "CURRENT",
+                  "NOT_CURRENT_VERSION",
+                  "UNKNOWN_POINTER_STATUS"
+                ]
+              },
+              "metric_key": false,
+              "report_version_id": false,
+              "source_manifest_sha256": false,
+              "run_id": false,
+              "evidence_state": false,
+              "coverage_passed": false,
+              "source_ref": false,
+              "source_kind": false
+            }
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_node_id",
+        "to_node_id",
+        "relation"
+      ],
+      "properties": {
+        "from_node_id": {
+          "$ref": "#/$defs/node_id"
+        },
+        "to_node_id": {
+          "$ref": "#/$defs/node_id"
+        },
+        "relation": {
+          "enum": [
+            "KPI_TO_REPORT_VERSION",
+            "REPORT_VERSION_TO_COVERAGE_CUT",
+            "COVERAGE_CUT_TO_SOURCE_REF",
+            "REPORT_VERSION_TO_POINTER_LINEAGE"
+          ]
+        }
+      }
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_ref",
+        "source_kind"
+      ],
+      "properties": {
+        "source_ref": {
+          "$ref": "#/$defs/source_ref_string"
+        },
+        "source_kind": {
+          "enum": [
+            "REPORT_SOURCE_REF",
+            "MANIFEST"
+          ],
+          "not": {
+            "type": "string",
+            "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+          }
+        },
+        "source_manifest_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "scope": {
+          "$ref": "#/$defs/bounded_id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/date_time_string",
+          "not": {
+            "type": "string",
+            "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+          }
+        }
+      }
+    },
+    "source_ref_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "type": "string",
+        "pattern": "[\\u0000-\\u001f\\u007f\\r\\n]"
+      }
+    }
+  }
+}

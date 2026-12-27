@@ -1,0 +1,32 @@
+{
+  "format": "litellm_spend_logs.v1",
+  "records": [
+    {
+      "request_id": "lit-env-1",
+      "call_type": "completion",
+      "startTime": "2026-11-15T10:00:00Z",
+      "endTime": "2026-11-15T10:00:01Z",
+      "model": "synthetic/model-a",
+      "custom_llm_provider": "openrouter",
+      "status": "success",
+      "spend": "0.012",
+      "logical_request_id": "req-env-1",
+      "provider_attempt_id": "att-env-1",
+      "provider_generation_id": "gen-env-1",
+      "timezone": "UTC"
+    },
+    {
+      "request_id": "lit-env-2",
+      "call_type": "completion",
+      "startTime": "2026-11-15T10:02:00Z",
+      "endTime": "2026-11-15T10:02:03Z",
+      "model": "synthetic/model-a",
+      "custom_llm_provider": "openrouter",
+      "status": "timeout",
+      "spend": null,
+      "logical_request_id": "req-env-2",
+      "provider_attempt_id": "att-env-2",
+      "timezone": "UTC"
+    }
+  ]
+}

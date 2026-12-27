@@ -1,0 +1,1 @@
+{"schema_version":"app_logs.v1","source_receipt_id":"r1","source_event_id":"evt-6","logical_request_id":"req-6","occurred_at":"2026-12-01T10:00:00Z","timezone":"UTC","outcome":"APP_OBSERVED_SUCCESS","provider":"synthetic-provider","model":"synthetic-model","provider_attempt_id":"att-1"}

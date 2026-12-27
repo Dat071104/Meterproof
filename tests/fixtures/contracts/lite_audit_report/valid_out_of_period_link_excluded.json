@@ -1,0 +1,62 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 0,
+    "exclusions": [
+      "Out-of-period attempt att-prev was excluded from the audit period.",
+      "Provider record p-prev linked to out-of-period attempt att-prev was excluded."
+    ]
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.012000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.050000000000"
+  },
+  "business_verdict": "VERIFIED_LOCAL_SCOPE",
+  "findings": [],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "996f122f9c05e7b581df7d3d3e2a688f325911d5342958ad5fdd2752e60a30c4",
+      "rows_accepted": 1,
+      "rows_excluded": 1
+    },
+    {
+      "role": "provider_records",
+      "sha256": "555e2adc674fd81095b5eda0f0715bb7e2066199d54dc46faa3ac6ee88ca469a",
+      "rows_accepted": 1,
+      "rows_excluded": 1
+    },
+    {
+      "role": "policy",
+      "sha256": "f5a8093f255c8d14da79c1f84a215e7dec7d2e1364c6f2604c0029d191181d57",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "2075297d2b0210ed3d3b7dbe4f245c6c2fb8945aba1de520b64f51997aa644a7",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

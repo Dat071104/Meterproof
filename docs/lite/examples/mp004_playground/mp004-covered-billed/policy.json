@@ -1,0 +1,11 @@
+{
+  "schema_version": "policy.v1",
+  "policy_version": "mp004-v1",
+  "currency": "USD",
+  "unit_price": "0.05",
+  "rounding": "ROUND_HALF_EVEN",
+  "period_start": "2026-11-01T00:00:00Z",
+  "period_end": "2026-12-01T00:00:00Z",
+  "timezone": "UTC",
+  "billing_period_id": "2026-11-01_UTC"
+}

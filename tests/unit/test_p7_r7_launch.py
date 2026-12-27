@@ -655,7 +655,18 @@ def test_rehearse_checks_real_r7a_setup_and_rejects_pre_p1_identity(
 
     monkeypatch.setattr(launcher, "_run_runner_process", admission)
     if legacy_identity:
-        # Execute the actual pre-P1 function, read from the preserved Git object.
+        # Execute the actual pre-P1 function when preserved in full local Git history.
+        has_legacy_commit = (
+            subprocess.run(
+                ["git", "cat-file", "-e", "420ca8d^{commit}"],
+                cwd=real_root,
+                capture_output=True,
+                check=False,
+            ).returncode
+            == 0
+        )
+        if not has_legacy_commit:
+            pytest.skip("pre-P1 historical commit 420ca8d is not present in squashed history")
         source = subprocess.check_output(
             ["git", "show", "420ca8d:tools/meterproof/p7_bench_routes.py"],
             cwd=real_root,

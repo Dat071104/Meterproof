@@ -1,0 +1,1 @@
+{"schema_version":"app_logs.v1","source_receipt_id":"mp004-mm-rcpt-app-1","source_event_id":"mp004-mm-evt-app-1","logical_request_id":"mp004-mm-req-1","occurred_at":"2026-11-15T12:00:02Z","timezone":"UTC","outcome":"APP_OBSERVED_SUCCESS","provider":"openrouter","model":"synthetic/mp004-model","provider_attempt_id":"mp004-mm-att-1","provider_generation_id":"mp004-mm-gen-1"}
