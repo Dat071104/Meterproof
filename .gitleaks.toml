@@ -49,5 +49,5 @@ regexes = [
   '''^sk-live-SECRETKEY-99999$''',
   '''^SECRET-(?:OR|OPENAI|AWS|METERPROOF)-ENV-SENTINEL-[0-9]+$''',
   '''^-----BEGIN RSA PRIVATE KEY-----$''',
-  '''^-----BEGIN RSA PRIVATE KEY-----(?:\\n|\n)(?:abc|MIIEsecret)(?:\\n|\n)-----END RSA PRIVATE KEY-----$''',
+  '''(?s)^-----BEGIN RSA PRIVATE KEY-----(?:\\n|\n)(?:abc|MIIEsecret).*$''',
 ]
