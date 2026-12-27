@@ -17,6 +17,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Human-gated adoption milestones (`U0.2` external interviews, `U1–U2`, and
   `L1.4` external human user) remain honestly `NOT_STARTED` / `NOT_RUN`.
 
+## [2.1.0] - 2026-12-27
+
+### Performance & Reliability (Flink Java 17 Engine)
+
+- **Eliminated $O(N^2)$ sink & operator bottlenecks (`JdbcCandidateSink.java`, `CandidateOperator.java`, commit `268226e`):**
+  - Replaced per-event full `stream_inbox` `SELECT` scans and full-history sequential `INSERT` loops with a fail-closed, attempt-scoped `committedInbox` cache, delta single/batch `INSERT`, and cached `PreparedStatement`s (mandatory cache invalidation on rollback or `readAttempt` change).
+  - Pre-indexed `casesByReceiptId` / `observationsByCase`, cached `timingDir` and `boundsNode`, and added verified-attempt dirty-case flushing for large single-case streams (`> 64` receipts) while keeping per-record evaluation for all small Fault Lab / MP-004 cases and leaving `CandidateEvaluator.java` byte-for-byte unchanged (`SHA-256 6b2439f6...`).
+  - Verified bit-reproducible containerized Maven JAR (`5cb6cb68...`), live `METERPROOF_JDBC_SMOKE=1` (`8/8 PASS`: `sqlSelects=1`, `sqlInsertExecs=100` for `N=100`), live clean-stack **MP-004 3-way parity (`4/4` business digests identical to frozen G5 capsule)**, and `p4_sink_mutant_lab` compatibility.
+- **Measured Streaming Benchmark Before (`v2.0.0`) vs After (`v2.1.0`) (`seed=20261224`, local Docker):**
+  - All `6/6` steps (`S0`–`S4c`, `5,060/5,060` events) now reach `COMPLETED` with zero timeouts (total wall `1,316.85 s` → `318.13 s`, `-75.8%`).
+  - `S4` (2,000 events, 2,000 keys): `SATURATED_TIMEOUT` (`3.314 ev/s`, `p99 494.7 s`, `ckpt p95 132.3 s`) → `COMPLETED` (`56.109 ev/s` `16.93×`, `p99 67.3 s` `-86.4%`, `ckpt p95 6.5 s` `-95.1%`).
+  - `S4c` (2,000 events, 20 keys): `SATURATED_TIMEOUT` (`3.338 ev/s`, `p99 497.4 s`, `ckpt p95 116.8 s`) → `COMPLETED` (`67.750 ev/s` `20.30×`, `p99 58.7 s` `-88.2%`, `ckpt p95 4.8 s` `-95.9%`).
+
+### Hygiene, Release Guard & Documentation
+
+- **Surface A anti-leak sanitizer & idempotency (`tools/release/prepare_surface_a.py`):** excluded internal ops/review/status docs from public Surface A, added idempotent fail-closed sanitizers for `.gitleaks.toml`, `CONTRIBUTING.md`, `.github/workflows/meterproof-ci.yml`, and `infra/compose/.dockerignore`, and added automated anti-leak verification.
+- **Release notes encoding & Markdown guard (`tools/release/release_notes_guard.py`):** CommonMark line-based fence parser rejecting UTF-8 BOM, control characters (`\x08`), and unclosed code fences.
+- **Flagship README storefront & doc accuracy:** refactored `README.md` top 35 lines for 30-second technical review (moving governance/gate receipts to a bottom `<details>` appendix while preserving all honest boundaries), fixed `docs/REPRODUCE.md` (`--branch main` + clean Surface A steps), cleaned `docs/REFERENCES.md`, `docs/architecture/REPOSITORY_STRUCTURE.md`, `STACK_AND_CAPABILITIES.md`, and all 17 `ARCHITECTURE_BOUNDARY.md` files.
+
 ## [2.0.0] - 2026-12-27
 
 ### Added

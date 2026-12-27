@@ -7,7 +7,7 @@
   "origin": "SYNTHETIC",
   "panel": "vertex_busy_idle",
   "panel_title": "Flink Vertex Busy & Idle (ms/s)",
-  "point_count": 20,
+  "point_count": 8,
   "prometheus_source": "local --profile obs Prometheus query_range",
   "queries": [
     {
@@ -15,54 +15,7 @@
       "metric": "vertex_busy",
       "response": {
         "data": {
-          "result": [
-            {
-              "metric": {
-                "__name__": "meterproof_flink_vertex_busy_ms_per_second",
-                "instance": "host.docker.internal:9100",
-                "job": "meterproof-operator-exporter",
-                "job_id": "1364a0b59eadd577f627e3b69734679f",
-                "vertex_id": "1dd2eb40b0971d6d849b9e4a69494c88"
-              },
-              "values": [
-                [
-                  1798119852.372,
-                  "1000"
-                ],
-                [
-                  1798119856.372,
-                  "1000"
-                ],
-                [
-                  1798119860.372,
-                  "1000"
-                ]
-              ]
-            },
-            {
-              "metric": {
-                "__name__": "meterproof_flink_vertex_busy_ms_per_second",
-                "instance": "host.docker.internal:9100",
-                "job": "meterproof-operator-exporter",
-                "job_id": "1364a0b59eadd577f627e3b69734679f",
-                "vertex_id": "bc764cd8ddf7a0cff126f51c16239658"
-              },
-              "values": [
-                [
-                  1798119852.372,
-                  "1000"
-                ],
-                [
-                  1798119856.372,
-                  "1000"
-                ],
-                [
-                  1798119860.372,
-                  "1000"
-                ]
-              ]
-            }
-          ],
+          "result": [],
           "resultType": "matrix"
         },
         "status": "success"
@@ -79,28 +32,16 @@
                 "__name__": "meterproof_flink_vertex_idle_ms_per_second",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "1364a0b59eadd577f627e3b69734679f",
+                "job_id": "87784a93f0d7f8fcf29e1f39a3a69bea",
                 "vertex_id": "1dd2eb40b0971d6d849b9e4a69494c88"
               },
               "values": [
                 [
-                  1798119844.372,
+                  1798363332.97,
                   "0"
                 ],
                 [
-                  1798119848.372,
-                  "0"
-                ],
-                [
-                  1798119852.372,
-                  "0"
-                ],
-                [
-                  1798119856.372,
-                  "0"
-                ],
-                [
-                  1798119860.372,
+                  1798363336.97,
                   "0"
                 ]
               ]
@@ -110,16 +51,16 @@
                 "__name__": "meterproof_flink_vertex_idle_ms_per_second",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "1364a0b59eadd577f627e3b69734679f",
+                "job_id": "87784a93f0d7f8fcf29e1f39a3a69bea",
                 "vertex_id": "605b35e407e90cda15ad084365733fdd"
               },
               "values": [
                 [
-                  1798119844.372,
+                  1798363332.97,
                   "0"
                 ],
                 [
-                  1798119848.372,
+                  1798363336.97,
                   "0"
                 ]
               ]
@@ -129,28 +70,16 @@
                 "__name__": "meterproof_flink_vertex_idle_ms_per_second",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "1364a0b59eadd577f627e3b69734679f",
+                "job_id": "87784a93f0d7f8fcf29e1f39a3a69bea",
                 "vertex_id": "bc764cd8ddf7a0cff126f51c16239658"
               },
               "values": [
                 [
-                  1798119844.372,
+                  1798363332.97,
                   "0"
                 ],
                 [
-                  1798119848.372,
-                  "0"
-                ],
-                [
-                  1798119852.372,
-                  "0"
-                ],
-                [
-                  1798119856.372,
-                  "0"
-                ],
-                [
-                  1798119860.372,
+                  1798363336.97,
                   "0"
                 ]
               ]
@@ -160,16 +89,16 @@
                 "__name__": "meterproof_flink_vertex_idle_ms_per_second",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "1364a0b59eadd577f627e3b69734679f",
+                "job_id": "87784a93f0d7f8fcf29e1f39a3a69bea",
                 "vertex_id": "feca28aff5a3958840bee985ee7de4d3"
               },
               "values": [
                 [
-                  1798119844.372,
+                  1798363332.97,
                   "0"
                 ],
                 [
-                  1798119848.372,
+                  1798363336.97,
                   "0"
                 ]
               ]
@@ -182,11 +111,11 @@
     }
   ],
   "query": {
-    "end_epoch": 1798119866.731,
-    "start_epoch": 1798119820.372,
+    "end_epoch": 1798363343.158,
+    "start_epoch": 1798363304.97,
     "step": "4s"
   },
   "schema": "meterproof.streaming_bench.promql.v1",
-  "series_count": 6,
+  "series_count": 4,
   "step_id": "S2"
 }

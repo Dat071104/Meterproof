@@ -45,7 +45,7 @@ $WORK_ROOT  = "<REPRO_WORK_ROOT>\work"
 $PY313      = (Get-Command python3.13 -ErrorAction SilentlyContinue).Source
 if (-not $PY313) { $PY313 = "<PATH_TO_PYTHON_3_13_2_EXE>" }  # e.g., local Python 3.13.2 install path
 
-git clone --no-hardlinks --branch p7/wave-09-p7 <REPO_PATH_OR_URL> $CLONE_ROOT
+git clone --no-hardlinks --branch main https://github.com/Dat071104/Meterproof.git $CLONE_ROOT
 git -C $CLONE_ROOT checkout --detach <TARGET_COMMIT_SHA>
 Set-Location $CLONE_ROOT
 ```
@@ -98,12 +98,12 @@ Executes purely from cached wheels and local files:
 3. `ruff format --check infra core services tools tests independent_oracle pipelines`
 4. `mypy --cache-dir $WORK_ROOT\mypy-cache infra core services tools tests`
 5. `pytest tests/contracts tests/unit -q`
-6. `python -B tools/meterproof/validate_overlay.py --target .`
+6. Optionally, when internal overlay tooling is present (development checkout): `python -B tools/meterproof/validate_overlay.py --target .`; clean public `main` checkouts without `tools/meterproof/validate_overlay.py` skip this internal-only step.
 7. `python -B tools/meterproof/check_adr_scores.py --root .`
-8. `python -B ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py --root .`
+8. Repository hygiene and secret scanning: run `gitleaks git --config .gitleaks.toml --redact=100 --exit-code 1 .` and `gitleaks dir --config .gitleaks.toml --redact=100 --exit-code 1 .` locally, or verify an offline Surface A materialization with `python -B tools/release/prepare_surface_a.py --out-dir <EXTERNAL_DIR>` (link, claims, workflow, and secret-scan configuration checks); on a clean public `main` checkout without the internal hygiene script, skip the internal-only hygiene step and use these local commands instead.
 9. Optionally (when `--external-root <OWNER_LOCAL_EVIDENCE_ROOT>` is supplied): `python -B tools/meterproof/p7_evidence_index.py validate --index-ref HEAD --external-root <OWNER_LOCAL_EVIDENCE_ROOT>`
 
-Steps 1–8 are always executed; step 9 runs only with `--external-root`, so retained summaries report `8/8` for the core offline checks or `9/9` when the optional evidence-index step is included.
+On a full development checkout, steps 1–8 are always executed; internal-only steps 6 and 8 are skipped when their tooling is absent on a clean public `main` checkout, and step 9 runs only with `--external-root`. Retained summaries report one entry per executed step (for example `8/8` for the core offline checks on a full checkout, or `9/9` when the optional evidence-index step is included).
 
 Command (run inside `$CLONE_ROOT`):
 

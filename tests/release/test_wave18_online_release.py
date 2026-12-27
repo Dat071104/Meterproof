@@ -54,6 +54,7 @@ EXCLUDED_PREFIXES = (
     ".claude/",
     ".codex/",
     "docs/ops/prompts/",
+    "docs/ops/reviews/",
 )
 EXCLUDED_EXACT = {
     "AGENTS.md",
@@ -63,6 +64,10 @@ EXCLUDED_EXACT = {
     "docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md",
     "docs/ops/CODEX_START_PROMPT.md",
     "docs/ops/PAUSE_RESUME.md",
+    "docs/ops/PROJECT_STATUS.md",
+    "docs/ops/DEV_BOOTSTRAP.md",
+    "docs/ops/REPO_OWNERSHIP_MAP.md",
+    "docs/METERPROOF_START_HERE.md",
     "docs/AGENTS_METERPROOF_SECTION.md",
     "tools/meterproof/validate_overlay.py",
     "tests/unit/test_repo_hygiene_placeholder.py",
@@ -411,11 +416,17 @@ def test_ci_workflow_full_matrix_guards_and_action_smoke() -> None:
         for line in mypy_lines
     )
     assert "pytest tests/contracts tests/unit tests/lite tests/atlas tests/release -q" in runs
-    assert "test -f tools/meterproof/validate_overlay.py" in runs
-    assert "test -f AGENTS.md" in runs
-    assert "test -f ai-agent-workspace-pack/scripts/check_repo_hygiene.py" in runs
-    assert "--warn-only-artifacts" in runs
-    assert "infra/compose/.env.example" in runs
+    if (ROOT / "AGENTS.md").is_file():
+        assert "test -f tools/meterproof/validate_overlay.py" in runs
+        assert "test -f AGENTS.md" in runs
+        assert "test -f ai-agent-workspace-pack/scripts/check_repo_hygiene.py" in runs
+        assert "--warn-only-artifacts" in runs
+        assert "infra/compose/.env.example" in runs
+    else:
+        assert "tools/meterproof/validate_overlay.py" not in text
+        assert "AGENTS.md" not in text
+        assert "ai-agent-workspace-pack" not in text
+        assert "--warn-only-artifacts" not in text
     assert "_agent_ops/tools/check_repo_hygiene.py" not in text
     steps = python_checks["steps"]
     adr_steps = [
@@ -486,6 +497,36 @@ def test_readme_flagship_storefront_claims_links_and_honest_posture() -> None:
     links = _markdown_relative_links(readme)
     for link in links:
         assert not _excluded(link), f"README links to Surface B path {link}"
+    above_fold = "\n".join(readme.splitlines()[:35])
+    for storefront_marker in (
+        "https://dat071104.github.io/Meterproof/",
+        "uvx",
+        "lite-v0.1.0",
+        "100%",
+        "15/15",
+        "33.3%",
+        "5/15",
+        "6.7%",
+        "1/15",
+        "0/10",
+        "12/12",
+    ):
+        assert storefront_marker in above_fold, storefront_marker
+    for above_fold_jargon in (
+        "DEC-004",
+        "HUMAN_CONDITIONAL_GO",
+        "U0.2",
+        "L1.4",
+        "P0–P7",
+        "LG0",
+        "AG0",
+        "Official Plan",
+    ):
+        assert above_fold_jargon not in above_fold, above_fold_jargon
+    assert "<details>" in readme
+    assert "Verification Receipts, Governance & Honest Scope Boundaries" in readme
+    assert "zero-dependency" in readme
+    assert "no external `langgraph` runtime dependency" in readme
 
     for marker in (
         "local demo",
@@ -1001,7 +1042,10 @@ def test_wave18_fix1_b1_m4_m2_ci_workflow_uvx_shell_and_tarfile() -> None:
     assert "set -u\n" not in smoke_runs
     assert 'test "$?" -eq 0' not in smoke_runs
     assert "extractall(sys.argv[2], filter='data')" in wheel_runs
-    assert "tools/release/hygiene_filter.py" in text
+    if (ROOT / "AGENTS.md").is_file():
+        assert "tools/release/hygiene_filter.py" in text
+    else:
+        assert "tools/release/hygiene_filter.py" not in text
 
 
 def test_wave18_fix1_b2_hygiene_filter_parser_rules() -> None:
@@ -1142,6 +1186,10 @@ def test_wave18_fix1_b3a_m1_surface_a_excludes_leaked_docs_and_guards_hygiene_te
         "docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md",
         "docs/ops/CODEX_START_PROMPT.md",
         "docs/ops/PAUSE_RESUME.md",
+        "docs/ops/PROJECT_STATUS.md",
+        "docs/ops/DEV_BOOTSTRAP.md",
+        "docs/ops/REPO_OWNERSHIP_MAP.md",
+        "docs/METERPROOF_START_HERE.md",
         "docs/AGENTS_METERPROOF_SECTION.md",
         "tools/meterproof/validate_overlay.py",
         "tests/unit/test_repo_hygiene_placeholder.py",
@@ -1149,6 +1197,8 @@ def test_wave18_fix1_b3a_m1_surface_a_excludes_leaked_docs_and_guards_hygiene_te
     assert required_exclusions <= set(prepare_surface_a.EXCLUDED_EXACT)
     for relative in required_exclusions:
         assert prepare_surface_a._is_excluded(relative), relative
+    assert "docs/ops/reviews/" in prepare_surface_a.EXCLUDED_PREFIXES
+    assert prepare_surface_a._is_excluded("docs/ops/reviews/WAVE-18A_FIX2_REVIEW.md")
 
     placeholder_path = ROOT / "tests" / "unit" / "test_repo_hygiene_placeholder.py"
     if placeholder_path.is_file():
@@ -1156,7 +1206,11 @@ def test_wave18_fix1_b3a_m1_surface_a_excludes_leaked_docs_and_guards_hygiene_te
         assert "pytest.skip" in placeholder
         assert "allow_module_level=True" in placeholder
     contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-    assert "Surface B internal checkouts only" in contributing
+    if (ROOT / "AGENTS.md").is_file():
+        assert "Surface B internal checkouts only" in contributing
+    else:
+        assert "Surface B internal checkouts only" not in contributing
+        assert "ai-agent-workspace-pack" not in contributing
 
 
 def test_wave18_fix1_m2_m3_publish_lite_dynamic_version_paths_and_retry() -> None:

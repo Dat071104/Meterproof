@@ -8,6 +8,17 @@ import java.util.*;
 final class JdbcCandidateSink implements AutoCloseable {
   private final Connection db;
   private final SidecarConfig cfg;
+  private Map<String, InboxEntry> committedInbox;
+  private String verifiedReadAttempt;
+  private boolean recoveryVerified;
+  private int inboxSelectCount;
+  private int inboxInsertExecCount;
+  private int candidateUpsertCount;
+  private PreparedStatement insertInboxStmt;
+  private PreparedStatement auditDeliveryStmt;
+  private PreparedStatement upsertCandidateStmt;
+
+  private record InboxEntry(String sourceReceiptId, String payloadSha256) {}
 
   JdbcCandidateSink(SidecarConfig cfg) throws Exception {
     this.cfg = cfg;
@@ -21,6 +32,28 @@ final class JdbcCandidateSink implements AutoCloseable {
 
   private String execution() {
     return cfg.root().path("execution_id").asText();
+  }
+
+  int inboxSelectCount() {
+    return inboxSelectCount;
+  }
+
+  int inboxInsertExecCount() {
+    return inboxInsertExecCount;
+  }
+
+  int candidateUpsertCount() {
+    return candidateUpsertCount;
+  }
+
+  private static String payloadSha256(ValidatedReceipt r) {
+    return r.envelope().path("source_identity").path("payload_sha256").asText();
+  }
+
+  private void invalidateInboxCache() {
+    committedInbox = null;
+    verifiedReadAttempt = null;
+    recoveryVerified = false;
   }
 
   private int execute(String sql, Object... args) throws SQLException {
@@ -40,115 +73,205 @@ final class JdbcCandidateSink implements AutoCloseable {
       String readAttempt)
       throws Exception {
     try {
-      if (!reconstructionCovered(delivery, rebuilt, readAttempt)) return false;
-      int inserted = insertInbox(rebuilt);
+      List<ValidatedReceipt> toInsert;
+      if (recoveryVerified && Objects.equals(verifiedReadAttempt, readAttempt)) {
+        InboxEntry existing =
+            committedInbox == null ? null : committedInbox.get(delivery.identity());
+        if (existing != null) {
+          if (!existing.sourceReceiptId().equals(delivery.sourceReceiptId())
+              || !existing.payloadSha256().equals(payloadSha256(delivery)))
+            throw new IllegalArgumentException("inbox payload identity conflict");
+          toInsert = List.of();
+        } else {
+          toInsert = List.of(delivery);
+        }
+      } else {
+        if (committedInbox == null || !Objects.equals(verifiedReadAttempt, readAttempt))
+          committedInbox = loadCommittedInbox();
+        Map<String, ValidatedReceipt> available = new HashMap<>();
+        for (ValidatedReceipt r : rebuilt) available.put(r.identity(), r);
+        for (var entry : committedInbox.entrySet()) {
+          ValidatedReceipt r = available.get(entry.getKey());
+          if (r == null) {
+            db.rollback();
+            auditDelivery(delivery, readAttempt, "ADMITTED");
+            db.commit();
+            invalidateInboxCache();
+            return false;
+          }
+          if (!entry.getValue().sourceReceiptId().equals(r.sourceReceiptId())
+              || !entry.getValue().payloadSha256().equals(payloadSha256(r)))
+            throw new IllegalArgumentException("inbox payload identity conflict");
+        }
+        List<ValidatedReceipt> delta = new ArrayList<>();
+        Set<String> known = new HashSet<>(committedInbox.keySet());
+        for (ValidatedReceipt r : rebuilt) if (known.add(r.identity())) delta.add(r);
+        toInsert = delta;
+      }
+      int inserted = insertInboxBatch(toInsert);
       auditDelivery(delivery, readAttempt, inserted > 0 ? "ADMITTED" : "DUPLICATE_DELIVERY");
       if (inserted > 0)
         for (var entry : results.entrySet()) upsert(entry.getKey(), entry.getValue());
       db.commit();
+      if (committedInbox == null) committedInbox = new HashMap<>();
+      for (ValidatedReceipt r : toInsert)
+        committedInbox.put(
+            r.identity(), new InboxEntry(r.sourceReceiptId(), payloadSha256(r)));
+      recoveryVerified = true;
+      verifiedReadAttempt = readAttempt;
       return true;
     } catch (Exception e) {
+      invalidateInboxCache();
       db.rollback();
       throw e;
     }
   }
 
-  private boolean reconstructionCovered(
-      ValidatedReceipt delivery, Collection<ValidatedReceipt> rebuilt, String readAttempt)
-      throws Exception {
-    Map<String, ValidatedReceipt> available = new HashMap<>();
-    for (ValidatedReceipt r : rebuilt) available.put(r.identity(), r);
+  private Map<String, InboxEntry> loadCommittedInbox() throws SQLException {
+    Map<String, InboxEntry> loaded = new HashMap<>();
     try (PreparedStatement q =
         db.prepareStatement(
             "SELECT tenant_id,source_kind,source_event_id,source_receipt_id,payload_sha256 FROM"
                 + " meterproof_stream.stream_inbox WHERE execution_id=?")) {
       q.setString(1, execution());
+      inboxSelectCount++;
       try (ResultSet rows = q.executeQuery()) {
         while (rows.next()) {
           String key =
               JsonSupport.canonical(
                   JsonSupport.JSON.valueToTree(
                       List.of(rows.getString(1), rows.getString(2), rows.getString(3))));
-          ValidatedReceipt r = available.get(key);
-          if (r == null) {
-            db.rollback();
-            auditDelivery(delivery, readAttempt, "ADMITTED");
-            db.commit();
-            return false;
-          }
-          if (!rows.getString(4).equals(r.sourceReceiptId())
-              || !rows.getString(5)
-                  .equals(r.envelope().path("source_identity").path("payload_sha256").asText()))
-            throw new IllegalArgumentException("inbox payload identity conflict");
+          loaded.put(key, new InboxEntry(rows.getString(4), rows.getString(5)));
         }
       }
     }
-    return true;
+    return loaded;
   }
 
-  private int insertInbox(Collection<ValidatedReceipt> rebuilt) throws SQLException {
-    int inserted = 0;
-    for (ValidatedReceipt r : rebuilt)
-      inserted +=
-          execute(
+  private PreparedStatement insertInboxStatement() throws SQLException {
+    if (insertInboxStmt == null)
+      insertInboxStmt =
+          db.prepareStatement(
               "INSERT INTO"
                   + " meterproof_stream.stream_inbox(execution_id,tenant_id,source_kind,source_event_id,source_receipt_id,payload_sha256,first_topic,first_partition,first_offset)"
-                  + " VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
-              execution(),
-              r.field("tenant_id"),
-              r.field("source_kind"),
-              r.field("source_event_id"),
-              r.sourceReceiptId(),
-              r.envelope().path("source_identity").path("payload_sha256").asText(),
-              r.topic(),
-              r.partition(),
-              r.offset());
+                  + " VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING");
+    return insertInboxStmt;
+  }
+
+  private void bindInbox(PreparedStatement statement, ValidatedReceipt r) throws SQLException {
+    statement.setString(1, execution());
+    statement.setString(2, r.field("tenant_id"));
+    statement.setString(3, r.field("source_kind"));
+    statement.setString(4, r.field("source_event_id"));
+    statement.setString(5, r.sourceReceiptId());
+    statement.setString(6, payloadSha256(r));
+    statement.setString(7, r.topic());
+    statement.setInt(8, r.partition());
+    statement.setLong(9, r.offset());
+  }
+
+  private int insertInboxBatch(Collection<ValidatedReceipt> rows) throws SQLException {
+    if (rows.isEmpty()) return 0;
+    PreparedStatement statement = insertInboxStatement();
+    int inserted = 0;
+    if (rows.size() == 1) {
+      bindInbox(statement, rows.iterator().next());
+      inserted = statement.executeUpdate();
+      inboxInsertExecCount++;
+    } else {
+      statement.clearBatch();
+      for (ValidatedReceipt r : rows) {
+        bindInbox(statement, r);
+        statement.addBatch();
+      }
+      int[] counts = statement.executeBatch();
+      inboxInsertExecCount += rows.size();
+      for (int count : counts) {
+        if (count == Statement.SUCCESS_NO_INFO) inserted++;
+        else if (count > 0) inserted += count;
+      }
+    }
     return inserted;
+  }
+
+  private PreparedStatement auditDeliveryStatement() throws SQLException {
+    if (auditDeliveryStmt == null)
+      auditDeliveryStmt =
+          db.prepareStatement(
+              "INSERT INTO"
+                  + " meterproof_stream.raw_delivery_audit(execution_id,read_attempt_id,topic,partition,kafka_offset,tenant_id,source_kind,source_event_id,source_receipt_id,payload_sha256,debezium_op,debezium_snapshot,debezium_lsn,debezium_tx_id,in_scope,disposition)"
+                  + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,true,?) ON CONFLICT DO NOTHING");
+    return auditDeliveryStmt;
   }
 
   private void auditDelivery(ValidatedReceipt r, String readAttempt, String disposition)
       throws SQLException {
+    PreparedStatement statement = auditDeliveryStatement();
     JsonNode d = r.envelope().path("debezium");
-    execute(
-        "INSERT INTO"
-            + " meterproof_stream.raw_delivery_audit(execution_id,read_attempt_id,topic,partition,kafka_offset,tenant_id,source_kind,source_event_id,source_receipt_id,payload_sha256,debezium_op,debezium_snapshot,debezium_lsn,debezium_tx_id,in_scope,disposition)"
-            + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,true,?) ON CONFLICT DO NOTHING",
-        execution(),
-        readAttempt,
-        r.topic(),
-        r.partition(),
-        r.offset(),
-        r.field("tenant_id"),
-        r.field("source_kind"),
-        r.field("source_event_id"),
-        r.sourceReceiptId(),
-        r.envelope().path("source_identity").path("payload_sha256").asText(),
-        JsonSupport.text(d, "op"),
-        JsonSupport.text(d, "snapshot"),
-        d.path("lsn").isNumber() ? d.path("lsn").asLong() : null,
-        d.path("tx_id").isNumber() ? d.path("tx_id").asLong() : null,
-        disposition);
+    statement.setString(1, execution());
+    statement.setString(2, readAttempt);
+    statement.setString(3, r.topic());
+    statement.setInt(4, r.partition());
+    statement.setLong(5, r.offset());
+    statement.setString(6, r.field("tenant_id"));
+    statement.setString(7, r.field("source_kind"));
+    statement.setString(8, r.field("source_event_id"));
+    statement.setString(9, r.sourceReceiptId());
+    statement.setString(10, payloadSha256(r));
+    statement.setString(11, JsonSupport.text(d, "op"));
+    statement.setString(12, JsonSupport.text(d, "snapshot"));
+    if (d.path("lsn").isNumber()) statement.setLong(13, d.path("lsn").asLong());
+    else statement.setNull(13, Types.BIGINT);
+    if (d.path("tx_id").isNumber()) statement.setLong(14, d.path("tx_id").asLong());
+    else statement.setNull(14, Types.BIGINT);
+    statement.setString(15, disposition);
+    statement.executeUpdate();
+  }
+
+  private PreparedStatement upsertCandidateStatement() throws SQLException {
+    if (upsertCandidateStmt == null)
+      upsertCandidateStmt =
+          db.prepareStatement(
+              "INSERT INTO"
+                  + " meterproof_stream.stream_candidates(execution_id,tenant_id,origin,billing_period_id,price_policy_version,case_id,descriptor_sha256,source_manifest_sha256,facts,candidate_sha256,applied_event_count)"
+                  + " VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?) ON"
+                  + " CONFLICT(execution_id,tenant_id,origin,billing_period_id,price_policy_version,case_id)"
+                  + " DO UPDATE SET"
+                  + " facts=excluded.facts,candidate_sha256=excluded.candidate_sha256,applied_event_count=excluded.applied_event_count");
+    return upsertCandidateStmt;
   }
 
   private void upsert(String caseId, CandidateResult result) throws SQLException {
-    execute(
-        "INSERT INTO"
-            + " meterproof_stream.stream_candidates(execution_id,tenant_id,origin,billing_period_id,price_policy_version,case_id,descriptor_sha256,source_manifest_sha256,facts,candidate_sha256,applied_event_count)"
-            + " VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?) ON"
-            + " CONFLICT(execution_id,tenant_id,origin,billing_period_id,price_policy_version,case_id)"
-            + " DO UPDATE SET"
-            + " facts=excluded.facts,candidate_sha256=excluded.candidate_sha256,applied_event_count=excluded.applied_event_count",
-        execution(),
-        cfg.tenantId(),
-        cfg.root().path("origin").asText(),
-        cfg.root().path("billing_period").path("billing_period_id").asText(),
-        cfg.root().path("price_policy").path("price_policy_version").asText(),
-        caseId,
-        cfg.root().path("descriptor_sha256").asText(),
-        cfg.root().path("source_manifest_sha256").asText(),
-        JsonSupport.canonical(result.facts()),
-        result.candidateSha256(),
-        result.appliedEventCount());
+    PreparedStatement statement = upsertCandidateStatement();
+    statement.setString(1, execution());
+    statement.setString(2, cfg.tenantId());
+    statement.setString(3, cfg.root().path("origin").asText());
+    statement.setString(4, cfg.root().path("billing_period").path("billing_period_id").asText());
+    statement.setString(5, cfg.root().path("price_policy").path("price_policy_version").asText());
+    statement.setString(6, caseId);
+    statement.setString(7, cfg.root().path("descriptor_sha256").asText());
+    statement.setString(8, cfg.root().path("source_manifest_sha256").asText());
+    statement.setString(9, JsonSupport.canonical(result.facts()));
+    statement.setString(10, result.candidateSha256());
+    statement.setInt(11, result.appliedEventCount());
+    statement.executeUpdate();
+    candidateUpsertCount++;
+  }
+
+  void flushCandidates(Map<String, CandidateResult> results, String readAttempt)
+      throws SQLException {
+    if (results.isEmpty()) return;
+    if (!recoveryVerified || !Objects.equals(verifiedReadAttempt, readAttempt)) return;
+    try {
+      for (var entry : results.entrySet()) upsert(entry.getKey(), entry.getValue());
+      db.commit();
+    } catch (Exception e) {
+      invalidateInboxCache();
+      db.rollback();
+      if (e instanceof SQLException sql) throw sql;
+      if (e instanceof RuntimeException runtime) throw runtime;
+      throw new SQLException(e);
+    }
   }
 
   void reject(
@@ -341,7 +464,25 @@ final class JdbcCandidateSink implements AutoCloseable {
     }
   }
 
+  private void closeStatement(PreparedStatement statement) {
+    if (statement == null) return;
+    try {
+      statement.close();
+    } catch (SQLException ignored) {
+      // Database closure below remains the authoritative teardown boundary.
+    }
+  }
+
   public void close() throws SQLException {
-    db.close();
+    try {
+      closeStatement(insertInboxStmt);
+      closeStatement(auditDeliveryStmt);
+      closeStatement(upsertCandidateStmt);
+      insertInboxStmt = null;
+      auditDeliveryStmt = null;
+      upsertCandidateStmt = null;
+    } finally {
+      db.close();
+    }
   }
 }

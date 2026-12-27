@@ -268,7 +268,10 @@ def test_subphase_receipts_exist_and_keep_honest_posture() -> None:
 
 
 def test_project_status_records_wave_17_and_lg3_posture() -> None:
-    status = (ROOT / "docs" / "ops" / "PROJECT_STATUS.md").read_text(encoding="utf-8")
+    status_path = ROOT / "docs" / "ops" / "PROJECT_STATUS.md"
+    if not status_path.is_file():
+        pytest.skip("Surface A tree omits docs/ops/PROJECT_STATUS.md")
+    status = status_path.read_text(encoding="utf-8")
     assert "WAVE-17" in status
     assert "NOT_PUBLISHED" in status
     if _lg3_is_owner_signed():

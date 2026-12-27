@@ -18,6 +18,11 @@ final class CandidateOperator extends AbstractStreamOperator<String>
   private transient org.apache.flink.api.common.state.ListState<String> terminalState;
   private final List<String> deliveries = new ArrayList<>();
   private transient Map<String, ValidatedReceipt> observations;
+  private transient Map<String, List<String>> casesByReceiptId;
+  private transient Map<String, List<ValidatedReceipt>> observationsByCase;
+  private transient Set<String> dirtyCases;
+  private transient JsonNode boundsNode;
+  private transient Path timingDir;
   private transient Map<String, Long> progress;
   private String readAttempt;
   private long watermark = Long.MIN_VALUE;
@@ -25,6 +30,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
   private long covering = -1;
   private boolean committed;
   private long lastCompleted = -1;
+  private static final int DEFERRED_MIN_OBSERVATIONS = 64;
 
   CandidateOperator(String sidecar, String bounds, String evidence) {
     this.sidecar = sidecar;
@@ -35,6 +41,8 @@ final class CandidateOperator extends AbstractStreamOperator<String>
   public void initializeState(StateInitializationContext context) throws Exception {
     super.initializeState(context);
     cfg = SidecarConfig.fromJson(sidecar);
+    boundsNode = JsonSupport.JSON.readTree(bounds);
+    casesByReceiptId = buildCasesByReceiptId(cfg);
     state =
         context
             .getOperatorStateStore()
@@ -48,11 +56,20 @@ final class CandidateOperator extends AbstractStreamOperator<String>
                 new org.apache.flink.api.common.state.ListStateDescriptor<>(
                     "candidate-terminal", String.class));
     observations = new TreeMap<>();
+    observationsByCase = new HashMap<>();
+    for (String caseId : cfg.caseIds()) observationsByCase.put(caseId, new ArrayList<>());
+    dirtyCases = new HashSet<>();
     progress = new TreeMap<>();
     readAttempt = UUID.randomUUID().toString();
+    timingDir =
+        Path.of(evidence, cfg.root().path("execution_id").asText(), "event-time", readAttempt);
+    Files.createDirectories(timingDir);
     for (String raw : state.get()) {
       deliveries.add(raw);
       rebuild(raw);
+    }
+    for (var entry : observationsByCase.entrySet()) {
+      if (entry.getValue().size() > DEFERRED_MIN_OBSERVATIONS) dirtyCases.add(entry.getKey());
     }
     for (String terminal : terminalState.get()) {
       JsonNode saved = JsonSupport.JSON.readTree(terminal);
@@ -95,14 +112,48 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     ValidatedReceipt previous = observations.putIfAbsent(receipt.identity(), receipt);
     if (previous != null)
       JsonSupport.require(previous.payload().equals(receipt.payload()), "changed payload");
+    else
+      for (String caseId : casesByReceiptId.getOrDefault(receipt.sourceReceiptId(), List.of()))
+        observationsByCase.computeIfAbsent(caseId, k -> new ArrayList<>()).add(receipt);
     progress.put(topic + ":" + partition, offset + 1);
     return receipt;
+  }
+
+  static Map<String, List<String>> buildCasesByReceiptId(SidecarConfig cfg) {
+    Map<String, List<String>> index = new HashMap<>();
+    cfg.root()
+        .path("candidate_receipt_ids")
+        .fields()
+        .forEachRemaining(
+            entry -> {
+              String caseId = entry.getKey();
+              for (JsonNode id : entry.getValue())
+                index.computeIfAbsent(id.asText(), k -> new ArrayList<>()).add(caseId);
+            });
+    return index;
+  }
+
+  static Map<String, CandidateResult> evaluateAffectedCases(
+      String receiptId,
+      Map<String, List<String>> casesByReceiptId,
+      Map<String, List<ValidatedReceipt>> observationsByCase,
+      SidecarConfig cfg) {
+    Map<String, CandidateResult> out = new TreeMap<>();
+    for (String caseId : casesByReceiptId.getOrDefault(receiptId, List.of()))
+      out.put(
+          caseId,
+          CandidateEvaluator.evaluateCase(
+              caseId, observationsByCase.getOrDefault(caseId, List.of()), cfg));
+    return out;
   }
 
   private Map<String, CandidateResult> results() {
     Map<String, CandidateResult> out = new TreeMap<>();
     for (String id : cfg.caseIds())
-      out.put(id, CandidateEvaluator.evaluateCase(id, new ArrayList<>(observations.values()), cfg));
+      out.put(
+          id,
+          CandidateEvaluator.evaluateCase(
+              id, observationsByCase.getOrDefault(id, List.of()), cfg));
     return out;
   }
 
@@ -125,9 +176,11 @@ final class CandidateOperator extends AbstractStreamOperator<String>
           readAttempt);
       throw failure;
     }
-    Path timing =
-        Path.of(evidence, cfg.root().path("execution_id").asText(), "event-time", readAttempt);
-    Files.createDirectories(timing);
+    if (timingDir == null) {
+      timingDir =
+          Path.of(evidence, cfg.root().path("execution_id").asText(), "event-time", readAttempt);
+      Files.createDirectories(timingDir);
+    }
     ObjectNode observed = JsonSupport.JSON.createObjectNode();
     observed.put("source_receipt_id", r.sourceReceiptId());
     observed.put("source_kind", r.field("source_kind"));
@@ -136,7 +189,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     observed.set(
         "ignored_transport_fields", JsonSupport.JSON.valueToTree(r.unknownEnvelopeFields()));
     Files.writeString(
-        timing.resolve(
+        timingDir.resolve(
             JsonSupport.sha(r.topic() + ":" + r.partition() + ":" + r.offset()) + ".json"),
         JsonSupport.canonical(observed),
         StandardOpenOption.CREATE_NEW);
@@ -145,8 +198,55 @@ final class CandidateOperator extends AbstractStreamOperator<String>
       sink.auditOutOfScope(r, readAttempt);
       return;
     }
-    sink.apply(r, observations.values(), results(), readAttempt);
+    String holdEvent = System.getenv("METERPROOF_P4_HOLD_EVENT");
+    boolean hold = holdEvent != null && holdEvent.equals(r.field("source_event_id"));
+    boolean applied =
+        sink.apply(r, observations.values(), affectedResults(r.sourceReceiptId(), hold), readAttempt);
+    if (!applied) {
+      for (String caseId : casesByReceiptId.getOrDefault(r.sourceReceiptId(), List.of())) {
+        if (observationsByCase.getOrDefault(caseId, List.of()).size()
+            > DEFERRED_MIN_OBSERVATIONS) {
+          dirtyCases.add(caseId);
+        }
+      }
+    }
     testCommitBarrier(r);
+  }
+
+  private Map<String, CandidateResult> affectedResults(String receiptId, boolean holdEvent) {
+    Map<String, CandidateResult> out = new TreeMap<>();
+    List<String> affected = casesByReceiptId.getOrDefault(receiptId, List.of());
+    for (String caseId : affected) {
+      List<ValidatedReceipt> slice =
+          observationsByCase.getOrDefault(caseId, List.of());
+      boolean defer = slice.size() > DEFERRED_MIN_OBSERVATIONS;
+      boolean boundary = slice.size() % DEFERRED_MIN_OBSERVATIONS == 0;
+      if (!defer || boundary || holdEvent) {
+        out.put(caseId, CandidateEvaluator.evaluateCase(caseId, slice, cfg));
+        dirtyCases.remove(caseId);
+      } else {
+        dirtyCases.add(caseId);
+      }
+    }
+    if (holdEvent)
+      for (String caseId : new ArrayList<>(dirtyCases)) {
+        List<ValidatedReceipt> slice = observationsByCase.getOrDefault(caseId, List.of());
+        out.put(caseId, CandidateEvaluator.evaluateCase(caseId, slice, cfg));
+        dirtyCases.remove(caseId);
+      }
+    return out;
+  }
+
+  private void flushDirtyCandidates() throws Exception {
+    if (dirtyCases == null || dirtyCases.isEmpty() || sink == null) return;
+    Map<String, CandidateResult> flush = new TreeMap<>();
+    for (String caseId : new ArrayList<>(dirtyCases))
+      flush.put(
+          caseId,
+          CandidateEvaluator.evaluateCase(
+              caseId, observationsByCase.getOrDefault(caseId, List.of()), cfg));
+    sink.flushCandidates(flush, readAttempt);
+    dirtyCases.clear();
   }
 
   /**
@@ -189,7 +289,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
   }
 
   public void endInput() throws Exception {
-    JsonNode vector = JsonSupport.JSON.readTree(bounds);
+    JsonNode vector = boundsNode;
     for (JsonNode p : vector) {
       long start = p.path("start").asLong(), end = p.path("end").asLong();
       if (end > start)
@@ -211,6 +311,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
               results(),
               readAttempt),
           "inbox state not reconstructed");
+    flushDirtyCandidates();
     JsonSupport.require(watermark == Long.MAX_VALUE, "terminal event-time watermark not observed");
     CoverageClosure.validate(observations.values(), cfg);
     sink.finalizeCandidates(watermark);
@@ -218,6 +319,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
   }
 
   public void snapshotState(StateSnapshotContext context) throws Exception {
+    flushDirtyCandidates();
     super.snapshotState(context);
     if (finalized && covering < 0) covering = context.getCheckpointId();
     state.update(deliveries);
@@ -226,7 +328,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     terminal.put("finalized", finalized);
     terminal.put("watermark_ms", watermark);
     terminal.put("covering_checkpoint_id", covering);
-    terminal.set("endpoints", JsonSupport.JSON.readTree(bounds));
+    terminal.set("endpoints", boundsNode);
     terminalState.update(List.of(JsonSupport.canonical(terminal)));
     ObjectNode snapshot = terminal.deepCopy();
     snapshot.put("snapshot_checkpoint_id", context.getCheckpointId());
@@ -249,7 +351,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     String jobId = getContainingTask().getEnvironment().getJobID().toString();
     var terminal =
         sink.commitReceipt(
-            digest, JsonSupport.JSON.readTree(bounds), watermark, covering, checkpointId, jobId);
+            digest, boundsNode, watermark, covering, checkpointId, jobId);
     terminalFault("after-db");
     long seq = terminal.sequence();
     ObjectNode receipt = JsonSupport.JSON.createObjectNode();
@@ -264,7 +366,7 @@ final class CandidateOperator extends AbstractStreamOperator<String>
     receipt.put("final_watermark_ms", watermark);
     receipt.put("sink_commit_seq", seq);
     receipt.put("canonical_digest", digest);
-    receipt.set("endpoints", JsonSupport.JSON.readTree(bounds));
+    receipt.set("endpoints", boundsNode);
     receipt.set("candidates", rows);
     Path directory = Path.of(evidence, cfg.root().path("execution_id").asText());
     Files.createDirectories(directory);

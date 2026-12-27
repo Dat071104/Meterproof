@@ -4,13 +4,6 @@ title = "METERPROOF gitleaks config"
 useDefault = true
 
 [[allowlists]]
-description = "PACK_MANIFEST.json values are SHA-256 file digests (key names such as TOKEN_RISK_MATRIX.md trip generic-api-key)"
-condition = "AND"
-regexTarget = "secret"
-paths = ['''^ai-agent-workspace-pack/PACK_MANIFEST\.json$''']
-regexes = ['''^[0-9a-f]{64}$''']
-
-[[allowlists]]
 description = "Prometheus alert name MeterproofApi429Rate in p6_phase3_drills.py comment is not a credential (generic-api-key false positive)"
 condition = "AND"
 regexTarget = "secret"

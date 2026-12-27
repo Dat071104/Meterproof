@@ -1,8 +1,8 @@
 """Deterministic Surface-B repository hygiene output filter (WAVE-18A FIX1 B2).
 
-``ai-agent-workspace-pack/scripts/check_repo_hygiene.py`` reports its findings
-as ``FAIL:`` headers followed by ``- <detail>`` bullet lines.  CI may tolerate
-exactly one pre-existing baseline finding (the frozen tracked
+The Surface B repository hygiene checker reports its findings as ``FAIL:``
+headers followed by ``- <detail>`` bullet lines. CI may tolerate exactly one
+pre-existing baseline finding (the frozen tracked
 ``infra/compose/.env.example``) and must fail closed on anything else.
 """
 

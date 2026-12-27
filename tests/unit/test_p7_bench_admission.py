@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.unit._p7_git_test_support import require_git_metadata
 from tools.meterproof import p7_bench_run as runner
 from tools.meterproof.p7_bench_routes import R7_CASE_PAIRS
 
@@ -103,6 +104,7 @@ def _tree_entries(root: Path) -> set[str]:
 def test_admission_only_passes_live_gates_and_keeps_out_dir_absent(
     admission_case: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     _admit_runtime(monkeypatch)
     locked_hash_calls: list[int] = []
     before_entries = _tree_entries(admission_case["invocation_root"])
@@ -249,6 +251,7 @@ def test_admission_only_cli_success_reports_mode_and_no_output_directory(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    require_git_metadata()
     _admit_runtime(monkeypatch)
     argv = [
         "--labels",

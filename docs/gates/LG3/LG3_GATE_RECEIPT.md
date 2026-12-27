@@ -155,3 +155,22 @@ SBOM posture: all 9 Python 3.13 runtime components from `uv.lock`
 - **Advisor & Independent Review Basis:** Advisor verification (`701 passed` WAVE-17 FIX1 + `908 passed` WAVE-18A FIX1/FIX2, ruff/format/mypy/overlay/ADR/hygiene PASS, frozen-path diff empty) + Independent Read-Only Closure Reviews by `gemini-helium-xhigh` (`WAVE-17_FIX1_REVIEW.md` at `f700660` and `WAVE-18A_FIX2_REVIEW.md` at `87efa2d`: both `READY - APPROVED`, `0` BLOCKER, `0` MAJOR, `0` MINOR).
 
 **RESUME_POINT:** `LG3` signed `PASS` (`DEC-0042`, `18/21` gates signed — 100% Core + 100% Lite + 100% Atlas technical tracks complete). Execute Owner-authorized Full Go-Live (Surface A PR -> 3-OS GitHub Actions CI -> merge `origin/main` -> GitHub Releases `v2.0.0`, `lite-v0.1.0`, `atlas-v1.0.0` -> real remote `uvx` verification -> GitHub Pages static showcase -> online evidence addendum).
+
+## Online Go-Live Evidence Addendum (2026-12-27, `DEC-0042`)
+
+- **Public `origin/main` Surface A commit:** `bc825dfe4775534734bbda63741a87bee6a3125a` (squash-merged PR #3 `https://github.com/Dat071104/Meterproof/pull/3`, zero internal agent scaffolding; `dev/official-plan-v34` kept strictly local).
+- **Real 3-OS GitHub Actions CI (100% GREEN on PR #3 and `main` push):**
+  - PR #3 run: `https://github.com/Dat071104/Meterproof/actions/runs/52057434377` (`7/7` pass: `python-checks` 1m37s, `lite-wheel-smoke` `ubuntu-latest` 19s / `windows-latest` 29s / **`macos-latest`** 18s, `lite-action-smoke` 13s, `secret-scan` 21s, `compose-and-migrations` 56s).
+  - `main` push run: `https://github.com/Dat071104/Meterproof/actions/runs/52057677123` (`7/7` pass: `python-checks`, `ubuntu-latest` 19s, `windows-latest` 27s, **`macos-latest`** 23s, `lite-action-smoke` 15s, `secret-scan` 21s, `compose-and-migrations` 51s).
+- **Published GitHub Releases (target `bc825df`, `0.1.0` wheel `c9a35fa5...` + sdist `60c0e8c8...` + SBOM `0b1cb027...` + `SHA256SUMS.txt` + `release_prep_manifest.json` attached):**
+  - `v2.0.0` (Latest): `https://github.com/Dat071104/Meterproof/releases/tag/v2.0.0`
+  - `lite-v0.1.0`: `https://github.com/Dat071104/Meterproof/releases/tag/lite-v0.1.0`
+  - `atlas-v1.0.0`: `https://github.com/Dat071104/Meterproof/releases/tag/atlas-v1.0.0`
+  - `publish-lite` runs (`52057744409`, `52057749280`, `52057754164`) cleanly `skipped` per `vars.PYPI_TRUSTED_PUBLISHING_ENABLED == 'true'` guard (PyPI remains `NOT_PUBLISHED`).
+- **Real remote `uvx` install verification (from live GitHub Release wheel URL):**
+  - Command: `uvx --python 3.13 --from https://github.com/Dat071104/Meterproof/releases/download/lite-v0.1.0/meterproof_lite-0.1.0-py3-none-any.whl meterproof ...`
+  - Observed: `--version` -> `meterproof-lite 0.1.0 (schema meterproof.lite_audit_report.v1, tier LITE_LOCAL_EXPORT_ONLY)` (exit `0`, installed in `452ms`); `doctor --json` -> `ready: true`, `active_store_backend: "duckdb"`, `network_calls_made: 0`, `secrets_read: false`, `telemetry_default: "DISABLED"` (exit `0`); `playground run --scenario all` -> `4/4` `match=true` (`VERIFIED_LOCAL_SCOPE` exit `0`, `UNDETERMINED` exit `3`, `MISMATCH` exit `2`, `INCOMPLETE` exit `3`).
+- **Live GitHub Pages Static Showcase (`USD 0/month`, `SYNTHETIC`, no public backend):**
+  - Workflow run: `https://github.com/Dat071104/Meterproof/actions/runs/52057783830` (`build-showcase` 14s + `deploy-showcase` 8s, `success`).
+  - Live HTTP `200` verified on `https://dat071104.github.io/Meterproof/` (`6885B`), `lite/01_covered_billed.html` (`7489B`), `atlas/overview.html` (`7020B`), `atlas/investigate_mp004.html` (`5030B`), `atlas/incident_timeout_draft.html` (`7098B`), `atlas/capstone_walkthrough.json` (`7116B`, `trace_sha256=b5a465f4...`), and `showcase_manifest.json` (`2133B`).
+- **Remaining honest non-claims (unchanged):** PyPI `NOT_PUBLISHED`; `L1.4` external human user `NOT_RUN`; `U0.2` real external interviews `NOT_STARTED`; `U1–U2` `NOT_STARTED`; external median onboarding time `UNMEASURED`.

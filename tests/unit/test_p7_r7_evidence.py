@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit._p7_git_test_support import require_git_metadata
 from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof import p7_bench_route_evidence as evidence
 from tools.meterproof.p7_bench_routes import ALL_R7_CASE_GROUPS, R7_CASE_PAIRS
@@ -17,6 +18,7 @@ from tools.meterproof.p7_r7_evidence import rehearse_evidence_contract
 def test_all_pair_evidence_contracts_rehearse_offline(
     group: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     receipt = rehearse_evidence_contract(
         repo_root=ROOT,
@@ -47,6 +49,7 @@ def test_all_pair_evidence_contracts_rehearse_offline(
 def test_r7x1b_pair_evidence_contract_rehearses_offline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     expected = ("p7-ma-02-unlinked-provider-spend", "t06-sql-wrong-revision-key")
     assert ALL_R7_CASE_GROUPS["r7x1b"] == expected
@@ -73,6 +76,7 @@ def test_r7x1b_pair_evidence_contract_rehearses_offline(
 def test_negative_control_collector_family_drift_fails_evidence_rehearsal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     jar = resolve_test_healthy_jar(tmp_path, monkeypatch)
     monkeypatch.setattr(
         evidence,
@@ -92,6 +96,7 @@ def test_negative_control_collector_family_drift_fails_evidence_rehearsal(
 def test_rehearsal_calls_scorer_setup_conformance_for_every_case(
     group: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     from tools.meterproof import p7_bench_score
 
     calls: list[str] = []
@@ -130,6 +135,7 @@ def test_rehearsal_fails_closed_when_scorer_setup_conformance_rejects(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    require_git_metadata()
     from tools.meterproof import p7_bench_score
 
     original = p7_bench_score.check_setup_conformance

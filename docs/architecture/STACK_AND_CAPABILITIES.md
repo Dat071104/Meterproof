@@ -13,7 +13,7 @@
 | Orchestration | leased durable worker + bounded job queue | replay retries, dead letter, monitoring | no untracked serverless thread assumption |
 | Local dev/tests | Docker Compose, pytest, Testcontainers where appropriate, SQL tests | reproducible complete lab | local, approved resources only |
 | Lite local tool | Python CLI + DuckDB/SQLite + JSON/HTML + GitHub Action | one-command audit, no cluster | limited guarantees labelled |
-| Atlas/AI | governed marts, pgvector/FTS, LangGraph, typed read tools | evidence-grounded investigator | no write tool, citation/abstention eval |
+| Atlas/AI | governed marts, pgvector/FTS, zero-dependency 7-node typed state graph (LangGraph-compatible interface, no external `langgraph` runtime dependency), typed read tools | evidence-grounded investigator | no write tool, citation/abstention eval |
 | Metrics/ops | OpenTelemetry, Prometheus-compatible metrics, structured logs | trace provider→receipt→cut→report | privacy/cost guardrails |
 | CI/security | GitHub Actions, schema checks, secret/dependency scan | repeatable PR gates | no false "production ready" claim from scaffold CI |
 

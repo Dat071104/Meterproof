@@ -86,7 +86,7 @@ Unique keys must distinguish: `logical_request_id`, `provider_attempt_id`, nulla
 
 **Lite:** Python package, DuckDB or SQLite for local bounded batch analysis, HTML/JSON report, signed/tagged release artifacts and GitHub Action. Vendor-specific adapters are explicit and test fixture-backed.
 
-**Atlas:** read-only FastAPI tools, governed dbt marts, PostgreSQL FTS+pgvector (when justified by measured retrieval tests), LangGraph typed graph, citation/abstention evals, separate AI cache and metrics. Model/API access cost-capped and explicitly approved.
+**Atlas:** read-only FastAPI tools, governed dbt marts, PostgreSQL FTS+pgvector (when justified by measured retrieval tests), zero-dependency 7-node typed state graph (LangGraph-compatible interface, no external `langgraph` runtime dependency), citation/abstention evals, separate AI cache and metrics. Model/API access cost-capped and explicitly approved.
 
 ## 8. Core-dependent change gates
 Architecture must pass ADR review before adding infra. Changes to source IDs, business policy, source cuts, pricing, verdict state or publication semantics always rerun T01–T12 and independent oracle. Lite/Atlas PRs must run core non-interference regression (stable pinned hashes/versioned outcomes). A claim about reliability needs corresponding failure-injection receipt and negative test, not diagrams alone.

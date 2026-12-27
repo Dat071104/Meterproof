@@ -2,20 +2,14 @@
 
 ```text
 <EXISTING-REPO>/
-├── AGENTS.md                         # EXISTS from installed pack; only add an append block
-├── ai-agent-workspace-pack/          # pack if embedded; leave ALL contents untouched
-├── _agent_ops/                       # pack's session memory; do not reset
-├── .agents/skills/                   # existing + additive project domain skills
-├── .claude/skills/                   # existing + additive thin references
 ├── docs/
-│   ├── METERPROOF_START_HERE.md
 │   ├── architecture/                # topology, source-cut protocol, editable drawio, ADR links
 │   ├── contracts/                   # contracts/invariants, traceability
 │   ├── adr/                         # architectural choice records
 │   ├── experiments/                 # fault matrix, baselines, claims
 │   ├── milestones/{core,lite,atlas,adoption}/
 │   ├── gates/                       # receipts created only after actual execution
-│   └── ops/                         # project status + Codex start (pack still owns handoff)
+│   └── ops/                         # project status, operations manual, runbooks
 ├── contracts/jsonschema/           # versioned wire schemas
 ├── services/
 │   ├── ingestion_api/               # authenticated receipts + transactional outbox
@@ -41,7 +35,7 @@
 └── tools/meterproof/                 # validate overlay, local developer commands
 ```
 
-**This is a proposed target structure, not an assertion these code directories exist.** Installer creates only required planning/contracts/skill files; Codex must scaffold code paths within each approved milestone. Do not initialize blank directories simply for visual completeness.
+**Monorepo ownership:** `core/`, `services/`, `pipelines/`, and `independent_oracle/` implement the independent verification paths under strict import boundaries; `products/lite/` owns the local-only CLI, SDK, and CI wrapper; `products/atlas/` owns read-only governed analytics; and `tools/`, `packaging/lite/`, and `tests/` hold deterministic local automation and verification evidence. Do not initialize blank directories simply for visual completeness.
 
 ## Mandatory import constraints
 - Contracts schemas may be imported by Core, Lite, Atlas as applicable.

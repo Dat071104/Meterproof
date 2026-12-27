@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 import tools.meterproof.p7_bench_run as p7_runner
+from tests.unit._p7_git_test_support import require_git_metadata
 from tools.meterproof.p7_bench_run import (
     FEASIBILITY_MAX_CASES,
     LIVE_TIMEOUT_S,
@@ -326,6 +327,7 @@ def test_setup_conformance_binds_explicit_mutant_catalogue_parent_and_patch(tmp_
 def test_run_benchmark_retains_single_failed_attempt_and_enforces_l8_cap(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     import tools.meterproof.p7_bench_run as mod
 
     _set_h16_env(monkeypatch, tmp_path / "env")
@@ -379,6 +381,7 @@ def test_run_benchmark_retains_single_failed_attempt_and_enforces_l8_cap(
 def test_full_primary_dry_run_registers_all_cases_in_exact_manifest_order(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     import tools.meterproof.p7_bench_run as mod
 
     _set_h16_env(monkeypatch, tmp_path / "env")
@@ -435,6 +438,7 @@ def test_runner_refuses_existing_evidence_directory_without_overwrite(
 def test_cohort_preflight_registers_all_routes_without_bootstrap(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     import tools.meterproof.p7_bench_run as mod
 
     _set_h16_env(monkeypatch, tmp_path / "env")
@@ -471,6 +475,7 @@ def test_cohort_preflight_registers_all_routes_without_bootstrap(
 def test_live_group_uses_p2_supervisor_with_deadline_and_resource_samples(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     import tools.meterproof.p7_bench_run as mod
 
     protected = tmp_path / ".meterproof"
@@ -599,6 +604,7 @@ def _admission_protected_fixture(
 def test_cohort_admission_unlock_allows_clean_cohort_with_14400_timeout(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     mod, protected, out, healthy_jar, primary_ids = _admission_protected_fixture(
         tmp_path, monkeypatch
     )
@@ -688,6 +694,7 @@ def test_group_timeout_and_deadline_message_follow_active_mode(
     expected_timeout: int,
     expected_fragment: str,
 ) -> None:
+    require_git_metadata()
     import tools.meterproof.p7_bench_run as mod
 
     protected = tmp_path / ".meterproof"

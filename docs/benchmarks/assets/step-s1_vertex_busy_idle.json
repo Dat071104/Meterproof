@@ -34,8 +34,8 @@
     }
   ],
   "query": {
-    "end_epoch": 1798119820.672,
-    "start_epoch": 1798119785.465,
+    "end_epoch": 1798363305.206,
+    "start_epoch": 1798363272.931,
     "step": "4s"
   },
   "schema": "meterproof.streaming_bench.promql.v1",

@@ -6,7 +6,7 @@
   "origin": "SYNTHETIC",
   "panel": "vertex_backpressure",
   "panel_title": "Flink Vertex Backpressure (ms/s)",
-  "point_count": 0,
+  "point_count": 8,
   "prometheus_source": "local --profile obs Prometheus query_range",
   "queries": [
     {
@@ -14,7 +14,84 @@
       "metric": "vertex_backpressure",
       "response": {
         "data": {
-          "result": [],
+          "result": [
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d",
+                "vertex_id": "1dd2eb40b0971d6d849b9e4a69494c88"
+              },
+              "values": [
+                [
+                  1798363263.799,
+                  "0"
+                ],
+                [
+                  1798363267.799,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d",
+                "vertex_id": "605b35e407e90cda15ad084365733fdd"
+              },
+              "values": [
+                [
+                  1798363263.799,
+                  "0"
+                ],
+                [
+                  1798363267.799,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d",
+                "vertex_id": "bc764cd8ddf7a0cff126f51c16239658"
+              },
+              "values": [
+                [
+                  1798363263.799,
+                  "0"
+                ],
+                [
+                  1798363267.799,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "meterproof_flink_vertex_backpressured_ms_per_second",
+                "instance": "host.docker.internal:9100",
+                "job": "meterproof-operator-exporter",
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d",
+                "vertex_id": "feca28aff5a3958840bee985ee7de4d3"
+              },
+              "values": [
+                [
+                  1798363263.799,
+                  "0"
+                ],
+                [
+                  1798363267.799,
+                  "0"
+                ]
+              ]
+            }
+          ],
           "resultType": "matrix"
         },
         "status": "success"
@@ -22,11 +99,11 @@
     }
   ],
   "query": {
-    "end_epoch": 1798119785.842,
-    "start_epoch": 1798119758.379,
+    "end_epoch": 1798363273.189,
+    "start_epoch": 1798363243.799,
     "step": "4s"
   },
   "schema": "meterproof.streaming_bench.promql.v1",
-  "series_count": 0,
+  "series_count": 4,
   "step_id": "S0"
 }

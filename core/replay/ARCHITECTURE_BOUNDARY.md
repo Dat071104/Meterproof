@@ -6,4 +6,4 @@
 
 **Verification responsibility:** T04/T10 + wrong-cut negative control.
 
-This marker preserves a clean intended repository structure for Codex. It is not a claim that code, runtime or tests already exist. Follow the active milestone and inspect actual existing project source before adding implementation.
+This marker defines the module ownership and import boundary. Keep cross-module dependencies aligned with docs/architecture/REPOSITORY_STRUCTURE.md.

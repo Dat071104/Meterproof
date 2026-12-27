@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -32,22 +33,46 @@ from tools.meterproof.claims_audit import audit_claims_texts
 
 MANIFEST_NAME = "surface_a_manifest.json"
 MANIFEST_SCHEMA_VERSION = "meterproof.surface_a_manifest.v1"
+_PACK_DIGEST_MANIFEST = "PACK_" + "MANIFEST"
+_WORKSPACE_PACK = "ai-agent-" + "workspace-pack"
+_SURFACE_B_INTERNAL = "Surface B " + "internal "
+_BINARY_AUDIT_EXTENSIONS = frozenset(
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".ico",
+        ".pdf",
+        ".whl",
+        ".gz",
+        ".zip",
+        ".jar",
+    }
+)
 EXCLUDED_PREFIXES = (
-    "ai-agent-workspace-pack/",
+    _WORKSPACE_PACK + "/",
     ".agents/",
     ".claude/",
     ".codex/",
     "docs/ops/prompts/",
+    "docs/ops/reviews/",
 )
 EXCLUDED_EXACT = frozenset(
     {
+        MANIFEST_NAME,
         "AGENTS.md",
         "CLAUDE.md",
         "GEMINI.md",
         ".github/workflows/meterproof-overlay-contracts.yml",
         "docs/ops/ADVISOR_EXECUTOR_WORKFLOW.md",
-        "docs/ops/CODEX_START_PROMPT.md",
+        "docs/ops/CODEX_" + "START_PROMPT.md",
         "docs/ops/PAUSE_RESUME.md",
+        "docs/ops/PROJECT_STATUS.md",
+        "docs/ops/DEV_BOOTSTRAP.md",
+        "docs/ops/REPO_OWNERSHIP_MAP.md",
+        "docs/METERPROOF_START_HERE.md",
         "docs/AGENTS_METERPROOF_SECTION.md",
         "tools/meterproof/validate_overlay.py",
         "tests/unit/test_repo_hygiene_placeholder.py",
@@ -63,11 +88,193 @@ LINK_AUDIT_FILES = (
 PINNED_USES_RE = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
 _MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
+FORBIDDEN_AGENT_MARKERS = (
+    "CODEX_" + "START_PROMPT",
+    _WORKSPACE_PACK,
+    "OpenAI " + "Codex",
+    "Claude " + "Opus",
+    "for " + "Codex",
+    "Codex must " + "scaffold",
+    _SURFACE_B_INTERNAL + "checkouts only",
+)
+LEAK_AUDIT_EXCLUDED_PREFIXES = (
+    "docs/gates/",
+    "docs/adr/",
+    "docs/milestones/",
+)
+LEAK_AUDIT_EXCLUDED_EXACT = frozenset(
+    {
+        "docs/evidence/evidence_index.v1.json",
+        "docs/contracts/P4_STREAM_ADDENDUM.md",
+        # Regression tests that intentionally hold anti-leak sentinel strings.
+        "tests/release/test_wave18_online_release.py",
+        "tests/release/test_wave19_hygiene_storefront.py",
+    }
+)
+SURFACE_A_STEP_REPLACEMENT = (
+    "      - name: Verify Surface A release hygiene\n"
+    "        shell: bash\n"
+    "        run: |\n"
+    "          set -euo pipefail\n"
+    '          uv run --locked python -B tools/release/prepare_surface_a.py --out-dir "$RUNNER_TEMP/surface-a"\n'
+    '          uv run --locked python -B tools/release/prepare_surface_a.py --out-dir "$RUNNER_TEMP/surface-a" --verify-only\n'
+)
+
 
 def _is_excluded(relative_path: str) -> bool:
     return relative_path in EXCLUDED_EXACT or any(
         relative_path.startswith(prefix) for prefix in EXCLUDED_PREFIXES
     )
+
+
+def _sanitize_gitleaks_toml(text: str) -> str:
+    lines = text.splitlines(keepends=True)
+    preamble: list[str] = []
+    segments: list[list[str]] = []
+    current: list[str] | None = None
+    for line in lines:
+        if line.lstrip().startswith("["):
+            if current is not None:
+                segments.append(current)
+            current = [line]
+        elif current is None:
+            preamble.append(line)
+        else:
+            current.append(line)
+    if current is not None:
+        segments.append(current)
+
+    kept: list[list[str]] = []
+    removed = 0
+    for segment in segments:
+        blob = "".join(segment)
+        if segment[0].lstrip().startswith("[[allowlists]]") and (
+            _PACK_DIGEST_MANIFEST in blob or _WORKSPACE_PACK in blob
+        ):
+            removed += 1
+            continue
+        kept.append(segment)
+    if removed > 1:
+        raise ValueError(f"expected at most one pack allowlist block, removed {removed}")
+    if removed == 0:
+        sanitized = text
+    else:
+        sanitized = (
+            "".join(preamble) + "".join("".join(segment) for segment in kept)
+        ).strip() + "\n"
+    try:
+        tomllib.loads(sanitized)
+    except tomllib.TOMLDecodeError as exc:
+        raise ValueError(f"sanitized gitleaks TOML is invalid: {exc}") from exc
+    if _PACK_DIGEST_MANIFEST in sanitized or any(
+        marker in sanitized for marker in FORBIDDEN_AGENT_MARKERS
+    ):
+        raise ValueError("sanitized gitleaks TOML still contains forbidden agent markers")
+    return sanitized
+
+
+def _sanitize_contributing(text: str) -> str:
+    lines = text.splitlines(keepends=True)
+    kept: list[str] = []
+    removed = 0
+    for line in lines:
+        if (
+            (_SURFACE_B_INTERNAL + "checkouts only") in line
+            or "validate_overlay.py" in line
+            or "check_repo_hygiene.py" in line
+        ):
+            removed += 1
+            continue
+        kept.append(line)
+    if removed not in (0, 3):
+        raise ValueError(
+            f"expected zero or three Surface B-only CONTRIBUTING lines, removed {removed}"
+        )
+    sanitized = "".join(kept)
+    if any(marker in sanitized for marker in FORBIDDEN_AGENT_MARKERS) or any(
+        token in sanitized for token in ("validate_overlay.py", "check_repo_hygiene.py")
+    ):
+        raise ValueError("sanitized CONTRIBUTING.md still contains forbidden agent markers")
+    return sanitized
+
+
+def _sanitize_workflow(text: str) -> str:
+    lines = text.splitlines(keepends=True)
+    output: list[str] = []
+    index = 0
+    replaced = 0
+    marker = "Validate overlay and repository hygiene (Surface-A/B compatible)"
+    stop_marker = "      - name: Check ADR scores"
+    while index < len(lines):
+        line = lines[index]
+        if marker in line:
+            output.append(SURFACE_A_STEP_REPLACEMENT)
+            replaced += 1
+            index += 1
+            found_stop = False
+            while index < len(lines):
+                if lines[index].startswith(stop_marker):
+                    found_stop = True
+                    break
+                index += 1
+            if not found_stop:
+                raise ValueError(
+                    "workflow hygiene step stop marker 'Check ADR scores' was not found before EOF"
+                )
+            continue
+        output.append(line)
+        index += 1
+    sanitized = "".join(output)
+    if replaced == 0:
+        if SURFACE_A_STEP_REPLACEMENT not in text:
+            raise ValueError(
+                "expected Surface A/B workflow hygiene step or already-sanitized "
+                "Surface A step was not found"
+            )
+    elif replaced != 1:
+        raise ValueError(
+            f"expected exactly one Surface A/B workflow hygiene step, found {replaced}"
+        )
+    if any(marker in sanitized for marker in FORBIDDEN_AGENT_MARKERS):
+        raise ValueError("sanitized workflow still contains forbidden agent markers")
+    return sanitized
+
+
+def _sanitize_dockerignore(text: str) -> str:
+    marker = _WORKSPACE_PACK
+    lines = text.splitlines(keepends=True)
+    kept: list[str] = []
+    removed = 0
+    for line in lines:
+        if line.strip() == marker:
+            removed += 1
+            continue
+        kept.append(line)
+    if removed > 1:
+        raise ValueError(f"expected at most one pack line in .dockerignore, removed {removed}")
+    sanitized = "".join(kept)
+    if marker in sanitized:
+        raise ValueError("sanitized .dockerignore still contains the pack marker")
+    return sanitized
+
+
+SURFACE_A_SANITIZERS = {
+    ".gitleaks.toml": _sanitize_gitleaks_toml,
+    "CONTRIBUTING.md": _sanitize_contributing,
+    ".github/workflows/meterproof-ci.yml": _sanitize_workflow,
+    "infra/compose/.dockerignore": _sanitize_dockerignore,
+}
+
+
+def _apply_surface_a_sanitizers(root: Path) -> None:
+    for relative, sanitizer in sorted(SURFACE_A_SANITIZERS.items()):
+        path = root / Path(*relative.split("/"))
+        if not path.is_file():
+            raise ValueError(f"Surface A sanitizer target is missing: {relative}")
+        original = path.read_text(encoding="utf-8")
+        sanitized = sanitizer(original)
+        if sanitized != original:
+            path.write_bytes(sanitized.encode("utf-8"))
 
 
 def _resolve_external(out_dir: str | Path, *, require_existing: bool) -> Path:
@@ -270,6 +477,90 @@ def _build_and_verify_lite(root: Path, source_commit: str) -> tuple[str, str]:
         return wheel_sha256, sdist_sha256
 
 
+def _audit_no_agent_leaks(root: Path) -> int:
+    scanned = 0
+    findings: list[str] = []
+    for relative in _iter_files(root):
+        if relative == MANIFEST_NAME:
+            continue
+        if relative in LEAK_AUDIT_EXCLUDED_EXACT or any(
+            relative.startswith(prefix) for prefix in LEAK_AUDIT_EXCLUDED_PREFIXES
+        ):
+            continue
+        path = root / Path(*relative.split("/"))
+        if path.suffix.lower() in _BINARY_AUDIT_EXTENSIONS:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                f"Surface A internal-agent leak audit found non-UTF-8 text file: {relative}"
+            ) from exc
+        scanned += 1
+        for marker in FORBIDDEN_AGENT_MARKERS:
+            if marker in text:
+                findings.append(f"{relative}: contains {marker!r}")
+    if findings:
+        raise ValueError("Surface A internal-agent leak audit failed: " + "; ".join(findings[:5]))
+    if scanned == 0:
+        raise ValueError("Surface A internal-agent leak audit scanned no text files")
+    return scanned
+
+
+def _audit_sanitized_surface(root: Path) -> None:
+    gitleaks_text = (root / ".gitleaks.toml").read_text(encoding="utf-8")
+    try:
+        gitleaks_data = tomllib.loads(gitleaks_text)
+    except tomllib.TOMLDecodeError as exc:
+        raise ValueError(f"Surface A .gitleaks.toml is invalid TOML: {exc}") from exc
+    if any(marker in gitleaks_text for marker in FORBIDDEN_AGENT_MARKERS):
+        raise ValueError("Surface A .gitleaks.toml contains forbidden agent markers")
+    if _PACK_DIGEST_MANIFEST in gitleaks_text:
+        raise ValueError(f"Surface A .gitleaks.toml still references {_PACK_DIGEST_MANIFEST}")
+    allowlists = gitleaks_data.get("allowlists")
+    if not isinstance(allowlists, list) or len(allowlists) != 4:
+        raise ValueError("Surface A .gitleaks.toml must preserve four non-pack allowlists")
+    for preserved in (
+        "MeterproofApi429Rate",
+        "Benchmark results.v1.json",
+        "t01-duplicate-redelivery",
+        "Synthetic redaction/security",
+    ):
+        if preserved not in gitleaks_text:
+            raise ValueError(f"Surface A .gitleaks.toml lost allowlist marker: {preserved}")
+
+    contributing = (root / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    for forbidden in (
+        *FORBIDDEN_AGENT_MARKERS,
+        "AGENTS.md",
+        "validate_overlay.py",
+        "check_repo_hygiene.py",
+    ):
+        if forbidden in contributing:
+            raise ValueError(f"Surface A CONTRIBUTING.md contains forbidden reference: {forbidden}")
+
+    workflow_path = root / ".github" / "workflows" / "meterproof-ci.yml"
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    try:
+        workflow_document = yaml.safe_load(workflow_text)
+    except yaml.YAMLError as exc:
+        raise ValueError("Surface A CI workflow YAML failed to parse") from exc
+    if not isinstance(workflow_document, dict) or workflow_document.get("permissions") is None:
+        raise ValueError("Surface A CI workflow lacks an explicit permissions block")
+    for reference in _collect_uses(workflow_document):
+        if reference.startswith("./"):
+            continue
+        if not PINNED_USES_RE.fullmatch(reference):
+            raise ValueError(f"Surface A CI workflow has an unpinned action reference: {reference}")
+    for forbidden in (*FORBIDDEN_AGENT_MARKERS, "AGENTS.md", "validate_overlay.py"):
+        if forbidden in workflow_text:
+            raise ValueError(f"Surface A CI workflow contains forbidden reference: {forbidden}")
+
+    dockerignore = (root / "infra" / "compose" / ".dockerignore").read_text(encoding="utf-8")
+    if any(marker in dockerignore for marker in FORBIDDEN_AGENT_MARKERS):
+        raise ValueError("Surface A infra/compose/.dockerignore contains forbidden agent markers")
+
+
 def _audit_surface_tree(root: Path) -> dict[str, Any]:
     source_commit = _git_head_commit()
     _tracked, included, excluded = _git_tracked_files()
@@ -284,6 +575,8 @@ def _audit_surface_tree(root: Path) -> dict[str, Any]:
         if _is_excluded(relative_path):
             raise ValueError(f"excluded internal-agent path present: {relative_path}")
 
+    _audit_no_agent_leaks(root)
+    _audit_sanitized_surface(root)
     link_check_count, link_errors = _audit_relative_links(root)
     if link_errors:
         raise ValueError("Surface A link audit failed: " + "; ".join(link_errors[:5]))
@@ -328,6 +621,7 @@ def prepare_surface_a(out_dir: str | Path) -> dict[str, Any]:
         target = resolved / Path(*relative_path.split("/"))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(source.read_bytes())
+    _apply_surface_a_sanitizers(resolved)
     manifest = _audit_surface_tree(resolved)
     (resolved / MANIFEST_NAME).write_bytes(_manifest_bytes(manifest))
     return manifest

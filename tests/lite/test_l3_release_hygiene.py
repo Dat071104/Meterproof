@@ -129,15 +129,14 @@ def test_root_governance_documents_exist_with_required_honest_markers() -> None:
         assert marker in changelog, marker
 
     contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-    for marker in (
+    is_surface_b = (ROOT / "docs" / "ops" / "PROJECT_STATUS.md").is_file()
+    markers = [
         "Python 3.13",
         "uv",
         "pytest",
         "ruff",
         "mypy",
-        "validate_overlay.py",
         "check_adr_scores.py",
-        "check_repo_hygiene.py",
         "package boundary",
         "products/lite",
         "products/atlas",
@@ -147,7 +146,10 @@ def test_root_governance_documents_exist_with_required_honest_markers() -> None:
         "PII",
         "Apache-2.0",
         "LICENSE",
-    ):
+    ]
+    if is_surface_b:
+        markers.extend(("validate_overlay.py", "check_repo_hygiene.py"))
+    for marker in markers:
         assert marker in contributing, marker
 
 

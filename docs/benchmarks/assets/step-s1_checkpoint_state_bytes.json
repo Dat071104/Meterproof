@@ -7,7 +7,7 @@
   "origin": "SYNTHETIC",
   "panel": "checkpoint_state_bytes",
   "panel_title": "Flink Checkpoint State Size & Persisted Bytes",
-  "point_count": 20,
+  "point_count": 22,
   "prometheus_source": "local --profile obs Prometheus query_range",
   "queries": [
     {
@@ -21,44 +21,16 @@
                 "__name__": "meterproof_flink_checkpoint_state_size_bytes",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "9404bdeebac17812be53b2ed9c02b025"
+                "job_id": "60c24947c704f1ccddb04b705dbe9400"
               },
               "values": [
                 [
-                  1798119785.465,
-                  "11445"
+                  1798363300.931,
+                  "52367"
                 ],
                 [
-                  1798119789.465,
-                  "11445"
-                ],
-                [
-                  1798119793.465,
-                  "11445"
-                ],
-                [
-                  1798119797.465,
-                  "11445"
-                ],
-                [
-                  1798119801.465,
-                  "11445"
-                ],
-                [
-                  1798119805.465,
-                  "11445"
-                ],
-                [
-                  1798119809.465,
-                  "11445"
-                ],
-                [
-                  1798119813.465,
-                  "11445"
-                ],
-                [
-                  1798119817.465,
-                  "11445"
+                  1798363304.931,
+                  "52367"
                 ]
               ]
             },
@@ -67,12 +39,44 @@
                 "__name__": "meterproof_flink_checkpoint_state_size_bytes",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "fc8dd57b93a85d397cfd85c21f1af6ff"
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d"
               },
               "values": [
                 [
-                  1798119817.465,
-                  "52367"
+                  1798363272.931,
+                  "11445"
+                ],
+                [
+                  1798363276.931,
+                  "11445"
+                ],
+                [
+                  1798363280.931,
+                  "11445"
+                ],
+                [
+                  1798363284.931,
+                  "11445"
+                ],
+                [
+                  1798363288.931,
+                  "11445"
+                ],
+                [
+                  1798363292.931,
+                  "11445"
+                ],
+                [
+                  1798363296.931,
+                  "11445"
+                ],
+                [
+                  1798363300.931,
+                  "11445"
+                ],
+                [
+                  1798363304.931,
+                  "11445"
                 ]
               ]
             }
@@ -93,43 +97,15 @@
                 "__name__": "meterproof_flink_checkpoint_persisted_bytes",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "9404bdeebac17812be53b2ed9c02b025"
+                "job_id": "60c24947c704f1ccddb04b705dbe9400"
               },
               "values": [
                 [
-                  1798119785.465,
+                  1798363300.931,
                   "0"
                 ],
                 [
-                  1798119789.465,
-                  "0"
-                ],
-                [
-                  1798119793.465,
-                  "0"
-                ],
-                [
-                  1798119797.465,
-                  "0"
-                ],
-                [
-                  1798119801.465,
-                  "0"
-                ],
-                [
-                  1798119805.465,
-                  "0"
-                ],
-                [
-                  1798119809.465,
-                  "0"
-                ],
-                [
-                  1798119813.465,
-                  "0"
-                ],
-                [
-                  1798119817.465,
+                  1798363304.931,
                   "0"
                 ]
               ]
@@ -139,11 +115,43 @@
                 "__name__": "meterproof_flink_checkpoint_persisted_bytes",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "fc8dd57b93a85d397cfd85c21f1af6ff"
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d"
               },
               "values": [
                 [
-                  1798119817.465,
+                  1798363272.931,
+                  "0"
+                ],
+                [
+                  1798363276.931,
+                  "0"
+                ],
+                [
+                  1798363280.931,
+                  "0"
+                ],
+                [
+                  1798363284.931,
+                  "0"
+                ],
+                [
+                  1798363288.931,
+                  "0"
+                ],
+                [
+                  1798363292.931,
+                  "0"
+                ],
+                [
+                  1798363296.931,
+                  "0"
+                ],
+                [
+                  1798363300.931,
+                  "0"
+                ],
+                [
+                  1798363304.931,
                   "0"
                 ]
               ]
@@ -156,8 +164,8 @@
     }
   ],
   "query": {
-    "end_epoch": 1798119820.672,
-    "start_epoch": 1798119785.465,
+    "end_epoch": 1798363305.206,
+    "start_epoch": 1798363272.931,
     "step": "4s"
   },
   "schema": "meterproof.streaming_bench.promql.v1",

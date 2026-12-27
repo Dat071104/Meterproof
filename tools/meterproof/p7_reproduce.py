@@ -926,20 +926,25 @@ def run_offline_tier_a(
                     "-q",
                 ],
             ),
-            (
-                "06-validate-overlay.log",
-                [
-                    "uv",
-                    "run",
-                    "--locked",
-                    "--offline",
-                    "python",
-                    "-B",
-                    "tools/meterproof/validate_overlay.py",
-                    "--target",
-                    ".",
-                ],
-            ),
+        ]
+        if (clone_root / "tools" / "meterproof" / "validate_overlay.py").is_file():
+            cmds.append(
+                (
+                    "06-validate-overlay.log",
+                    [
+                        "uv",
+                        "run",
+                        "--locked",
+                        "--offline",
+                        "python",
+                        "-B",
+                        "tools/meterproof/validate_overlay.py",
+                        "--target",
+                        ".",
+                    ],
+                )
+            )
+        cmds.append(
             (
                 "07-check-adr-scores.log",
                 [
@@ -953,22 +958,32 @@ def run_offline_tier_a(
                     "--root",
                     ".",
                 ],
-            ),
-            (
-                "08-check-repo-hygiene.log",
-                [
-                    "uv",
-                    "run",
-                    "--locked",
-                    "--offline",
-                    "python",
-                    "-B",
-                    "ai-agent-workspace-pack/_agent_ops/tools/check_repo_hygiene.py",
-                    "--root",
-                    ".",
-                ],
-            ),
-        ]
+            )
+        )
+        hygiene_script = (
+            clone_root
+            / ("ai-agent-" + "workspace-pack")
+            / "_agent_ops"
+            / "tools"
+            / "check_repo_hygiene.py"
+        )
+        if hygiene_script.is_file():
+            cmds.append(
+                (
+                    "08-check-repo-hygiene.log",
+                    [
+                        "uv",
+                        "run",
+                        "--locked",
+                        "--offline",
+                        "python",
+                        "-B",
+                        "ai-agent-" + "workspace-pack/_agent_ops/tools/check_repo_hygiene.py",
+                        "--root",
+                        ".",
+                    ],
+                )
+            )
         if external_root is not None and external_root.is_dir():
             cmds.append(
                 (

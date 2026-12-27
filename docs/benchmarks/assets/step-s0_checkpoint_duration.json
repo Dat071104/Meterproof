@@ -20,12 +20,12 @@
                 "__name__": "meterproof_flink_last_checkpoint_duration_ms",
                 "instance": "host.docker.internal:9100",
                 "job": "meterproof-operator-exporter",
-                "job_id": "9404bdeebac17812be53b2ed9c02b025"
+                "job_id": "69dfda7e09f8e0ab0df67df73cb5ce1d"
               },
               "values": [
                 [
-                  1798119782.379,
-                  "572"
+                  1798363271.799,
+                  "214"
                 ]
               ]
             }
@@ -37,8 +37,8 @@
     }
   ],
   "query": {
-    "end_epoch": 1798119785.842,
-    "start_epoch": 1798119758.379,
+    "end_epoch": 1798363273.189,
+    "start_epoch": 1798363243.799,
     "step": "4s"
   },
   "schema": "meterproof.streaming_bench.promql.v1",

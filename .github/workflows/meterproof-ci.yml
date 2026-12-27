@@ -43,26 +43,12 @@ jobs:
       # P5 offline verifier/import/semantics/harness tests live in tests/unit; live stacks stay opt-in.
       - name: Contracts, unit, Lite, Atlas, and release tests
         run: uv run --locked pytest tests/contracts tests/unit tests/lite tests/atlas tests/release -q
-      - name: Validate overlay and repository hygiene (Surface-A/B compatible)
+      - name: Verify Surface A release hygiene
         shell: bash
         run: |
           set -euo pipefail
-          if test -f tools/meterproof/validate_overlay.py && test -f AGENTS.md; then
-            uv run --locked python tools/meterproof/validate_overlay.py --target .
-          else
-            echo "SKIP: overlay validation requires tools/meterproof/validate_overlay.py and AGENTS.md (Surface A tree)"
-          fi
-          if test -f ai-agent-workspace-pack/scripts/check_repo_hygiene.py; then
-            set +e
-            uv run --locked python ai-agent-workspace-pack/scripts/check_repo_hygiene.py --root . --warn-only-artifacts > "$RUNNER_TEMP/hygiene.txt" 2>&1
-            hygiene_rc=$?
-            set -e
-            cat "$RUNNER_TEMP/hygiene.txt"
-            # Only the pre-existing frozen infra/compose/.env.example baseline is tolerated.
-            uv run --locked python -B tools/release/hygiene_filter.py "$RUNNER_TEMP/hygiene.txt" "$hygiene_rc"
-          else
-            echo "SKIP: repository hygiene script not present in Surface A tree"
-          fi
+          uv run --locked python -B tools/release/prepare_surface_a.py --out-dir "$RUNNER_TEMP/surface-a"
+          uv run --locked python -B tools/release/prepare_surface_a.py --out-dir "$RUNNER_TEMP/surface-a" --verify-only
       - name: Check ADR scores
         run: uv run --locked python tools/meterproof/check_adr_scores.py --root .
 

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.unit._p7_git_test_support import require_git_metadata
 from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof.p7_bench_routes import ALL_R7_CASE_GROUPS, R7_CASE_PAIRS
 from tools.meterproof.p7_bench_run import ROOT
@@ -110,6 +111,7 @@ def test_wrong_healthy_reference_refuses_before_scratch(tmp_path: Path) -> None:
 def test_ci_placeholder_healthy_jar_passes_rehearsals_and_rejects_wrong_jar(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_git_metadata()
     jar = resolve_test_healthy_jar(tmp_path, monkeypatch, force_placeholder=True)
     assert jar.name == "_ci_frozen_healthy_reference.jar"
 

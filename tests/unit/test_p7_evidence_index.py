@@ -8,6 +8,9 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+import pytest
+
+from tests.unit._p7_git_test_support import require_git_metadata
 from tools.meterproof.p7_evidence_index import (
     ADAPTER_VERSIONS,
     build_evidence_index,
@@ -89,6 +92,17 @@ def _init_mini_repo(tmp_path: Path) -> dict[str, Any]:
 
 
 def test_golden_adapters_cover_p0_g1_g5_tmatrix_and_g6_amendments() -> None:
+    require_git_metadata()
+    if (
+        subprocess.run(
+            ["git", "cat-file", "-e", "95be8bfe4bf5b934e9727784b534f1bbbd181bbb^{commit}"],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+        ).returncode
+        != 0
+    ):
+        pytest.skip("historical pre-v1.0.0 commits absent on squashed public main history")
     assert {"p0_table.v1", "g1_spike.v1", "g5_tmatrix.v1", "g6_amendment.v1"} <= set(
         ADAPTER_VERSIONS
     )

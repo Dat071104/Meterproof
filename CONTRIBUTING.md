@@ -25,9 +25,6 @@ python -B -m ruff check --no-cache infra core services tools tests independent_o
 python -B -m ruff format --no-cache --check infra core services tools tests independent_oracle pipelines products packaging/lite
 python -B -m mypy --cache-dir=NUL infra core services independent_oracle products tests tools packaging/lite
 python -B tools/meterproof/check_adr_scores.py --root .
-# Surface B internal checkouts only (when AGENTS.md and ai-agent-workspace-pack/ are present):
-python -B tools/meterproof/validate_overlay.py --target .
-python -B ai-agent-workspace-pack/scripts/check_repo_hygiene.py --root .
 ```
 
 Release preparation for Lite is offline and writes artifacts **outside** the

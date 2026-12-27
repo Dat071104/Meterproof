@@ -10,6 +10,7 @@ from typing import Self, TextIO, cast
 
 import pytest
 
+from tests.unit._p7_git_test_support import require_git_metadata
 from tests.unit._p7_r7_test_support import resolve_test_healthy_jar
 from tools.meterproof import p7_bench_run as runner
 from tools.meterproof import p7_r7_launch as launcher
@@ -586,6 +587,7 @@ def test_rehearse_records_pass_and_never_popens_live_argv(
 def test_rehearse_evidence_contract_catches_collector_family_drift(
     launch_context: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    require_git_metadata()
     from tools.meterproof import p7_bench_route_evidence as route_evidence
 
     real_root = Path(__file__).resolve().parents[2]
@@ -633,6 +635,7 @@ def test_rehearse_checks_real_r7a_setup_and_rejects_pre_p1_identity(
     tmp_path: Path,
     legacy_identity: bool,
 ) -> None:
+    require_git_metadata()
     from tools.meterproof import p7_bench_routes as routes
 
     real_root = Path(__file__).resolve().parents[2]
