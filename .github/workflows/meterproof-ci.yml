@@ -153,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           WHEEL_PATH="$RUNNER_TEMP/dist/meterproof_lite-0.1.0-py3-none-any.whl"
-          uvx --offline --from "$WHEEL_PATH" meterproof --version
+          uvx --offline --python 3.13 --from "$WHEEL_PATH" meterproof --version
 
   lite-action-smoke:
     # Live execution of the composite action has NOT_RUN before push; local evidence is in receipts.

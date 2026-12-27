@@ -439,7 +439,7 @@ def test_ci_workflow_full_matrix_guards_and_action_smoke() -> None:
         "meterproof --help",
         "meterproof doctor --json",
         "telemetry_default",
-        'uvx --offline --from "$WHEEL_PATH" meterproof --version',
+        'uvx --offline --python 3.13 --from "$WHEEL_PATH" meterproof --version',
         'playground run --scenario all --output-dir "$RUNNER_TEMP/playground"',
         "cmp -s",
         "meterproof gate",
@@ -994,7 +994,7 @@ def test_wave18_fix1_b1_m4_m2_ci_workflow_uvx_shell_and_tarfile() -> None:
     jobs = doc["jobs"]
     wheel_runs = _workflow_runs(jobs["lite-wheel-smoke"])
     assert 'uvx --offline --no-cache --from "$WHEEL_PATH" meterproof --version' not in wheel_runs
-    assert 'uvx --offline --from "$WHEEL_PATH" meterproof --version' in wheel_runs
+    assert 'uvx --offline --python 3.13 --from "$WHEEL_PATH" meterproof --version' in wheel_runs
     smoke_steps = jobs["lite-wheel-smoke"]["steps"]
     smoke_runs = "\n".join(str(step.get("run", "")) for step in smoke_steps)
     assert "set -euo pipefail" in smoke_runs

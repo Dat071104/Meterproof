@@ -16,3 +16,38 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''^tools/meterproof/p6_phase3_drills\.py$''']
 regexes = ['''^MeterproofApi429Rate$''']
+
+[[allowlists]]
+description = "Benchmark results.v1.json records 64-hex SHA-256 file digests next to paths containing auth/key/openapi"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/benchmark/results\.v1\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "Synthetic P7 test case ID t01-duplicate-redelivery adjacent to t06-sql-wrong-revision-key"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^tests/unit/test_p7_r7_launch\.py$''']
+regexes = ['''^t01-duplicate-redelivery$''']
+
+[[allowlists]]
+description = "Synthetic redaction/security test sentinels in Atlas and Lite unit tests (never real credentials)"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^tests/atlas/test_a1_mart_dashboard_graph_access\.py$''',
+  '''^tests/atlas/test_a2_tools_retrieval_security_telemetry\.py$''',
+  '''^tests/atlas/test_a5_mp004_capstone_demo\.py$''',
+  '''^tests/atlas/test_a5_unified_ux\.py$''',
+  '''^tests/lite/test_fix3_regressions\.py$''',
+  '''^tests/lite/test_l3_diagnostics\.py$''',
+]
+regexes = [
+  '''^tok-atlas-mp004-synthetic$''',
+  '''^sk-or-v1-(?:secret12345678|A5SENTINEL0123456789|abcdef1234567890|SENTINEL-500)$''',
+  '''^sk-live-SECRETKEY-99999$''',
+  '''^SECRET-(?:OR|OPENAI|AWS|METERPROOF)-ENV-SENTINEL-[0-9]+$''',
+  '''^-----BEGIN RSA PRIVATE KEY-----$''',
+  '''^-----BEGIN RSA PRIVATE KEY-----(?:\\n|\n)(?:abc|MIIEsecret)(?:\\n|\n)-----END RSA PRIVATE KEY-----$''',
+]
