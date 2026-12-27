@@ -1,0 +1,2 @@
+schema_version,invoice_id,invoice_line_id,period_start,period_end,timezone,currency,invoice_amount
+invoice_export.v1,inv-11,line-1,2026-12-01T00:00:00Z,2026-12-02T00:00:00Z,UTC,USD,0.05

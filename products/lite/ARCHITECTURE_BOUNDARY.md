@@ -1,4 +1,4 @@
-# products/lite — module boundary (PLANNED, NOT IMPLEMENTED)
+# products/lite — module boundary (L0 SPEC + SCAFFOLD; CLI/ENGINE PLANNED FOR L1–L3)
 
 **Milestone:** L0–L3 · **Ownership:** Local-first developer CLI/SDK/CI.
 

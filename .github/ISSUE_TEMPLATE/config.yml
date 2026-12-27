@@ -1,0 +1,15 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report (SECURITY.md)
+    url: https://github.com/Dat071104/Meterproof/security/advisories/new
+    about: >-
+      Report security vulnerabilities privately following SECURITY.md. Zero-custody
+      rule: never post provider API keys, raw billing exports, customer invoices,
+      raw production prompts, customer PII, or secrets in public issues. Run
+      meterproof doctor --json locally and review/redact it before sharing.
+  - name: Support and compatibility guide (L3.3)
+    url: https://github.com/Dat071104/Meterproof/blob/main/docs/lite/L3_3_COMMUNITY_SUPPORT_AND_COMPATIBILITY.md
+    about: >-
+      Read the maintainer support rubric, zero-custody secret/billing policy, and
+      compatibility matrix. External adoption is honestly zero; macOS and remote CI
+      runs are NOT_RUN, U0.2 is NOT_STARTED, and L1.4 is NOT_RUN.

@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a Lite bug or wrong result using sanitized SYNTHETIC data only.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Zero-custody warning
+
+        Never include provider API keys, raw billing exports, customer invoices,
+        raw production prompts, customer PII, credentials, or secrets in this
+        public issue. For security vulnerabilities follow SECURITY.md via a
+        private GitHub Security Advisory. Use only SYNTHETIC fixtures with
+        fabricated identifiers and amounts.
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`meterproof doctor --json` output"
+      description: >-
+        Paste the sanitized diagnostic output. Review it manually first; it must
+        contain no secrets, environment variables, raw logs, prompts, invoices,
+        or local paths.
+      render: json
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Lite command and exit code
+      placeholder: "meterproof audit --app-logs ... (exit 4)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Sanitized synthetic minimal reproduction
+      description: >-
+        Provide the smallest SYNTHETIC reproducer with fabricated IDs and
+        amounts. Do not attach raw billing exports, customer PII, prompts, or
+        provider API keys.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Zero-custody hygiene checklist
+      options:
+        - label: "I did NOT include raw billing exports, customer invoices, raw production prompts, customer PII, provider API keys, credentials, or secrets."
+          required: true
+        - label: "I used only SYNTHETIC data with fabricated identifiers and amounts, and I read SECURITY.md."
+          required: true
+        - label: "I understand unlinked timeouts are never assumed zero and unknown outcomes stay explicit."
+          required: true

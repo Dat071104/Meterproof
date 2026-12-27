@@ -122,7 +122,7 @@
       "requires": [
         "G6"
       ],
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "subphases": [
         "P7.1",
         "P7.2",
@@ -138,7 +138,7 @@
       "requires": [
         "G2"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "L0.1",
         "L0.2",
@@ -154,7 +154,7 @@
       "requires": [
         "LG0"
       ],
-      "status": "NOT_STARTED",
+      "status": "HUMAN_CONDITIONAL_GO",
       "subphases": [
         "L1.1",
         "L1.2",
@@ -170,7 +170,7 @@
       "requires": [
         "LG1"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "L2.1",
         "L2.2",
@@ -186,7 +186,7 @@
       "requires": [
         "LG2"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "L3.1",
         "L3.2",
@@ -202,7 +202,7 @@
       "requires": [
         "G3"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "A0.1",
         "A0.2",
@@ -218,7 +218,7 @@
       "requires": [
         "AG0"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "A1.1",
         "A1.2",
@@ -234,7 +234,7 @@
       "requires": [
         "AG1"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "A2.1",
         "A2.2",
@@ -250,7 +250,7 @@
       "requires": [
         "AG2"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "A3.1",
         "A3.2",
@@ -266,7 +266,7 @@
       "requires": [
         "AG3"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "A4.1",
         "A4.2",
@@ -282,7 +282,7 @@
       "requires": [
         "AG4"
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "subphases": [
         "A5.1",
         "A5.2",
@@ -298,7 +298,7 @@
       "requires": [
         "G1"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "subphases": [
         "U0.1",
         "U0.2",

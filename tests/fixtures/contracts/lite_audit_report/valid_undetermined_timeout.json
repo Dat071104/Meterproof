@@ -1,0 +1,71 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 1,
+    "exclusions": []
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.009000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.050000000000"
+  },
+  "business_verdict": "UNDETERMINED",
+  "findings": [
+    {
+      "finding_id": "F-TIMEOUT-1",
+      "category": "unlinked_timeout",
+      "severity": "WARNING",
+      "summary": "Timed-out attempt att-A has no linked provider record; its cost remains unknown.",
+      "source_ids": [
+        "att-A",
+        "evt-timeout-A"
+      ],
+      "suggestion": "Obtain provider-side evidence or review the timeout manually; never treat it as zero cost."
+    }
+  ],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "4347e05d9f7642d1ab5ee541449d0e90cb3992b2f1f3eb2607bf06d29a66ccd9",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "1db1ee538b01f9f3d1138f30d57ae1ab9a43721f924c9a9f9ec372b69e7c896b",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "policy",
+      "sha256": "d4e910d06bf1157b6f29a13da398560bfb9eb2bdbbdaa011e1ca0ba4e9a4e4c4",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "2124c5066ad2ae0541ae5775f4bd3a8e3903068e4ac146cb25800c89731a3603",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

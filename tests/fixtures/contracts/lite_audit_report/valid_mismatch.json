@@ -1,0 +1,70 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 0,
+    "exclusions": []
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.020000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.060000000000"
+  },
+  "business_verdict": "MISMATCH",
+  "findings": [
+    {
+      "finding_id": "F-INVOICE-1",
+      "category": "invoice_difference",
+      "severity": "ERROR",
+      "summary": "Observed invoice amount differs from the policy-derived customer charge within the declared local scope.",
+      "source_ids": [
+        "inv-1"
+      ],
+      "suggestion": "Review the invoice difference within the declared covered period."
+    }
+  ],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "313687985e8468d93bdb4579139a495a3639715334e41d22fe6285cea0984396",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "e41955d625e6138614ced66e872dae7a9dbd8d624f4d43e07b280ccbfbed3ece",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "policy",
+      "sha256": "c2eeb23dc1c2e8086759e0c7d2c53826ebd5ed2722c0d3755996a48c64439ada",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "dceb73181aa8cc6973d7faeac20a8e4c3ef7f4e6d0076ce0d5b82e60d10e9b13",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

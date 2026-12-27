@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" agent="METERPROOF v3.4 P7.1" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" agent="METERPROOF v3.4 A5.3" version="24.7.17" type="device">
   <diagram id="page-core" name="1 - Core to Lite and Atlas">
     <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1700" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="METERPROOF v3.4  |  Implemented Core (G0-G6): Local Demo, Lab Profile, Obs, &amp; Read Boundaries" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=23;fontStyle=1;fontColor=#152C47;" vertex="1" parent="1">
+        <mxCell id="title" value="METERPROOF v3.4  |  Core G0, G2–G7 PASS; G1 HUMAN_CONDITIONAL_GO (condition closed 2026-12-02): Local Demo, Lab Profile, Obs, Read Boundaries &amp; Atlas A5 Capstone Integration" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=23;fontStyle=1;fontColor=#152C47;" vertex="1" parent="1">
           <mxGeometry x="60" y="25" width="1650" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Authoritative write plane • independent batch/stream • CAS publication • read-only verification_api • demo vs lab/obs profiles • Lite/Atlas not yet built" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="Authoritative write plane • independent batch/stream • CAS publication • read-only verification_api • Core G0, G2–G7 PASS; G1 HUMAN_CONDITIONAL_GO (condition closed 2026-12-02) • Lite L0-L2 signed PASS/HUMAN_CONDITIONAL_GO; L3 planned • Atlas A0-A4 PASS; A5 capstone integration" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
           <mxGeometry x="60" y="75" width="1750" height="30" as="geometry" />
         </mxCell>
         <mxCell id="app" value="Owner-controlled AI application&#10;Request intents • actual provider attempts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
@@ -62,10 +62,10 @@
         <mxCell id="core_ui" value="Core Demo UI (/ui, compose.p6-demo.yaml)&#10;Escaped HTML + CSP • SYNTHETIC local demo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="100" y="1365" width="450" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="atlas" value="Atlas analytics + LangGraph (Planned A0-A5)&#10;Published version + citations only; no Core writes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;dashed=1;" vertex="1" parent="1">
+        <mxCell id="atlas" value="Atlas read-only analytics + zero-dep LangGraph-compatible analyst (A0-A4 PASS; A5 capstone integration)&#10;Published version + citations only; no Core writes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="760" y="1365" width="510" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="lite" value="Lite local CLI / SDK / CI (Planned L0-L3)&#10;User exports • no cluster • limited guarantees" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;dashed=1;" vertex="1" parent="1">
+        <mxCell id="lite" value="Lite local CLI / SDK / CI (L0-L2 signed PASS/HUMAN_CONDITIONAL_GO; L3 planned)&#10;User exports • no cluster • limited guarantees" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F3F7;strokeColor=#7B8795;fontColor=#293340;fontSize=14;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="1">
           <mxGeometry x="1380" y="1365" width="470" height="100" as="geometry" />
         </mxCell>
         <mxCell id="lite_note" value="Demo profile (compose.p6-demo.yaml) isolates demo-postgres + verify-api (+ optional obs).&#10;Lab profile (compose.yaml --profile full) adds Debezium/Kafka/Flink on demand." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="1">
@@ -214,6 +214,73 @@
         <mxCell id="edgex110" value="gate pass" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;fontColor=#34475A;" edge="1" parent="1" source="verdict" target="pub">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-atlas" name="3 - Atlas Read-Only Analytics, AI Analyst &amp; Non-Interference">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="atlas-0" />
+        <mxCell id="atlas-1" parent="atlas-0" />
+        <mxCell id="atlas-title" value="Page 3 - Atlas Read-Only Analytics, AI Analyst &amp; Non-Interference (A0-A4 PASS; A5 capstone integration; AG5 unsigned PENDING_OWNER_SIGNOFF)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#152C47;" vertex="1" parent="atlas-1">
+          <mxGeometry x="60" y="25" width="1800" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-subtitle" value="Offline SYNTHETIC verification • USD 0 • AI_ENABLED=false default • read-only analytical plane • strict CSP • zero &lt;script&gt; • Core remains sole authoritative verifier" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#65758A;" vertex="1" parent="atlas-1">
+          <mxGeometry x="60" y="75" width="1800" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-core" value="Core verification_api (/v1, GET-only, RLS)&#10;Published immutable reports + approved non-billing incidents; sole authoritative verifier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="60" y="150" width="430" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-client" value="VerificationApiClient &amp; closed 4-tool allowlist&#10;get_published_report • get_metric • get_evidence • get_incident" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="620" y="150" width="470" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-mart" value="Governed KPI Mart (atlas_report_metrics.v1)&#10;18 canonical metrics; 8 NOT_PROJECTED_IN_V1 explicit unknowns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="1220" y="320" width="390" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-capsule" value="Evidence Capsule (atlas_evidence_capsule.v1)&#10;KPI -> REPORT_VERSION -> COVERAGE_CUT -> SOURCE_REF -> POINTER_LINEAGE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="1220" y="460" width="390" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-index" value="SQLite FTS5 VersionedEvidenceIndex&#10;UNTRUSTED_DATA retrieval framing; tenant-scoped chunks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#9177C5;fontColor=#382B63;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="1220" y="600" width="390" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-graph" value="Zero-dep LangGraph-compatible 7-node CompiledStateGraph&#10;plan -> scope_check -> read_tools -> evidence_support_check -> synthesize_answer -> validate_and_ground -> trace" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=12;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="620" y="430" width="470" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-openrouter" value="OpenRouterFreeClient&#10;AI_ENABLED=false default; pinned :free allowlist; USD 0; offline MockTransport tests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=12;align=center;verticalAlign=middle;strokeWidth=1.6;dashed=1;" vertex="1" parent="atlas-1">
+          <mxGeometry x="60" y="430" width="420" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-cache" value="15-field SHA-256 VersionedAnswerCache&#10;bounded LRU; live pointer refresh; transient errors never cached" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3DC;strokeColor=#B98E3D;fontColor=#5B3B05;fontSize=12;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="60" y="600" width="420" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-answer" value="Grounded atlas_answer.v1&#10;claims + citations + policy checks + deterministic template" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FE;strokeColor=#6486BA;fontColor=#1F3555;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="620" y="820" width="470" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-draft" value="Read-Only atlas_incident_draft.v1&#10;UNPUBLISHED_NON_BILLING_EVIDENCE; HYPOTHESIS only; draft_only=true; published_eligible=false" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEEDF1;strokeColor=#BF7385;fontColor=#5C2537;fontSize=12;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="620" y="980" width="470" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-ux" value="Unified Read-Only HTML UX (/atlas/ui/*, strict CSP, zero &lt;script&gt;)&#10;Overview, KPI mart, compare, evidence capsule, investigate drill-down, incident draft" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5ED;strokeColor=#528A69;fontColor=#173C2C;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.6;" vertex="1" parent="atlas-1">
+          <mxGeometry x="1220" y="820" width="390" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-ni" value="NI-1..NI-12 In-Process Core Non-Interference Boundary&#10;Byte-identical Core response and serializer SHA-256 digests; Docker Compose NI-11 NOT_RUN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;fontColor=#0C4A6E;fontSize=13;align=center;verticalAlign=middle;strokeWidth=1.8;" vertex="1" parent="atlas-1">
+          <mxGeometry x="60" y="1220" width="1550" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas-e01" value="GET /v1 only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-core" target="atlas-client"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e02" value="published version reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-client" target="atlas-mart"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e03" value="lineage reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-client" target="atlas-capsule"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e04" value="untrusted retrieval chunks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-client" target="atlas-index"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e05" value="typed metric context" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-mart" target="atlas-graph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e06" value="evidence support" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-capsule" target="atlas-graph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e07" value="framed UNTRUSTED_DATA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;dashed=1;dashPattern=5 3;" edge="1" parent="atlas-1" source="atlas-index" target="atlas-graph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e08" value="pinned :free optional model" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;dashed=1;dashPattern=5 3;" edge="1" parent="atlas-1" source="atlas-openrouter" target="atlas-graph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e09" value="version-keyed cache" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-cache" target="atlas-graph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e10" value="grounded claims" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-graph" target="atlas-answer"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e11" value="non-billing incident draft" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-graph" target="atlas-draft"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e12" value="KPI tables + metric anchors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-mart" target="atlas-ux"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e13" value="trace + source refs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-capsule" target="atlas-ux"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e14" value="claim-to-evidence drill-down" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-answer" target="atlas-ux"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e15" value="unpublished draft banner" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#697C8F;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-draft" target="atlas-ux"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e16" value="sole authoritative verifier" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0284C7;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-core" target="atlas-ni"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="atlas-e17" value="READ-ONLY; cannot alter financial state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0284C7;strokeWidth=2;fontSize=11;" edge="1" parent="atlas-1" source="atlas-ux" target="atlas-ni"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

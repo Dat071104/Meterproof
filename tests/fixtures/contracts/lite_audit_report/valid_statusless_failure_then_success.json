@@ -1,0 +1,71 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 0,
+    "exclusions": []
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.012000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.050000000000"
+  },
+  "business_verdict": "VERIFIED_LOCAL_SCOPE",
+  "findings": [
+    {
+      "finding_id": "F-NORM-1",
+      "category": "outcome_normalized",
+      "severity": "INFO",
+      "summary": "Statusless failure row evt-fail-1 for attempt att-1 was normalized to UNKNOWN_PROVIDER_OUTCOME and superseded by the later success row.",
+      "source_ids": [
+        "att-1",
+        "evt-fail-1"
+      ],
+      "suggestion": "Include http_status or provider_generation_id on app failure rows so normalization is not required."
+    }
+  ],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "3898e8a16e3548c363c7018323755e7b23c625aa07ac320ed90ffff6f5574a00",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "3d3ca621e2b354962eb3e32ece32460d814496f2903303599a553b5e02877649",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "policy",
+      "sha256": "2f5723c7388042f216b572c023652d57399383cf3e4085823238ccef53cd5b05",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "ad33a1c386e0b416bb2d131cf5b4baeaf16a1ea30a9fb63e22db62bc345777ad",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

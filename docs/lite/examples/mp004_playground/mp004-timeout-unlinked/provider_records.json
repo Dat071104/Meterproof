@@ -1,0 +1,16 @@
+{
+  "schema_version": "provider_records.v1",
+  "records": [
+    {
+      "schema_version": "provider_records.v1",
+      "source_receipt_id": "mp004-timeout-rcpt-prov-0",
+      "provider_generation_id": "mp004-timeout-gen-0",
+      "provider": "openrouter",
+      "model": "synthetic/mp004-model",
+      "observed_at": "2026-11-15T11:00:04Z",
+      "outcome": "PROVIDER_CONFIRMED_NOT_BILLED",
+      "provider_cost_usd": null,
+      "currency": "USD"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "schema_version": "provider_records.v1",
+    "source_receipt_id": "p-1",
+    "provider_generation_id": "gen-1",
+    "provider": "synthetic-provider",
+    "model": "synthetic-model",
+    "observed_at": "2026-12-01T10:00:05Z",
+    "outcome": "PROVIDER_CONFIRMED_BILLED",
+    "provider_cost_usd": "0.012",
+    "provider_attempt_id": "att-1",
+    "currency": "USD"
+  },
+  {
+    "schema_version": "provider_records.v1",
+    "source_receipt_id": "p-2",
+    "provider_generation_id": "gen-2",
+    "provider": "synthetic-provider",
+    "model": "synthetic-model",
+    "observed_at": "2026-12-01T10:00:05Z",
+    "outcome": "PROVIDER_CONFIRMED_BILLED",
+    "provider_cost_usd": "0.008",
+    "provider_attempt_id": "att-2",
+    "currency": "USD"
+  }
+]

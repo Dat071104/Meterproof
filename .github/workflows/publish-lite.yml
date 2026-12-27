@@ -1,0 +1,128 @@
+name: publish-lite
+
+# PyPI / TestPyPI publishing for meterproof-lite via Trusted Publishing OIDC.
+# ZERO static API tokens or passwords: authentication uses the short-lived
+# GitHub OIDC token (id-token: write) trusted by the configured PyPI project.
+# Release events publish only for tags starting with 'lite-v'; manual dispatch
+# defaults to TestPyPI and requires an explicit target choice.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Package index target (testpypi default, or pypi)"
+        required: true
+        default: testpypi
+        type: choice
+        options:
+          - testpypi
+          - pypi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-lite-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  publish-lite:
+    name: Build, verify, and publish meterproof-lite via Trusted Publishing OIDC
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'lite-v') && vars.PYPI_TRUSTED_PUBLISHING_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set uv paths outside the checkout
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/meterproof-venv" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: "0.11.20"
+      - name: Install Python 3.13
+        run: uv python install 3.13
+      - name: Sync locked environment
+        run: uv sync --locked --all-groups
+      - name: Build and verify Lite wheel, sdist, SBOM, and checksums outside checkout
+        run: uv run --locked python -B packaging/lite/release_prep.py --out-dir "$RUNNER_TEMP/dist" --source-commit "$GITHUB_SHA"
+      - name: Assert no release artifacts inside checkout
+        run: test ! -e dist
+      - name: Derive release artifact paths from manifest and enforce tag parity
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          MANIFEST="$RUNNER_TEMP/dist/release_prep_manifest.json"
+          PKG_VERSION="$(uv run --locked python -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['package_version'])" "$MANIFEST")"
+          WHEEL_FILE="$RUNNER_TEMP/dist/meterproof_lite-${PKG_VERSION}-py3-none-any.whl"
+          SDIST_FILE="$RUNNER_TEMP/dist/meterproof_lite-${PKG_VERSION}.tar.gz"
+          SDIST_DIR="$RUNNER_TEMP/sdist-extract/meterproof_lite-${PKG_VERSION}"
+          if [ "${GITHUB_EVENT_NAME}" = "release" ] && [ "${RELEASE_TAG}" != "lite-v${PKG_VERSION}" ]; then
+            echo "release tag '${RELEASE_TAG}' does not match expected 'lite-v${PKG_VERSION}'" >&2
+            exit 1
+          fi
+          {
+            echo "PKG_VERSION=${PKG_VERSION}"
+            echo "WHEEL_FILE=${WHEEL_FILE}"
+            echo "SDIST_FILE=${SDIST_FILE}"
+            echo "SDIST_DIR=${SDIST_DIR}"
+          } >> "$GITHUB_ENV"
+      - name: Extract sdist, rebuild wheel offline, and assert byte equality
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/sdist-extract" "$RUNNER_TEMP/sdist-wheel"
+          mkdir -p "$RUNNER_TEMP/sdist-extract" "$RUNNER_TEMP/sdist-wheel"
+          uv run --locked python -B -c "import sys, tarfile; tarfile.open(sys.argv[1], 'r:gz').extractall(sys.argv[2], filter='data')" "$SDIST_FILE" "$RUNNER_TEMP/sdist-extract"
+          uv build --wheel --no-build-isolation --offline --out-dir "$RUNNER_TEMP/sdist-wheel" "$SDIST_DIR"
+          cmp -s "$WHEEL_FILE" "$RUNNER_TEMP/sdist-wheel/meterproof_lite-${PKG_VERSION}-py3-none-any.whl"
+      - name: Verify SHA256SUMS.txt
+        working-directory: ${{ runner.temp }}/dist
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Publish wheels and sdists with Trusted Publishing OIDC
+        working-directory: ${{ runner.temp }}/dist
+        env:
+          UV_PUBLISH_URL: ${{ (github.event_name == 'release' || inputs.target == 'pypi') && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+        run: |
+          set -euo pipefail
+          ls -1 ./*.whl ./*.tar.gz
+          uv publish --trusted-publishing always ./*.whl ./*.tar.gz
+      - name: Post-publish uvx verification (index target selected above)
+        shell: bash
+        env:
+          VERIFY_INDEX: ${{ (github.event_name == 'release' || inputs.target == 'pypi') && 'https://pypi.org/simple/' || 'https://test.pypi.org/simple/' }}
+          TARGET: ${{ (github.event_name == 'release' || inputs.target == 'pypi') && 'pypi' || 'testpypi' }}
+        run: |
+          set -euo pipefail
+          echo "Verifying uvx install from $VERIFY_INDEX (online step after publish)"
+          max_attempts=6
+          attempt=1
+          while [ "$attempt" -le "$max_attempts" ]; do
+            if [ "$TARGET" = "pypi" ]; then
+              if uvx --default-index "https://pypi.org/simple/" --from "meterproof-lite==${PKG_VERSION}" meterproof --version; then
+                exit 0
+              fi
+            else
+              if uvx --default-index "https://test.pypi.org/simple/" --index "https://pypi.org/simple/" --from "meterproof-lite==${PKG_VERSION}" meterproof --version; then
+                exit 0
+              fi
+            fi
+            if [ "$attempt" -eq "$max_attempts" ]; then
+              echo "uvx verification failed after ${max_attempts} attempts" >&2
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            sleep 10
+          done

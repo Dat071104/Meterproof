@@ -33,6 +33,12 @@ api = [
     "rfc3339-validator==0.1.4",
     "uvicorn>=0.55.0",
 ]
+lite = [
+    "duckdb==2.0.1",
+    "jsonschema==4.23.0",
+    "rfc3339-validator==0.1.4",
+    "tzdata==2026.6",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,73 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 0,
+    "exclusions": [
+      "Provider record p-2 duplicates generation gen-1 and was ignored."
+    ]
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.012000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.050000000000"
+  },
+  "business_verdict": "VERIFIED_LOCAL_SCOPE",
+  "findings": [
+    {
+      "finding_id": "F-DUP-1",
+      "category": "duplicate_ignored",
+      "severity": "INFO",
+      "summary": "Provider record p-2 repeats generation gen-1 with equal outcome and cost; it counts once using the known attempt ID.",
+      "source_ids": [
+        "gen-1",
+        "p-2"
+      ],
+      "suggestion": "Keep one canonical provider record per generation and remove duplicate redeliveries at export time."
+    }
+  ],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "613af1ece597a3874010787f180ec835e4bbc22b47d56bba2cdb34e9e906d7a4",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "c9e432eb0855c45133f95726c4aefe7cb33cea3cdd9acea9d158f6057770a40b",
+      "rows_accepted": 1,
+      "rows_excluded": 1
+    },
+    {
+      "role": "policy",
+      "sha256": "ed6e30f8da2301eddc59b39ea936976df26ea99813d046fccb88022705c59559",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "7614bafd2e262b7f99fbbe337d93a8dbbf0135c07550c905af9fa00fb00c5756",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

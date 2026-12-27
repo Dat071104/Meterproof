@@ -1,0 +1,51 @@
+name: Adapter request
+description: Request a new provider/gateway export adapter with a SYNTHETIC schema-only sample.
+title: "[adapter]: "
+labels: ["adapter", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Zero-custody warning
+
+        Never post provider API keys, raw billing exports, customer invoices,
+        raw production prompts, customer PII, credentials, or secrets. Follow
+        SECURITY.md for private security reporting and share only a SYNTHETIC
+        schema-only sample with fabricated IDs and amounts. Run
+        `meterproof doctor --json` locally for environment context.
+
+  - type: input
+    id: provider
+    attributes:
+      label: Provider or gateway name and export format
+      description: Name the documented export format (for example openrouter_generations.v1 or litellm_spend_logs.v1).
+    validations:
+      required: true
+
+  - type: textarea
+    id: synthetic_sample
+    attributes:
+      label: SYNTHETIC schema-only sample (fabricated IDs and amounts)
+      description: >-
+        Provide field names, types, and a small fabricated SYNTHETIC example.
+        Do not include real billing data, customer PII, prompts, or keys.
+    validations:
+      required: true
+
+  - type: textarea
+    id: mapping_notes
+    attributes:
+      label: Optional mapping notes
+      description: How generation IDs, attempt IDs, timestamps, and costs appear in the export.
+
+  - type: checkboxes
+    id: acknowledgments
+    attributes:
+      label: Required acknowledgments
+      options:
+        - label: "I provided a SYNTHETIC schema-only sample using fabricated IDs and amounts; it contains no raw billing exports, customer PII, raw production prompts, provider API keys, or secrets."
+          required: true
+        - label: "I acknowledge unlinked timeouts are never assumed zero and unknown provider outcomes remain explicit."
+          required: true
+        - label: "I read SECURITY.md and the compatibility matrix before requesting support."
+          required: true

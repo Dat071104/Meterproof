@@ -1,0 +1,126 @@
+{
+  "schema_version": "atlas_report_metrics.v1",
+  "binding_key": {
+    "tenant_id": "tenant-synthetic-a",
+    "report_version_id": "ver-2026-11-001",
+    "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "run_id": "run-2026-11-001",
+    "scope": "synthetic-scope",
+    "billing_period_id": "2026-11-01_UTC",
+    "origin": "SYNTHETIC"
+  },
+  "pointer_status": "NOT_CURRENT_VERSION",
+  "stale_warning": true,
+  "published_eligible": true,
+  "evidence_state": "COMPLETE",
+  "metrics": {
+    "report.business_verdict": {
+      "value": "VERIFIED",
+      "state": "KNOWN",
+      "unit": "ENUM",
+      "unknown_reason": null
+    },
+    "report.comparison_status": {
+      "value": "EQUAL",
+      "state": "KNOWN",
+      "unit": "ENUM",
+      "unknown_reason": null
+    },
+    "report.coverage_passed": {
+      "value": true,
+      "state": "KNOWN",
+      "unit": "BOOL",
+      "unknown_reason": null
+    },
+    "report.known_provider_spend_usd": {
+      "value": "0.021000000000",
+      "state": "KNOWN",
+      "unit": "USD",
+      "unknown_reason": null
+    },
+    "report.customer_charge_usd": {
+      "value": "0.05",
+      "state": "KNOWN",
+      "unit": "USD",
+      "unknown_reason": null
+    },
+    "report.invoice_amount_usd": {
+      "value": "0.080000000000",
+      "state": "KNOWN",
+      "unit": "USD",
+      "unknown_reason": null
+    },
+    "report.spend_vs_invoice_discrepancy_usd": {
+      "value": "0.059000000000",
+      "state": "KNOWN",
+      "unit": "USD",
+      "unknown_reason": null
+    },
+    "report.coverage.unresolved_count": {
+      "value": 0,
+      "state": "KNOWN",
+      "unit": "COUNT",
+      "unknown_reason": null
+    },
+    "report.coverage.exclusion_count": {
+      "value": 0,
+      "state": "KNOWN",
+      "unit": "COUNT",
+      "unknown_reason": null
+    },
+    "report.coverage.receipt_count": {
+      "value": 3,
+      "state": "KNOWN",
+      "unit": "COUNT",
+      "unknown_reason": null
+    },
+    "report.billable_units": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "COUNT",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.usage.request_intents": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "COUNT",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.usage.provider_attempts": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "COUNT",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.retry_rate": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "RATIO",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.unknown_rate": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "RATIO",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.unknown_count": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "COUNT",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.confirmed_provider_spend_breakdown": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "USD",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    },
+    "report.unlinked_spend_usd": {
+      "value": null,
+      "state": "UNKNOWN",
+      "unit": "USD",
+      "unknown_reason": "SOURCE_NOT_PROJECTED_IN_V1"
+    }
+  }
+}

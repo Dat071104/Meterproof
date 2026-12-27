@@ -1,0 +1,104 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": true,
+    "unlinked_timeouts_count": 0,
+    "exclusions": []
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.010000000000",
+    "unattributed_provider_spend": "0.010000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": "0.050000000000"
+  },
+  "business_verdict": "UNDETERMINED",
+  "findings": [
+    {
+      "finding_id": "F-CONFLICT-1",
+      "category": "conflicting_link",
+      "severity": "WARNING",
+      "summary": "Generation gen-1 is claimed by attempt att-1 through an app hint and by attempt att-2 through an explicit provider attempt ID; no link is made.",
+      "source_ids": [
+        "gen-1",
+        "p-1"
+      ],
+      "suggestion": "Reconcile the provider generation and attempt identifiers with the source systems before attributing the charge."
+    },
+    {
+      "finding_id": "F-UNATTR-1",
+      "category": "unattributed_provider_spend",
+      "severity": "WARNING",
+      "summary": "Billed provider record p-1 for generation gen-1 has no unambiguous linked attempt and remains unattributed.",
+      "source_ids": [
+        "gen-1",
+        "p-1"
+      ],
+      "suggestion": "Resolve the conflicting attempt link or review the unattributed provider spend separately."
+    },
+    {
+      "finding_id": "F-UNLINKED-1",
+      "category": "unlinked_attempt",
+      "severity": "WARNING",
+      "summary": "Attempt att-1 has no valid provider link because its generation hint conflicts with another attempt claim.",
+      "source_ids": [
+        "att-1",
+        "evt-1"
+      ],
+      "suggestion": "Obtain provider-side evidence that unambiguously links this attempt to a provider generation."
+    },
+    {
+      "finding_id": "F-UNLINKED-2",
+      "category": "unlinked_attempt",
+      "severity": "WARNING",
+      "summary": "Attempt att-2 has no valid provider link after its explicit generation claim conflicts with attempt att-1.",
+      "source_ids": [
+        "att-2",
+        "evt-2"
+      ],
+      "suggestion": "Obtain provider-side evidence that unambiguously links this attempt to a provider generation."
+    }
+  ],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "d1e5e44fe157e38a1bac6748e76db2777196428db4f7558ae54d8d6ad00d302d",
+      "rows_accepted": 2,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "3cc1dc908cf3e43a88aa266c45dfe69811a21e7cf1b56e3313efd2296c86f7ab",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "policy",
+      "sha256": "b7ed7e871d1eac95be1ed4230a5daedc2619d02045fe7122ad02ed6201e17caa",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "50ab1570321c83a39e1d2acbbbe6b37b4abac352213e0c7c22ce5fb01eb3a641",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}

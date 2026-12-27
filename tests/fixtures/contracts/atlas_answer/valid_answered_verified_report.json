@@ -1,0 +1,106 @@
+{
+  "schema_version": "atlas_answer.v1",
+  "answer_id": "ans-2026-12-25-0001",
+  "query_id": "qry-2026-12-25-0001",
+  "query_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tenant_id": "tenant-synthetic-a",
+  "status": "ANSWERED",
+  "answer_text": "The scoped report is VERIFIED for the declared period. Confirmed provider spend and customer charge are quoted from the cited tool output.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "claim_type": "VERDICT_STATEMENT",
+      "claim_text": "The declared report scope is VERIFIED with complete coverage.",
+      "source_tool": "get_published_report",
+      "computed_by": "DETERMINISTIC_TOOL",
+      "citation_ids": [
+        "S1"
+      ],
+      "numeric_tokens": []
+    },
+    {
+      "claim_id": "C2",
+      "claim_type": "METRIC_VALUE",
+      "claim_text": "Confirmed provider spend is 0.021000000000 USD.",
+      "metric_key": "report.known_provider_spend_usd",
+      "metric_value": "0.021000000000",
+      "metric_unit": "USD",
+      "unknown_reason": null,
+      "source_tool": "get_metric",
+      "computed_by": "DETERMINISTIC_TOOL",
+      "citation_ids": [
+        "S1"
+      ],
+      "numeric_tokens": [
+        "0.021000000000"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "claim_type": "METRIC_VALUE",
+      "claim_text": "Customer charge is 0.05 USD.",
+      "metric_key": "report.customer_charge_usd",
+      "metric_value": "0.05",
+      "metric_unit": "USD",
+      "unknown_reason": null,
+      "source_tool": "get_metric",
+      "computed_by": "DETERMINISTIC_TOOL",
+      "citation_ids": [
+        "S1"
+      ],
+      "numeric_tokens": [
+        "0.05"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "citation_id": "S1",
+      "source_kind": "PUBLISHED_REPORT",
+      "endpoint": "/v1/reports/ver-2026-11-001",
+      "report_version_id": "ver-2026-11-001",
+      "incident_id": null,
+      "source_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "scope": "synthetic-scope",
+      "billing_period_id": "2026-11-01_UTC",
+      "origin": "SYNTHETIC",
+      "published_at": "2026-11-30T12:00:00Z",
+      "pointer_status": "CURRENT",
+      "non_billing_label": null,
+      "published_eligible": false,
+      "retrieved_at": "2026-12-25T10:00:00Z"
+    }
+  ],
+  "disclosure": {
+    "read_only": true,
+    "ai_generated_narrative": true,
+    "no_financial_conclusion": true,
+    "scope_only_claim": true,
+    "unknown_is_not_zero": true,
+    "limitations": [
+      "Scope is limited to the declared synthetic scope and billing period."
+    ]
+  },
+  "model": {
+    "provider": "openrouter",
+    "model_id": "openai/gpt-oss-120b:free",
+    "prompt_version": "atlas-prompt-v1",
+    "policy_version": "policy-v1",
+    "claim_policy_version": "claim-policy-v1",
+    "free_tier": true
+  },
+  "cache": {
+    "hit": false,
+    "cache_key": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "report_version_id": "ver-2026-11-001",
+    "source_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "usage": {
+    "input_tokens": 512,
+    "output_tokens": 128,
+    "tool_calls": 2,
+    "usd_cost": "0.00",
+    "latency_ms": 900
+  },
+  "created_at": "2026-12-25T10:00:01Z"
+}

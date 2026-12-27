@@ -1,0 +1,72 @@
+{
+  "schema_version": "meterproof.lite_audit_report.v1",
+  "guarantee_tier": "LITE_LOCAL_EXPORT_ONLY",
+  "core_streaming_replay_executed": false,
+  "origin": "SYNTHETIC",
+  "generator_version": "meterproof-lite/0.1.0-dev",
+  "period": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z",
+    "timezone": "UTC",
+    "boundary": "[start, end)"
+  },
+  "policy_version": "demo-v1",
+  "coverage": {
+    "app_logs_covered": true,
+    "provider_records_covered": true,
+    "invoice_supplied": true,
+    "invoice_covered": false,
+    "unlinked_timeouts_count": 0,
+    "exclusions": [
+      "Invoice export is partial; invoice coverage is not established."
+    ]
+  },
+  "totals": {
+    "currency": "USD",
+    "known_provider_spend": "0.012000000000",
+    "unattributed_provider_spend": "0.000000000000",
+    "customer_charge": "0.05",
+    "billable_units": 1,
+    "invoice_amount": null
+  },
+  "business_verdict": "INCOMPLETE",
+  "findings": [
+    {
+      "finding_id": "F-COVERAGE-1",
+      "category": "coverage_gap",
+      "severity": "WARNING",
+      "summary": "Invoice export is partial and does not cover the declared period.",
+      "source_ids": [
+        "invoice"
+      ],
+      "suggestion": "Obtain the complete invoice export for the declared period and rerun the local audit."
+    }
+  ],
+  "inputs": [
+    {
+      "role": "app_logs",
+      "sha256": "9c60b8b8e19adb40e56fcb9707cc3e9833d812021e09fa2851ae84454e8ec38c",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "provider_records",
+      "sha256": "e65b4581d8e87f74a501cf072be386697d09fdf3722d3fde59dce8553de10208",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "policy",
+      "sha256": "f1738ab0f33739821ae6858eac5ccb0d4c75927c7ebdce9d74c664518ae7a70e",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    },
+    {
+      "role": "invoice",
+      "sha256": "327616e88989bcbc1c0e593c61171cbc1de00cd4046645046e43f68ab99b134f",
+      "rows_accepted": 1,
+      "rows_excluded": 0
+    }
+  ],
+  "weakened_guarantees_notice": "Lite analyzes user-supplied local exports only; it cannot detect an undeclared truncated export, does not execute Kafka/Flink streaming replay, verify WAL/CDC, provide CAS publication, or establish provider completeness."
+}
